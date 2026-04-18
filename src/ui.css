@@ -1,0 +1,35 @@
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 Anystation Inc. All rights reserved.
+ * See License for license information.
+ * -----------------------------------------------------------------
+ */
+
+/* Figma tema değişkenleri */
+:root {
+  --figma-color-bg: #ffffff;
+  --figma-color-bg-secondary: #f5f5f5;
+  --figma-color-border: #e6e6e6;
+  --figma-color-text: #1a1a1a;
+  --figma-color-text-secondary: #737373;
+  --figma-color-brand: #7F77DD;
+  --figma-color-brand-hover: #6B63C9;
+  --figma-color-success-bg: #E1F5EE;
+  --figma-color-success-text: #085041;
+  --figma-color-error-bg: #FCEBEB;
+  --figma-color-error-text: #791F1F;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  font-size: 12px;
+  background: var(--figma-color-bg);
+  color: var(--figma-color-text);
+  overflow: hidden;
+}

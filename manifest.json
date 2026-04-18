@@ -1,0 +1,14 @@
+{
+  "name": "UISqueezy Sync",
+  "id": "uisqueezy-sync",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": [
+      "https://api.uisqueezy.com",
+      "http://localhost:5001"
+    ]
+  }
+}
