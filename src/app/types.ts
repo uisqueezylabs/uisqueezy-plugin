@@ -3,7 +3,6 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-// UI → Plugin mesajları
 export interface SyncMessage {
   type: 'sync'
   apiKey: string
@@ -17,7 +16,6 @@ export interface CancelMessage {
 
 export type PluginMessage = SyncMessage | CancelMessage
 
-// Plugin → UI mesajları
 export interface SuccessMessage {
   type: 'success'
   count: number
@@ -43,7 +41,8 @@ export interface InitMessage {
 
 export type UIMessage = SuccessMessage | ErrorMessage | ProgressMessage | InitMessage
 
-// Token tipleri
+// ─── Token tipleri ───────────────────────────────────────────────────────────
+
 export interface ColorEntry {
   hex: string
   number: number
@@ -51,16 +50,35 @@ export interface ColorEntry {
   name?: string
 }
 
+export interface VariableItem {
+  name: string
+  value: string
+}
+
+export interface TypographyTokens {
+  fontFamilyBody: string
+  fontFamilyHeading: string
+  base: VariableItem[]
+  fontSizeHeading: VariableItem[]
+  fontSizeBody: VariableItem[]
+  letterSpacing: VariableItem[]
+  lineHeight: VariableItem[]
+}
+
 export interface TokenResponse {
   projectName?: string
+  // Colors
   palette: ColorEntry[]
   successColor: ColorEntry[]
   warnColor: ColorEntry[]
   infoColor: ColorEntry[]
   errorColor: ColorEntry[]
+  // Other tokens
+  typography: TypographyTokens | null
+  radii: VariableItem[]
+  spacing: VariableItem[]
 }
 
-// Storage
 export interface StoredConfig {
   projectId: string
   apiKey: string

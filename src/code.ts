@@ -8,8 +8,9 @@
 import type {
   TokenResponse,
   ColorEntry,
-  UIMessage,
+  VariableItem,
   StoredConfig,
+  UIMessage,
 } from './app/types'
 
 const STORAGE_KEY = 'uisqueezy_config'
@@ -46,7 +47,7 @@ async function loadConfig(): Promise<StoredConfig | null> {
   }
 }
 
-// ─── Variable collection yönetimi ────────────────────────────────────────────
+// ─── Collection & Variable yönetimi ─────────────────────────────────────────
 
 function getOrCreateCollection(name: string): VariableCollection {
   const existing = figma.variables
@@ -56,7 +57,7 @@ function getOrCreateCollection(name: string): VariableCollection {
   return figma.variables.createVariableCollection(name)
 }
 
-function getOrCreateVariable(name: string, collection: VariableCollection): Variable {
+function getOrCreateColorVariable(name: string, collection: VariableCollection): Variable {
   const existing = figma.variables
     .getLocalVariables('COLOR')
     .find(function (v: Variable) {
@@ -66,43 +67,157 @@ function getOrCreateVariable(name: string, collection: VariableCollection): Vari
   return figma.variables.createVariable(name, collection, 'COLOR')
 }
 
+function getOrCreateStringVariable(name: string, collection: VariableCollection): Variable {
+  const existing = figma.variables
+    .getLocalVariables('STRING')
+    .find(function (v: Variable) {
+      return v.name === name && v.variableCollectionId === collection.id
+    })
+  if (existing) return existing
+  return figma.variables.createVariable(name, collection, 'STRING')
+}
+
+function getOrCreateFloatVariable(name: string, collection: VariableCollection): Variable {
+  const existing = figma.variables
+    .getLocalVariables('FLOAT')
+    .find(function (v: Variable) {
+      return v.name === name && v.variableCollectionId === collection.id
+    })
+  if (existing) return existing
+  return figma.variables.createVariable(name, collection, 'FLOAT')
+}
+
+// ─── Değer parse ─────────────────────────────────────────────────────────────
+
+function parseNumericValue(value: string): number | null {
+  // "16px", "1.5em", "0.02rem", "1.5" gibi değerleri float'a çevirir
+  const match = value.match(/^(-?[\d.]+)/)
+  if (!match) return null
+  return parseFloat(match[1])
+}
+
+// ─── Color sync ──────────────────────────────────────────────────────────────
+
+function syncColorGroup(
+  collectionName: string,
+  entries: ColorEntry[],
+): number {
+  if (!entries || !entries.length) return 0
+
+  const collection = getOrCreateCollection(collectionName)
+  const modeId = collection.modes[0].modeId
+  let count = 0
+
+  for (const entry of entries) {
+    const varName = collectionName + '/' + entry.number
+    const variable = getOrCreateColorVariable(varName, collection)
+    const rgb = hexToRgb(entry.hex)
+    variable.setValueForMode(modeId, { r: rgb.r, g: rgb.g, b: rgb.b, a: 1 })
+    count++
+  }
+
+  return count
+}
+
+// ─── Generic variable sync (STRING veya FLOAT) ───────────────────────────────
+
+function syncVariableGroup(
+  collectionName: string,
+  items: VariableItem[],
+  forceString: boolean,
+): number {
+  if (!items || !items.length) return 0
+
+  const collection = getOrCreateCollection(collectionName)
+  const modeId = collection.modes[0].modeId
+  let count = 0
+
+  for (const item of items) {
+    const numericVal = parseNumericValue(item.value)
+    const useFloat = !forceString && numericVal !== null
+
+    const varName = collectionName + '/' + item.name
+
+    if (useFloat) {
+      const variable = getOrCreateFloatVariable(varName, collection)
+      variable.setValueForMode(modeId, numericVal as number)
+    } else {
+      const variable = getOrCreateStringVariable(varName, collection)
+      variable.setValueForMode(modeId, item.value)
+    }
+    count++
+  }
+
+  return count
+}
+
 // ─── Token sync ──────────────────────────────────────────────────────────────
 
 async function syncTokens(tokens: TokenResponse): Promise<number> {
-  const groups: { collectionName: string; entries: ColorEntry[] }[] = [
-    { collectionName: 'Primary', entries: tokens.palette },
-    { collectionName: 'Success', entries: tokens.successColor },
-    { collectionName: 'Warning', entries: tokens.warnColor },
-    { collectionName: 'Info',    entries: tokens.infoColor },
-    { collectionName: 'Error',   entries: tokens.errorColor },
+  let total = 0
+
+  // ─── Colors ───────────────────────────────────────────────────────────────
+  const colorGroups: { name: string; entries: ColorEntry[] }[] = [
+    { name: 'Primary', entries: tokens.palette },
+    { name: 'Success', entries: tokens.successColor },
+    { name: 'Warning', entries: tokens.warnColor },
+    { name: 'Info',    entries: tokens.infoColor },
+    { name: 'Error',   entries: tokens.errorColor },
   ]
 
-  let totalCount = 0
+  for (const group of colorGroups) {
+    sendToUI({ type: 'progress', message: group.name + ' colors syncing...' })
+    total += syncColorGroup(group.name, group.entries)
+  }
 
-  for (const group of groups) {
-    if (!group.entries || !group.entries.length) continue
+  // ─── Typography ───────────────────────────────────────────────────────────
+  if (tokens.typography) {
+    sendToUI({ type: 'progress', message: 'Typography syncing...' })
+    const typo = tokens.typography
 
-    sendToUI({ type: 'progress', message: group.collectionName + ' tokenları oluşturuluyor...' })
+    // Font families — STRING
+    const familyItems: VariableItem[] = [
+      { name: 'font-family/body',    value: typo.fontFamilyBody },
+      { name: 'font-family/heading', value: typo.fontFamilyHeading },
+    ]
+    total += syncVariableGroup('Typography', familyItems, true)
 
-    const collection = getOrCreateCollection(group.collectionName)
-    const modeId = collection.modes[0].modeId
+    // Numeric typography values — FLOAT
+    const numericGroups: { key: keyof typeof typo; prefix: string }[] = [
+      { key: 'base',            prefix: 'base' },
+      { key: 'fontSizeHeading', prefix: 'font-size-heading' },
+      { key: 'fontSizeBody',    prefix: 'font-size-body' },
+      { key: 'letterSpacing',   prefix: 'letter-spacing' },
+      { key: 'lineHeight',      prefix: 'line-height' },
+    ]
 
-    for (const entry of group.entries) {
-      const varName = group.collectionName + '/' + entry.number
-      const variable = getOrCreateVariable(varName, collection)
-      const rgb = hexToRgb(entry.hex)
-      variable.setValueForMode(modeId, { r: rgb.r, g: rgb.g, b: rgb.b, a: 1 })
-      totalCount++
+    for (const g of numericGroups) {
+      const items = typo[g.key] as VariableItem[]
+      if (items && items.length) {
+        total += syncVariableGroup('Typography', items, false)
+      }
     }
   }
 
-  return totalCount
+  // ─── Border Radius ────────────────────────────────────────────────────────
+  if (tokens.radii && tokens.radii.length) {
+    sendToUI({ type: 'progress', message: 'Border radius syncing...' })
+    total += syncVariableGroup('Border Radius', tokens.radii, false)
+  }
+
+  // ─── Spacing ──────────────────────────────────────────────────────────────
+  if (tokens.spacing && tokens.spacing.length) {
+    sendToUI({ type: 'progress', message: 'Spacing syncing...' })
+    total += syncVariableGroup('Spacing', tokens.spacing, false)
+  }
+
+  return total
 }
 
 // ─── Plugin başlat ───────────────────────────────────────────────────────────
 
 figma.showUI(__html__, {
-  width: 750,
+  width: 520,
   height: 560,
   title: 'UISqueezy',
 })
@@ -148,7 +263,6 @@ figma.ui.onmessage = async function (msg: any) {
     return
   }
 
-  // Hex kopyalama — Figma notification olarak göster
   if (msg.type === 'copy') {
     figma.notify(msg.text + ' copied', { timeout: 1500 })
     return
@@ -157,7 +271,7 @@ figma.ui.onmessage = async function (msg: any) {
   if (msg.type !== 'sync') return
 
   try {
-    sendToUI({ type: 'progress', message: 'Tokenlar çekiliyor...' })
+    sendToUI({ type: 'progress', message: 'Fetching tokens...' })
 
     const res = await fetch(
       msg.baseUrl + '/api/v1/figma/tokens/' + msg.projectId,
@@ -171,10 +285,10 @@ figma.ui.onmessage = async function (msg: any) {
     )
 
     if (!res.ok) {
-      const err = await res.json().catch(function () { return { message: 'Bilinmeyen hata' } })
+      const err = await res.json().catch(function () { return { message: 'Unknown error' } })
       sendToUI({
         type: 'error',
-        message: (err && err.message) ? err.message : ('HTTP ' + res.status + ' hatası'),
+        message: (err && err.message) ? err.message : ('HTTP ' + res.status),
       })
       return
     }
@@ -182,7 +296,6 @@ figma.ui.onmessage = async function (msg: any) {
     const response = await res.json()
     const tokens: TokenResponse = response.data
 
-    // projectName'i storage'a kaydet
     if (tokens.projectName) {
       await saveConfig({
         projectId:   msg.projectId,
@@ -192,13 +305,11 @@ figma.ui.onmessage = async function (msg: any) {
       })
     }
 
-    sendToUI({ type: 'progress', message: 'Figma Variables oluşturuluyor...' })
-
     const count = await syncTokens(tokens)
 
     sendToUI({ type: 'success', count, tokens })
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Beklenmeyen bir hata oluştu'
+    const message = err instanceof Error ? err.message : 'Unexpected error'
     sendToUI({ type: 'error', message })
   }
 }
