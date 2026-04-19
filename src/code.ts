@@ -14,7 +14,8 @@ import type {
 } from './app/types'
 
 const STORAGE_KEY = 'uisqueezy_config'
-const DEFAULT_BASE_URL = 'https://api.uisqueezy.com'
+// const DEFAULT_BASE_URL = 'https://api.uisqueezy.com'
+const DEFAULT_BASE_URL = 'http://localhost:5001'
 
 // ─── Yardımcı fonksiyonlar ───────────────────────────────────────────────────
 

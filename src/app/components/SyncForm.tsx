@@ -36,7 +36,9 @@ const labelStyle: React.CSSProperties = {
 export default function SyncForm({ onSync, isSyncing, initialProjectId = '', initialApiKey = '' }: Props) {
   const [apiKey, setApiKey] = useState(initialApiKey)
   const [projectId, setProjectId] = useState(initialProjectId)
-  const [baseUrl, setBaseUrl] = useState('https://api.uisqueezy.com')
+  // const [baseUrl, setBaseUrl] = useState('https://api.uisqueezy.com')
+  const [baseUrl, setBaseUrl] = useState('http://localhost:5001')
+  
   const [showAdvanced, setShowAdvanced] = useState(false)
 
   useEffect(() => {
