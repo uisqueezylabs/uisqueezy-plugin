@@ -1,24 +1,17 @@
-// -----------------------------------------------------------------
-// Copyright © 2026 Anystation Inc. All rights reserved.
-// See License for license information.
-// -----------------------------------------------------------------
-
 import React, { useState } from 'react'
 import type { TokenResponse, ColorEntry } from '../types'
 
-interface Props {
-  tokens: TokenResponse
-}
+interface Props { tokens: TokenResponse }
 
-const GROUPS: { key: keyof TokenResponse; label: string; color: string }[] = [
-  { key: 'palette',      label: 'Primary', color: '#7F77DD' },
-  { key: 'successColor', label: 'Success', color: '#1D9E75' },
-  { key: 'warnColor',    label: 'Warning', color: '#BA7517' },
-  { key: 'infoColor',    label: 'Info',    color: '#378ADD' },
-  { key: 'errorColor',   label: 'Error',   color: '#E24B4A' },
+const GROUPS: { key: keyof TokenResponse; label: string; color: string; bg: string }[] = [
+  { key: 'palette',      label: 'Primary', color: '#6C63FF', bg: '#eef2ff' },
+  { key: 'successColor', label: 'Success', color: '#16a34a', bg: '#f0fdf4' },
+  { key: 'warnColor',    label: 'Warning', color: '#d97706', bg: '#fffbeb' },
+  { key: 'infoColor',    label: 'Info',    color: '#0284c7', bg: '#f0f9ff' },
+  { key: 'errorColor',   label: 'Error',   color: '#dc2626', bg: '#fef2f2' },
 ]
 
-function ColorRow({ entry, collectionName }: { entry: ColorEntry; collectionName: string }) {
+function ColorRow({ entry, label }: { entry: ColorEntry; label: string }) {
   const [copied, setCopied] = useState(false)
 
   const handleCopy = () => {
@@ -35,149 +28,135 @@ function ColorRow({ entry, collectionName }: { entry: ColorEntry; collectionName
         display: 'flex',
         alignItems: 'center',
         gap: 10,
-        padding: '6px 8px',
-        borderRadius: 6,
+        padding: '5px 8px',
+        borderRadius: 7,
         cursor: 'pointer',
         transition: 'background 0.1s',
       }}
-      onMouseEnter={e => (e.currentTarget.style.background = '#f5f5f5')}
+      onMouseEnter={e => (e.currentTarget.style.background = '#f9fafb')}
       onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
     >
-      {/* Renk swatch */}
       <div style={{
-        width: 28,
-        height: 28,
+        width: 26, height: 26,
         borderRadius: 6,
         background: entry.hex,
-        border: '1px solid rgba(0,0,0,0.08)',
+        border: '1px solid rgba(0,0,0,0.07)',
         flexShrink: 0,
+        boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
       }} />
-
-      {/* İsim ve hex */}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 11, fontWeight: 500, color: '#1a1a1a' }}>
-          {collectionName}/{entry.number}
+        <div style={{ fontSize: 11, fontWeight: 500, color: '#111827' }}>
+          {label}/{entry.number}
         </div>
-        <div style={{ fontSize: 10, color: '#999', fontFamily: 'monospace' }}>
+        <div style={{ fontSize: 10, color: '#9ca3af', fontFamily: 'SF Mono, Monaco, monospace' }}>
           {entry.hex}
         </div>
       </div>
-
-      {/* HSL */}
-      <div style={{ fontSize: 10, color: '#bbb', fontFamily: 'monospace', flexShrink: 0 }}>
-        {copied ? (
-          <span style={{ color: '#1D9E75' }}>Copied!</span>
-        ) : (
-          `${entry.hsl.h}° ${entry.hsl.s}% ${entry.hsl.l}%`
-        )}
+      <div style={{ fontSize: 10, color: '#d1d5db', fontFamily: 'SF Mono, Monaco, monospace', flexShrink: 0 }}>
+        {copied
+          ? <span style={{ color: '#16a34a', fontWeight: 600 }}>Copied!</span>
+          : `${entry.hsl.h}° ${entry.hsl.s}% ${entry.hsl.l}%`
+        }
       </div>
     </div>
   )
 }
 
 export default function TokensView({ tokens }: Props) {
-  const [activeGroup, setActiveGroup] = useState<keyof TokenResponse>('palette')
+  const [activeKey, setActiveKey] = useState<keyof TokenResponse>('palette')
 
-  const activeEntries = tokens[activeGroup] as ColorEntry[]
-  const activeLabel = GROUPS.find(g => g.key === activeGroup)?.label ?? ''
+  const activeGroup = GROUPS.find(g => g.key === activeKey)!
+  const activeEntries = tokens[activeKey] as ColorEntry[]
 
-  const totalCount = GROUPS.reduce((acc, g) => {
-    const entries = tokens[g.key] as ColorEntry[]
-    return acc + entries.length
-  }, 0)
+  const total = GROUPS.reduce((acc, g) => acc + (tokens[g.key] as ColorEntry[]).length, 0)
 
   return (
     <div>
       {/* Özet */}
       <div style={{
-        background: '#f8f8f8',
-        borderRadius: 8,
-        padding: '10px 12px',
-        marginBottom: 12,
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
+        padding: '10px 12px',
+        background: '#f9fafb',
+        borderRadius: 8,
+        marginBottom: 12,
+        border: '1px solid #f3f4f6',
       }}>
-        <span style={{ fontSize: 11, color: '#737373' }}>Toplam variable</span>
-        <span style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a' }}>{totalCount}</span>
+        <span style={{ fontSize: 11, color: '#6b7280' }}>Total variables</span>
+        <span style={{ fontSize: 16, fontWeight: 700, color: '#111827', letterSpacing: '-0.02em' }}>{total}</span>
       </div>
 
       {/* Grup sekmeleri */}
-      <div style={{
-        display: 'flex',
-        gap: 4,
-        marginBottom: 8,
-        flexWrap: 'wrap',
-      }}>
+      <div style={{ display: 'flex', gap: 5, marginBottom: 10, flexWrap: 'wrap' }}>
         {GROUPS.map(group => {
           const entries = tokens[group.key] as ColorEntry[]
-          const isActive = activeGroup === group.key
+          const isActive = activeKey === group.key
           return (
             <button
               key={group.key}
-              onClick={() => setActiveGroup(group.key)}
+              onClick={() => setActiveKey(group.key)}
               style={{
                 padding: '4px 10px',
                 borderRadius: 20,
-                border: isActive ? 'none' : '1px solid #e6e6e6',
+                border: isActive ? 'none' : `1px solid #e5e7eb`,
                 background: isActive ? group.color : 'transparent',
-                color: isActive ? '#fff' : '#737373',
+                color: isActive ? '#fff' : '#6b7280',
                 fontSize: 11,
-                fontWeight: isActive ? 500 : 400,
+                fontWeight: isActive ? 600 : 400,
                 cursor: 'pointer',
                 transition: 'all 0.15s',
                 display: 'flex',
                 alignItems: 'center',
-                gap: 4,
+                gap: 5,
+                fontFamily: 'inherit',
               }}
             >
-              <span
-                style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: '50%',
-                  background: isActive ? 'rgba(255,255,255,0.7)' : group.color,
-                  display: 'inline-block',
-                  flexShrink: 0,
-                }}
-              />
+              <span style={{
+                width: 6, height: 6,
+                borderRadius: '50%',
+                background: isActive ? 'rgba(255,255,255,0.6)' : group.color,
+                display: 'inline-block',
+              }} />
               {group.label}
-              <span style={{ opacity: 0.7 }}>{entries.length}</span>
+              <span style={{ opacity: 0.75 }}>{entries.length}</span>
             </button>
           )
         })}
       </div>
 
-      {/* Renk listesi */}
+      {/* Liste */}
       <div style={{
-        border: '1px solid #f0f0f0',
-        borderRadius: 8,
+        border: '1px solid #f3f4f6',
+        borderRadius: 10,
         overflow: 'hidden',
+        background: '#fff',
       }}>
         <div style={{
-          padding: '8px 8px 4px',
+          padding: '7px 10px',
           fontSize: 10,
-          fontWeight: 500,
-          color: '#bbb',
+          fontWeight: 600,
+          color: '#9ca3af',
           textTransform: 'uppercase',
-          letterSpacing: '0.5px',
-          borderBottom: '1px solid #f0f0f0',
+          letterSpacing: '0.06em',
+          borderBottom: '1px solid #f3f4f6',
+          background: '#fafafa',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
         }}>
-          {activeLabel} · {activeEntries.length} variable
+          <span>{activeGroup.label}</span>
+          <span>{activeEntries.length} variables</span>
         </div>
         <div style={{ padding: '4px' }}>
           {activeEntries.map(entry => (
-            <ColorRow
-              key={entry.number}
-              entry={entry}
-              collectionName={activeLabel}
-            />
+            <ColorRow key={entry.number} entry={entry} label={activeGroup.label} />
           ))}
         </div>
       </div>
 
-      <p style={{ fontSize: 10, color: '#ccc', textAlign: 'center', marginTop: 10 }}>
-        Renk kutusuna tıklayarak hex değerini kopyalayabilirsiniz.
+      <p style={{ fontSize: 10, color: '#d1d5db', textAlign: 'center', marginTop: 10 }}>
+        Click any color to copy hex value
       </p>
     </div>
   )

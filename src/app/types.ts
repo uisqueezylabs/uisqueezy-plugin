@@ -38,6 +38,7 @@ export interface InitMessage {
   type: 'init'
   projectId: string
   apiKey: string
+  projectName?: string
 }
 
 export type UIMessage = SuccessMessage | ErrorMessage | ProgressMessage | InitMessage
@@ -51,6 +52,7 @@ export interface ColorEntry {
 }
 
 export interface TokenResponse {
+  projectName?: string
   palette: ColorEntry[]
   successColor: ColorEntry[]
   warnColor: ColorEntry[]
@@ -63,4 +65,5 @@ export interface StoredConfig {
   projectId: string
   apiKey: string
   baseUrl: string
+  projectName?: string
 }
