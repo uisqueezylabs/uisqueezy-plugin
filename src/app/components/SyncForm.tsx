@@ -1,16 +1,16 @@
-/*
- * -----------------------------------------------------------------
- * Copyright © 2026 Anystation Inc. All rights reserved.
- * See License for license information.
- * -----------------------------------------------------------------
- */
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import type { SyncMessage } from '../types'
 
 interface Props {
   onSync: (msg: SyncMessage) => void
   isSyncing: boolean
+  initialProjectId?: string
+  initialApiKey?: string
 }
 
 const inputStyle: React.CSSProperties = {
@@ -21,7 +21,6 @@ const inputStyle: React.CSSProperties = {
   fontSize: 12,
   color: '#1a1a1a',
   outline: 'none',
-  transition: 'border-color 0.15s',
   background: '#fff',
   marginBottom: 12,
 }
@@ -34,10 +33,18 @@ const labelStyle: React.CSSProperties = {
   marginBottom: 4,
 }
 
-export default function SyncForm({ onSync, isSyncing }: Props) {
-  const [apiKey, setApiKey] = useState('')
-  const [projectId, setProjectId] = useState('')
+export default function SyncForm({ onSync, isSyncing, initialProjectId = '', initialApiKey = '' }: Props) {
+  const [apiKey, setApiKey] = useState(initialApiKey)
+  const [projectId, setProjectId] = useState(initialProjectId)
   const [baseUrl, setBaseUrl] = useState('https://api.uisqueezy.com')
+  const [showAdvanced, setShowAdvanced] = useState(false)
+
+  useEffect(() => {
+    if (initialProjectId) setProjectId(initialProjectId)
+    if (initialApiKey) setApiKey(initialApiKey)
+  }, [initialProjectId, initialApiKey])
+
+  const isAutoFilled = !!initialProjectId && !!initialApiKey
 
   const handleSubmit = () => {
     if (!apiKey.trim() || !projectId.trim() || !baseUrl.trim()) return
@@ -51,6 +58,23 @@ export default function SyncForm({ onSync, isSyncing }: Props) {
 
   return (
     <div>
+      {isAutoFilled && (
+        <div style={{
+          background: '#EEEDFE',
+          borderRadius: 6,
+          padding: '8px 12px',
+          fontSize: 11,
+          color: '#3C3489',
+          marginBottom: 16,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+        }}>
+          <span>✓</span>
+          <span>UISqueezy projenize bağlandı. Sync butonuna basarak tokenları aktarabilirsiniz.</span>
+        </div>
+      )}
+
       <label style={labelStyle}>API Key</label>
       <input
         style={inputStyle}
@@ -61,25 +85,61 @@ export default function SyncForm({ onSync, isSyncing }: Props) {
         disabled={isSyncing}
       />
 
-      <label style={labelStyle}>Project ID</label>
-      <input
-        style={inputStyle}
-        type="text"
-        value={projectId}
-        onChange={(e) => setProjectId(e.target.value)}
-        placeholder="83cfd277-7fb4-43ef-81cb-..."
-        disabled={isSyncing}
-      />
+      {!isAutoFilled && (
+        <>
+          <label style={labelStyle}>Project ID</label>
+          <input
+            style={inputStyle}
+            type="text"
+            value={projectId}
+            onChange={(e) => setProjectId(e.target.value)}
+            placeholder="83cfd277-7fb4-43ef-81cb-..."
+            disabled={isSyncing}
+          />
+        </>
+      )}
 
-      <label style={labelStyle}>API URL</label>
-      <input
-        style={inputStyle}
-        type="text"
-        value={baseUrl}
-        onChange={(e) => setBaseUrl(e.target.value)}
-        placeholder="https://api.uisqueezy.com"
-        disabled={isSyncing}
-      />
+      {/* Advanced ayarlar */}
+      <button
+        onClick={() => setShowAdvanced(!showAdvanced)}
+        style={{
+          background: 'none',
+          border: 'none',
+          fontSize: 11,
+          color: '#999',
+          cursor: 'pointer',
+          padding: 0,
+          marginBottom: showAdvanced ? 8 : 16,
+        }}
+      >
+        {showAdvanced ? '▾' : '▸'} Advanced settings
+      </button>
+
+      {showAdvanced && (
+        <div style={{ marginBottom: 16 }}>
+          <label style={labelStyle}>API URL</label>
+          <input
+            style={inputStyle}
+            type="text"
+            value={baseUrl}
+            onChange={(e) => setBaseUrl(e.target.value)}
+            placeholder="https://api.uisqueezy.com"
+            disabled={isSyncing}
+          />
+          {isAutoFilled && (
+            <>
+              <label style={labelStyle}>Project ID</label>
+              <input
+                style={{ ...inputStyle, color: '#999' }}
+                type="text"
+                value={projectId}
+                onChange={(e) => setProjectId(e.target.value)}
+                disabled={isSyncing}
+              />
+            </>
+          )}
+        </div>
+      )}
 
       <button
         onClick={handleSubmit}
@@ -87,7 +147,7 @@ export default function SyncForm({ onSync, isSyncing }: Props) {
         style={{
           width: '100%',
           padding: '9px',
-          background: isSyncing ? '#bbb' : '#7F77DD',
+          background: isSyncing || !apiKey || !projectId ? '#bbb' : '#7F77DD',
           color: '#fff',
           border: 'none',
           borderRadius: 6,
@@ -95,11 +155,18 @@ export default function SyncForm({ onSync, isSyncing }: Props) {
           fontWeight: 500,
           cursor: isSyncing ? 'not-allowed' : 'pointer',
           transition: 'background 0.15s',
-          marginTop: 4,
         }}
       >
         {isSyncing ? 'Syncing...' : 'Sync tokens to Figma'}
       </button>
+
+      <p style={{ fontSize: 11, color: '#bbb', lineHeight: 1.6, marginTop: 12, textAlign: 'center' }}>
+        API key'inizi{' '}
+        <a href="https://uisqueezy.com" style={{ color: '#7F77DD', textDecoration: 'none' }}>
+          UISqueezy
+        </a>
+        {' '}hesabınızdan alabilirsiniz.
+      </p>
     </div>
   )
 }

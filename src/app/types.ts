@@ -1,9 +1,7 @@
-/*
- * -----------------------------------------------------------------
- * Copyright © 2026 Anystation Inc. All rights reserved.
- * See License for license information.
- * -----------------------------------------------------------------
- */
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
 
 // UI → Plugin mesajları
 export interface SyncMessage {
@@ -23,6 +21,7 @@ export type PluginMessage = SyncMessage | CancelMessage
 export interface SuccessMessage {
   type: 'success'
   count: number
+  tokens: TokenResponse
 }
 
 export interface ErrorMessage {
@@ -35,7 +34,13 @@ export interface ProgressMessage {
   message: string
 }
 
-export type UIMessage = SuccessMessage | ErrorMessage | ProgressMessage
+export interface InitMessage {
+  type: 'init'
+  projectId: string
+  apiKey: string
+}
+
+export type UIMessage = SuccessMessage | ErrorMessage | ProgressMessage | InitMessage
 
 // Token tipleri
 export interface ColorEntry {
@@ -51,4 +56,11 @@ export interface TokenResponse {
   warnColor: ColorEntry[]
   infoColor: ColorEntry[]
   errorColor: ColorEntry[]
+}
+
+// Storage
+export interface StoredConfig {
+  projectId: string
+  apiKey: string
+  baseUrl: string
 }

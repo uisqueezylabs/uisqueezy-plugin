@@ -5,10 +5,27 @@
   "main": "dist/code.js",
   "ui": "dist/ui.html",
   "editorType": ["figma"],
+  "parameters": [
+    {
+      "name": "Project ID",
+      "key": "projectId",
+      "description": "UISqueezy project ID",
+      "allowFreeform": true,
+      "optional": true
+    },
+    {
+      "name": "API Key",
+      "key": "apiKey",
+      "description": "UISqueezy API key",
+      "allowFreeform": true,
+      "optional": true
+    }
+  ],
   "networkAccess": {
     "allowedDomains": [
       "https://api.uisqueezy.com",
       "http://localhost:5001"
-    ]
+    ],
+    "reasoning": "UISqueezy Sync fetches design tokens from the UISqueezy API (api.uisqueezy.com) and creates Figma Variables from them. Localhost access is used during local development and testing."
   }
 }

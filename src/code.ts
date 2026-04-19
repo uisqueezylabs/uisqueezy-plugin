@@ -1,25 +1,29 @@
-/*
- * -----------------------------------------------------------------
- * Copyright © 2026 Anystation Inc. All rights reserved.
- * See License for license information.
- * -----------------------------------------------------------------
- */
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+/// <reference types="@figma/plugin-typings" />
 
 import type {
   PluginMessage,
   TokenResponse,
   ColorEntry,
   UIMessage,
+  StoredConfig,
 } from './app/types'
+
+const STORAGE_KEY = 'uisqueezy_config'
+const DEFAULT_BASE_URL = 'https://api.uisqueezy.com'
 
 // ─── Yardımcı fonksiyonlar ───────────────────────────────────────────────────
 
 function hexToRgb(hex: string): { r: number; g: number; b: number } {
   const clean = hex.replace('#', '')
   return {
-    r: parseInt(clean.slice(0, 2), 16) / 255,
-    g: parseInt(clean.slice(2, 4), 16) / 255,
-    b: parseInt(clean.slice(4, 6), 16) / 255,
+    r: Number.parseInt(clean.slice(0, 2), 16) / 255,
+    g: Number.parseInt(clean.slice(2, 4), 16) / 255,
+    b: Number.parseInt(clean.slice(4, 6), 16) / 255,
   }
 }
 
@@ -27,13 +31,31 @@ function sendToUI(msg: UIMessage): void {
   figma.ui.postMessage(msg)
 }
 
+// ─── Storage ─────────────────────────────────────────────────────────────────
+
+async function saveConfig(config: StoredConfig): Promise<void> {
+  await figma.clientStorage.setAsync(STORAGE_KEY, JSON.stringify(config))
+}
+
+async function loadConfig(): Promise<StoredConfig | null> {
+  try {
+    const raw = await figma.clientStorage.getAsync(STORAGE_KEY)
+    if (!raw) return null
+    return JSON.parse(raw as string) as StoredConfig
+  } catch {
+    return null
+  }
+}
+
 // ─── Variable collection yönetimi ────────────────────────────────────────────
 
 function getOrCreateCollection(name: string): VariableCollection {
   const existing = figma.variables
     .getLocalVariableCollections()
-    .find((c) => c.name === name)
-  return existing ?? figma.variables.createVariableCollection(name)
+    .find(function (c: VariableCollection) { return c.name === name })
+
+  if (existing) return existing
+  return figma.variables.createVariableCollection(name)
 }
 
 function getOrCreateVariable(
@@ -42,11 +64,12 @@ function getOrCreateVariable(
 ): Variable {
   const existing = figma.variables
     .getLocalVariables('COLOR')
-    .find(
-      (v) =>
-        v.name === name && v.variableCollectionId === collection.id,
-    )
-  return existing ?? figma.variables.createVariable(name, collection, 'COLOR')
+    .find(function (v: Variable) {
+      return v.name === name && v.variableCollectionId === collection.id
+    })
+
+  if (existing) return existing
+  return figma.variables.createVariable(name, collection, 'COLOR')
 }
 
 // ─── Token sync ──────────────────────────────────────────────────────────────
@@ -62,24 +85,22 @@ async function syncTokens(tokens: TokenResponse): Promise<number> {
 
   let totalCount = 0
 
-  for (const { collectionName, entries } of groups) {
-    if (!entries?.length) continue
+  for (const group of groups) {
+    if (!group.entries || !group.entries.length) continue
 
     sendToUI({
       type: 'progress',
-      message: `${collectionName} tokenları oluşturuluyor...`,
+      message: group.collectionName + ' tokenları oluşturuluyor...',
     })
 
-    const collection = getOrCreateCollection(collectionName)
+    const collection = getOrCreateCollection(group.collectionName)
     const modeId = collection.modes[0].modeId
 
-    for (const entry of entries) {
-      // "Primary/400" formatında variable adı — Figma'da klasör gibi görünür
-      const varName = `${collectionName}/${entry.number}`
+    for (const entry of group.entries) {
+      const varName = group.collectionName + '/' + entry.number
       const variable = getOrCreateVariable(varName, collection)
-      const { r, g, b } = hexToRgb(entry.hex)
-
-      variable.setValueForMode(modeId, { r, g, b, a: 1 })
+      const rgb = hexToRgb(entry.hex)
+      variable.setValueForMode(modeId, { r: rgb.r, g: rgb.g, b: rgb.b, a: 1 })
       totalCount++
     }
   }
@@ -90,14 +111,48 @@ async function syncTokens(tokens: TokenResponse): Promise<number> {
 // ─── Plugin başlat ───────────────────────────────────────────────────────────
 
 figma.showUI(__html__, {
-  width: 340,
-  height: 480,
+  width: 360,
+  height: 540,
   title: 'UISqueezy Sync',
 })
 
+// Storage'dan config yükle, deep link varsa override et
+async function init(): Promise<void> {
+  let projectId = ''
+  let apiKey = ''
+
+  // Önce storage'dan yükle
+  const stored = await loadConfig()
+  if (stored) {
+    projectId = stored.projectId
+    apiKey = stored.apiKey
+  }
+
+  // Deep link parametreleri varsa override et
+  // figma://run?pluginId=XXX&pluginData={"projectId":"...","apiKey":"..."}
+  if (figma.command) {
+    try {
+      const data = JSON.parse(figma.command) as { projectId?: string; apiKey?: string }
+      if (data.projectId) projectId = data.projectId
+      if (data.apiKey) apiKey = data.apiKey
+      if (projectId && apiKey) {
+        await saveConfig({ projectId, apiKey, baseUrl: DEFAULT_BASE_URL })
+      }
+    } catch {
+      // command JSON değilse ignore et
+    }
+  }
+
+  if (projectId || apiKey) {
+    sendToUI({ type: 'init', projectId, apiKey })
+  }
+}
+
+init()
+
 // ─── Mesaj dinleyici ─────────────────────────────────────────────────────────
 
-figma.ui.onmessage = async (msg: PluginMessage) => {
+figma.ui.onmessage = async function (msg: PluginMessage) {
   if (msg.type === 'cancel') {
     figma.closePlugin()
     return
@@ -106,10 +161,16 @@ figma.ui.onmessage = async (msg: PluginMessage) => {
   if (msg.type !== 'sync') return
 
   try {
+    await saveConfig({
+      projectId: msg.projectId,
+      apiKey: msg.apiKey,
+      baseUrl: msg.baseUrl,
+    })
+
     sendToUI({ type: 'progress', message: 'Tokenlar çekiliyor...' })
 
     const res = await fetch(
-      `${msg.baseUrl}/api/v1/figma/tokens/${msg.projectId}`,
+      msg.baseUrl + '/api/v1/figma/tokens/' + msg.projectId,
       {
         method: 'GET',
         headers: {
@@ -120,25 +181,24 @@ figma.ui.onmessage = async (msg: PluginMessage) => {
     )
 
     if (!res.ok) {
-      const err = await res.json().catch(() => ({ message: 'Bilinmeyen hata' }))
+      const err = await res.json().catch(function () { return { message: 'Bilinmeyen hata' } })
       sendToUI({
         type: 'error',
-        message: err.message ?? `HTTP ${res.status} hatası`,
+        message: (err && err.message) ? err.message : ('HTTP ' + res.status + ' hatası'),
       })
       return
     }
 
-    const tokens: TokenResponse = await res.json()
+    const response = await res.json()
+    const tokens: TokenResponse = response.data
 
     sendToUI({ type: 'progress', message: 'Figma Variables oluşturuluyor...' })
 
     const count = await syncTokens(tokens)
 
-    sendToUI({ type: 'success', count })
-  } catch (err: any) {
-    sendToUI({
-      type: 'error',
-      message: err?.message ?? 'Beklenmeyen bir hata oluştu',
-    })
+    sendToUI({ type: 'success', count, tokens })
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Beklenmeyen bir hata oluştu'
+    sendToUI({ type: 'error', message })
   }
 }
