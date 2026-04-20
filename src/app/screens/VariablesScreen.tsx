@@ -74,15 +74,15 @@ export function VariablesScreen({ tokens, onCopy, copiedValue }: VariablesScreen
         />
 
         {typoItems.length > 0 && (
-          <VariableGroup label="Typography" color="#8B5CF6" items={typoItems} copiedValue={copiedValue} onCopy={onCopy} />
+          <VariableGroup label="Typography" color="#8B5CF6" kind="typography" items={typoItems} copiedValue={copiedValue} onCopy={onCopy} />
         )}
 
         {tokens.radii && tokens.radii.length > 0 && (
-          <VariableGroup label="Border Radius" color="#D85A30" items={tokens.radii} copiedValue={copiedValue} onCopy={onCopy} />
+          <VariableGroup label="Border Radius" color="#D85A30" kind="radius" items={tokens.radii} copiedValue={copiedValue} onCopy={onCopy} />
         )}
 
         {tokens.spacing && tokens.spacing.length > 0 && (
-          <VariableGroup label="Spacing" color="#378ADD" items={tokens.spacing} copiedValue={copiedValue} onCopy={onCopy} />
+          <VariableGroup label="Spacing" color="#378ADD" kind="spacing" items={tokens.spacing} copiedValue={copiedValue} onCopy={onCopy} />
         )}
       </div>
 
