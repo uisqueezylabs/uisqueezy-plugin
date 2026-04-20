@@ -6,15 +6,18 @@ import { env } from '../plugin/env'
 interface SettingsScreenProps {
   config: Config
   onSave: (c: Config) => void
+  onSaveAndSync: (c: Config) => void
 }
 
-export function SettingsScreen({ config, onSave }: SettingsScreenProps) {
+export function SettingsScreen({ config, onSave, onSaveAndSync }: SettingsScreenProps) {
   const [apiKey, setApiKey]       = useState(config.apiKey)
   const [projectId, setProjectId] = useState(config.projectId)
   const [baseUrl, setBaseUrl]     = useState(config.baseUrl || env.apiBaseUrl)
   const [showKey, setShowKey]     = useState(false)
   const [saved, setSaved]         = useState(false)
   const [focused, setFocused]     = useState<string | null>(null)
+
+  const isValid = apiKey.trim().length > 0 && projectId.trim().length > 0
 
   const inputStyle = (field: string): React.CSSProperties => ({
     width: '100%', padding: '8px 10px',
@@ -24,10 +27,21 @@ export function SettingsScreen({ config, onSave }: SettingsScreenProps) {
     background: '#fff', outline: 'none', transition: 'all 0.15s', fontFamily: 'inherit',
   })
 
+  const buildConfig = (): Config => ({
+    ...config,
+    apiKey: apiKey.trim(),
+    projectId: projectId.trim(),
+    baseUrl: baseUrl.trim(),
+  })
+
   const handleSave = () => {
-    onSave({ ...config, apiKey: apiKey.trim(), projectId: projectId.trim(), baseUrl: baseUrl.trim() })
+    onSave(buildConfig())
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
+  }
+
+  const handleSaveAndSync = () => {
+    onSaveAndSync(buildConfig())
   }
 
   return (
@@ -91,8 +105,41 @@ export function SettingsScreen({ config, onSave }: SettingsScreenProps) {
 
       <div style={{ flex: 1 }} />
 
-      <button onClick={handleSave} style={{ width: '100%', padding: '10px', background: saved ? '#16a34a' : '#6C63FF', color: '#fff', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'background 0.2s' }}>
-        {saved ? '✓ Saved' : 'Save settings'}
+      {/* Primary CTA: Save & go sync */}
+      <button
+        onClick={handleSaveAndSync}
+        disabled={!isValid}
+        style={{
+          width: '100%', padding: '11px',
+          background: isValid ? '#6C63FF' : '#e5e7eb',
+          color: isValid ? '#fff' : '#9ca3af',
+          border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600,
+          cursor: isValid ? 'pointer' : 'not-allowed',
+          fontFamily: 'inherit', transition: 'background 0.2s',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+          marginBottom: 8,
+        }}
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+          <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+        </svg>
+        Save & Sync
+      </button>
+
+      {/* Secondary: just save */}
+      <button
+        onClick={handleSave}
+        style={{
+          width: '100%', padding: '9px',
+          background: 'transparent',
+          color: saved ? '#16a34a' : '#6b7280',
+          border: `1px solid ${saved ? '#bbf7d0' : '#e5e7eb'}`,
+          borderRadius: 8, fontSize: 12, fontWeight: 500,
+          cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.2s',
+        }}
+      >
+        {saved ? '✓ Saved' : 'Save only'}
       </button>
     </div>
   )

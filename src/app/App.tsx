@@ -79,6 +79,19 @@ export default function App() {
     parent.postMessage({ pluginMessage: msg }, '*')
   }
 
+  const handleSaveAndSync = (newConfig: Config) => {
+    setConfig(newConfig)
+    setScreen('home')
+    setStatus('syncing')
+    const msg: SyncMessage = {
+      type: 'sync',
+      apiKey: newConfig.apiKey,
+      projectId: newConfig.projectId,
+      baseUrl: newConfig.baseUrl,
+    }
+    parent.postMessage({ pluginMessage: msg }, '*')
+  }
+
   const screenTitle: Record<Screen, string> = {
     home: 'UISqueezy',
     variables: 'Variables',
@@ -119,7 +132,7 @@ export default function App() {
             <VariablesScreen tokens={tokens} onCopy={handleCopy} copiedValue={copiedValue} />
           )}
           {screen === 'settings' && (
-            <SettingsScreen config={config} onSave={setConfig} />
+            <SettingsScreen config={config} onSave={setConfig} onSaveAndSync={handleSaveAndSync} />
           )}
         </div>
       </div>
