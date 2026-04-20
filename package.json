@@ -8,9 +8,11 @@
   },
   "devDependencies": {
     "@figma/plugin-typings": "^1.90.0",
+    "@types/node": "^25.6.0",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
     "css-loader": "^6.8.0",
+    "dotenv": "^16.4.5",
     "html-webpack-plugin": "^5.5.3",
     "inline-chunk-html-plugin": "^1.1.1",
     "style-loader": "^3.3.3",

@@ -5,19 +5,18 @@
 
 /// <reference types="@figma/plugin-typings" />
 
+import { env } from './app/plugin/env'
 import { loadConfig, saveConfig } from './app/plugin/storage'
 import { syncTokens } from './app/plugin/sync'
 import { sendToUI } from './app/plugin/utils'
-import { TokenResponse } from './app/types'
-
-const DEFAULT_BASE_URL = 'http://localhost:5001'
+import type { TokenResponse, StoredConfig } from './app/types'
 
 // ─── Plugin başlat ───────────────────────────────────────────────────────────
 
 figma.showUI(__html__, {
-  width: 520,
-  height: 560,
-  title: 'UISqueezy',
+  width:  env.pluginWidth,
+  height: env.pluginHeight,
+  title:  env.pluginName,
 })
 
 async function init(): Promise<void> {
@@ -43,7 +42,7 @@ async function init(): Promise<void> {
       if (data.apiKey)      apiKey      = data.apiKey
       if (data.projectName) projectName = data.projectName
       if (projectId && apiKey) {
-        await saveConfig({ projectId, apiKey, baseUrl: DEFAULT_BASE_URL, projectName })
+        await saveConfig({ projectId, apiKey, baseUrl: env.apiBaseUrl, projectName })
       }
     } catch {
       // ignore

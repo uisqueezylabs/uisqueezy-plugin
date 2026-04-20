@@ -2,6 +2,18 @@ const path = require('path')
 const webpack = require('webpack')
 const HtmlWebpackPlugin = require('html-webpack-plugin')
 const InlineChunkHtmlPlugin = require('inline-chunk-html-plugin')
+const dotenv = require('dotenv')
+
+// .env dosyasını oku, bulunamazsa boş obje kullan
+const envFile = dotenv.config().parsed ?? {}
+
+// Yalnızca APP_ prefix'li değerleri DefinePlugin'e aktar
+const appEnv = Object.entries(envFile).reduce((acc, [key, value]) => {
+  if (key.startsWith('APP_')) {
+    acc[`process.env.${key}`] = JSON.stringify(value)
+  }
+  return acc
+}, {})
 
 module.exports = (env, argv) => ({
   mode: argv.mode === 'production' ? 'production' : 'development',
@@ -46,6 +58,7 @@ module.exports = (env, argv) => ({
   plugins: [
     new webpack.DefinePlugin({
       global: {},
+      ...appEnv,
     }),
     new HtmlWebpackPlugin({
       template: './src/ui.html',

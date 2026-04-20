@@ -1,6 +1,7 @@
 import React from 'react'
 import { useState } from 'react'
 import type { Config } from '../types'
+import { env } from '../plugin/env'
 
 interface SettingsScreenProps {
   config: Config
@@ -10,7 +11,7 @@ interface SettingsScreenProps {
 export function SettingsScreen({ config, onSave }: SettingsScreenProps) {
   const [apiKey, setApiKey]       = useState(config.apiKey)
   const [projectId, setProjectId] = useState(config.projectId)
-  const [baseUrl, setBaseUrl]     = useState(config.baseUrl || 'http://localhost:5001')
+  const [baseUrl, setBaseUrl]     = useState(config.baseUrl || env.apiBaseUrl)
   const [showKey, setShowKey]     = useState(false)
   const [saved, setSaved]         = useState(false)
   const [focused, setFocused]     = useState<string | null>(null)
@@ -70,12 +71,12 @@ export function SettingsScreen({ config, onSave }: SettingsScreenProps) {
           type="text"
           value={baseUrl}
           onChange={e => setBaseUrl(e.target.value)}
-          placeholder="http://localhost:5001"
+          placeholder={env.apiBaseUrl}
           style={inputStyle('baseUrl')}
           onFocus={() => setFocused('baseUrl')}
           onBlur={() => setFocused(null)}
         />
-        <p style={{ fontSize: 10, color: '#9ca3af', marginTop: 5 }}>Use http://localhost:5001 for local development.</p>
+        <p style={{ fontSize: 10, color: '#9ca3af', marginTop: 5 }}>Use {env.apiBaseUrl} for local development.</p>
       </div>
 
       <div style={{ background: '#f9fafb', borderRadius: 8, padding: 12, border: '1px solid #f3f4f6' }}>

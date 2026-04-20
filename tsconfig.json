@@ -4,6 +4,7 @@
     "lib": ["es6", "DOM"],
     "strict": true,
     "jsx": "react",
+    "types": ["node"],
     "typeRoots": [
       "./node_modules/@types",
       "./node_modules/@figma"

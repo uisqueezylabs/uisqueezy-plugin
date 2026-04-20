@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react'
-import type { SyncMessage, UIMessage, TokenResponse, StatusType, Config, Screen } from './types'
+import type { SyncMessage, UIMessage, TokenResponse } from './types'
+import type { Screen, StatusType, Config } from './types/index'
+import { env } from './plugin/env'
 
 import { Logo, HomeIcon, VariablesIcon, SettingsIcon } from './components/Icons'
 import { NavItem } from './components/NavItem'
@@ -14,7 +16,7 @@ export default function App() {
   const [lastSynced, setLastSynced]   = useState<string | null>(null)
   const [copiedValue, setCopiedValue] = useState<string | null>(null)
   const [config, setConfig]           = useState<Config>({
-    apiKey: '', projectId: '', baseUrl: 'http://localhost:5001', projectName: '',
+    apiKey: '', projectId: '', baseUrl: env.apiBaseUrl, projectName: '',
   })
 
   const tokenCount = tokens ? (
@@ -88,7 +90,7 @@ export default function App() {
 
       {/* Sidebar */}
       <div style={{ width: 56, flexShrink: 0, borderRight: '1px solid #f3f4f6', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 12, background: '#fafafa' }}>
-        <div style={{ marginBottom: 16, padding: '4px 0', maxWidth: 20 }}>
+        <div style={{ marginBottom: 16, padding: '4px 0' }}>
           <Logo />
         </div>
         <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
