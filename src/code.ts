@@ -8,7 +8,7 @@
 import { loadConfig, saveConfig } from './app/plugin/storage'
 import { syncTokens } from './app/plugin/sync'
 import { sendToUI } from './app/plugin/utils'
-import type { TokenResponse } from './app/types'
+import { TokenResponse } from './app/types'
 
 const DEFAULT_BASE_URL = 'http://localhost:5001'
 
