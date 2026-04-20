@@ -6,6 +6,7 @@
 /// <reference types="@figma/plugin-typings" />
 
 import { env } from './app/plugin/env'
+import { pullAndPushToBackend } from './app/plugin/pull'
 import { loadConfig, saveConfig } from './app/plugin/storage'
 import { syncTokens } from './app/plugin/sync'
 import { sendToUI } from './app/plugin/utils'
@@ -66,6 +67,19 @@ figma.ui.onmessage = async function (msg: any) {
 
   if (msg.type === 'copy') {
     figma.notify(msg.text + ' copied', { timeout: 1500 })
+    return
+  }
+
+  // ─── Pull: Figma → UISqueezy ──────────────────────────────────────────────
+  if (msg.type === 'pull') {
+    try {
+      const count = await pullAndPushToBackend(msg.apiKey, msg.projectId, msg.baseUrl)
+      sendToUI({ type: 'pull-success', count })
+      figma.notify(`${count} variables synced to UISqueezy ✓`, { timeout: 2000 })
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unexpected error'
+      sendToUI({ type: 'error', message })
+    }
     return
   }
 

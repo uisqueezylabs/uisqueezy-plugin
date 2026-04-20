@@ -13,6 +13,11 @@ export interface SuccessMessage {
   tokens: TokenResponse
 }
 
+export interface PullSuccessMessage {
+  type: 'pull-success'
+  count: number
+}
+
 export interface ErrorMessage {
   type: 'error'
   message: string
@@ -30,12 +35,19 @@ export interface InitMessage {
   projectName?: string
 }
 
-export type UIMessage = SuccessMessage | ErrorMessage | ProgressMessage | InitMessage
+export type UIMessage = SuccessMessage | PullSuccessMessage | ErrorMessage | ProgressMessage | InitMessage
 
 // ─── UI → Plugin mesajları ────────────────────────────────────────────────────
 
 export interface SyncMessage {
   type: 'sync'
+  apiKey: string
+  projectId: string
+  baseUrl: string
+}
+
+export interface PullMessage {
+  type: 'pull'
   apiKey: string
   projectId: string
   baseUrl: string
@@ -50,4 +62,4 @@ export interface CopyMessage {
   text: string
 }
 
-export type PluginMessage = SyncMessage | CancelMessage | CopyMessage
+export type PluginMessage = SyncMessage | PullMessage | CancelMessage | CopyMessage

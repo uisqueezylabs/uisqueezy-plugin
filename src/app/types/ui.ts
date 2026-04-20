@@ -4,4 +4,4 @@
 // -----------------------------------------------------------------
 
 export type Screen = 'home' | 'variables' | 'settings'
-export type StatusType = 'idle' | 'syncing' | 'success' | 'error'
+export type StatusType = 'idle' | 'syncing' | 'pulling' | 'success' | 'pull-success' | 'error'

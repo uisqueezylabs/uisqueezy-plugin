@@ -5,10 +5,10 @@ import { env } from './plugin/env'
 
 import { Logo, HomeIcon, VariablesIcon, SettingsIcon } from './components/Icons'
 import { NavItem } from './components/NavItem'
-import { formatSyncTime } from './utils/date'
 import { HomeScreen } from './screens/HomeScreen'
 import { VariablesScreen } from './screens/VariablesScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
+import { formatSyncTime } from './utils/date'
 
 export default function App() {
   const [screen, setScreen]           = useState<Screen>('home')
@@ -43,6 +43,11 @@ export default function App() {
         }))
         return
       }
+      if (msg.type === 'pull-success') {
+        setStatus('pull-success')
+        setTimeout(() => setStatus('idle'), 3000)
+        return
+      }
       if (msg.type === 'progress') return
       if (msg.type === 'success') {
         setStatus('success')
@@ -75,6 +80,19 @@ export default function App() {
       baseUrl: config.baseUrl,
     }
     parent.postMessage({ pluginMessage: msg }, '*')
+  }
+
+  const handlePull = () => {
+    if (!config.apiKey || !config.projectId) return
+    setStatus('pulling')
+    parent.postMessage({
+      pluginMessage: {
+        type: 'pull',
+        apiKey: config.apiKey,
+        projectId: config.projectId,
+        baseUrl: config.baseUrl,
+      }
+    }, '*')
   }
 
   const handleSaveAndSync = (newConfig: Config) => {
@@ -124,7 +142,7 @@ export default function App() {
 
         <div style={{ flex: 1, overflow: 'hidden' }}>
           {screen === 'home' && (
-            <HomeScreen config={config} status={status} lastSynced={lastSynced} tokenCount={tokenCount} onSync={handleSync} onGoVariables={() => setScreen('variables')} />
+            <HomeScreen config={config} status={status} lastSynced={lastSynced} tokenCount={tokenCount} onSync={handleSync} onPull={handlePull} onGoVariables={() => setScreen('variables')} />
           )}
           {screen === 'variables' && (
             <VariablesScreen tokens={tokens} onCopy={handleCopy} copiedValue={copiedValue} />
