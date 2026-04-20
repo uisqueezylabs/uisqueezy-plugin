@@ -1,6 +1,6 @@
 import React from 'react'
 import type { TokenResponse, VariableItem } from '../types'
-import { ColorGroup } from '../components/ColorGroup'
+import { ColorsSection } from '../components/ColorsSection'
 import { VariableGroup } from '../components/VariableGroup'
 
 // ─── Collection Groups config ─────────────────────────────────────────────────
@@ -62,16 +62,16 @@ export function VariablesScreen({ tokens, onCopy, copiedValue }: VariablesScreen
 
       {/* Scrollable list */}
       <div style={{ flex: 1, overflowY: 'auto' }}>
-        {COLOR_GROUPS.map(group => (
-          <ColorGroup
-            key={group.key}
-            label={group.label}
-            color={group.color}
-            entries={tokens[group.key] as any[]}
-            copiedHex={copiedValue}
-            onCopy={onCopy}
-          />
-        ))}
+        <ColorsSection
+          groups={COLOR_GROUPS.map(g => ({
+            key: String(g.key),
+            label: g.label,
+            color: g.color,
+            entries: tokens[g.key] as any[],
+          }))}
+          copiedHex={copiedValue}
+          onCopy={onCopy}
+        />
 
         {typoItems.length > 0 && (
           <VariableGroup label="Typography" color="#8B5CF6" items={typoItems} copiedValue={copiedValue} onCopy={onCopy} />
