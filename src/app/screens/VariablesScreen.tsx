@@ -1,6 +1,7 @@
 import React from 'react'
-import type { TokenResponse, VariableItem } from '../types'
+import type { TokenResponse } from '../types'
 import { ColorsSection } from '../components/ColorsSection'
+import { TypographySection } from '../components/TypographySection'
 import { VariableGroup } from '../components/VariableGroup'
 
 // ─── Collection Groups config ─────────────────────────────────────────────────
@@ -42,16 +43,6 @@ export function VariablesScreen({ tokens, onCopy, copiedValue }: VariablesScreen
   const spacingTotal = tokens.spacing?.length || 0
   const total = colorTotal + typoTotal + radiiTotal + spacingTotal
 
-  const typoItems: VariableItem[] = tokens.typography ? [
-    { name: 'font-family/body',    value: tokens.typography.fontFamilyBody },
-    { name: 'font-family/heading', value: tokens.typography.fontFamilyHeading },
-    ...(tokens.typography.base || []),
-    ...(tokens.typography.fontSizeHeading || []),
-    ...(tokens.typography.fontSizeBody || []),
-    ...(tokens.typography.letterSpacing || []),
-    ...(tokens.typography.lineHeight || []),
-  ] : []
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* Summary */}
@@ -73,8 +64,8 @@ export function VariablesScreen({ tokens, onCopy, copiedValue }: VariablesScreen
           onCopy={onCopy}
         />
 
-        {typoItems.length > 0 && (
-          <VariableGroup label="Typography" color="#8B5CF6" kind="typography" items={typoItems} copiedValue={copiedValue} onCopy={onCopy} />
+        {tokens.typography && (
+          <TypographySection typography={tokens.typography} copiedValue={copiedValue} onCopy={onCopy} />
         )}
 
         {tokens.radii && tokens.radii.length > 0 && (
