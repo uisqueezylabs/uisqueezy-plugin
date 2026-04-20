@@ -85,3 +85,19 @@ export interface StoredConfig {
   baseUrl: string
   projectName?: string
 }
+
+export type Screen = 'home' | 'variables' | 'settings'
+export type StatusType = 'idle' | 'syncing' | 'success' | 'error'
+
+export interface Config {
+  apiKey: string
+  projectId: string
+  baseUrl: string
+  projectName?: string
+}
+
+export interface ColorEntry {
+  hex: string
+  number: number
+  hsl: { h: number; s: number; l: number }
+}

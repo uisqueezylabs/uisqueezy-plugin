@@ -1,0 +1,98 @@
+import React from 'react'
+import { useState } from 'react'
+import type { Config } from '../types'
+
+interface SettingsScreenProps {
+  config: Config
+  onSave: (c: Config) => void
+}
+
+export function SettingsScreen({ config, onSave }: SettingsScreenProps) {
+  const [apiKey, setApiKey]       = useState(config.apiKey)
+  const [projectId, setProjectId] = useState(config.projectId)
+  const [baseUrl, setBaseUrl]     = useState(config.baseUrl || 'http://localhost:5001')
+  const [showKey, setShowKey]     = useState(false)
+  const [saved, setSaved]         = useState(false)
+  const [focused, setFocused]     = useState<string | null>(null)
+
+  const inputStyle = (field: string): React.CSSProperties => ({
+    width: '100%', padding: '8px 10px',
+    border: `1px solid ${focused === field ? '#6C63FF' : '#e5e7eb'}`,
+    boxShadow: focused === field ? '0 0 0 3px rgba(108,99,255,0.12)' : 'none',
+    borderRadius: 8, fontSize: 12, color: '#111827',
+    background: '#fff', outline: 'none', transition: 'all 0.15s', fontFamily: 'inherit',
+  })
+
+  const handleSave = () => {
+    onSave({ ...config, apiKey: apiKey.trim(), projectId: projectId.trim(), baseUrl: baseUrl.trim() })
+    setSaved(true)
+    setTimeout(() => setSaved(false), 2000)
+  }
+
+  return (
+    <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14, height: '100%', overflowY: 'auto' }}>
+      <div style={{ fontSize: 11, fontWeight: 600, color: '#374151', marginBottom: -6 }}>Connection</div>
+
+      <div>
+        <label style={{ display: 'block', fontSize: 11, fontWeight: 500, color: '#6b7280', marginBottom: 5 }}>API Key</label>
+        <div style={{ position: 'relative' }}>
+          <input
+            type={showKey ? 'text' : 'password'}
+            value={apiKey}
+            onChange={e => setApiKey(e.target.value)}
+            placeholder="uisq_live_••••••••••••"
+            style={{ ...inputStyle('apiKey'), paddingRight: 36 }}
+            onFocus={() => setFocused('apiKey')}
+            onBlur={() => setFocused(null)}
+          />
+          <button onClick={() => setShowKey(v => !v)} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af', fontSize: 13 }}>
+            {showKey ? '○' : '●'}
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label style={{ display: 'block', fontSize: 11, fontWeight: 500, color: '#6b7280', marginBottom: 5 }}>Project ID</label>
+        <input
+          type="text"
+          value={projectId}
+          onChange={e => setProjectId(e.target.value)}
+          placeholder="83cfd277-7fb4-43ef-81cb-…"
+          style={inputStyle('projectId')}
+          onFocus={() => setFocused('projectId')}
+          onBlur={() => setFocused(null)}
+        />
+      </div>
+
+      <div>
+        <label style={{ display: 'block', fontSize: 11, fontWeight: 500, color: '#6b7280', marginBottom: 5 }}>API URL</label>
+        <input
+          type="text"
+          value={baseUrl}
+          onChange={e => setBaseUrl(e.target.value)}
+          placeholder="http://localhost:5001"
+          style={inputStyle('baseUrl')}
+          onFocus={() => setFocused('baseUrl')}
+          onBlur={() => setFocused(null)}
+        />
+        <p style={{ fontSize: 10, color: '#9ca3af', marginTop: 5 }}>Use http://localhost:5001 for local development.</p>
+      </div>
+
+      <div style={{ background: '#f9fafb', borderRadius: 8, padding: 12, border: '1px solid #f3f4f6' }}>
+        <div style={{ fontSize: 11, fontWeight: 600, color: '#374151', marginBottom: 8 }}>How to get credentials</div>
+        {['Open UISqueezy and go to your project', 'Navigate to Project Settings → Figma Plugin', 'Copy your Project ID and API Key'].map((step, i) => (
+          <div key={i} style={{ display: 'flex', gap: 8, marginBottom: i < 2 ? 6 : 0 }}>
+            <span style={{ width: 16, height: 16, borderRadius: '50%', background: '#e5e7eb', fontSize: 9, fontWeight: 700, color: '#6b7280', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</span>
+            <span style={{ fontSize: 11, color: '#6b7280', lineHeight: 1.4 }}>{step}</span>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ flex: 1 }} />
+
+      <button onClick={handleSave} style={{ width: '100%', padding: '10px', background: saved ? '#16a34a' : '#6C63FF', color: '#fff', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'background 0.2s' }}>
+        {saved ? '✓ Saved' : 'Save settings'}
+      </button>
+    </div>
+  )
+}
