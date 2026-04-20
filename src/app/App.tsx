@@ -5,6 +5,7 @@ import { env } from './plugin/env'
 
 import { Logo, HomeIcon, VariablesIcon, SettingsIcon } from './components/Icons'
 import { NavItem } from './components/NavItem'
+import { formatSyncTime } from './utils/date'
 import { HomeScreen } from './screens/HomeScreen'
 import { VariablesScreen } from './screens/VariablesScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
@@ -49,10 +50,7 @@ export default function App() {
         if (msg.tokens.projectName) {
           setConfig(prev => ({ ...prev, projectName: msg.tokens.projectName }))
         }
-        const now = new Date()
-        const minutes = now.getMinutes()
-        const paddedMinutes = minutes < 10 ? '0' + minutes : minutes.toString()
-        setLastSynced(`${now.getHours()}:${paddedMinutes}`)
+        setLastSynced(formatSyncTime(new Date()))
       } else if (msg.type === 'error') {
         setStatus('error')
       }
