@@ -10,7 +10,7 @@ import { pullAndPushToBackend } from './app/plugin/pull'
 import { loadConfig, saveConfig } from './app/plugin/storage'
 import { syncTokens } from './app/plugin/sync'
 import { sendToUI } from './app/plugin/utils'
-import type { TokenResponse, StoredConfig } from './app/types'
+import type { TokenResponse } from './app/types'
 
 // ─── Plugin başlat ───────────────────────────────────────────────────────────
 
