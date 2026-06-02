@@ -1,6 +1,6 @@
 {
-  "name": "UISqueezy Sync",
-  "id": "1632570467788455602",
+  "name": "UISqueezy Figma Variables Sync",
+  "id": "1636779149231946582",
   "api": "1.0.0",
   "main": "dist/code.js",
   "ui": "dist/ui.html",
@@ -10,11 +10,12 @@
   ],
   "networkAccess": {
     "allowedDomains": [
-      "https://uisqueezy-api-production.up.railway.app/api/v1"
+      "https://uisqueezy-api-production.up.railway.app"
     ],
     "devAllowedDomains": [
-      "http://localhost:5001"
+      "http://localhost:5001",
+      "https://uisqueezy-api-staging.up.railway.app"
     ],
-    "reasoning": "UISqueezy Sync fetches design tokens from the UISqueezy API (api.uisqueezy.com) and creates Figma Variables from them. Localhost access is used during local development and testing."
+    "reasoning": "UISqueezy Figma Variables Sync fetches design tokens from the UISqueezy API (api.uisqueezy.com) and creates Figma Variables from them. Localhost access is used during local development and testing."
   }
 }

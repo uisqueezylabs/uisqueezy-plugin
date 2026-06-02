@@ -3,7 +3,6 @@
 import { sendToUI } from './utils'
 
 // ─── Figma COLOR değerinden ColorEntry üret ───────────────────────────────────
-// hsl backend'de korunur — plugin sadece hex ve number gönderir.
 
 function figmaColorToEntry(color: RGB | RGBA, number: number): ColorEntry {
   const r = (color as RGB).r
@@ -14,9 +13,6 @@ function figmaColorToEntry(color: RGB | RGBA, number: number): ColorEntry {
 }
 
 // ─── Variable adından collection prefix'ini temizle ──────────────────────────
-// "Typography/font-size-base" → "font-size-base"
-// "Border Radius/radius-sm"   → "radius-sm"
-// "font-size-base"            → "font-size-base" (prefix yoksa değişmez)
 
 function stripCollectionPrefix(name: string): string {
   const slashIndex = name.indexOf('/')
@@ -25,13 +21,11 @@ function stripCollectionPrefix(name: string): string {
 }
 
 // ─── Figma float değerini CSS string'e çevir ─────────────────────────────────
-// Float precision sorununu önlemek için değeri 4 ondalığa yuvarla.
 
 function floatToCssValue(cleanName: string, value: number): string {
   const rounded = parseFloat(value.toFixed(4))
   const lower = cleanName.toLowerCase()
 
-  // Sıralama önemli — daha spesifik olanlar önce
   if (lower.includes('letter-spacing')) return `${rounded}em`
   if (lower.includes('line-height'))    return `${rounded}`
   if (lower.includes('font-size'))      return `${rounded}px`
@@ -84,9 +78,9 @@ export interface PullPayload {
 
 // ─── Ana pull fonksiyonu ──────────────────────────────────────────────────────
 
-export function pullFromFigma(): PullPayload {
-  const collections = figma.variables.getLocalVariableCollections()
-  const allVariables = figma.variables.getLocalVariables()
+export async function pullFromFigma(): Promise<PullPayload> {
+  const collections = await figma.variables.getLocalVariableCollectionsAsync()
+  const allVariables = await figma.variables.getLocalVariablesAsync()
 
   const payload: PullPayload = {
     palette:      [],
@@ -121,10 +115,8 @@ export function pullFromFigma(): PullPayload {
       const rawValue = variable.valuesByMode[modeId]
       if (rawValue === undefined) continue
 
-      // Collection prefix'ini temizle: "Typography/font-size-base" → "font-size-base"
       const cleanName = stripCollectionPrefix(variable.name)
 
-      // ─── Renk değişkenleri ────────────────────────────────────────────────
       if (variable.resolvedType === 'COLOR') {
         const parts = cleanName.split('/')
         const numberPart = parseInt(parts[parts.length - 1])
@@ -139,7 +131,6 @@ export function pullFromFigma(): PullPayload {
         else if (group === 'errorColor')   payload.errorColor.push(entry)
       }
 
-      // ─── Float değişkenleri ───────────────────────────────────────────────
       else if (variable.resolvedType === 'FLOAT') {
         const value = floatToCssValue(cleanName, rawValue as number)
         const item = { name: cleanName, value }
@@ -149,7 +140,6 @@ export function pullFromFigma(): PullPayload {
         else if (group === 'typography') {
           hasTypography = true
           const lower = cleanName.toLowerCase()
-          // Sıralama önemli — font-size-heading, font-size-body önce kontrol edilmeli
           if (lower.includes('font-size-heading'))      typo.fontSizeHeading.push(item)
           else if (lower.includes('font-size-body'))    typo.fontSizeBody.push(item)
           else if (lower.includes('letter-spacing'))    typo.letterSpacing.push(item)
@@ -158,7 +148,6 @@ export function pullFromFigma(): PullPayload {
         }
       }
 
-      // ─── String değişkenleri (font-family) ───────────────────────────────
       else if (variable.resolvedType === 'STRING') {
         if (group === 'typography') {
           hasTypography = true
@@ -174,7 +163,6 @@ export function pullFromFigma(): PullPayload {
     payload.typography = typo
   }
 
-  // Renk gruplarını number'a göre sırala
   const colorKeys = ['palette', 'successColor', 'warnColor', 'infoColor', 'errorColor'] as const
   for (const key of colorKeys) {
     payload[key].sort((a, b) => a.number - b.number)
@@ -192,7 +180,7 @@ export async function pullAndPushToBackend(
 ): Promise<number> {
   sendToUI({ type: 'progress', message: 'Reading Figma variables...' })
 
-  const payload = pullFromFigma()
+  const payload = await pullFromFigma()
 
   const totalCount =
     payload.palette.length + payload.successColor.length +

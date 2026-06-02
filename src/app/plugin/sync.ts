@@ -9,19 +9,19 @@ import {
   getOrCreateFloatVariable,
 } from './variables'
 
-export function syncColorGroup(
+export async function syncColorGroup(
   collectionName: string,
   entries: ColorEntry[],
-): number {
+): Promise<number> {
   if (!entries || !entries.length) return 0
 
-  const collection = getOrCreateCollection(collectionName)
+  const collection = await getOrCreateCollection(collectionName)
   const modeId = collection.modes[0].modeId
   let count = 0
 
   for (const entry of entries) {
     const varName = collectionName + '/' + entry.number
-    const variable = getOrCreateColorVariable(varName, collection)
+    const variable = await getOrCreateColorVariable(varName, collection)
     const rgb = hexToRgb(entry.hex)
     variable.setValueForMode(modeId, { r: rgb.r, g: rgb.g, b: rgb.b, a: 1 })
     count++
@@ -30,14 +30,14 @@ export function syncColorGroup(
   return count
 }
 
-export function syncVariableGroup(
+export async function syncVariableGroup(
   collectionName: string,
   items: VariableItem[],
   forceString: boolean,
-): number {
+): Promise<number> {
   if (!items || !items.length) return 0
 
-  const collection = getOrCreateCollection(collectionName)
+  const collection = await getOrCreateCollection(collectionName)
   const modeId = collection.modes[0].modeId
   let count = 0
 
@@ -47,10 +47,10 @@ export function syncVariableGroup(
     const varName = collectionName + '/' + item.name
 
     if (useFloat) {
-      const variable = getOrCreateFloatVariable(varName, collection)
+      const variable = await getOrCreateFloatVariable(varName, collection)
       variable.setValueForMode(modeId, numericVal as number)
     } else {
-      const variable = getOrCreateStringVariable(varName, collection)
+      const variable = await getOrCreateStringVariable(varName, collection)
       variable.setValueForMode(modeId, item.value)
     }
     count++
@@ -73,7 +73,7 @@ export async function syncTokens(tokens: TokenResponse): Promise<number> {
 
   for (const group of colorGroups) {
     sendToUI({ type: 'progress', message: group.name + ' colors syncing...' })
-    total += syncColorGroup(group.name, group.entries)
+    total += await syncColorGroup(group.name, group.entries)
   }
 
   // ─── Typography ───────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@ export async function syncTokens(tokens: TokenResponse): Promise<number> {
       { name: 'font-family/body',    value: typo.fontFamilyBody },
       { name: 'font-family/heading', value: typo.fontFamilyHeading },
     ]
-    total += syncVariableGroup('Typography', familyItems, true)
+    total += await syncVariableGroup('Typography', familyItems, true)
 
     const numericGroups: { key: keyof typeof typo }[] = [
       { key: 'base' },
@@ -98,7 +98,7 @@ export async function syncTokens(tokens: TokenResponse): Promise<number> {
     for (const g of numericGroups) {
       const items = typo[g.key] as VariableItem[]
       if (items && items.length) {
-        total += syncVariableGroup('Typography', items, false)
+        total += await syncVariableGroup('Typography', items, false)
       }
     }
   }
@@ -106,13 +106,13 @@ export async function syncTokens(tokens: TokenResponse): Promise<number> {
   // ─── Border Radius ────────────────────────────────────────────────────────
   if (tokens.radii && tokens.radii.length) {
     sendToUI({ type: 'progress', message: 'Border radius syncing...' })
-    total += syncVariableGroup('Border Radius', tokens.radii, false)
+    total += await syncVariableGroup('Border Radius', tokens.radii, false)
   }
 
   // ─── Spacing ──────────────────────────────────────────────────────────────
   if (tokens.spacing && tokens.spacing.length) {
     sendToUI({ type: 'progress', message: 'Spacing syncing...' })
-    total += syncVariableGroup('Spacing', tokens.spacing, false)
+    total += await syncVariableGroup('Spacing', tokens.spacing, false)
   }
 
   return total
