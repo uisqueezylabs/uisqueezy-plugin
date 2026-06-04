@@ -5,7 +5,7 @@
 
 /// <reference types="@figma/plugin-typings" />
 
-import { env, resolveApiUrl } from './app/plugin/env'
+import { env } from './app/plugin/env'
 import { pullAndPushToBackend } from './app/plugin/pull'
 import { loadConfig, saveConfig } from './app/plugin/storage'
 import { syncTokens } from './app/plugin/sync'
@@ -66,10 +66,10 @@ figma.ui.onmessage = async function (msg: any) {
     return
   }
 
+  // ─── Pull: Figma → UISqueezy ──────────────────────────────────────────────
   if (msg.type === 'pull') {
     try {
-      const baseUrl = await resolveApiUrl()
-      const count   = await pullAndPushToBackend(msg.apiKey, msg.projectId, baseUrl)
+      const count = await pullAndPushToBackend(msg.apiKey, msg.projectId, env.apiBaseUrl)
       sendToUI({ type: 'pull-success', count })
       figma.notify(`${count} variables synced to UISqueezy ✓`, { timeout: 2000 })
     } catch (err: unknown) {
@@ -82,13 +82,10 @@ figma.ui.onmessage = async function (msg: any) {
   if (msg.type !== 'sync') return
 
   try {
-    sendToUI({ type: 'progress', message: 'Resolving API endpoint...' })
-    const baseUrl = await resolveApiUrl()
-
     sendToUI({ type: 'progress', message: 'Fetching tokens...' })
 
-    const endpoint = baseUrl + '/api/v1/figma/tokens/' + msg.projectId
-    console.log('[UISqueezy] Sync → baseUrl:', baseUrl)
+    const endpoint = `${env.apiBaseUrl}/api/v1/figma/tokens/${msg.projectId}`
+    console.log('[UISqueezy] Sync → baseUrl:', env.apiBaseUrl)
     console.log('[UISqueezy] Sync → endpoint:', endpoint)
 
     const res = await fetch(endpoint, {

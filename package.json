@@ -4,6 +4,7 @@
   "description": "UISqueezy design token sync plugin for Figma",
   "scripts": {
     "build": "webpack --mode production",
+    "build:verify": "npm run build && node verify-build.js",
     "watch": "webpack --mode development --watch"
   },
   "devDependencies": {
