@@ -4,15 +4,13 @@
 // -----------------------------------------------------------------
 
 export interface StoredConfig {
-  projectId: string
-  apiKey: string
-  baseUrl: string
+  projectId:    string
+  apiKey:       string
   projectName?: string
 }
 
 export interface Config {
-  apiKey: string
-  projectId: string
-  baseUrl: string
+  apiKey:       string
+  projectId:    string
   projectName?: string
 }

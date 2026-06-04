@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import type { SyncMessage, UIMessage, TokenResponse } from './types'
 import type { Screen, StatusType, Config } from './types/index'
-import { env } from './plugin/env'
 
 import { Logo, HomeIcon, VariablesIcon, SettingsIcon } from './components/Icons'
 import { NavItem } from './components/NavItem'
@@ -17,7 +16,7 @@ export default function App() {
   const [lastSynced, setLastSynced]   = useState<string | null>(null)
   const [copiedValue, setCopiedValue] = useState<string | null>(null)
   const [config, setConfig]           = useState<Config>({
-    apiKey: '', projectId: '', baseUrl: env.apiBaseUrl, projectName: '',
+    apiKey: '', projectId: '', projectName: '',
   })
 
   const tokenCount = tokens ? (
@@ -74,10 +73,9 @@ export default function App() {
     if (!config.apiKey || !config.projectId) return
     setStatus('syncing')
     const msg: SyncMessage = {
-      type: 'sync',
-      apiKey: config.apiKey,
+      type:      'sync',
+      apiKey:    config.apiKey,
       projectId: config.projectId,
-      baseUrl: config.baseUrl,
     }
     parent.postMessage({ pluginMessage: msg }, '*')
   }
@@ -87,10 +85,9 @@ export default function App() {
     setStatus('pulling')
     parent.postMessage({
       pluginMessage: {
-        type: 'pull',
-        apiKey: config.apiKey,
+        type:      'pull',
+        apiKey:    config.apiKey,
         projectId: config.projectId,
-        baseUrl: config.baseUrl,
       }
     }, '*')
   }
@@ -100,18 +97,17 @@ export default function App() {
     setScreen('home')
     setStatus('syncing')
     const msg: SyncMessage = {
-      type: 'sync',
-      apiKey: newConfig.apiKey,
+      type:      'sync',
+      apiKey:    newConfig.apiKey,
       projectId: newConfig.projectId,
-      baseUrl: newConfig.baseUrl,
     }
     parent.postMessage({ pluginMessage: msg }, '*')
   }
 
   const screenTitle: Record<Screen, string> = {
-    home: 'UISqueezy',
+    home:      'UISqueezy',
     variables: 'Variables',
-    settings: 'Settings',
+    settings:  'Settings',
   }
 
   return (

@@ -1,7 +1,6 @@
 import React from 'react'
 import { useState } from 'react'
 import type { Config } from '../types'
-import { env } from '../plugin/env'
 
 interface SettingsScreenProps {
   config: Config
@@ -12,7 +11,6 @@ interface SettingsScreenProps {
 export function SettingsScreen({ config, onSave, onSaveAndSync }: SettingsScreenProps) {
   const [apiKey, setApiKey]       = useState(config.apiKey)
   const [projectId, setProjectId] = useState(config.projectId)
-  const [baseUrl, setBaseUrl]     = useState(config.baseUrl || env.apiBaseUrl)
   const [showKey, setShowKey]     = useState(false)
   const [saved, setSaved]         = useState(false)
   const [focused, setFocused]     = useState<string | null>(null)
@@ -29,9 +27,8 @@ export function SettingsScreen({ config, onSave, onSaveAndSync }: SettingsScreen
 
   const buildConfig = (): Config => ({
     ...config,
-    apiKey: apiKey.trim(),
+    apiKey:    apiKey.trim(),
     projectId: projectId.trim(),
-    baseUrl: env.isLocal ? baseUrl.trim() : env.apiBaseUrl,
   })
 
   const handleSave = () => {
@@ -78,22 +75,6 @@ export function SettingsScreen({ config, onSave, onSaveAndSync }: SettingsScreen
           onBlur={() => setFocused(null)}
         />
       </div>
-
-      {env.isLocal && (
-        <div>
-          <label style={{ display: 'block', fontSize: 11, fontWeight: 500, color: '#6b7280', marginBottom: 5 }}>API URL</label>
-          <input
-            type="text"
-            value={baseUrl}
-            onChange={e => setBaseUrl(e.target.value)}
-            placeholder={env.apiBaseUrl}
-            style={inputStyle('baseUrl')}
-            onFocus={() => setFocused('baseUrl')}
-            onBlur={() => setFocused(null)}
-          />
-          <p style={{ fontSize: 10, color: '#9ca3af', marginTop: 5 }}>Local development mode.</p>
-        </div>
-      )}
 
       <div style={{ background: '#f9fafb', borderRadius: 8, padding: 12, border: '1px solid #f3f4f6' }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: '#374151', marginBottom: 8 }}>How to get credentials</div>

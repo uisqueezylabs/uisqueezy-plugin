@@ -33,8 +33,6 @@ const input: React.CSSProperties = {
 export default function SyncForm({ onSync, isSyncing, initialProjectId = '', initialApiKey = '' }: Props) {
   const [apiKey, setApiKey]       = useState(initialApiKey)
   const [projectId, setProjectId] = useState(initialProjectId)
-  const [baseUrl, setBaseUrl]     = useState('http://localhost:5001')
-  const [showAdvanced, setShowAdvanced] = useState(false)
   const [focusedField, setFocusedField] = useState<string | null>(null)
 
   useEffect(() => {
@@ -43,11 +41,11 @@ export default function SyncForm({ onSync, isSyncing, initialProjectId = '', ini
   }, [initialProjectId, initialApiKey])
 
   const isAutoFilled = !!initialProjectId && !!initialApiKey
-  const canSync = !!apiKey && !!projectId && !!baseUrl && !isSyncing
+  const canSync = !!apiKey && !!projectId && !isSyncing
 
   const handleSubmit = () => {
     if (!canSync) return
-    onSync({ type: 'sync', apiKey: apiKey.trim(), projectId: projectId.trim(), baseUrl: baseUrl.trim() })
+    onSync({ type: 'sync', apiKey: apiKey.trim(), projectId: projectId.trim() })
   }
 
   const focusStyle = (field: string): React.CSSProperties => ({
@@ -103,54 +101,6 @@ export default function SyncForm({ onSync, isSyncing, initialProjectId = '', ini
             onFocus={() => setFocusedField('projectId')}
             onBlur={() => setFocusedField(null)}
           />
-        </div>
-      )}
-
-      {/* Advanced */}
-      <button
-        onClick={() => setShowAdvanced(v => !v)}
-        style={{
-          background: 'none', border: 'none', padding: 0,
-          fontSize: 11, color: '#9ca3af', cursor: 'pointer',
-          display: 'flex', alignItems: 'center', gap: 4, marginBottom: 14,
-        }}
-      >
-        <span style={{
-          display: 'inline-block',
-          transition: 'transform 0.15s',
-          transform: showAdvanced ? 'rotate(90deg)' : 'rotate(0deg)',
-          fontSize: 9,
-        }}>▶</span>
-        Advanced settings
-      </button>
-
-      {showAdvanced && (
-        <div style={{ marginBottom: 14 }}>
-          <label style={label}>API URL</label>
-          <input
-            style={focusStyle('baseUrl')}
-            type="text"
-            value={baseUrl}
-            placeholder="http://localhost:5001"
-            disabled={isSyncing}
-            onChange={e => setBaseUrl(e.target.value)}
-            onFocus={() => setFocusedField('baseUrl')}
-            onBlur={() => setFocusedField(null)}
-          />
-          {isAutoFilled && (
-            <>
-              <label style={label}>Project ID</label>
-              <input
-                style={{ ...focusStyle('projectId2'), color: '#9ca3af' }}
-                type="text"
-                value={projectId}
-                disabled={isSyncing}
-                onChange={e => setProjectId(e.target.value)}
-                onFocus={() => setFocusedField('projectId2')}
-                onBlur={() => setFocusedField(null)}
-              />
-            </>
-          )}
         </div>
       )}
 

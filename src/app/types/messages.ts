@@ -30,8 +30,8 @@ export interface ProgressMessage {
 
 export interface InitMessage {
   type: 'init'
-  projectId: string
-  apiKey: string
+  projectId:    string
+  apiKey:       string
   projectName?: string
 }
 
@@ -40,17 +40,15 @@ export type UIMessage = SuccessMessage | PullSuccessMessage | ErrorMessage | Pro
 // ─── UI → Plugin mesajları ────────────────────────────────────────────────────
 
 export interface SyncMessage {
-  type: 'sync'
-  apiKey: string
+  type:      'sync'
+  apiKey:    string
   projectId: string
-  baseUrl: string
 }
 
 export interface PullMessage {
-  type: 'pull'
-  apiKey: string
+  type:      'pull'
+  apiKey:    string
   projectId: string
-  baseUrl: string
 }
 
 export interface CancelMessage {

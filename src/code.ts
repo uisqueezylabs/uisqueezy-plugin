@@ -5,7 +5,7 @@
 
 /// <reference types="@figma/plugin-typings" />
 
-import { env } from './app/plugin/env'
+import { env, resolveApiUrl } from './app/plugin/env'
 import { pullAndPushToBackend } from './app/plugin/pull'
 import { loadConfig, saveConfig } from './app/plugin/storage'
 import { syncTokens } from './app/plugin/sync'
@@ -21,8 +21,8 @@ figma.showUI(__html__, {
 })
 
 async function init(): Promise<void> {
-  let projectId = ''
-  let apiKey = ''
+  let projectId   = ''
+  let apiKey      = ''
   let projectName = ''
 
   const stored = await loadConfig()
@@ -35,15 +35,15 @@ async function init(): Promise<void> {
   if (figma.command) {
     try {
       const data = JSON.parse(figma.command) as {
-        projectId?: string
-        apiKey?: string
+        projectId?:   string
+        apiKey?:      string
         projectName?: string
       }
       if (data.projectId)   projectId   = data.projectId
       if (data.apiKey)      apiKey      = data.apiKey
       if (data.projectName) projectName = data.projectName
       if (projectId && apiKey) {
-        await saveConfig({ projectId, apiKey, baseUrl: env.apiBaseUrl, projectName })
+        await saveConfig({ projectId, apiKey, projectName })
       }
     } catch {
       // ignore
@@ -73,7 +73,8 @@ figma.ui.onmessage = async function (msg: any) {
   // ─── Pull: Figma → UISqueezy ──────────────────────────────────────────────
   if (msg.type === 'pull') {
     try {
-      const count = await pullAndPushToBackend(msg.apiKey, msg.projectId, msg.baseUrl)
+      const baseUrl = await resolveApiUrl()
+      const count   = await pullAndPushToBackend(msg.apiKey, msg.projectId, baseUrl)
       sendToUI({ type: 'pull-success', count })
       figma.notify(`${count} variables synced to UISqueezy ✓`, { timeout: 2000 })
     } catch (err: unknown) {
@@ -88,12 +89,14 @@ figma.ui.onmessage = async function (msg: any) {
   try {
     sendToUI({ type: 'progress', message: 'Fetching tokens...' })
 
+    const baseUrl = await resolveApiUrl()
+
     const res = await fetch(
-      msg.baseUrl + '/api/v1/figma/tokens/' + msg.projectId,
+      baseUrl + '/api/v1/figma/tokens/' + msg.projectId,
       {
         method: 'GET',
         headers: {
-          'x-api-key': msg.apiKey,
+          'x-api-key':    msg.apiKey,
           'Content-Type': 'application/json',
         },
       },
@@ -102,7 +105,7 @@ figma.ui.onmessage = async function (msg: any) {
     if (!res.ok) {
       const err = await res.json().catch(function () { return { message: 'Unknown error' } })
       sendToUI({
-        type: 'error',
+        type:    'error',
         message: (err && err.message) ? err.message : ('HTTP ' + res.status),
       })
       return
@@ -115,7 +118,6 @@ figma.ui.onmessage = async function (msg: any) {
       await saveConfig({
         projectId:   msg.projectId,
         apiKey:      msg.apiKey,
-        baseUrl:     msg.baseUrl,
         projectName: tokens.projectName,
       })
     }
