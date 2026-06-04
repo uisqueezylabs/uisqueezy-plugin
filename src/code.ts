@@ -12,8 +12,6 @@ import { syncTokens } from './app/plugin/sync'
 import { sendToUI } from './app/plugin/utils'
 import type { TokenResponse } from './app/types'
 
-// ─── Plugin başlat ───────────────────────────────────────────────────────────
-
 figma.showUI(__html__, {
   width:  env.pluginWidth,
   height: env.pluginHeight,
@@ -57,8 +55,6 @@ async function init(): Promise<void> {
 
 init()
 
-// ─── Mesaj dinleyici ─────────────────────────────────────────────────────────
-
 figma.ui.onmessage = async function (msg: any) {
   if (msg.type === 'cancel') {
     figma.closePlugin()
@@ -70,7 +66,6 @@ figma.ui.onmessage = async function (msg: any) {
     return
   }
 
-  // ─── Pull: Figma → UISqueezy ──────────────────────────────────────────────
   if (msg.type === 'pull') {
     try {
       const baseUrl = await resolveApiUrl()
@@ -87,26 +82,31 @@ figma.ui.onmessage = async function (msg: any) {
   if (msg.type !== 'sync') return
 
   try {
-    sendToUI({ type: 'progress', message: 'Fetching tokens...' })
-
+    sendToUI({ type: 'progress', message: 'Resolving API endpoint...' })
     const baseUrl = await resolveApiUrl()
 
-    const res = await fetch(
-      baseUrl + '/api/v1/figma/tokens/' + msg.projectId,
-      {
-        method: 'GET',
-        headers: {
-          'x-api-key':    msg.apiKey,
-          'Content-Type': 'application/json',
-        },
+    sendToUI({ type: 'progress', message: 'Fetching tokens...' })
+
+    const endpoint = baseUrl + '/api/v1/figma/tokens/' + msg.projectId
+    console.log('[UISqueezy] Sync → baseUrl:', baseUrl)
+    console.log('[UISqueezy] Sync → endpoint:', endpoint)
+
+    const res = await fetch(endpoint, {
+      method: 'GET',
+      headers: {
+        'x-api-key':    msg.apiKey,
+        'Content-Type': 'application/json',
       },
-    )
+    })
+
+    console.log('[UISqueezy] Response status:', res.status)
 
     if (!res.ok) {
-      const err = await res.json().catch(function () { return { message: 'Unknown error' } })
+      const err = await res.json().catch(() => ({ message: 'Unknown error' }))
+      console.error('[UISqueezy] API error:', err)
       sendToUI({
         type:    'error',
-        message: (err && err.message) ? err.message : ('HTTP ' + res.status),
+        message: (err && err.message) ? err.message : `HTTP ${res.status}`,
       })
       return
     }
@@ -126,6 +126,7 @@ figma.ui.onmessage = async function (msg: any) {
     sendToUI({ type: 'success', count, tokens })
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unexpected error'
+    console.error('[UISqueezy] Sync error:', err)
     sendToUI({ type: 'error', message })
   }
 }
