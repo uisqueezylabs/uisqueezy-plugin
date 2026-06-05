@@ -28,10 +28,6 @@ function floatToCssValue(cleanName: string, value: number): string {
 
   if (lower.includes('letter-spacing')) return `${rounded}em`
   if (lower.includes('line-height'))    return `${rounded}`
-  if (lower.includes('font-size'))      return `${rounded}px`
-  if (lower.includes('spacing'))        return `${rounded}px`
-  if (lower.includes('radius'))         return `${rounded}px`
-  if (lower.includes('base'))           return `${rounded}px`
   return `${rounded}px`
 }
 
@@ -47,6 +43,10 @@ function collectionToGroup(collectionName: string): string {
   if (lower === 'typography')    return 'typography'
   if (lower === 'border radius') return 'radii'
   if (lower === 'spacing')       return 'spacing'
+  if (lower === 'shadow')        return 'shadow'
+  if (lower === 'size')          return 'size'
+  if (lower === 'breakpoint')    return 'breakpoint'
+  if (lower === 'z-indices')     return 'zIndices'
   return 'unknown'
 }
 
@@ -71,9 +71,14 @@ export interface PullPayload {
     fontSizeBody:      { name: string; value: string }[]
     letterSpacing:     { name: string; value: string }[]
     lineHeight:        { name: string; value: string }[]
+    customTokens:      { name: string; value: string }[]
   } | null
-  radii:   { name: string; value: string }[]
-  spacing: { name: string; value: string }[]
+  radii:      { name: string; value: string }[]
+  spacing:    { name: string; value: string }[]
+  shadow:     { name: string; value: string }[]
+  size:       { name: string; value: string }[]
+  breakpoint: { name: string; value: string }[]
+  zIndices:   { name: string; value: string }[]
 }
 
 // ─── Ana pull fonksiyonu ──────────────────────────────────────────────────────
@@ -91,6 +96,10 @@ export async function pullFromFigma(): Promise<PullPayload> {
     typography:   null,
     radii:        [],
     spacing:      [],
+    shadow:       [],
+    size:         [],
+    breakpoint:   [],
+    zIndices:     [],
   }
 
   const typo = {
@@ -101,6 +110,7 @@ export async function pullFromFigma(): Promise<PullPayload> {
     fontSizeBody:      [] as { name: string; value: string }[],
     letterSpacing:     [] as { name: string; value: string }[],
     lineHeight:        [] as { name: string; value: string }[],
+    customTokens:      [] as { name: string; value: string }[],
   }
   let hasTypography = false
 
@@ -117,6 +127,7 @@ export async function pullFromFigma(): Promise<PullPayload> {
 
       const cleanName = stripCollectionPrefix(variable.name)
 
+      // ─── COLOR ────────────────────────────────────────────────────────────
       if (variable.resolvedType === 'COLOR') {
         const parts = cleanName.split('/')
         const numberPart = parseInt(parts[parts.length - 1])
@@ -131,12 +142,15 @@ export async function pullFromFigma(): Promise<PullPayload> {
         else if (group === 'errorColor')   payload.errorColor.push(entry)
       }
 
+      // ─── FLOAT ────────────────────────────────────────────────────────────
       else if (variable.resolvedType === 'FLOAT') {
         const value = floatToCssValue(cleanName, rawValue as number)
         const item = { name: cleanName, value }
 
         if (group === 'radii')            payload.radii.push(item)
         else if (group === 'spacing')     payload.spacing.push(item)
+        else if (group === 'size')        payload.size.push(item)
+        else if (group === 'breakpoint')  payload.breakpoint.push(item)
         else if (group === 'typography') {
           hasTypography = true
           const lower = cleanName.toLowerCase()
@@ -148,12 +162,18 @@ export async function pullFromFigma(): Promise<PullPayload> {
         }
       }
 
+      // ─── STRING ───────────────────────────────────────────────────────────
       else if (variable.resolvedType === 'STRING') {
-        if (group === 'typography') {
+        const value = rawValue as string
+        const item = { name: cleanName, value }
+
+        if (group === 'shadow')           payload.shadow.push(item)
+        else if (group === 'zIndices')    payload.zIndices.push(item)
+        else if (group === 'typography') {
           hasTypography = true
           const lower = cleanName.toLowerCase()
-          if (lower.includes('body'))         typo.fontFamilyBody = rawValue as string
-          else if (lower.includes('heading')) typo.fontFamilyHeading = rawValue as string
+          if (lower.includes('body'))         typo.fontFamilyBody = value
+          else if (lower.includes('heading')) typo.fontFamilyHeading = value
         }
       }
     }
@@ -163,6 +183,7 @@ export async function pullFromFigma(): Promise<PullPayload> {
     payload.typography = typo
   }
 
+  // Renk gruplarını sırala
   const colorKeys = ['palette', 'successColor', 'warnColor', 'infoColor', 'errorColor'] as const
   for (const key of colorKeys) {
     payload[key].sort((a, b) => a.number - b.number)
@@ -186,7 +207,9 @@ export async function pullAndPushToBackend(
     payload.palette.length + payload.successColor.length +
     payload.warnColor.length + payload.infoColor.length +
     payload.errorColor.length + payload.radii.length +
-    payload.spacing.length +
+    payload.spacing.length + payload.shadow.length +
+    payload.size.length + payload.breakpoint.length +
+    payload.zIndices.length +
     (payload.typography
       ? 2 + payload.typography.base.length + payload.typography.fontSizeHeading.length +
         payload.typography.fontSizeBody.length + payload.typography.letterSpacing.length +

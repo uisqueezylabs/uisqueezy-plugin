@@ -101,18 +101,49 @@ export async function syncTokens(tokens: TokenResponse): Promise<number> {
         total += await syncVariableGroup('Typography', items, false)
       }
     }
+
+    // Custom typography token'ları — string olarak sakla (fontFamily, fontWeight vb.)
+    if (typo.customTokens && typo.customTokens.length) {
+      total += await syncVariableGroup('Typography', typo.customTokens, true)
+    }
   }
 
   // ─── Border Radius ────────────────────────────────────────────────────────
-  if (tokens.radii && tokens.radii.length) {
+  if (tokens.radii?.length) {
     sendToUI({ type: 'progress', message: 'Border radius syncing...' })
     total += await syncVariableGroup('Border Radius', tokens.radii, false)
   }
 
   // ─── Spacing ──────────────────────────────────────────────────────────────
-  if (tokens.spacing && tokens.spacing.length) {
+  if (tokens.spacing?.length) {
     sendToUI({ type: 'progress', message: 'Spacing syncing...' })
     total += await syncVariableGroup('Spacing', tokens.spacing, false)
+  }
+
+  // ─── Shadow ───────────────────────────────────────────────────────────────
+  // Shadow değerleri CSS box-shadow string'idir — daima STRING variable
+  if (tokens.shadow?.length) {
+    sendToUI({ type: 'progress', message: 'Shadow syncing...' })
+    total += await syncVariableGroup('Shadow', tokens.shadow, true)
+  }
+
+  // ─── Size ─────────────────────────────────────────────────────────────────
+  if (tokens.size?.length) {
+    sendToUI({ type: 'progress', message: 'Size syncing...' })
+    total += await syncVariableGroup('Size', tokens.size, false)
+  }
+
+  // ─── Breakpoint ───────────────────────────────────────────────────────────
+  if (tokens.breakpoint?.length) {
+    sendToUI({ type: 'progress', message: 'Breakpoint syncing...' })
+    total += await syncVariableGroup('Breakpoint', tokens.breakpoint, false)
+  }
+
+  // ─── Z-Indices ────────────────────────────────────────────────────────────
+  // Z-index değerleri 'auto' string içerebilir — STRING olarak sakla
+  if (tokens.zIndices?.length) {
+    sendToUI({ type: 'progress', message: 'Z-Indices syncing...' })
+    total += await syncVariableGroup('Z-Indices', tokens.zIndices, true)
   }
 
   return total

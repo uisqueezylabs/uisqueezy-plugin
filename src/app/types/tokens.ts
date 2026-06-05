@@ -16,25 +16,32 @@ export interface VariableItem {
 }
 
 export interface TypographyTokens {
-  fontFamilyBody: string
+  fontFamilyBody:    string
   fontFamilyHeading: string
-  base: VariableItem[]
-  fontSizeHeading: VariableItem[]
-  fontSizeBody: VariableItem[]
-  letterSpacing: VariableItem[]
-  lineHeight: VariableItem[]
+  base:              VariableItem[]
+  fontSizeHeading:   VariableItem[]
+  fontSizeBody:      VariableItem[]
+  letterSpacing:     VariableItem[]
+  lineHeight:        VariableItem[]
+  /** Custom typography token'ları — tokenType'a göre flatten edilmiş */
+  customTokens:      VariableItem[]
 }
 
 export interface TokenResponse {
   projectName?: string
-  // Colors
-  palette: ColorEntry[]
+  // ─── Colors ───────────────────────────────────────────────────────────────
+  palette:      ColorEntry[]
   successColor: ColorEntry[]
-  warnColor: ColorEntry[]
-  infoColor: ColorEntry[]
-  errorColor: ColorEntry[]
-  // Other tokens
-  typography: TypographyTokens | null
-  radii: VariableItem[]
-  spacing: VariableItem[]
+  warnColor:    ColorEntry[]
+  infoColor:    ColorEntry[]
+  errorColor:   ColorEntry[]
+  // ─── Typography ───────────────────────────────────────────────────────────
+  typography:   TypographyTokens | null
+  // ─── Dimensions ───────────────────────────────────────────────────────────
+  radii:        VariableItem[]
+  spacing:      VariableItem[]
+  shadow:       VariableItem[]
+  size:         VariableItem[]
+  breakpoint:   VariableItem[]
+  zIndices:     VariableItem[]
 }

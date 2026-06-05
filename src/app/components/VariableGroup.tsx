@@ -5,7 +5,15 @@ import { ChevronIcon } from './Icons'
 
 // ─── Token tiplerine göre görsel önizleme ─────────────────────────────────────
 
-type VariableGroupKind = 'typography' | 'radius' | 'spacing' | 'generic'
+type VariableGroupKind =
+  | 'typography'
+  | 'radius'
+  | 'spacing'
+  | 'shadow'
+  | 'size'
+  | 'breakpoint'
+  | 'zIndices'
+  | 'generic'
 
 function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableItem }) {
   const numVal = parseFloat(item.value)
@@ -23,7 +31,6 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
         </div>
       )
     }
-    // Font size — harf büyüklüğüyle göster
     const clampedSize = Math.max(8, Math.min(numVal || 12, 20))
     return (
       <div style={{
@@ -39,15 +46,8 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
   if (kind === 'radius') {
     const clampedRadius = Math.max(0, Math.min(numVal || 4, 14))
     return (
-      <div style={{
-        width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-      }}>
-        <div style={{
-          width: 20, height: 20,
-          border: '2px solid #6C63FF',
-          borderRadius: clampedRadius,
-          background: 'rgba(108,99,255,0.08)',
-        }} />
+      <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <div style={{ width: 20, height: 20, border: '2px solid #6C63FF', borderRadius: clampedRadius, background: 'rgba(108,99,255,0.08)' }} />
       </div>
     )
   }
@@ -55,14 +55,54 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
   if (kind === 'spacing') {
     const clampedWidth = Math.max(2, Math.min(numVal || 8, 24))
     return (
-      <div style={{
-        width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-      }}>
+      <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <div style={{ height: 8, width: clampedWidth, background: 'linear-gradient(90deg, #6C63FF 0%, #8B5CF6 100%)', borderRadius: 2 }} />
+      </div>
+    )
+  }
+
+  if (kind === 'shadow') {
+    const isNone = item.value === 'none'
+    return (
+      <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         <div style={{
-          height: 8, width: clampedWidth,
-          background: 'linear-gradient(90deg, #6C63FF 0%, #8B5CF6 100%)',
-          borderRadius: 2,
+          width: 18, height: 18, borderRadius: 4, background: '#fff',
+          boxShadow: isNone ? 'none' : '0 2px 6px rgba(0,0,0,0.18)',
+          border: '1px solid #e5e7eb',
         }} />
+      </div>
+    )
+  }
+
+  if (kind === 'size') {
+    const clampedWidth = Math.max(4, Math.min(numVal || 12, 24))
+    return (
+      <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <div style={{ width: clampedWidth, height: clampedWidth, background: 'rgba(124,58,237,0.15)', border: '2px solid #7C3AED', borderRadius: 3 }} />
+      </div>
+    )
+  }
+
+  if (kind === 'breakpoint') {
+    return (
+      <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <div style={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>
+          {[8, 12, 16].map((h, i) => (
+            <div key={i} style={{ width: 4, height: h, background: i === 2 ? '#0891b2' : 'rgba(8,145,178,0.3)', borderRadius: 1 }} />
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  if (kind === 'zIndices') {
+    const isAuto = item.value === 'auto'
+    return (
+      <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <div style={{ position: 'relative', width: 20, height: 20 }}>
+          <div style={{ position: 'absolute', top: 4, left: 4, width: 14, height: 14, background: 'rgba(190,24,93,0.12)', border: '1px solid rgba(190,24,93,0.3)', borderRadius: 2 }} />
+          <div style={{ position: 'absolute', top: 0, left: 0, width: 14, height: 14, background: '#fff', border: `1.5px solid ${isAuto ? '#9ca3af' : '#be185d'}`, borderRadius: 2 }} />
+        </div>
       </div>
     )
   }
