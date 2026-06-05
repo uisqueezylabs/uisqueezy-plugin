@@ -7,6 +7,10 @@ export async function saveConfig(config: StoredConfig): Promise<void> {
   await figma.clientStorage.setAsync(env.storageKey, JSON.stringify(config))
 }
 
+export async function clearConfig(): Promise<void> {
+  await figma.clientStorage.deleteAsync(env.storageKey)
+}
+
 export async function loadConfig(): Promise<StoredConfig | null> {
   try {
     const raw = await figma.clientStorage.getAsync(env.storageKey)

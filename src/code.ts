@@ -7,7 +7,7 @@
 
 import { env } from './app/plugin/env'
 import { pullAndPushToBackend } from './app/plugin/pull'
-import { loadConfig, saveConfig } from './app/plugin/storage'
+import { clearConfig, loadConfig, saveConfig } from './app/plugin/storage'
 import { syncTokens } from './app/plugin/sync'
 import { sendToUI } from './app/plugin/utils'
 import type { TokenResponse } from './app/types'
@@ -66,6 +66,20 @@ figma.ui.onmessage = async function (msg: any) {
     return
   }
 
+  if (msg.type === 'save-config') {
+    await saveConfig({
+      projectId:   msg.projectId,
+      apiKey:      msg.apiKey,
+      projectName: msg.projectName || '',
+    })
+    return
+  }
+
+  if (msg.type === 'disconnect') {
+    await clearConfig()
+    return
+  }
+
   // ─── Pull: Figma → UISqueezy ──────────────────────────────────────────────
   if (msg.type === 'pull') {
     try {
@@ -83,6 +97,12 @@ figma.ui.onmessage = async function (msg: any) {
 
   try {
     sendToUI({ type: 'progress', message: 'Fetching tokens...' })
+
+    await saveConfig({
+      projectId:   msg.projectId,
+      apiKey:      msg.apiKey,
+      projectName: msg.projectName || '',
+    })
 
     const endpoint = `${env.apiBaseUrl}/api/v1/figma/tokens/${msg.projectId}`
     console.log('[UISqueezy] Sync → baseUrl:', env.apiBaseUrl)
@@ -111,13 +131,11 @@ figma.ui.onmessage = async function (msg: any) {
     const response = await res.json()
     const tokens: TokenResponse = response.data
 
-    if (tokens.projectName) {
-      await saveConfig({
-        projectId:   msg.projectId,
-        apiKey:      msg.apiKey,
-        projectName: tokens.projectName,
-      })
-    }
+    await saveConfig({
+      projectId:   msg.projectId,
+      apiKey:      msg.apiKey,
+      projectName: tokens.projectName || msg.projectName || '',
+    })
 
     const count = await syncTokens(tokens)
     sendToUI({ type: 'success', count, tokens })

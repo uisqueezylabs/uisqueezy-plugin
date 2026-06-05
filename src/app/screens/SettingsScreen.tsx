@@ -6,9 +6,10 @@ interface SettingsScreenProps {
   config: Config
   onSave: (c: Config) => void
   onSaveAndSync: (c: Config) => void
+  onDisconnect: () => void
 }
 
-export function SettingsScreen({ config, onSave, onSaveAndSync }: SettingsScreenProps) {
+export function SettingsScreen({ config, onSave, onSaveAndSync, onDisconnect }: SettingsScreenProps) {
   const [apiKey, setApiKey]       = useState(config.apiKey)
   const [projectId, setProjectId] = useState(config.projectId)
   const [showKey, setShowKey]     = useState(false)
@@ -25,11 +26,16 @@ export function SettingsScreen({ config, onSave, onSaveAndSync }: SettingsScreen
     background: '#fff', outline: 'none', transition: 'all 0.15s', fontFamily: 'inherit',
   })
 
-  const buildConfig = (): Config => ({
-    ...config,
-    apiKey:    apiKey.trim(),
-    projectId: projectId.trim(),
-  })
+  const buildConfig = (): Config => {
+    const nextProjectId = projectId.trim()
+
+    return {
+      ...config,
+      apiKey:      apiKey.trim(),
+      projectId:   nextProjectId,
+      projectName: nextProjectId === config.projectId ? config.projectName : '',
+    }
+  }
 
   const handleSave = () => {
     onSave(buildConfig())
@@ -113,17 +119,39 @@ export function SettingsScreen({ config, onSave, onSaveAndSync }: SettingsScreen
       {/* Secondary: just save */}
       <button
         onClick={handleSave}
+        disabled={!isValid}
         style={{
           width: '100%', padding: '9px',
           background: 'transparent',
-          color: saved ? '#16a34a' : '#6b7280',
+          color: !isValid ? '#d1d5db' : saved ? '#16a34a' : '#6b7280',
           border: `1px solid ${saved ? '#bbf7d0' : '#e5e7eb'}`,
           borderRadius: 8, fontSize: 12, fontWeight: 500,
-          cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.2s',
+          cursor: isValid ? 'pointer' : 'not-allowed', fontFamily: 'inherit', transition: 'all 0.2s',
         }}
       >
-        {saved ? '✓ Saved' : 'Save only'}
+        {saved ? 'Saved' : 'Save only'}
       </button>
+
+      {(config.apiKey || config.projectId) && (
+        <button
+          onClick={() => {
+            setApiKey('')
+            setProjectId('')
+            setSaved(false)
+            onDisconnect()
+          }}
+          style={{
+            width: '100%', padding: '9px',
+            background: 'transparent',
+            color: '#dc2626',
+            border: '1px solid #fecaca',
+            borderRadius: 8, fontSize: 12, fontWeight: 500,
+            cursor: 'pointer', fontFamily: 'inherit',
+          }}
+        >
+          Disconnect project
+        </button>
+      )}
     </div>
   )
 }

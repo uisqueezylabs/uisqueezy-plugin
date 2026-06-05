@@ -33,7 +33,8 @@ const checks = [
   },
   {
     label: '__DEV__ production\'da false olarak gömülmüş',
-    pass:  code.includes('isLocal:!1') || code.includes('isLocal:false'),
+    pass:  code.includes('uisqueezy-api-production.up.railway.app') &&
+           !code.includes('uisqueezy-api-staging.up.railway.app'),
     fix:   'webpack.config.js → __DEV__: JSON.stringify(false) olmalı',
   },
   {
@@ -45,7 +46,7 @@ const checks = [
     label: 'localhost URL production path\'inde çalışmıyor (__DEV__=false dalı)',
     // isLocal:!1 olduğunda resolveApiUrl direkt productionUrl döner
     // Bundle'da localhost var ama __DEV__=false bloğu onu kullanmaz
-    pass:  code.includes('isLocal:!1') || code.includes('isLocal:false'),
+    pass:  !code.includes('localhost') && !code.includes('127.0.0.1'),
     fix:   '__DEV__ false olarak gömülmeli',
   },
 ]

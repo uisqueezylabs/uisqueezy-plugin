@@ -13,6 +13,7 @@ export default function App() {
   const [screen, setScreen]           = useState<Screen>('home')
   const [status, setStatus]           = useState<StatusType>('idle')
   const [tokens, setTokens]           = useState<TokenResponse | null>(null)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [lastSynced, setLastSynced]   = useState<string | null>(null)
   const [copiedValue, setCopiedValue] = useState<string | null>(null)
   const [config, setConfig]           = useState<Config>({
@@ -38,7 +39,7 @@ export default function App() {
           ...prev,
           projectId:   msg.projectId   || prev.projectId,
           apiKey:      msg.apiKey      || prev.apiKey,
-          projectName: msg.projectName || prev.projectName,
+          projectName: msg.projectName ?? prev.projectName,
         }))
         return
       }
@@ -50,6 +51,7 @@ export default function App() {
       if (msg.type === 'progress') return
       if (msg.type === 'success') {
         setStatus('success')
+        setErrorMessage(null)
         setTokens(msg.tokens)
         if (msg.tokens.projectName) {
           setConfig(prev => ({ ...prev, projectName: msg.tokens.projectName }))
@@ -57,6 +59,7 @@ export default function App() {
         setLastSynced(formatSyncTime(new Date()))
       } else if (msg.type === 'error') {
         setStatus('error')
+        setErrorMessage(msg.message)
       }
     }
     window.addEventListener('message', handler)
@@ -72,10 +75,12 @@ export default function App() {
   const handleSync = () => {
     if (!config.apiKey || !config.projectId) return
     setStatus('syncing')
+    setErrorMessage(null)
     const msg: SyncMessage = {
       type:      'sync',
       apiKey:    config.apiKey,
       projectId: config.projectId,
+      projectName: config.projectName,
     }
     parent.postMessage({ pluginMessage: msg }, '*')
   }
@@ -83,6 +88,7 @@ export default function App() {
   const handlePull = () => {
     if (!config.apiKey || !config.projectId) return
     setStatus('pulling')
+    setErrorMessage(null)
     parent.postMessage({
       pluginMessage: {
         type:      'pull',
@@ -96,12 +102,35 @@ export default function App() {
     setConfig(newConfig)
     setScreen('home')
     setStatus('syncing')
+    setErrorMessage(null)
     const msg: SyncMessage = {
       type:      'sync',
       apiKey:    newConfig.apiKey,
       projectId: newConfig.projectId,
+      projectName: newConfig.projectName,
     }
     parent.postMessage({ pluginMessage: msg }, '*')
+  }
+
+  const handleSave = (newConfig: Config) => {
+    setConfig(newConfig)
+    parent.postMessage({
+      pluginMessage: {
+        type:        'save-config',
+        apiKey:      newConfig.apiKey,
+        projectId:   newConfig.projectId,
+        projectName: newConfig.projectName,
+      },
+    }, '*')
+  }
+
+  const handleDisconnect = () => {
+    setConfig({ apiKey: '', projectId: '', projectName: '' })
+    setTokens(null)
+    setLastSynced(null)
+    setErrorMessage(null)
+    setStatus('idle')
+    parent.postMessage({ pluginMessage: { type: 'disconnect' } }, '*')
   }
 
   const screenTitle: Record<Screen, string> = {
@@ -138,13 +167,13 @@ export default function App() {
 
         <div style={{ flex: 1, overflow: 'hidden' }}>
           {screen === 'home' && (
-            <HomeScreen config={config} status={status} lastSynced={lastSynced} tokenCount={tokenCount} onSync={handleSync} onPull={handlePull} onGoVariables={() => setScreen('variables')} />
+            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} onSync={handleSync} onPull={handlePull} onGoVariables={() => setScreen('variables')} />
           )}
           {screen === 'variables' && (
             <VariablesScreen tokens={tokens} onCopy={handleCopy} copiedValue={copiedValue} />
           )}
           {screen === 'settings' && (
-            <SettingsScreen config={config} onSave={setConfig} onSaveAndSync={handleSaveAndSync} />
+            <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onDisconnect={handleDisconnect} />
           )}
         </div>
       </div>

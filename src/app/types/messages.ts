@@ -43,6 +43,7 @@ export interface SyncMessage {
   type:      'sync'
   apiKey:    string
   projectId: string
+  projectName?: string
 }
 
 export interface PullMessage {
@@ -60,4 +61,21 @@ export interface CopyMessage {
   text: string
 }
 
-export type PluginMessage = SyncMessage | PullMessage | CancelMessage | CopyMessage
+export interface SaveConfigMessage {
+  type: 'save-config'
+  apiKey: string
+  projectId: string
+  projectName?: string
+}
+
+export interface DisconnectMessage {
+  type: 'disconnect'
+}
+
+export type PluginMessage =
+  | SyncMessage
+  | PullMessage
+  | CancelMessage
+  | CopyMessage
+  | SaveConfigMessage
+  | DisconnectMessage
