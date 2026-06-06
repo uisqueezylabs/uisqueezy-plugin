@@ -15,16 +15,22 @@ export async function syncColorGroup(
 ): Promise<number> {
   if (!entries || !entries.length) return 0
 
+  console.log('[UISqueezy] Sync color group:', { collectionName, count: entries.length })
   const collection = await getOrCreateCollection(collectionName)
   const modeId = collection.modes[0].modeId
   let count = 0
 
   for (const entry of entries) {
-    const varName = String(entry.number)
-    const variable = await getOrCreateColorVariable(varName, collection)
-    const rgb = hexToRgb(entry.hex)
-    variable.setValueForMode(modeId, { r: rgb.r, g: rgb.g, b: rgb.b, a: 1 })
-    count++
+    try {
+      const varName = String(entry.number)
+      const variable = await getOrCreateColorVariable(varName, collection)
+      const rgb = hexToRgb(entry.hex)
+      variable.setValueForMode(modeId, { r: rgb.r, g: rgb.g, b: rgb.b, a: 1 })
+      count++
+    } catch (err) {
+      console.error('[UISqueezy] Color variable sync failed:', { collectionName, entry, error: err })
+      throw new Error(`Failed to sync color ${entry.number} in ${collectionName}`)
+    }
   }
 
   return count
@@ -37,23 +43,33 @@ export async function syncVariableGroup(
 ): Promise<number> {
   if (!items || !items.length) return 0
 
+  console.log('[UISqueezy] Sync variable group:', {
+    collectionName,
+    count: items.length,
+    type: forceString ? 'STRING' : 'FLOAT_OR_STRING',
+  })
   const collection = await getOrCreateCollection(collectionName)
   const modeId = collection.modes[0].modeId
   let count = 0
 
   for (const item of items) {
-    const numericVal = parseNumericValue(item.value)
-    const useFloat = !forceString && numericVal !== null
-    const varName = item.name
+    try {
+      const numericVal = parseNumericValue(item.value)
+      const useFloat = !forceString && numericVal !== null
+      const varName = item.name
 
-    if (useFloat) {
-      const variable = await getOrCreateFloatVariable(varName, collection)
-      variable.setValueForMode(modeId, numericVal as number)
-    } else {
-      const variable = await getOrCreateStringVariable(varName, collection)
-      variable.setValueForMode(modeId, item.value)
+      if (useFloat) {
+        const variable = await getOrCreateFloatVariable(varName, collection)
+        variable.setValueForMode(modeId, numericVal as number)
+      } else {
+        const variable = await getOrCreateStringVariable(varName, collection)
+        variable.setValueForMode(modeId, item.value)
+      }
+      count++
+    } catch (err) {
+      console.error('[UISqueezy] Variable sync failed:', { collectionName, item, error: err })
+      throw new Error(`Failed to sync variable ${item.name} in ${collectionName}`)
     }
-    count++
   }
 
   return count
@@ -74,6 +90,10 @@ export function projectCollectionName(projectId: string, collectionName: string,
 
 export async function syncTokens(tokens: TokenResponse, projectId: string, projectName?: string): Promise<number> {
   let total = 0
+  console.log('[UISqueezy] Sync tokens started:', {
+    projectId,
+    projectName: projectName || tokens.projectName || '',
+  })
 
   // ─── Colors ───────────────────────────────────────────────────────────────
   const colorGroups: { name: string; entries: ColorEntry[] }[] = [
@@ -159,5 +179,6 @@ export async function syncTokens(tokens: TokenResponse, projectId: string, proje
     total += await syncVariableGroup(projectCollectionName(projectId, 'Z-Indices', projectName), tokens.zIndices, true)
   }
 
+  console.log('[UISqueezy] Sync tokens completed:', { projectId, total })
   return total
 }

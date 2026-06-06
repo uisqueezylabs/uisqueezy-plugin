@@ -115,7 +115,7 @@ export function SettingsScreen({ config, onSave, onSaveAndSync, onDisconnect, on
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {config.projects.map(project => {
               const active = !isAddingProject && project.projectId === config.projectId
-              const displayName = project.projectName || 'Loading project name...'
+              const displayName = project.projectName || `Project ${project.projectId.slice(0, 8)}`
 
               return (
                 <div key={project.projectId} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

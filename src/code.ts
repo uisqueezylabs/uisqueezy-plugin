@@ -25,6 +25,33 @@ function upsertProject(projects: ProjectConfig[] | undefined, project: ProjectCo
   ]
 }
 
+function errorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message
+  if (typeof err === 'string') return err
+  if (err && typeof err === 'object' && 'message' in err) {
+    const message = (err as { message?: unknown }).message
+    if (typeof message === 'string') return message
+  }
+
+  try {
+    return JSON.stringify(err)
+  } catch {
+    return 'Unexpected error'
+  }
+}
+
+async function responseError(res: Response): Promise<string> {
+  const text = await res.text().catch(() => '')
+  if (!text) return `HTTP ${res.status}`
+
+  try {
+    const parsed = JSON.parse(text)
+    return parsed?.message || parsed?.data?.message || parsed?.error || text
+  } catch {
+    return text
+  }
+}
+
 async function fetchTokenModule(
   apiKey: string,
   projectId: string,
@@ -42,9 +69,9 @@ async function fetchTokenModule(
   console.log('[UISqueezy] Fetch module response:', { module, status: res.status })
 
   if (!res.ok) {
-    const err = await res.json().catch(() => ({ message: 'Unknown error' }))
-    console.error('[UISqueezy] Fetch module error:', { module, status: res.status, error: err })
-    throw new Error(err?.message ?? `HTTP ${res.status}`)
+    const message = await responseError(res)
+    console.error('[UISqueezy] Fetch module error:', { module, status: res.status, message })
+    throw new Error(message)
   }
 
   const response = await res.json()
@@ -63,8 +90,7 @@ async function fetchAllTokens(apiKey: string, projectId: string): Promise<TokenR
   })
 
   if (!res.ok) {
-    const err = await res.json().catch(() => ({ message: 'Unknown error' }))
-    throw new Error(err?.message ?? `HTTP ${res.status}`)
+    throw new Error(await responseError(res))
   }
 
   const response = await res.json()
@@ -151,7 +177,7 @@ figma.ui.onmessage = async function (msg: any) {
       sendToUI({ type: 'pull-success', count })
       figma.notify(`${count} variables synced to UISqueezy`, { timeout: 2000 })
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Unexpected error'
+      const message = errorMessage(err)
       sendToUI({ type: 'error', message })
     }
     return
@@ -160,9 +186,24 @@ figma.ui.onmessage = async function (msg: any) {
   if (msg.type === 'fetch-module') {
     try {
       const tokens = await fetchTokenModule(msg.apiKey, msg.projectId, msg.module)
+      if (tokens.projectName) {
+        const stored = await loadConfig()
+        const projects = upsertProject(stored?.projects, {
+          projectId: msg.projectId,
+          apiKey: msg.apiKey,
+          projectName: tokens.projectName,
+        })
+        await saveConfig({
+          projectId: msg.projectId,
+          apiKey: msg.apiKey,
+          projectName: tokens.projectName,
+          activeProjectId: stored?.activeProjectId || msg.projectId,
+          projects,
+        })
+      }
       sendToUI({ type: 'module-success', module: msg.module, projectId: msg.projectId, tokens })
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Unexpected error'
+      const message = errorMessage(err)
       sendToUI({ type: 'module-error', module: msg.module, projectId: msg.projectId, message })
     }
     return
@@ -202,7 +243,7 @@ figma.ui.onmessage = async function (msg: any) {
     const count = await syncTokens(tokens, msg.projectId, tokens.projectName || msg.projectName)
     sendToUI({ type: 'success', count, tokens })
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unexpected error'
+    const message = errorMessage(err)
     console.error('[UISqueezy] Sync error:', err)
     sendToUI({ type: 'error', message })
   }
