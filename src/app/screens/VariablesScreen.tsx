@@ -1,8 +1,9 @@
-import React from 'react'
+import React, { useMemo, useState } from 'react'
 import type { TokenResponse } from '../types'
-import { ColorsSection } from '../components/ColorsSection'
-import { TypographySection } from '../components/TypographySection'
-import { VariableGroup } from '../components/VariableGroup'
+import { CollectionsPanel, type CollectionKey, type CollectionNavItem } from '../components/CollectionsPanel'
+import { VariablesContent } from '../components/VariablesContent'
+import { VariablesFooter } from '../components/VariablesFooter'
+import { VariablesHeader } from '../components/VariablesHeader'
 
 export const COLOR_GROUPS: { key: keyof TokenResponse; label: string; color: string }[] = [
   { key: 'palette',      label: 'Primary', color: '#6C63FF' },
@@ -18,11 +19,45 @@ interface VariablesScreenProps {
   copiedValue: string | null
 }
 
+function typographyCount(tokens: TokenResponse): number {
+  if (!tokens.typography) return 0
+
+  return (
+    2 +
+    (tokens.typography.base?.length || 0) +
+    (tokens.typography.fontSizeHeading?.length || 0) +
+    (tokens.typography.fontSizeBody?.length || 0) +
+    (tokens.typography.letterSpacing?.length || 0) +
+    (tokens.typography.lineHeight?.length || 0) +
+    (tokens.typography.customTokens?.length || 0)
+  )
+}
+
+function buildCollections(tokens: TokenResponse): CollectionNavItem[] {
+  const colorCount = COLOR_GROUPS.reduce((acc, group) => acc + ((tokens[group.key] as unknown[])?.length || 0), 0)
+
+  const items: CollectionNavItem[] = [
+    { key: 'colors',     label: 'Colors',        count: colorCount,                    color: '#6C63FF' },
+    { key: 'typography', label: 'Typography',    shortLabel: 'Typogra...',             count: typographyCount(tokens), color: '#8B5CF6' },
+    { key: 'radii',      label: 'Border Radius', shortLabel: 'Border Ra...',           count: tokens.radii?.length || 0, color: '#D85A30' },
+    { key: 'spacing',    label: 'Spacing',       count: tokens.spacing?.length || 0,    color: '#378ADD' },
+    { key: 'shadow',     label: 'Shadow',        count: tokens.shadow?.length || 0,     color: '#6b7280' },
+    { key: 'size',       label: 'Size',          count: tokens.size?.length || 0,       color: '#7C3AED' },
+    { key: 'breakpoint', label: 'Breakpoint',    count: tokens.breakpoint?.length || 0, color: '#0891b2' },
+    { key: 'zIndices',   label: 'Z-Indices',     count: tokens.zIndices?.length || 0,   color: '#be185d' },
+  ]
+
+  return items.filter(item => item.count > 0)
+}
+
 export function VariablesScreen({ tokens, onCopy, copiedValue }: VariablesScreenProps) {
+  const collections = useMemo(() => tokens ? buildCollections(tokens) : [], [tokens])
+  const [activeKey, setActiveKey] = useState<CollectionKey>('colors')
+
   if (!tokens) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 8, padding: 24 }}>
-        <div style={{ fontSize: 32, opacity: 0.15 }}>◈</div>
+        <div style={{ width: 32, height: 32, border: '2px solid #d1d5db', borderRadius: 8, opacity: 0.5 }} />
         <div style={{ fontSize: 12, fontWeight: 600, color: '#6b7280' }}>No variables yet</div>
         <div style={{ fontSize: 11, color: '#9ca3af', textAlign: 'center', lineHeight: 1.6 }}>
           Run a sync from the Home screen to populate your design tokens.
@@ -31,71 +66,31 @@ export function VariablesScreen({ tokens, onCopy, copiedValue }: VariablesScreen
     )
   }
 
-  const colorTotal    = COLOR_GROUPS.reduce((acc, g) => acc + (tokens[g.key] as any[]).length, 0)
-  const typoTotal     = tokens.typography
-    ? 2 + (tokens.typography.base?.length || 0) + (tokens.typography.fontSizeHeading?.length || 0) +
-      (tokens.typography.fontSizeBody?.length || 0) + (tokens.typography.letterSpacing?.length || 0) +
-      (tokens.typography.lineHeight?.length || 0)
-    : 0
-  const radiiTotal      = tokens.radii?.length || 0
-  const spacingTotal    = tokens.spacing?.length || 0
-  const shadowTotal     = tokens.shadow?.length || 0
-  const sizeTotal       = tokens.size?.length || 0
-  const breakpointTotal = tokens.breakpoint?.length || 0
-  const zIndicesTotal   = tokens.zIndices?.length || 0
-  const total = colorTotal + typoTotal + radiiTotal + spacingTotal + shadowTotal + sizeTotal + breakpointTotal + zIndicesTotal
+  const activeCollection = collections.find(item => item.key === activeKey) || collections[0]
+  const total = collections.reduce((acc, item) => acc + item.count, 0)
+
+  if (!activeCollection) {
+    return (
+      <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9ca3af', fontSize: 12 }}>
+        No variables found.
+      </div>
+    )
+  }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 12px', borderBottom: '1px solid #f3f4f6', background: '#fafafa', flexShrink: 0 }}>
-        <span style={{ fontSize: 11, color: '#6b7280' }}>All collections</span>
-        <span style={{ fontSize: 11, fontWeight: 700, color: '#111827' }}>{total} variables</span>
-      </div>
+    <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', height: '100%', minHeight: 0, background: '#fff', overflow: 'hidden' }}>
+      <CollectionsPanel
+        collections={collections}
+        activeKey={activeCollection.key}
+        onSelect={setActiveKey}
+        colorGroups={COLOR_GROUPS}
+      />
 
-      <div style={{ flex: 1, overflowY: 'auto' }}>
-        <ColorsSection
-          groups={COLOR_GROUPS.map(g => ({
-            key: String(g.key),
-            label: g.label,
-            color: g.color,
-            entries: tokens[g.key] as any[],
-          }))}
-          copiedHex={copiedValue}
-          onCopy={onCopy}
-        />
-
-        {tokens.typography && (
-          <TypographySection typography={tokens.typography} copiedValue={copiedValue} onCopy={onCopy} />
-        )}
-
-        {tokens.radii?.length > 0 && (
-          <VariableGroup label="Border Radius" color="#D85A30" kind="radius" items={tokens.radii} copiedValue={copiedValue} onCopy={onCopy} />
-        )}
-
-        {tokens.spacing?.length > 0 && (
-          <VariableGroup label="Spacing" color="#378ADD" kind="spacing" items={tokens.spacing} copiedValue={copiedValue} onCopy={onCopy} />
-        )}
-
-        {tokens.shadow?.length > 0 && (
-          <VariableGroup label="Shadow" color="#6b7280" kind="shadow" items={tokens.shadow} copiedValue={copiedValue} onCopy={onCopy} />
-        )}
-
-        {tokens.size?.length > 0 && (
-          <VariableGroup label="Size" color="#7C3AED" kind="size" items={tokens.size} copiedValue={copiedValue} onCopy={onCopy} />
-        )}
-
-        {tokens.breakpoint?.length > 0 && (
-          <VariableGroup label="Breakpoint" color="#0891b2" kind="breakpoint" items={tokens.breakpoint} copiedValue={copiedValue} onCopy={onCopy} />
-        )}
-
-        {tokens.zIndices?.length > 0 && (
-          <VariableGroup label="Z-Indices" color="#be185d" kind="zIndices" items={tokens.zIndices} copiedValue={copiedValue} onCopy={onCopy} />
-        )}
-      </div>
-
-      <div style={{ padding: '7px 12px', borderTop: '1px solid #f3f4f6', fontSize: 10, color: '#d1d5db', textAlign: 'center', flexShrink: 0 }}>
-        Click any row to copy value
-      </div>
+      <section style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
+        <VariablesHeader activeCollection={activeCollection} total={total} />
+        <VariablesContent activeCollection={activeCollection} tokens={tokens} copiedValue={copiedValue} onCopy={onCopy} colorGroups={COLOR_GROUPS} />
+        <VariablesFooter />
+      </section>
     </div>
   )
 }

@@ -28,7 +28,8 @@ export default function App() {
     (tokens.breakpoint?.length || 0) + (tokens.zIndices?.length || 0) +
     (tokens.typography ? 2 + (tokens.typography.base?.length || 0) +
       (tokens.typography.fontSizeHeading?.length || 0) + (tokens.typography.fontSizeBody?.length || 0) +
-      (tokens.typography.letterSpacing?.length || 0) + (tokens.typography.lineHeight?.length || 0) : 0)
+      (tokens.typography.letterSpacing?.length || 0) + (tokens.typography.lineHeight?.length || 0) +
+      (tokens.typography.customTokens?.length || 0) : 0)
   ) : 0
 
   useEffect(() => {

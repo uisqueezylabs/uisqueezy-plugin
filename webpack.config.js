@@ -19,8 +19,8 @@ module.exports = (env, argv) => {
     __API_STG_URL__:   JSON.stringify('https://uisqueezy-api-staging.up.railway.app'),
     __STORAGE_KEY__:   JSON.stringify(envFile.APP_STORAGE_KEY   ?? 'uisqueezy_config'),
     __PLUGIN_NAME__:   JSON.stringify(envFile.APP_PLUGIN_NAME   ?? 'UISqueezy'),
-    __PLUGIN_WIDTH__:  JSON.stringify(Number(envFile.APP_PLUGIN_WIDTH  ?? 520)),
-    __PLUGIN_HEIGHT__: JSON.stringify(Number(envFile.APP_PLUGIN_HEIGHT ?? 560)),
+    __PLUGIN_WIDTH__:  JSON.stringify(Number(envFile.APP_PLUGIN_WIDTH  ?? 1200)),
+    __PLUGIN_HEIGHT__: JSON.stringify(Number(envFile.APP_PLUGIN_HEIGHT ?? 750)),
   }
 
   return {
