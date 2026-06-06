@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------
-// Copyright © 2026 Anystation Inc. All rights reserved.
+// Copyright (c) 2026 Anystation Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 
@@ -10,13 +10,59 @@ import { pullAndPushToBackend } from './app/plugin/pull'
 import { clearConfig, loadConfig, saveConfig } from './app/plugin/storage'
 import { syncTokens } from './app/plugin/sync'
 import { sendToUI } from './app/plugin/utils'
-import type { TokenResponse } from './app/types'
+import type { PartialTokenResponse, TokenModule, TokenResponse } from './app/types'
 
 figma.showUI(__html__, {
   width:  env.pluginWidth,
   height: env.pluginHeight,
   title:  env.pluginName,
 })
+
+async function fetchTokenModule(
+  apiKey: string,
+  projectId: string,
+  module: TokenModule,
+): Promise<PartialTokenResponse> {
+  const endpoint = `${env.apiBaseUrl}/api/v1/figma/tokens/${projectId}/${module}`
+  console.log('[UISqueezy] Fetch module request:', { module, endpoint })
+  const res = await fetch(endpoint, {
+    method: 'GET',
+    headers: {
+      'x-api-key':    apiKey,
+      'Content-Type': 'application/json',
+    },
+  })
+  console.log('[UISqueezy] Fetch module response:', { module, status: res.status })
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: 'Unknown error' }))
+    console.error('[UISqueezy] Fetch module error:', { module, status: res.status, error: err })
+    throw new Error(err?.message ?? `HTTP ${res.status}`)
+  }
+
+  const response = await res.json()
+  console.log('[UISqueezy] Fetch module success:', { module, keys: Object.keys(response.data || {}) })
+  return response.data as PartialTokenResponse
+}
+
+async function fetchAllTokens(apiKey: string, projectId: string): Promise<TokenResponse> {
+  const endpoint = `${env.apiBaseUrl}/api/v1/figma/tokens/${projectId}`
+  const res = await fetch(endpoint, {
+    method: 'GET',
+    headers: {
+      'x-api-key':    apiKey,
+      'Content-Type': 'application/json',
+    },
+  })
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: 'Unknown error' }))
+    throw new Error(err?.message ?? `HTTP ${res.status}`)
+  }
+
+  const response = await res.json()
+  return response.data as TokenResponse
+}
 
 async function init(): Promise<void> {
   let projectId   = ''
@@ -44,7 +90,7 @@ async function init(): Promise<void> {
         await saveConfig({ projectId, apiKey, projectName })
       }
     } catch {
-      // ignore
+      // Ignore invalid command payloads.
     }
   }
 
@@ -80,15 +126,25 @@ figma.ui.onmessage = async function (msg: any) {
     return
   }
 
-  // ─── Pull: Figma → UISqueezy ──────────────────────────────────────────────
   if (msg.type === 'pull') {
     try {
       const count = await pullAndPushToBackend(msg.apiKey, msg.projectId, env.apiBaseUrl)
       sendToUI({ type: 'pull-success', count })
-      figma.notify(`${count} variables synced to UISqueezy ✓`, { timeout: 2000 })
+      figma.notify(`${count} variables synced to UISqueezy`, { timeout: 2000 })
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Unexpected error'
       sendToUI({ type: 'error', message })
+    }
+    return
+  }
+
+  if (msg.type === 'fetch-module') {
+    try {
+      const tokens = await fetchTokenModule(msg.apiKey, msg.projectId, msg.module)
+      sendToUI({ type: 'module-success', module: msg.module, tokens })
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unexpected error'
+      sendToUI({ type: 'module-error', module: msg.module, message })
     }
     return
   }
@@ -104,32 +160,9 @@ figma.ui.onmessage = async function (msg: any) {
       projectName: msg.projectName || '',
     })
 
-    const endpoint = `${env.apiBaseUrl}/api/v1/figma/tokens/${msg.projectId}`
-    console.log('[UISqueezy] Sync → baseUrl:', env.apiBaseUrl)
-    console.log('[UISqueezy] Sync → endpoint:', endpoint)
+    console.log('[UISqueezy] Sync baseUrl:', env.apiBaseUrl)
 
-    const res = await fetch(endpoint, {
-      method: 'GET',
-      headers: {
-        'x-api-key':    msg.apiKey,
-        'Content-Type': 'application/json',
-      },
-    })
-
-    console.log('[UISqueezy] Response status:', res.status)
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ message: 'Unknown error' }))
-      console.error('[UISqueezy] API error:', err)
-      sendToUI({
-        type:    'error',
-        message: (err && err.message) ? err.message : `HTTP ${res.status}`,
-      })
-      return
-    }
-
-    const response = await res.json()
-    const tokens: TokenResponse = response.data
+    const tokens = await fetchAllTokens(msg.apiKey, msg.projectId)
 
     await saveConfig({
       projectId:   msg.projectId,

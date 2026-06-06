@@ -45,3 +45,15 @@ export interface TokenResponse {
   breakpoint:   VariableItem[]
   zIndices:     VariableItem[]
 }
+
+export type TokenModule =
+  | 'colors'
+  | 'typography'
+  | 'radii'
+  | 'spacing'
+  | 'shadow'
+  | 'size'
+  | 'breakpoint'
+  | 'zIndices'
+
+export type PartialTokenResponse = Partial<TokenResponse>

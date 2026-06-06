@@ -3,7 +3,7 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { TokenResponse } from './tokens'
+import type { TokenResponse, TokenModule, PartialTokenResponse } from './tokens'
 
 // ─── Plugin → UI mesajları ────────────────────────────────────────────────────
 
@@ -28,6 +28,18 @@ export interface ProgressMessage {
   message: string
 }
 
+export interface ModuleSuccessMessage {
+  type: 'module-success'
+  module: TokenModule
+  tokens: PartialTokenResponse
+}
+
+export interface ModuleErrorMessage {
+  type: 'module-error'
+  module: TokenModule
+  message: string
+}
+
 export interface InitMessage {
   type: 'init'
   projectId:    string
@@ -35,7 +47,14 @@ export interface InitMessage {
   projectName?: string
 }
 
-export type UIMessage = SuccessMessage | PullSuccessMessage | ErrorMessage | ProgressMessage | InitMessage
+export type UIMessage =
+  | SuccessMessage
+  | PullSuccessMessage
+  | ModuleSuccessMessage
+  | ModuleErrorMessage
+  | ErrorMessage
+  | ProgressMessage
+  | InitMessage
 
 // ─── UI → Plugin mesajları ────────────────────────────────────────────────────
 
@@ -50,6 +69,13 @@ export interface PullMessage {
   type:      'pull'
   apiKey:    string
   projectId: string
+}
+
+export interface FetchModuleMessage {
+  type: 'fetch-module'
+  apiKey: string
+  projectId: string
+  module: TokenModule
 }
 
 export interface CancelMessage {
@@ -75,6 +101,7 @@ export interface DisconnectMessage {
 export type PluginMessage =
   | SyncMessage
   | PullMessage
+  | FetchModuleMessage
   | CancelMessage
   | CopyMessage
   | SaveConfigMessage

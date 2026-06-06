@@ -9,6 +9,10 @@ interface VariablesHeaderProps {
   onQueryChange: (query: string) => void
   colorViewMode: ColorViewMode
   onColorViewModeChange: (mode: ColorViewMode) => void
+  isRefreshing?: boolean
+  lastFetchedAt?: number
+  error?: string
+  onRefresh?: () => void
 }
 
 function ViewModeButton({
@@ -61,8 +65,15 @@ export function VariablesHeader({
   onQueryChange,
   colorViewMode,
   onColorViewModeChange,
+  isRefreshing = false,
+  lastFetchedAt,
+  error,
+  onRefresh,
 }: VariablesHeaderProps) {
   const isColors = activeCollection.key === 'colors'
+  const lastFetchedLabel = lastFetchedAt
+    ? `Updated ${new Date(lastFetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+    : 'Not loaded'
 
   return (
     <div style={{ height: 48, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderBottom: '1px solid #f3f4f6', background: '#fafafa' }}>
@@ -71,6 +82,46 @@ export function VariablesHeader({
       <div style={{ flex: 1 }} />
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10, flexShrink: 0 }}>
+        <span
+          title={error || lastFetchedLabel}
+          style={{
+            maxWidth: 118,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            fontSize: 10,
+            fontWeight: 600,
+            color: error ? '#dc2626' : isRefreshing ? '#4f46e5' : '#9ca3af',
+          }}
+        >
+          {error ? 'Load failed' : isRefreshing ? 'Refreshing...' : lastFetchedLabel}
+        </span>
+
+        <button
+          title={`Refresh ${activeCollection.label}`}
+          onClick={onRefresh}
+          disabled={isRefreshing || !onRefresh}
+          style={{
+            width: 30,
+            height: 30,
+            border: '1px solid #e5e7eb',
+            borderRadius: 8,
+            background: '#fff',
+            color: isRefreshing ? '#4f46e5' : '#6b7280',
+            cursor: isRefreshing || !onRefresh ? 'default' : 'pointer',
+            opacity: isRefreshing || !onRefresh ? 0.65 : 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13 8a5 5 0 1 1-1.45-3.53" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M13 3.5V6h-2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+
         {isColors && (
           <div style={{ height: 28, background: '#f3f4f6', borderRadius: 8, padding: 2, display: 'flex', gap: 2, flexShrink: 0 }}>
             <ViewModeButton active={colorViewMode === 'list'} mode="list" title="List view" onClick={() => onColorViewModeChange('list')} />

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import type { SyncMessage, UIMessage, TokenResponse } from './types'
+import type { PartialTokenResponse, SyncMessage, TokenModule, TokenResponse, UIMessage } from './types'
 import type { Screen, StatusType, Config } from './types/index'
 
 import { Logo, HomeIcon, VariablesIcon, SettingsIcon } from './components/Icons'
@@ -9,6 +9,60 @@ import { VariablesScreen } from './screens/VariablesScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { formatSyncTime } from './utils/date'
 
+const TOKEN_MODULES: TokenModule[] = [
+  'colors',
+  'typography',
+  'radii',
+  'spacing',
+  'shadow',
+  'size',
+  'breakpoint',
+  'zIndices',
+]
+
+const MODULE_CACHE_TTL_MS = 2 * 60 * 1000
+
+export type ModuleCacheStatus = 'idle' | 'loading' | 'success' | 'error'
+
+export interface ModuleCacheEntry {
+  status: ModuleCacheStatus
+  fetchedAt?: number
+  error?: string
+}
+
+type ModuleCache = Partial<Record<TokenModule, ModuleCacheEntry>>
+
+function emptyTokenResponse(projectName = ''): TokenResponse {
+  return {
+    projectName,
+    palette: [],
+    successColor: [],
+    warnColor: [],
+    infoColor: [],
+    errorColor: [],
+    typography: null,
+    radii: [],
+    spacing: [],
+    shadow: [],
+    size: [],
+    breakpoint: [],
+    zIndices: [],
+  }
+}
+
+function mergeTokens(base: TokenResponse | null, partial: PartialTokenResponse): TokenResponse {
+  return {
+    ...(base || emptyTokenResponse(partial.projectName || '')),
+    ...partial,
+    projectName: partial.projectName || base?.projectName,
+  }
+}
+
+function isFresh(entry: ModuleCacheEntry | undefined): boolean {
+  if (!entry?.fetchedAt || entry.status !== 'success') return false
+  return Date.now() - entry.fetchedAt < MODULE_CACHE_TTL_MS
+}
+
 export default function App() {
   const [screen, setScreen]           = useState<Screen>('home')
   const [status, setStatus]           = useState<StatusType>('idle')
@@ -16,6 +70,7 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [lastSynced, setLastSynced]   = useState<string | null>(null)
   const [copiedValue, setCopiedValue] = useState<string | null>(null)
+  const [moduleCache, setModuleCache] = useState<ModuleCache>({})
   const [config, setConfig]           = useState<Config>({
     apiKey: '', projectId: '', projectName: '',
   })
@@ -51,11 +106,40 @@ export default function App() {
         setTimeout(() => setStatus('idle'), 3000)
         return
       }
+      if (msg.type === 'module-success') {
+        setTokens(prev => mergeTokens(prev, msg.tokens))
+        setModuleCache(prev => ({
+          ...prev,
+          [msg.module]: {
+            status: 'success',
+            fetchedAt: Date.now(),
+          },
+        }))
+        if (msg.tokens.projectName) {
+          setConfig(prev => ({ ...prev, projectName: msg.tokens.projectName || prev.projectName }))
+        }
+        return
+      }
+      if (msg.type === 'module-error') {
+        setModuleCache(prev => ({
+          ...prev,
+          [msg.module]: {
+            ...prev[msg.module],
+            status: 'error',
+            error: msg.message,
+          },
+        }))
+        return
+      }
       if (msg.type === 'progress') return
       if (msg.type === 'success') {
         setStatus('success')
         setErrorMessage(null)
         setTokens(msg.tokens)
+        const fetchedAt = Date.now()
+        setModuleCache(Object.fromEntries(
+          TOKEN_MODULES.map(module => [module, { status: 'success', fetchedAt }]),
+        ) as ModuleCache)
         if (msg.tokens.projectName) {
           setConfig(prev => ({ ...prev, projectName: msg.tokens.projectName }))
         }
@@ -101,6 +185,44 @@ export default function App() {
     }, '*')
   }
 
+  const handleLoadCollection = (module: TokenModule, options: { force?: boolean } = {}) => {
+    if (!config.apiKey || !config.projectId) return
+    const entry = moduleCache[module]
+
+    if (!options.force && entry?.status === 'loading') {
+      console.log('[UISqueezy UI] Fetch module skipped: already loading', module)
+      return
+    }
+
+    if (!options.force && isFresh(entry)) {
+      console.log('[UISqueezy UI] Fetch module skipped: cache hit', module)
+      return
+    }
+
+    console.log('[UISqueezy UI] Fetch module requested:', module)
+    setModuleCache(prev => ({
+      ...prev,
+      [module]: {
+        ...prev[module],
+        status: 'loading',
+        error: undefined,
+      },
+    }))
+    parent.postMessage({
+      pluginMessage: {
+        type: 'fetch-module',
+        apiKey: config.apiKey,
+        projectId: config.projectId,
+        module,
+      },
+    }, '*')
+  }
+
+  const handleOpenVariables = () => {
+    setScreen('variables')
+    handleLoadCollection('colors')
+  }
+
   const handleSaveAndSync = (newConfig: Config) => {
     setConfig(newConfig)
     setScreen('home')
@@ -130,6 +252,7 @@ export default function App() {
   const handleDisconnect = () => {
     setConfig({ apiKey: '', projectId: '', projectName: '' })
     setTokens(null)
+    setModuleCache({})
     setLastSynced(null)
     setErrorMessage(null)
     setStatus('idle')
@@ -152,7 +275,7 @@ export default function App() {
         </div>
         <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
           <NavItem icon={<HomeIcon active={screen === 'home'} />} label="Home" active={screen === 'home'} onClick={() => setScreen('home')} />
-          <NavItem icon={<VariablesIcon active={screen === 'variables'} />} label="Vars" active={screen === 'variables'} onClick={() => setScreen('variables')} badge={tokenCount || undefined} />
+          <NavItem icon={<VariablesIcon active={screen === 'variables'} />} label="Vars" active={screen === 'variables'} onClick={handleOpenVariables} badge={tokenCount || undefined} />
         </div>
         <div style={{ flex: 1 }} />
         <NavItem icon={<SettingsIcon active={screen === 'settings'} />} label="Settings" active={screen === 'settings'} onClick={() => setScreen('settings')} />
@@ -170,10 +293,10 @@ export default function App() {
 
         <div style={{ flex: 1, overflow: 'hidden' }}>
           {screen === 'home' && (
-            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} onSync={handleSync} onPull={handlePull} onGoVariables={() => setScreen('variables')} />
+            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} />
           )}
           {screen === 'variables' && (
-            <VariablesScreen tokens={tokens} onCopy={handleCopy} copiedValue={copiedValue} />
+            <VariablesScreen tokens={tokens} onCopy={handleCopy} copiedValue={copiedValue} moduleCache={moduleCache} onLoadCollection={handleLoadCollection} />
           )}
           {screen === 'settings' && (
             <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onDisconnect={handleDisconnect} />

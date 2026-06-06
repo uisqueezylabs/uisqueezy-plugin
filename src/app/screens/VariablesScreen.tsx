@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import type { TokenResponse } from '../types'
+import type { TokenModule, TokenResponse } from '../types'
 import { CollectionsPanel, type CollectionKey, type CollectionNavItem } from '../components/CollectionsPanel'
 import { VariablesContent } from '../components/VariablesContent'
 import { VariablesFooter } from '../components/VariablesFooter'
@@ -17,6 +17,8 @@ interface VariablesScreenProps {
   tokens: TokenResponse | null
   onCopy: (val: string) => void
   copiedValue: string | null
+  moduleCache?: Partial<Record<TokenModule, { status: 'idle' | 'loading' | 'success' | 'error'; fetchedAt?: number; error?: string }>>
+  onLoadCollection?: (module: TokenModule, options?: { force?: boolean }) => void
 }
 
 function typographyCount(tokens: TokenResponse): number {
@@ -36,7 +38,7 @@ function typographyCount(tokens: TokenResponse): number {
 function buildCollections(tokens: TokenResponse): CollectionNavItem[] {
   const colorCount = COLOR_GROUPS.reduce((acc, group) => acc + ((tokens[group.key] as unknown[])?.length || 0), 0)
 
-  const items: CollectionNavItem[] = [
+  return [
     { key: 'colors',     label: 'Colors',        count: colorCount,                    color: '#6C63FF' },
     { key: 'typography', label: 'Typography',    shortLabel: 'Typogra...',             count: typographyCount(tokens), color: '#8B5CF6' },
     { key: 'radii',      label: 'Border Radius', shortLabel: 'Border Ra...',           count: tokens.radii?.length || 0, color: '#D85A30' },
@@ -46,29 +48,34 @@ function buildCollections(tokens: TokenResponse): CollectionNavItem[] {
     { key: 'breakpoint', label: 'Breakpoint',    count: tokens.breakpoint?.length || 0, color: '#0891b2' },
     { key: 'zIndices',   label: 'Z-Indices',     count: tokens.zIndices?.length || 0,   color: '#be185d' },
   ]
-
-  return items.filter(item => item.count > 0)
 }
 
-export function VariablesScreen({ tokens, onCopy, copiedValue }: VariablesScreenProps) {
-  const collections = useMemo(() => tokens ? buildCollections(tokens) : [], [tokens])
+function emptyTokenResponse(): TokenResponse {
+  return {
+    palette: [],
+    successColor: [],
+    warnColor: [],
+    infoColor: [],
+    errorColor: [],
+    typography: null,
+    radii: [],
+    spacing: [],
+    shadow: [],
+    size: [],
+    breakpoint: [],
+    zIndices: [],
+  }
+}
+
+export function VariablesScreen({ tokens, onCopy, copiedValue, moduleCache = {}, onLoadCollection }: VariablesScreenProps) {
+  const visibleTokens = tokens || emptyTokenResponse()
+  const collections = useMemo(() => buildCollections(visibleTokens), [visibleTokens])
   const [activeKey, setActiveKey] = useState<CollectionKey>('colors')
   const [query, setQuery] = useState('')
   const [colorViewMode, setColorViewMode] = useState<ColorViewMode>('list')
 
-  if (!tokens) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 8, padding: 24 }}>
-        <div style={{ width: 32, height: 32, border: '2px solid #d1d5db', borderRadius: 8, opacity: 0.5 }} />
-        <div style={{ fontSize: 12, fontWeight: 600, color: '#6b7280' }}>No variables yet</div>
-        <div style={{ fontSize: 11, color: '#9ca3af', textAlign: 'center', lineHeight: 1.6 }}>
-          Run a sync from the Home screen to populate your design tokens.
-        </div>
-      </div>
-    )
-  }
-
   const activeCollection = collections.find(item => item.key === activeKey) || collections[0]
+  const activeCache = activeCollection ? moduleCache[activeCollection.key] : undefined
 
   if (!activeCollection) {
     return (
@@ -84,8 +91,10 @@ export function VariablesScreen({ tokens, onCopy, copiedValue }: VariablesScreen
         collections={collections}
         activeKey={activeCollection.key}
         onSelect={key => {
+          console.log('[UISqueezy UI] Collection selected:', key)
           setActiveKey(key)
           setQuery('')
+          onLoadCollection?.(key)
         }}
         colorGroups={COLOR_GROUPS}
       />
@@ -97,8 +106,12 @@ export function VariablesScreen({ tokens, onCopy, copiedValue }: VariablesScreen
           onQueryChange={setQuery}
           colorViewMode={colorViewMode}
           onColorViewModeChange={setColorViewMode}
+          isRefreshing={activeCache?.status === 'loading'}
+          lastFetchedAt={activeCache?.fetchedAt}
+          error={activeCache?.error}
+          onRefresh={() => onLoadCollection?.(activeCollection.key, { force: true })}
         />
-        <VariablesContent activeCollection={activeCollection} tokens={tokens} copiedValue={copiedValue} onCopy={onCopy} colorGroups={COLOR_GROUPS} query={query} colorViewMode={colorViewMode} />
+        <VariablesContent activeCollection={activeCollection} tokens={visibleTokens} copiedValue={copiedValue} onCopy={onCopy} colorGroups={COLOR_GROUPS} query={query} colorViewMode={colorViewMode} />
         <VariablesFooter />
       </section>
     </div>
