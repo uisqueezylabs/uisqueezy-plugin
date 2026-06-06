@@ -3,7 +3,7 @@ import type { TokenResponse } from '../types'
 import { CollectionsPanel, type CollectionKey, type CollectionNavItem } from '../components/CollectionsPanel'
 import { VariablesContent } from '../components/VariablesContent'
 import { VariablesFooter } from '../components/VariablesFooter'
-import { VariablesHeader } from '../components/VariablesHeader'
+import { VariablesHeader, type ColorViewMode } from '../components/VariablesHeader'
 
 export const COLOR_GROUPS: { key: keyof TokenResponse; label: string; color: string }[] = [
   { key: 'palette',      label: 'Primary', color: '#6C63FF' },
@@ -53,6 +53,8 @@ function buildCollections(tokens: TokenResponse): CollectionNavItem[] {
 export function VariablesScreen({ tokens, onCopy, copiedValue }: VariablesScreenProps) {
   const collections = useMemo(() => tokens ? buildCollections(tokens) : [], [tokens])
   const [activeKey, setActiveKey] = useState<CollectionKey>('colors')
+  const [query, setQuery] = useState('')
+  const [colorViewMode, setColorViewMode] = useState<ColorViewMode>('list')
 
   if (!tokens) {
     return (
@@ -67,7 +69,6 @@ export function VariablesScreen({ tokens, onCopy, copiedValue }: VariablesScreen
   }
 
   const activeCollection = collections.find(item => item.key === activeKey) || collections[0]
-  const total = collections.reduce((acc, item) => acc + item.count, 0)
 
   if (!activeCollection) {
     return (
@@ -82,13 +83,22 @@ export function VariablesScreen({ tokens, onCopy, copiedValue }: VariablesScreen
       <CollectionsPanel
         collections={collections}
         activeKey={activeCollection.key}
-        onSelect={setActiveKey}
+        onSelect={key => {
+          setActiveKey(key)
+          setQuery('')
+        }}
         colorGroups={COLOR_GROUPS}
       />
 
       <section style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
-        <VariablesHeader activeCollection={activeCollection} total={total} />
-        <VariablesContent activeCollection={activeCollection} tokens={tokens} copiedValue={copiedValue} onCopy={onCopy} colorGroups={COLOR_GROUPS} />
+        <VariablesHeader
+          activeCollection={activeCollection}
+          query={query}
+          onQueryChange={setQuery}
+          colorViewMode={colorViewMode}
+          onColorViewModeChange={setColorViewMode}
+        />
+        <VariablesContent activeCollection={activeCollection} tokens={tokens} copiedValue={copiedValue} onCopy={onCopy} colorGroups={COLOR_GROUPS} query={query} colorViewMode={colorViewMode} />
         <VariablesFooter />
       </section>
     </div>

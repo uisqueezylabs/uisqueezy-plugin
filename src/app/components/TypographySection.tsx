@@ -27,7 +27,7 @@ function buildSubGroups(typography: TypographyTokens): TypoSubGroup[] {
       items: [
         { name: 'font-family/body',    value: typography.fontFamilyBody },
         { name: 'font-family/heading', value: typography.fontFamilyHeading },
-      ],
+      ].filter(item => item.value),
     },
     {
       key: 'base',
