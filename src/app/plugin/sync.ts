@@ -20,7 +20,7 @@ export async function syncColorGroup(
   let count = 0
 
   for (const entry of entries) {
-    const varName = collectionName + '/' + entry.number
+    const varName = String(entry.number)
     const variable = await getOrCreateColorVariable(varName, collection)
     const rgb = hexToRgb(entry.hex)
     variable.setValueForMode(modeId, { r: rgb.r, g: rgb.g, b: rgb.b, a: 1 })
@@ -44,7 +44,7 @@ export async function syncVariableGroup(
   for (const item of items) {
     const numericVal = parseNumericValue(item.value)
     const useFloat = !forceString && numericVal !== null
-    const varName = collectionName + '/' + item.name
+    const varName = item.name
 
     if (useFloat) {
       const variable = await getOrCreateFloatVariable(varName, collection)
@@ -59,7 +59,20 @@ export async function syncVariableGroup(
   return count
 }
 
-export async function syncTokens(tokens: TokenResponse): Promise<number> {
+function projectLabel(projectId: string, projectName?: string): string {
+  const safeName = (projectName || 'Project')
+    .replace(/[\/\\]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  return `${safeName || 'Project'} (${projectId.slice(0, 8)})`
+}
+
+export function projectCollectionName(projectId: string, collectionName: string, projectName?: string): string {
+  return `UISqueezy - ${projectLabel(projectId, projectName)} - ${collectionName}`
+}
+
+export async function syncTokens(tokens: TokenResponse, projectId: string, projectName?: string): Promise<number> {
   let total = 0
 
   // ─── Colors ───────────────────────────────────────────────────────────────
@@ -73,7 +86,7 @@ export async function syncTokens(tokens: TokenResponse): Promise<number> {
 
   for (const group of colorGroups) {
     sendToUI({ type: 'progress', message: group.name + ' colors syncing...' })
-    total += await syncColorGroup(group.name, group.entries)
+    total += await syncColorGroup(projectCollectionName(projectId, group.name, projectName), group.entries)
   }
 
   // ─── Typography ───────────────────────────────────────────────────────────
@@ -85,7 +98,7 @@ export async function syncTokens(tokens: TokenResponse): Promise<number> {
       { name: 'font-family/body',    value: typo.fontFamilyBody },
       { name: 'font-family/heading', value: typo.fontFamilyHeading },
     ]
-    total += await syncVariableGroup('Typography', familyItems, true)
+    total += await syncVariableGroup(projectCollectionName(projectId, 'Typography', projectName), familyItems, true)
 
     const numericGroups: { key: keyof typeof typo }[] = [
       { key: 'base' },
@@ -98,52 +111,52 @@ export async function syncTokens(tokens: TokenResponse): Promise<number> {
     for (const g of numericGroups) {
       const items = typo[g.key] as VariableItem[]
       if (items && items.length) {
-        total += await syncVariableGroup('Typography', items, false)
+        total += await syncVariableGroup(projectCollectionName(projectId, 'Typography', projectName), items, false)
       }
     }
 
     // Custom typography token'ları — string olarak sakla (fontFamily, fontWeight vb.)
     if (typo.customTokens && typo.customTokens.length) {
-      total += await syncVariableGroup('Typography', typo.customTokens, true)
+      total += await syncVariableGroup(projectCollectionName(projectId, 'Typography', projectName), typo.customTokens, true)
     }
   }
 
   // ─── Border Radius ────────────────────────────────────────────────────────
   if (tokens.radii?.length) {
     sendToUI({ type: 'progress', message: 'Border radius syncing...' })
-    total += await syncVariableGroup('Border Radius', tokens.radii, false)
+    total += await syncVariableGroup(projectCollectionName(projectId, 'Border Radius', projectName), tokens.radii, false)
   }
 
   // ─── Spacing ──────────────────────────────────────────────────────────────
   if (tokens.spacing?.length) {
     sendToUI({ type: 'progress', message: 'Spacing syncing...' })
-    total += await syncVariableGroup('Spacing', tokens.spacing, false)
+    total += await syncVariableGroup(projectCollectionName(projectId, 'Spacing', projectName), tokens.spacing, false)
   }
 
   // ─── Shadow ───────────────────────────────────────────────────────────────
   // Shadow değerleri CSS box-shadow string'idir — daima STRING variable
   if (tokens.shadow?.length) {
     sendToUI({ type: 'progress', message: 'Shadow syncing...' })
-    total += await syncVariableGroup('Shadow', tokens.shadow, true)
+    total += await syncVariableGroup(projectCollectionName(projectId, 'Shadow', projectName), tokens.shadow, true)
   }
 
   // ─── Size ─────────────────────────────────────────────────────────────────
   if (tokens.size?.length) {
     sendToUI({ type: 'progress', message: 'Size syncing...' })
-    total += await syncVariableGroup('Size', tokens.size, false)
+    total += await syncVariableGroup(projectCollectionName(projectId, 'Size', projectName), tokens.size, false)
   }
 
   // ─── Breakpoint ───────────────────────────────────────────────────────────
   if (tokens.breakpoint?.length) {
     sendToUI({ type: 'progress', message: 'Breakpoint syncing...' })
-    total += await syncVariableGroup('Breakpoint', tokens.breakpoint, false)
+    total += await syncVariableGroup(projectCollectionName(projectId, 'Breakpoint', projectName), tokens.breakpoint, false)
   }
 
   // ─── Z-Indices ────────────────────────────────────────────────────────────
   // Z-index değerleri 'auto' string içerebilir — STRING olarak sakla
   if (tokens.zIndices?.length) {
     sendToUI({ type: 'progress', message: 'Z-Indices syncing...' })
-    total += await syncVariableGroup('Z-Indices', tokens.zIndices, true)
+    total += await syncVariableGroup(projectCollectionName(projectId, 'Z-Indices', projectName), tokens.zIndices, true)
   }
 
   return total

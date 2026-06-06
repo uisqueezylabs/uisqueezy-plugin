@@ -33,8 +33,32 @@ function floatToCssValue(cleanName: string, value: number): string {
 
 // ─── Collection adına göre token grubunu belirle ──────────────────────────────
 
-function collectionToGroup(collectionName: string): string {
-  const lower = collectionName.toLowerCase()
+function stripProjectCollectionPrefix(collectionName: string, projectId: string): string | null {
+  const legacyPrefix = `UISqueezy/${projectId}/`
+  if (collectionName.startsWith(legacyPrefix)) {
+    return collectionName.slice(legacyPrefix.length)
+  }
+
+  const shortIdMarker = `(${projectId.slice(0, 8)}) - `
+  const markerIndex = collectionName.indexOf(shortIdMarker)
+  if (collectionName.startsWith('UISqueezy - ') && markerIndex !== -1) {
+    return collectionName.slice(markerIndex + shortIdMarker.length)
+  }
+
+  const dottedShortIdMarker = `(${projectId.slice(0, 8)}) · `
+  const dottedMarkerIndex = collectionName.indexOf(dottedShortIdMarker)
+  if (collectionName.startsWith('UISqueezy · ') && dottedMarkerIndex !== -1) {
+    return collectionName.slice(dottedMarkerIndex + dottedShortIdMarker.length)
+  }
+
+  return null
+}
+
+function collectionToGroup(collectionName: string, projectId: string): string {
+  const scopedName = stripProjectCollectionPrefix(collectionName, projectId)
+  if (!scopedName) return 'unknown'
+
+  const lower = scopedName.toLowerCase()
   if (lower === 'primary')       return 'palette'
   if (lower === 'success')       return 'successColor'
   if (lower === 'warning')       return 'warnColor'
@@ -83,7 +107,7 @@ export interface PullPayload {
 
 // ─── Ana pull fonksiyonu ──────────────────────────────────────────────────────
 
-export async function pullFromFigma(): Promise<PullPayload> {
+export async function pullFromFigma(projectId: string): Promise<PullPayload> {
   const collections = await figma.variables.getLocalVariableCollectionsAsync()
   const allVariables = await figma.variables.getLocalVariablesAsync()
 
@@ -115,7 +139,7 @@ export async function pullFromFigma(): Promise<PullPayload> {
   let hasTypography = false
 
   for (const collection of collections) {
-    const group = collectionToGroup(collection.name)
+    const group = collectionToGroup(collection.name, projectId)
     if (group === 'unknown') continue
 
     const modeId = collection.modes[0].modeId
@@ -125,7 +149,7 @@ export async function pullFromFigma(): Promise<PullPayload> {
       const rawValue = variable.valuesByMode[modeId]
       if (rawValue === undefined) continue
 
-      const cleanName = stripCollectionPrefix(variable.name)
+      const cleanName = variable.name
 
       // ─── COLOR ────────────────────────────────────────────────────────────
       if (variable.resolvedType === 'COLOR') {
@@ -201,7 +225,7 @@ export async function pullAndPushToBackend(
 ): Promise<number> {
   sendToUI({ type: 'progress', message: 'Reading Figma variables...' })
 
-  const payload = await pullFromFigma()
+  const payload = await pullFromFigma(projectId)
 
   const totalCount =
     payload.palette.length + payload.successColor.length +

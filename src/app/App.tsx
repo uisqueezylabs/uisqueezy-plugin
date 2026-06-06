@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react'
-import type { PartialTokenResponse, SyncMessage, TokenModule, TokenResponse, UIMessage } from './types'
+import React, { useState, useEffect, useRef } from 'react'
+import type { PartialTokenResponse, ProjectConfig, SyncMessage, TokenModule, TokenResponse, UIMessage } from './types'
 import type { Screen, StatusType, Config } from './types/index'
 
 import { Logo, HomeIcon, VariablesIcon, SettingsIcon } from './components/Icons'
@@ -63,6 +63,21 @@ function isFresh(entry: ModuleCacheEntry | undefined): boolean {
   return Date.now() - entry.fetchedAt < MODULE_CACHE_TTL_MS
 }
 
+function upsertProject(projects: ProjectConfig[], project: ProjectConfig): ProjectConfig[] {
+  return [
+    ...projects.filter(item => item.projectId !== project.projectId),
+    project,
+  ]
+}
+
+function activeProjectFromConfig(config: Config): ProjectConfig {
+  return {
+    projectId: config.projectId,
+    apiKey: config.apiKey,
+    projectName: config.projectName,
+  }
+}
+
 export default function App() {
   const [screen, setScreen]           = useState<Screen>('home')
   const [status, setStatus]           = useState<StatusType>('idle')
@@ -72,8 +87,10 @@ export default function App() {
   const [copiedValue, setCopiedValue] = useState<string | null>(null)
   const [moduleCache, setModuleCache] = useState<ModuleCache>({})
   const [config, setConfig]           = useState<Config>({
-    apiKey: '', projectId: '', projectName: '',
+    apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [],
   })
+  const activeProjectIdRef = useRef(config.projectId)
+  activeProjectIdRef.current = config.projectId
 
   const tokenCount = tokens ? (
     tokens.palette.length + tokens.successColor.length +
@@ -98,6 +115,8 @@ export default function App() {
           projectId:   msg.projectId   || prev.projectId,
           apiKey:      msg.apiKey      || prev.apiKey,
           projectName: msg.projectName ?? prev.projectName,
+          activeProjectId: msg.activeProjectId || msg.projectId || prev.activeProjectId,
+          projects: msg.projects || prev.projects,
         }))
         return
       }
@@ -107,6 +126,7 @@ export default function App() {
         return
       }
       if (msg.type === 'module-success') {
+        if (msg.projectId !== activeProjectIdRef.current) return
         setTokens(prev => mergeTokens(prev, msg.tokens))
         setModuleCache(prev => ({
           ...prev,
@@ -116,11 +136,24 @@ export default function App() {
           },
         }))
         if (msg.tokens.projectName) {
-          setConfig(prev => ({ ...prev, projectName: msg.tokens.projectName || prev.projectName }))
+          setConfig(prev => {
+            const project = {
+              projectId: prev.projectId,
+              apiKey: prev.apiKey,
+              projectName: msg.tokens.projectName || prev.projectName,
+            }
+
+            return {
+              ...prev,
+              projectName: project.projectName,
+              projects: upsertProject(prev.projects, project),
+            }
+          })
         }
         return
       }
       if (msg.type === 'module-error') {
+        if (msg.projectId !== activeProjectIdRef.current) return
         setModuleCache(prev => ({
           ...prev,
           [msg.module]: {
@@ -136,13 +169,23 @@ export default function App() {
         setStatus('success')
         setErrorMessage(null)
         setTokens(msg.tokens)
+        setConfig(prev => {
+          const project = {
+            projectId: prev.projectId,
+            apiKey: prev.apiKey,
+            projectName: msg.tokens.projectName || prev.projectName,
+          }
+
+          return {
+            ...prev,
+            projectName: project.projectName,
+            projects: upsertProject(prev.projects, project),
+          }
+        })
         const fetchedAt = Date.now()
         setModuleCache(Object.fromEntries(
           TOKEN_MODULES.map(module => [module, { status: 'success', fetchedAt }]),
         ) as ModuleCache)
-        if (msg.tokens.projectName) {
-          setConfig(prev => ({ ...prev, projectName: msg.tokens.projectName }))
-        }
         setLastSynced(formatSyncTime(new Date()))
       } else if (msg.type === 'error') {
         setStatus('error')
@@ -163,12 +206,16 @@ export default function App() {
     if (!config.apiKey || !config.projectId) return
     setStatus('syncing')
     setErrorMessage(null)
+    const projects = upsertProject(config.projects, activeProjectFromConfig(config))
     const msg: SyncMessage = {
       type:      'sync',
       apiKey:    config.apiKey,
       projectId: config.projectId,
       projectName: config.projectName,
+      activeProjectId: config.projectId,
+      projects,
     }
+    setConfig(prev => ({ ...prev, projects, activeProjectId: config.projectId }))
     parent.postMessage({ pluginMessage: msg }, '*')
   }
 
@@ -224,39 +271,112 @@ export default function App() {
   }
 
   const handleSaveAndSync = (newConfig: Config) => {
-    setConfig(newConfig)
+    const projects = upsertProject(newConfig.projects, activeProjectFromConfig(newConfig))
+    const nextConfig = { ...newConfig, projects, activeProjectId: newConfig.projectId }
+    setConfig(nextConfig)
     setScreen('home')
     setStatus('syncing')
     setErrorMessage(null)
     const msg: SyncMessage = {
       type:      'sync',
-      apiKey:    newConfig.apiKey,
-      projectId: newConfig.projectId,
-      projectName: newConfig.projectName,
+      apiKey:    nextConfig.apiKey,
+      projectId: nextConfig.projectId,
+      projectName: nextConfig.projectName,
+      activeProjectId: nextConfig.activeProjectId,
+      projects,
     }
     parent.postMessage({ pluginMessage: msg }, '*')
   }
 
   const handleSave = (newConfig: Config) => {
-    setConfig(newConfig)
+    const projects = upsertProject(newConfig.projects, activeProjectFromConfig(newConfig))
+    const nextConfig = { ...newConfig, projects, activeProjectId: newConfig.projectId }
+    setConfig(nextConfig)
     parent.postMessage({
       pluginMessage: {
         type:        'save-config',
-        apiKey:      newConfig.apiKey,
-        projectId:   newConfig.projectId,
-        projectName: newConfig.projectName,
+        apiKey:      nextConfig.apiKey,
+        projectId:   nextConfig.projectId,
+        projectName: nextConfig.projectName,
+        activeProjectId: nextConfig.activeProjectId,
+        projects,
+      },
+    }, '*')
+    parent.postMessage({
+      pluginMessage: {
+        type: 'fetch-module',
+        apiKey: nextConfig.apiKey,
+        projectId: nextConfig.projectId,
+        module: 'colors',
       },
     }, '*')
   }
 
   const handleDisconnect = () => {
-    setConfig({ apiKey: '', projectId: '', projectName: '' })
+    setConfig({ apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [] })
     setTokens(null)
     setModuleCache({})
     setLastSynced(null)
     setErrorMessage(null)
     setStatus('idle')
     parent.postMessage({ pluginMessage: { type: 'disconnect' } }, '*')
+  }
+
+  const handleSelectProject = (projectId: string) => {
+    const project = config.projects.find(item => item.projectId === projectId)
+    if (!project) return
+
+    const nextConfig = {
+      ...config,
+      ...project,
+      activeProjectId: project.projectId,
+    }
+
+    setConfig(nextConfig)
+    setTokens(null)
+    setModuleCache({})
+    parent.postMessage({
+      pluginMessage: {
+        type: 'save-config',
+        apiKey: nextConfig.apiKey,
+        projectId: nextConfig.projectId,
+        projectName: nextConfig.projectName,
+        activeProjectId: nextConfig.activeProjectId,
+        projects: nextConfig.projects,
+      },
+    }, '*')
+  }
+
+  const handleRemoveProject = (projectId: string) => {
+    const projects = config.projects.filter(project => project.projectId !== projectId)
+    const nextProject = projects[0]
+    const nextConfig: Config = {
+      apiKey: nextProject?.apiKey || '',
+      projectId: nextProject?.projectId || '',
+      projectName: nextProject?.projectName || '',
+      activeProjectId: nextProject?.projectId || '',
+      projects,
+    }
+
+    setConfig(nextConfig)
+    setTokens(null)
+    setModuleCache({})
+
+    if (!nextProject) {
+      parent.postMessage({ pluginMessage: { type: 'disconnect' } }, '*')
+      return
+    }
+
+    parent.postMessage({
+      pluginMessage: {
+        type: 'save-config',
+        apiKey: nextConfig.apiKey,
+        projectId: nextConfig.projectId,
+        projectName: nextConfig.projectName,
+        activeProjectId: nextConfig.activeProjectId,
+        projects,
+      },
+    }, '*')
   }
 
   const screenTitle: Record<Screen, string> = {
@@ -299,7 +419,7 @@ export default function App() {
             <VariablesScreen tokens={tokens} onCopy={handleCopy} copiedValue={copiedValue} moduleCache={moduleCache} onLoadCollection={handleLoadCollection} />
           )}
           {screen === 'settings' && (
-            <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onDisconnect={handleDisconnect} />
+            <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onDisconnect={handleDisconnect} onSelectProject={handleSelectProject} onRemoveProject={handleRemoveProject} />
           )}
         </div>
       </div>

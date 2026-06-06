@@ -10,13 +10,20 @@ import { pullAndPushToBackend } from './app/plugin/pull'
 import { clearConfig, loadConfig, saveConfig } from './app/plugin/storage'
 import { syncTokens } from './app/plugin/sync'
 import { sendToUI } from './app/plugin/utils'
-import type { PartialTokenResponse, TokenModule, TokenResponse } from './app/types'
+import type { PartialTokenResponse, ProjectConfig, TokenModule, TokenResponse } from './app/types'
 
 figma.showUI(__html__, {
   width:  env.pluginWidth,
   height: env.pluginHeight,
   title:  env.pluginName,
 })
+
+function upsertProject(projects: ProjectConfig[] | undefined, project: ProjectConfig): ProjectConfig[] {
+  return [
+    ...(projects || []).filter(item => item.projectId !== project.projectId),
+    project,
+  ]
+}
 
 async function fetchTokenModule(
   apiKey: string,
@@ -68,12 +75,16 @@ async function init(): Promise<void> {
   let projectId   = ''
   let apiKey      = ''
   let projectName = ''
+  let projects: ProjectConfig[] = []
+  let activeProjectId = ''
 
   const stored = await loadConfig()
   if (stored) {
     projectId   = stored.projectId
     apiKey      = stored.apiKey
     projectName = stored.projectName || ''
+    projects = stored.projects || []
+    activeProjectId = stored.activeProjectId || stored.projectId
   }
 
   if (figma.command) {
@@ -87,7 +98,13 @@ async function init(): Promise<void> {
       if (data.apiKey)      apiKey      = data.apiKey
       if (data.projectName) projectName = data.projectName
       if (projectId && apiKey) {
-        await saveConfig({ projectId, apiKey, projectName })
+        const nextProject = { projectId, apiKey, projectName }
+        projects = [
+          ...projects.filter(project => project.projectId !== projectId),
+          nextProject,
+        ]
+        activeProjectId = projectId
+        await saveConfig({ projectId, apiKey, projectName, activeProjectId, projects })
       }
     } catch {
       // Ignore invalid command payloads.
@@ -95,7 +112,7 @@ async function init(): Promise<void> {
   }
 
   if (projectId || apiKey) {
-    sendToUI({ type: 'init', projectId, apiKey, projectName })
+    sendToUI({ type: 'init', projectId, apiKey, projectName, activeProjectId, projects })
   }
 }
 
@@ -117,6 +134,8 @@ figma.ui.onmessage = async function (msg: any) {
       projectId:   msg.projectId,
       apiKey:      msg.apiKey,
       projectName: msg.projectName || '',
+      activeProjectId: msg.activeProjectId || msg.projectId,
+      projects: msg.projects,
     })
     return
   }
@@ -141,10 +160,10 @@ figma.ui.onmessage = async function (msg: any) {
   if (msg.type === 'fetch-module') {
     try {
       const tokens = await fetchTokenModule(msg.apiKey, msg.projectId, msg.module)
-      sendToUI({ type: 'module-success', module: msg.module, tokens })
+      sendToUI({ type: 'module-success', module: msg.module, projectId: msg.projectId, tokens })
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Unexpected error'
-      sendToUI({ type: 'module-error', module: msg.module, message })
+      sendToUI({ type: 'module-error', module: msg.module, projectId: msg.projectId, message })
     }
     return
   }
@@ -158,19 +177,29 @@ figma.ui.onmessage = async function (msg: any) {
       projectId:   msg.projectId,
       apiKey:      msg.apiKey,
       projectName: msg.projectName || '',
+      activeProjectId: msg.activeProjectId || msg.projectId,
+      projects: msg.projects,
     })
 
     console.log('[UISqueezy] Sync baseUrl:', env.apiBaseUrl)
 
     const tokens = await fetchAllTokens(msg.apiKey, msg.projectId)
 
+    const projects = upsertProject(msg.projects, {
+      projectId: msg.projectId,
+      apiKey: msg.apiKey,
+      projectName: tokens.projectName || msg.projectName || '',
+    })
+
     await saveConfig({
       projectId:   msg.projectId,
       apiKey:      msg.apiKey,
       projectName: tokens.projectName || msg.projectName || '',
+      activeProjectId: msg.activeProjectId || msg.projectId,
+      projects,
     })
 
-    const count = await syncTokens(tokens)
+    const count = await syncTokens(tokens, msg.projectId, tokens.projectName || msg.projectName)
     sendToUI({ type: 'success', count, tokens })
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unexpected error'

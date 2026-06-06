@@ -1,5 +1,5 @@
 import React from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Config } from '../types'
 
 interface SettingsScreenProps {
@@ -7,16 +7,30 @@ interface SettingsScreenProps {
   onSave: (c: Config) => void
   onSaveAndSync: (c: Config) => void
   onDisconnect: () => void
+  onSelectProject: (projectId: string) => void
+  onRemoveProject: (projectId: string) => void
 }
 
-export function SettingsScreen({ config, onSave, onSaveAndSync, onDisconnect }: SettingsScreenProps) {
+export function SettingsScreen({ config, onSave, onSaveAndSync, onDisconnect, onSelectProject, onRemoveProject }: SettingsScreenProps) {
   const [apiKey, setApiKey]       = useState(config.apiKey)
   const [projectId, setProjectId] = useState(config.projectId)
+  const [isAddingProject, setIsAddingProject] = useState(false)
   const [showKey, setShowKey]     = useState(false)
   const [saved, setSaved]         = useState(false)
   const [focused, setFocused]     = useState<string | null>(null)
 
+  useEffect(() => {
+    setApiKey(config.apiKey)
+    setProjectId(config.projectId)
+    setSaved(false)
+    setIsAddingProject(false)
+  }, [config.apiKey, config.projectId])
+
   const isValid = apiKey.trim().length > 0 && projectId.trim().length > 0
+  const isExistingProject = config.projects.some(project => project.projectId === projectId.trim())
+  const formTitle = isAddingProject || !config.projectId ? 'New Project' : 'Active Project'
+  const primaryLabel = isAddingProject ? 'Add & Sync' : 'Save & Sync'
+  const secondaryLabel = saved ? 'Saved' : isAddingProject ? 'Add project' : 'Save only'
 
   const inputStyle = (field: string): React.CSSProperties => ({
     width: '100%', padding: '8px 10px',
@@ -33,23 +47,161 @@ export function SettingsScreen({ config, onSave, onSaveAndSync, onDisconnect }: 
       ...config,
       apiKey:      apiKey.trim(),
       projectId:   nextProjectId,
+      activeProjectId: nextProjectId,
       projectName: nextProjectId === config.projectId ? config.projectName : '',
+      projects: config.projects || [],
     }
+  }
+
+  const handleAddProjectMode = () => {
+    setIsAddingProject(true)
+    setApiKey('')
+    setProjectId('')
+    setSaved(false)
+  }
+
+  const handleCancelAddProject = () => {
+    setIsAddingProject(false)
+    setApiKey(config.apiKey)
+    setProjectId(config.projectId)
+    setSaved(false)
   }
 
   const handleSave = () => {
     onSave(buildConfig())
+    setIsAddingProject(false)
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
   }
 
   const handleSaveAndSync = () => {
     onSaveAndSync(buildConfig())
+    setIsAddingProject(false)
   }
 
   return (
     <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14, height: '100%', overflowY: 'auto' }}>
       <div style={{ fontSize: 11, fontWeight: 600, color: '#374151', marginBottom: -6 }}>Connection</div>
+
+      {config.projects.length > 0 && !isAddingProject && (
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 11, fontWeight: 500, color: '#6b7280', flex: 1 }}>Saved Projects</label>
+            <button
+              onClick={handleAddProjectMode}
+              style={{
+                height: 30,
+                border: 'none',
+                borderRadius: 8,
+                background: '#6C63FF',
+                color: '#fff',
+                cursor: 'pointer',
+                fontSize: 12,
+                fontWeight: 600,
+                fontFamily: 'inherit',
+                padding: '0 12px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                transition: 'background 0.15s',
+              }}
+            >
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              Add project
+            </button>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {config.projects.map(project => {
+              const active = !isAddingProject && project.projectId === config.projectId
+              const displayName = project.projectName || 'Loading project name...'
+
+              return (
+                <div key={project.projectId} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <button
+                    onClick={() => {
+                      onSelectProject(project.projectId)
+                      setProjectId(project.projectId)
+                      setApiKey(project.apiKey)
+                      setIsAddingProject(false)
+                      setSaved(false)
+                    }}
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      height: 34,
+                      border: `1px solid ${active ? '#c7d2fe' : '#e5e7eb'}`,
+                      borderRadius: 8,
+                      background: active ? '#eef2ff' : '#fff',
+                      color: active ? '#4f46e5' : '#374151',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '0 10px',
+                      fontFamily: 'inherit',
+                    }}
+                  >
+                    <span style={{ width: 8, height: 8, borderRadius: 8, background: active ? '#4f46e5' : '#d1d5db', flexShrink: 0 }} />
+                    <span style={{ minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 11, fontWeight: 700, textAlign: 'left' }}>
+                      {displayName}
+                    </span>
+                    <span style={{ fontSize: 10, color: active ? '#818cf8' : '#9ca3af', flexShrink: 0 }}>
+                      {project.projectId.slice(0, 8)}
+                    </span>
+                  </button>
+                  <button
+                    title="Remove project"
+                    onClick={() => onRemoveProject(project.projectId)}
+                    style={{
+                      width: 30,
+                      height: 30,
+                      border: '1px solid #fecaca',
+                      borderRadius: 8,
+                      background: '#fff',
+                      color: '#dc2626',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                    </svg>
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: config.projects.length > 0 ? -2 : 0 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#374151', flex: 1 }}>{formTitle}</div>
+          {isAddingProject && config.projects.length > 0 && (
+            <button
+              onClick={handleCancelAddProject}
+              style={{
+                height: 30,
+                border: '1px solid #e5e7eb',
+                borderRadius: 8,
+                background: 'transparent',
+                color: '#6b7280',
+                cursor: 'pointer',
+                fontSize: 12,
+                fontWeight: 500,
+                fontFamily: 'inherit',
+                padding: '0 12px',
+                transition: 'all 0.15s',
+            }}
+          >
+            Cancel
+          </button>
+        )}
+      </div>
 
       <div>
         <label style={{ display: 'block', fontSize: 11, fontWeight: 500, color: '#6b7280', marginBottom: 5 }}>API Key</label>
@@ -82,6 +234,12 @@ export function SettingsScreen({ config, onSave, onSaveAndSync, onDisconnect }: 
         />
       </div>
 
+      {!isAddingProject && isValid && !isExistingProject && (
+        <div style={{ fontSize: 11, color: '#d97706', marginTop: -8 }}>
+          This credential pair will be saved as a new project.
+        </div>
+      )}
+
       <div style={{ background: '#f9fafb', borderRadius: 8, padding: 12, border: '1px solid #f3f4f6' }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: '#374151', marginBottom: 8 }}>How to get credentials</div>
         {['Open UISqueezy and go to your project', 'Navigate to Project Settings → Figma Plugin', 'Copy your Project ID and API Key'].map((step, i) => (
@@ -113,7 +271,7 @@ export function SettingsScreen({ config, onSave, onSaveAndSync, onDisconnect }: 
           <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
           <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
         </svg>
-        Save & Sync
+        {primaryLabel}
       </button>
 
       {/* Secondary: just save */}
@@ -129,7 +287,7 @@ export function SettingsScreen({ config, onSave, onSaveAndSync, onDisconnect }: 
           cursor: isValid ? 'pointer' : 'not-allowed', fontFamily: 'inherit', transition: 'all 0.2s',
         }}
       >
-        {saved ? 'Saved' : 'Save only'}
+        {secondaryLabel}
       </button>
 
       {(config.apiKey || config.projectId) && (
@@ -138,7 +296,11 @@ export function SettingsScreen({ config, onSave, onSaveAndSync, onDisconnect }: 
             setApiKey('')
             setProjectId('')
             setSaved(false)
-            onDisconnect()
+            if (config.projectId && config.projects.length > 1) {
+              onRemoveProject(config.projectId)
+            } else {
+              onDisconnect()
+            }
           }}
           style={{
             width: '100%', padding: '9px',
@@ -149,7 +311,7 @@ export function SettingsScreen({ config, onSave, onSaveAndSync, onDisconnect }: 
             cursor: 'pointer', fontFamily: 'inherit',
           }}
         >
-          Disconnect project
+          {config.projects.length > 1 ? 'Remove current project' : 'Disconnect project'}
         </button>
       )}
     </div>

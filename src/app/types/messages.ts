@@ -3,6 +3,7 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
+import type { ProjectConfig } from './config'
 import type { TokenResponse, TokenModule, PartialTokenResponse } from './tokens'
 
 // ─── Plugin → UI mesajları ────────────────────────────────────────────────────
@@ -31,12 +32,14 @@ export interface ProgressMessage {
 export interface ModuleSuccessMessage {
   type: 'module-success'
   module: TokenModule
+  projectId: string
   tokens: PartialTokenResponse
 }
 
 export interface ModuleErrorMessage {
   type: 'module-error'
   module: TokenModule
+  projectId: string
   message: string
 }
 
@@ -45,6 +48,8 @@ export interface InitMessage {
   projectId:    string
   apiKey:       string
   projectName?: string
+  activeProjectId?: string
+  projects?: ProjectConfig[]
 }
 
 export type UIMessage =
@@ -63,6 +68,8 @@ export interface SyncMessage {
   apiKey:    string
   projectId: string
   projectName?: string
+  activeProjectId?: string
+  projects?: ProjectConfig[]
 }
 
 export interface PullMessage {
@@ -92,6 +99,8 @@ export interface SaveConfigMessage {
   apiKey: string
   projectId: string
   projectName?: string
+  activeProjectId?: string
+  projects?: ProjectConfig[]
 }
 
 export interface DisconnectMessage {
