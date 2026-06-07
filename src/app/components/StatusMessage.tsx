@@ -9,9 +9,9 @@ export default function StatusMessage({ type, message }: Props) {
   if (!type || !message) return null
 
   const styles: Record<string, React.CSSProperties> = {
-    success: { background: '#f0fdf4', color: '#15803d', border: '1px solid #bbf7d0' },
-    error:   { background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca' },
-    progress:{ background: '#eef2ff', color: '#4338ca', border: '1px solid #c7d2fe' },
+    success: { background: 'var(--moss-soft)', color: 'var(--moss)', border: '1px solid var(--moss-soft)' },
+    error:   { background: 'var(--accent-2)', color: 'var(--accent)', border: '1px solid var(--accent-2)' },
+    progress:{ background: 'var(--accent-2)', color: 'var(--moss)', border: '1px solid var(--line-2)' },
   }
 
   const icons: Record<string, string> = {

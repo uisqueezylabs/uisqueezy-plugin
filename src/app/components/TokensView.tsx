@@ -4,11 +4,11 @@ import type { TokenResponse, ColorEntry } from '../types'
 interface Props { tokens: TokenResponse }
 
 const GROUPS: { key: keyof TokenResponse; label: string; color: string; bg: string }[] = [
-  { key: 'palette',      label: 'Primary', color: '#6C63FF', bg: '#eef2ff' },
-  { key: 'successColor', label: 'Success', color: '#16a34a', bg: '#f0fdf4' },
-  { key: 'warnColor',    label: 'Warning', color: '#d97706', bg: '#fffbeb' },
-  { key: 'infoColor',    label: 'Info',    color: '#0284c7', bg: '#f0f9ff' },
-  { key: 'errorColor',   label: 'Error',   color: '#dc2626', bg: '#fef2f2' },
+  { key: 'palette',      label: 'Primary', color: 'var(--accent)', bg: 'var(--accent-2)' },
+  { key: 'successColor', label: 'Success', color: 'var(--moss)', bg: 'var(--moss-soft)' },
+  { key: 'warnColor',    label: 'Warning', color: 'var(--sun)', bg: 'var(--accent-2)' },
+  { key: 'infoColor',    label: 'Info',    color: 'var(--moss)', bg: 'var(--moss-soft)' },
+  { key: 'errorColor',   label: 'Error',   color: 'var(--accent)', bg: 'var(--accent-2)' },
 ]
 
 function ColorRow({ entry, label }: { entry: ColorEntry; label: string }) {
@@ -33,28 +33,28 @@ function ColorRow({ entry, label }: { entry: ColorEntry; label: string }) {
         cursor: 'pointer',
         transition: 'background 0.1s',
       }}
-      onMouseEnter={e => (e.currentTarget.style.background = '#f9fafb')}
+      onMouseEnter={e => (e.currentTarget.style.background = 'var(--paper-2)')}
       onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
     >
       <div style={{
         width: 26, height: 26,
         borderRadius: 6,
         background: entry.hex,
-        border: '1px solid rgba(0,0,0,0.07)',
+        border: '1px solid var(--swatch-border)',
         flexShrink: 0,
-        boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+        boxShadow: '0 1px 3px var(--shadow-soft)',
       }} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 11, fontWeight: 500, color: '#111827' }}>
+        <div style={{ fontSize: 11, fontWeight: 500, color: 'var(--ink)' }}>
           {label}/{entry.number}
         </div>
-        <div style={{ fontSize: 10, color: '#9ca3af', fontFamily: 'SF Mono, Monaco, monospace' }}>
+        <div style={{ fontSize: 10, color: 'var(--soft)', fontFamily: 'SF Mono, Monaco, monospace' }}>
           {entry.hex}
         </div>
       </div>
-      <div style={{ fontSize: 10, color: '#d1d5db', fontFamily: 'SF Mono, Monaco, monospace', flexShrink: 0 }}>
+      <div style={{ fontSize: 10, color: 'var(--line-2)', fontFamily: 'SF Mono, Monaco, monospace', flexShrink: 0 }}>
         {copied
-          ? <span style={{ color: '#16a34a', fontWeight: 600 }}>Copied!</span>
+          ? <span style={{ color: 'var(--moss)', fontWeight: 600 }}>Copied!</span>
           : `${entry.hsl.h}° ${entry.hsl.s}% ${entry.hsl.l}%`
         }
       </div>
@@ -78,13 +78,13 @@ export default function TokensView({ tokens }: Props) {
         justifyContent: 'space-between',
         alignItems: 'center',
         padding: '10px 12px',
-        background: '#f9fafb',
+        background: 'var(--paper-2)',
         borderRadius: 8,
         marginBottom: 12,
-        border: '1px solid #f3f4f6',
+        border: '1px solid var(--paper-3)',
       }}>
-        <span style={{ fontSize: 11, color: '#6b7280' }}>Total variables</span>
-        <span style={{ fontSize: 16, fontWeight: 700, color: '#111827', letterSpacing: '-0.02em' }}>{total}</span>
+        <span style={{ fontSize: 11, color: 'var(--mid)' }}>Total variables</span>
+        <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.02em' }}>{total}</span>
       </div>
 
       {/* Grup sekmeleri */}
@@ -99,9 +99,9 @@ export default function TokensView({ tokens }: Props) {
               style={{
                 padding: '4px 10px',
                 borderRadius: 20,
-                border: isActive ? 'none' : `1px solid #e5e7eb`,
+                border: isActive ? 'none' : `1px solid var(--line)`,
                 background: isActive ? group.color : 'transparent',
-                color: isActive ? '#fff' : '#6b7280',
+                color: isActive ? 'var(--on-primary)' : 'var(--mid)',
                 fontSize: 11,
                 fontWeight: isActive ? 600 : 400,
                 cursor: 'pointer',
@@ -115,7 +115,7 @@ export default function TokensView({ tokens }: Props) {
               <span style={{
                 width: 6, height: 6,
                 borderRadius: '50%',
-                background: isActive ? 'rgba(255,255,255,0.6)' : group.color,
+                background: isActive ? 'var(--hero-text-muted)' : group.color,
                 display: 'inline-block',
               }} />
               {group.label}
@@ -127,20 +127,20 @@ export default function TokensView({ tokens }: Props) {
 
       {/* Liste */}
       <div style={{
-        border: '1px solid #f3f4f6',
+        border: '1px solid var(--paper-3)',
         borderRadius: 10,
         overflow: 'hidden',
-        background: '#fff',
+        background: 'var(--bg)',
       }}>
         <div style={{
           padding: '7px 10px',
           fontSize: 10,
           fontWeight: 600,
-          color: '#9ca3af',
+          color: 'var(--soft)',
           textTransform: 'uppercase',
           letterSpacing: '0.06em',
-          borderBottom: '1px solid #f3f4f6',
-          background: '#fafafa',
+          borderBottom: '1px solid var(--paper-3)',
+          background: 'var(--bg)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -155,7 +155,7 @@ export default function TokensView({ tokens }: Props) {
         </div>
       </div>
 
-      <p style={{ fontSize: 10, color: '#d1d5db', textAlign: 'center', marginTop: 10 }}>
+      <p style={{ fontSize: 10, color: 'var(--line-2)', textAlign: 'center', marginTop: 10 }}>
         Click any color to copy hex value
       </p>
     </div>

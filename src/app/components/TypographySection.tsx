@@ -23,7 +23,7 @@ function buildSubGroups(typography: TypographyTokens): TypoSubGroup[] {
     {
       key: 'font-family',
       label: 'Font Family',
-      color: '#8B5CF6',
+      color: 'var(--sun)',
       items: [
         { name: 'font-family/body',    value: typography.fontFamilyBody },
         { name: 'font-family/heading', value: typography.fontFamilyHeading },
@@ -32,31 +32,31 @@ function buildSubGroups(typography: TypographyTokens): TypoSubGroup[] {
     {
       key: 'base',
       label: 'Base',
-      color: '#7C3AED',
+      color: 'var(--moss)',
       items: typography.base || [],
     },
     {
       key: 'font-size-heading',
       label: 'Font Size / Heading',
-      color: '#6D28D9',
+      color: 'var(--moss)',
       items: typography.fontSizeHeading || [],
     },
     {
       key: 'font-size-body',
       label: 'Font Size / Body',
-      color: '#5B21B6',
+      color: 'var(--moss)',
       items: typography.fontSizeBody || [],
     },
     {
       key: 'letter-spacing',
       label: 'Letter Spacing',
-      color: '#4C1D95',
+      color: 'var(--moss)',
       items: typography.letterSpacing || [],
     },
     {
       key: 'line-height',
       label: 'Line Height',
-      color: '#3B0764',
+      color: 'var(--moss)',
       items: typography.lineHeight || [],
     },
   ].filter(g => g.items.length > 0)
@@ -72,14 +72,14 @@ export function TypographySection({ typography, copiedValue, onCopy }: Typograph
   if (!totalCount) return null
 
   return (
-    <div style={{ borderBottom: '1px solid #f3f4f6' }}>
+    <div style={{ borderBottom: '1px solid var(--paper-3)' }}>
       {/* Parent header */}
       <button
         onClick={() => setOpen(v => !v)}
         style={{
           width: '100%', display: 'flex', alignItems: 'center', gap: 8,
-          padding: '8px 12px', background: '#f9fafb', border: 'none',
-          borderBottom: open ? '1px solid #f3f4f6' : 'none',
+          padding: '8px 12px', background: 'var(--paper-2)', border: 'none',
+          borderBottom: open ? '1px solid var(--paper-3)' : 'none',
           cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit',
         }}
       >
@@ -89,8 +89,8 @@ export function TypographySection({ typography, copiedValue, onCopy }: Typograph
             <div key={g.key} style={{ width: 7, height: 7, borderRadius: 2, background: g.color }} />
           ))}
         </div>
-        <span style={{ fontSize: 11, fontWeight: 700, color: '#111827', flex: 1 }}>Typography</span>
-        <span style={{ fontSize: 10, color: '#9ca3af', background: '#f3f4f6', borderRadius: 10, padding: '1px 6px', marginRight: 4 }}>
+        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink)', flex: 1 }}>Typography</span>
+        <span style={{ fontSize: 10, color: 'var(--soft)', background: 'var(--paper-3)', borderRadius: 10, padding: '1px 6px', marginRight: 4 }}>
           {totalCount}
         </span>
         <ChevronIcon open={open} />

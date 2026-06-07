@@ -16,7 +16,7 @@ export function ColorGroup({ label, color, entries, copiedHex, onCopy, indent = 
   const [open, setOpen] = useState(true)
 
   return (
-    <div style={{ borderBottom: '1px solid #f3f4f6' }}>
+    <div style={{ borderBottom: '1px solid var(--paper-3)' }}>
       <button onClick={() => setOpen(v => !v)} style={{
         width: '100%', display: 'flex', alignItems: 'center', gap: 8,
         padding: indent ? '7px 12px 7px 20px' : '8px 12px',
@@ -25,8 +25,8 @@ export function ColorGroup({ label, color, entries, copiedHex, onCopy, indent = 
       }}>
         {indent && <div style={{ width: 2, height: 14, borderRadius: 2, background: color, flexShrink: 0, opacity: 0.5 }} />}
         <div style={{ width: 7, height: 7, borderRadius: '50%', background: color, flexShrink: 0 }} />
-        <span style={{ fontSize: 11, fontWeight: 600, color: '#374151', flex: 1 }}>{label}</span>
-        <span style={{ fontSize: 10, color: '#9ca3af', background: '#f3f4f6', borderRadius: 10, padding: '1px 6px', marginRight: 4 }}>
+        <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-2)', flex: 1 }}>{label}</span>
+        <span style={{ fontSize: 10, color: 'var(--soft)', background: 'var(--paper-3)', borderRadius: 10, padding: '1px 6px', marginRight: 4 }}>
           {entries.length}
         </span>
         <ChevronIcon open={open} />
@@ -40,12 +40,12 @@ export function ColorGroup({ label, color, entries, copiedHex, onCopy, indent = 
               background: 'none', border: 'none',
               cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', transition: 'background 0.1s',
             }}
-              onMouseEnter={e => (e.currentTarget.style.background = '#f9fafb')}
+              onMouseEnter={e => (e.currentTarget.style.background = 'var(--paper-2)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
             >
-              <div style={{ width: 22, height: 22, borderRadius: 5, background: entry.hex, border: '1px solid rgba(0,0,0,0.07)', flexShrink: 0 }} />
-              <span style={{ fontSize: 11, color: '#374151', flex: 1 }}>{label}/{entry.number}</span>
-              <span style={{ fontSize: 10, color: copiedHex === entry.hex ? '#16a34a' : '#9ca3af', fontFamily: 'monospace', fontWeight: copiedHex === entry.hex ? 600 : 400, flexShrink: 0 }}>
+              <div style={{ width: 22, height: 22, borderRadius: 5, background: entry.hex, border: '1px solid var(--swatch-border)', flexShrink: 0 }} />
+              <span style={{ fontSize: 11, color: 'var(--ink-2)', flex: 1 }}>{label}/{entry.number}</span>
+              <span style={{ fontSize: 10, color: copiedHex === entry.hex ? 'var(--moss)' : 'var(--soft)', fontFamily: 'monospace', fontWeight: copiedHex === entry.hex ? 600 : 400, flexShrink: 0 }}>
                 {copiedHex === entry.hex ? 'Copied!' : entry.hex}
               </span>
             </button>

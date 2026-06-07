@@ -48,17 +48,17 @@ export function SettingsScreen({
   if (!isSignedIn) {
     return (
       <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14, height: '100%', overflowY: 'auto' }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: '#374151', marginBottom: -6 }}>Connection</div>
+        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-2)', marginBottom: -6 }}>Connection</div>
 
-        <div style={{ background: '#f9fafb', border: '1px solid #f3f4f6', borderRadius: 8, padding: 14 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#111827', marginBottom: 6 }}>Sign in to UISqueezy</div>
-          <div style={{ fontSize: 11, color: '#6b7280', lineHeight: 1.5 }}>
+        <div style={{ background: 'var(--paper-2)', border: '1px solid var(--paper-3)', borderRadius: 8, padding: 14 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)', marginBottom: 6 }}>Sign in to UISqueezy</div>
+          <div style={{ fontSize: 11, color: 'var(--mid)', lineHeight: 1.5 }}>
             Connect your UISqueezy account to load projects, permissions, credits, and plan limits.
           </div>
         </div>
 
         {authMessage && (
-          <div style={{ background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: 8, padding: '8px 12px', fontSize: 11, color: '#4338ca' }}>
+          <div style={{ background: 'var(--accent-2)', border: '1px solid var(--line-2)', borderRadius: 8, padding: '8px 12px', fontSize: 11, color: 'var(--moss)' }}>
             {authMessage}
           </div>
         )}
@@ -69,8 +69,8 @@ export function SettingsScreen({
           onClick={onSignIn}
           style={{
             width: '100%', padding: '11px',
-            background: '#6C63FF',
-            color: '#fff',
+            background: 'var(--primary)',
+            color: 'var(--on-primary)',
             border: 'none',
             borderRadius: 8,
             fontSize: 12,
@@ -88,8 +88,8 @@ export function SettingsScreen({
             style={{
               width: '100%', padding: '9px',
               background: 'transparent',
-              color: '#dc2626',
-              border: '1px solid #fecaca',
+              color: 'var(--accent)',
+              border: '1px solid var(--accent-2)',
               borderRadius: 8,
               fontSize: 12,
               fontWeight: 500,
@@ -106,22 +106,22 @@ export function SettingsScreen({
 
   return (
     <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14, height: '100%', overflowY: 'auto' }}>
-      <div style={{ fontSize: 11, fontWeight: 600, color: '#374151', marginBottom: -6 }}>Connection</div>
+      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-2)', marginBottom: -6 }}>Connection</div>
 
-      <div style={{ background: '#f9fafb', border: '1px solid #f3f4f6', borderRadius: 8, padding: 14 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, color: '#111827', marginBottom: 4 }}>
+      <div style={{ background: 'var(--paper-2)', border: '1px solid var(--paper-3)', borderRadius: 8, padding: 14 }}>
+        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)', marginBottom: 4 }}>
           {config.session?.user.name || config.session?.user.email}
         </div>
-        <div style={{ fontSize: 11, color: '#6b7280' }}>{config.session?.user.email}</div>
+        <div style={{ fontSize: 11, color: 'var(--mid)' }}>{config.session?.user.email}</div>
       </div>
 
       <div>
-        <label style={{ display: 'block', fontSize: 11, fontWeight: 500, color: '#6b7280', marginBottom: 6 }}>
+        <label style={{ display: 'block', fontSize: 11, fontWeight: 500, color: 'var(--mid)', marginBottom: 6 }}>
           Saved Projects
         </label>
 
         {config.availableProjects.length === 0 && (
-          <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, padding: '8px 12px', fontSize: 11, color: '#dc2626' }}>
+          <div style={{ background: 'var(--accent-2)', border: '1px solid var(--accent-2)', borderRadius: 8, padding: '8px 12px', fontSize: 11, color: 'var(--accent)' }}>
             No accessible project found for this account.
           </div>
         )}
@@ -138,10 +138,10 @@ export function SettingsScreen({
                     flex: 1,
                     minWidth: 0,
                     height: 34,
-                    border: `1px solid ${active ? '#c7d2fe' : '#e5e7eb'}`,
+                    border: `1px solid ${active ? 'var(--line-2)' : 'var(--line)'}`,
                     borderRadius: 8,
-                    background: active ? '#eef2ff' : '#fff',
-                    color: active ? '#4f46e5' : '#374151',
+                    background: active ? 'var(--accent-2)' : 'var(--bg)',
+                    color: active ? 'var(--accent)' : 'var(--ink-2)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -150,11 +150,11 @@ export function SettingsScreen({
                     fontFamily: 'inherit',
                   }}
                 >
-                  <span style={{ width: 8, height: 8, borderRadius: 8, background: active ? '#4f46e5' : '#d1d5db', flexShrink: 0 }} />
+                  <span style={{ width: 8, height: 8, borderRadius: 8, background: active ? 'var(--accent)' : 'var(--line-2)', flexShrink: 0 }} />
                   <span style={{ minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 11, fontWeight: 700, textAlign: 'left' }}>
                     {project.name}
                   </span>
-                  <span style={{ fontSize: 10, color: active ? '#818cf8' : '#9ca3af', flexShrink: 0 }}>
+                  <span style={{ fontSize: 10, color: active ? 'var(--soft)' : 'var(--soft)', flexShrink: 0 }}>
                     {project.id.slice(0, 8)}
                   </span>
                 </button>
@@ -164,10 +164,10 @@ export function SettingsScreen({
                   style={{
                     width: 30,
                     height: 30,
-                    border: '1px solid #fecaca',
+                    border: '1px solid var(--accent-2)',
                     borderRadius: 8,
-                    background: '#fff',
-                    color: '#dc2626',
+                    background: 'var(--bg)',
+                    color: 'var(--accent)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -186,8 +186,8 @@ export function SettingsScreen({
       </div>
 
       {activeProject && config.capabilities && (
-        <div style={{ background: '#f9fafb', borderRadius: 8, padding: 12, border: '1px solid #f3f4f6' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#374151', marginBottom: 8 }}>Project access</div>
+        <div style={{ background: 'var(--paper-2)', borderRadius: 8, padding: 12, border: '1px solid var(--paper-3)' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-2)', marginBottom: 8 }}>Project access</div>
           <div style={{ display: 'grid', gridTemplateColumns: showCredits ? '1fr 1fr 1fr' : '1fr 1fr', gap: 8 }}>
             {[
               { label: 'Role', value: config.capabilities.role || 'None' },
@@ -195,8 +195,8 @@ export function SettingsScreen({
               ...(showCredits ? [{ label: 'Credits', value: String(config.capabilities.credits.balance) }] : []),
             ].map(item => (
               <div key={item.label}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: '#111827' }}>{item.value}</div>
-                <div style={{ fontSize: 10, color: '#9ca3af', marginTop: 2 }}>{item.label}</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink)' }}>{item.value}</div>
+                <div style={{ fontSize: 10, color: 'var(--soft)', marginTop: 2 }}>{item.label}</div>
               </div>
             ))}
           </div>
@@ -210,8 +210,8 @@ export function SettingsScreen({
         disabled={!config.projectId || config.capabilities?.actions.syncToFigma.allowed === false}
         style={{
           width: '100%', padding: '11px',
-          background: config.projectId && config.capabilities?.actions.syncToFigma.allowed !== false ? '#6C63FF' : '#e5e7eb',
-          color: config.projectId && config.capabilities?.actions.syncToFigma.allowed !== false ? '#fff' : '#9ca3af',
+          background: config.projectId && config.capabilities?.actions.syncToFigma.allowed !== false ? 'var(--primary)' : 'var(--line)',
+          color: config.projectId && config.capabilities?.actions.syncToFigma.allowed !== false ? 'var(--on-primary)' : 'var(--soft)',
           border: 'none',
           borderRadius: 8,
           fontSize: 12,
@@ -228,8 +228,8 @@ export function SettingsScreen({
         style={{
           width: '100%', padding: '9px',
           background: 'transparent',
-          color: '#dc2626',
-          border: '1px solid #fecaca',
+          color: 'var(--accent)',
+          border: '1px solid var(--accent-2)',
           borderRadius: 8,
           fontSize: 12,
           fontWeight: 500,

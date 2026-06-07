@@ -23,9 +23,9 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
     if (isFontFamily) {
       return (
         <div style={{
-          width: 28, height: 28, borderRadius: 5, background: '#f3f4f6',
+          width: 28, height: 28, borderRadius: 5, background: 'var(--paper-3)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          flexShrink: 0, fontFamily: item.value, fontSize: 13, fontWeight: 700, color: '#374151',
+          flexShrink: 0, fontFamily: item.value, fontSize: 13, fontWeight: 700, color: 'var(--ink-2)',
         }}>
           Aa
         </div>
@@ -34,11 +34,11 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
     const clampedSize = Math.max(8, Math.min(numVal || 12, 20))
     return (
       <div style={{
-        width: 28, height: 28, borderRadius: 5, background: '#f3f4f6',
+        width: 28, height: 28, borderRadius: 5, background: 'var(--paper-3)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         flexShrink: 0, overflow: 'hidden',
       }}>
-        <span style={{ fontSize: clampedSize, fontWeight: 600, color: '#374151', lineHeight: 1 }}>A</span>
+        <span style={{ fontSize: clampedSize, fontWeight: 600, color: 'var(--ink-2)', lineHeight: 1 }}>A</span>
       </div>
     )
   }
@@ -47,7 +47,7 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
     const clampedRadius = Math.max(0, Math.min(numVal || 4, 14))
     return (
       <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <div style={{ width: 20, height: 20, border: '2px solid #6C63FF', borderRadius: clampedRadius, background: 'rgba(108,99,255,0.08)' }} />
+        <div style={{ width: 20, height: 20, border: '2px solid var(--accent)', borderRadius: clampedRadius, background: 'var(--accent-2)' }} />
       </div>
     )
   }
@@ -56,7 +56,7 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
     const clampedWidth = Math.max(2, Math.min(numVal || 8, 24))
     return (
       <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <div style={{ height: 8, width: clampedWidth, background: 'linear-gradient(90deg, #6C63FF 0%, #8B5CF6 100%)', borderRadius: 2 }} />
+        <div style={{ height: 8, width: clampedWidth, background: 'linear-gradient(90deg, var(--accent) 0%, var(--sun) 100%)', borderRadius: 2 }} />
       </div>
     )
   }
@@ -66,9 +66,9 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
     return (
       <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         <div style={{
-          width: 18, height: 18, borderRadius: 4, background: '#fff',
-          boxShadow: isNone ? 'none' : '0 2px 6px rgba(0,0,0,0.18)',
-          border: '1px solid #e5e7eb',
+          width: 18, height: 18, borderRadius: 4, background: 'var(--bg)',
+          boxShadow: isNone ? 'none' : '0 2px 6px var(--shadow-soft)',
+          border: '1px solid var(--line)',
         }} />
       </div>
     )
@@ -78,7 +78,7 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
     const clampedWidth = Math.max(4, Math.min(numVal || 12, 24))
     return (
       <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <div style={{ width: clampedWidth, height: clampedWidth, background: 'rgba(124,58,237,0.15)', border: '2px solid #7C3AED', borderRadius: 3 }} />
+        <div style={{ width: clampedWidth, height: clampedWidth, background: 'var(--moss-soft)', border: '2px solid var(--moss)', borderRadius: 3 }} />
       </div>
     )
   }
@@ -88,7 +88,7 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
       <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         <div style={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>
           {[8, 12, 16].map((h, i) => (
-            <div key={i} style={{ width: 4, height: h, background: i === 2 ? '#0891b2' : 'rgba(8,145,178,0.3)', borderRadius: 1 }} />
+            <div key={i} style={{ width: 4, height: h, background: i === 2 ? 'var(--moss)' : 'var(--moss-soft)', borderRadius: 1 }} />
           ))}
         </div>
       </div>
@@ -100,8 +100,8 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
     return (
       <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         <div style={{ position: 'relative', width: 20, height: 20 }}>
-          <div style={{ position: 'absolute', top: 4, left: 4, width: 14, height: 14, background: 'rgba(190,24,93,0.12)', border: '1px solid rgba(190,24,93,0.3)', borderRadius: 2 }} />
-          <div style={{ position: 'absolute', top: 0, left: 0, width: 14, height: 14, background: '#fff', border: `1.5px solid ${isAuto ? '#9ca3af' : '#be185d'}`, borderRadius: 2 }} />
+          <div style={{ position: 'absolute', top: 4, left: 4, width: 14, height: 14, background: 'var(--accent-2)', border: '1px solid var(--accent)', borderRadius: 2 }} />
+          <div style={{ position: 'absolute', top: 0, left: 0, width: 14, height: 14, background: 'var(--bg)', border: `1.5px solid ${isAuto ? 'var(--soft)' : 'var(--moss)'}`, borderRadius: 2 }} />
         </div>
       </div>
     )
@@ -110,9 +110,9 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
   // generic fallback
   return (
     <div style={{
-      width: 28, height: 28, borderRadius: 5, background: '#f3f4f6',
+      width: 28, height: 28, borderRadius: 5, background: 'var(--paper-3)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      flexShrink: 0, fontSize: 10, color: '#9ca3af', fontFamily: 'monospace',
+      flexShrink: 0, fontSize: 10, color: 'var(--soft)', fontFamily: 'monospace',
     }}>
       {}
     </div>
@@ -136,7 +136,7 @@ export function VariableGroup({ label, color, kind, items, copiedValue, onCopy, 
   if (!items || !items.length) return null
 
   return (
-    <div style={{ borderBottom: '1px solid #f3f4f6' }}>
+    <div style={{ borderBottom: '1px solid var(--paper-3)' }}>
       <button onClick={() => setOpen(v => !v)} style={{
         width: '100%', display: 'flex', alignItems: 'center', gap: 8,
         padding: indent ? '7px 12px 7px 20px' : '8px 12px',
@@ -145,8 +145,8 @@ export function VariableGroup({ label, color, kind, items, copiedValue, onCopy, 
       }}>
         {indent && <div style={{ width: 2, height: 14, borderRadius: 2, background: color, flexShrink: 0, opacity: 0.5 }} />}
         <div style={{ width: 7, height: 7, borderRadius: 2, background: color, flexShrink: 0 }} />
-        <span style={{ fontSize: 11, fontWeight: 600, color: '#374151', flex: 1 }}>{label}</span>
-        <span style={{ fontSize: 10, color: '#9ca3af', background: '#f3f4f6', borderRadius: 10, padding: '1px 6px', marginRight: 4 }}>
+        <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-2)', flex: 1 }}>{label}</span>
+        <span style={{ fontSize: 10, color: 'var(--soft)', background: 'var(--paper-3)', borderRadius: 10, padding: '1px 6px', marginRight: 4 }}>
           {items.length}
         </span>
         <ChevronIcon open={open} />
@@ -164,16 +164,16 @@ export function VariableGroup({ label, color, kind, items, copiedValue, onCopy, 
                 background: 'none', border: 'none',
                 cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', transition: 'background 0.1s',
               }}
-              onMouseEnter={e => (e.currentTarget.style.background = '#f9fafb')}
+              onMouseEnter={e => (e.currentTarget.style.background = 'var(--paper-2)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
             >
               <TokenPreview kind={kind} item={item} />
-              <span style={{ fontSize: 11, color: '#374151', flex: 1, fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 11, color: 'var(--ink-2)', flex: 1, fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {item.name}
               </span>
               <span style={{
                 fontSize: 10, flexShrink: 0, fontFamily: 'monospace',
-                color: copiedValue === item.value ? '#16a34a' : '#9ca3af',
+                color: copiedValue === item.value ? 'var(--moss)' : 'var(--soft)',
                 fontWeight: copiedValue === item.value ? 600 : 400,
               }}>
                 {copiedValue === item.value ? 'Copied!' : item.value}

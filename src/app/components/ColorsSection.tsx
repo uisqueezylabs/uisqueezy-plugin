@@ -16,14 +16,14 @@ export function ColorsSection({ groups, copiedHex, onCopy }: ColorsSectionProps)
   if (!totalCount) return null
 
   return (
-    <div style={{ borderBottom: '1px solid #f3f4f6' }}>
+    <div style={{ borderBottom: '1px solid var(--paper-3)' }}>
       {/* Parent header */}
       <button
         onClick={() => setOpen(v => !v)}
         style={{
           width: '100%', display: 'flex', alignItems: 'center', gap: 8,
-          padding: '8px 12px', background: '#f9fafb', border: 'none',
-          borderBottom: open ? '1px solid #f3f4f6' : 'none',
+          padding: '8px 12px', background: 'var(--paper-2)', border: 'none',
+          borderBottom: open ? '1px solid var(--paper-3)' : 'none',
           cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit',
         }}
       >
@@ -36,8 +36,8 @@ export function ColorsSection({ groups, copiedHex, onCopy }: ColorsSectionProps)
             />
           ))}
         </div>
-        <span style={{ fontSize: 11, fontWeight: 700, color: '#111827', flex: 1 }}>Colors</span>
-        <span style={{ fontSize: 10, color: '#9ca3af', background: '#f3f4f6', borderRadius: 10, padding: '1px 6px', marginRight: 4 }}>
+        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink)', flex: 1 }}>Colors</span>
+        <span style={{ fontSize: 10, color: 'var(--soft)', background: 'var(--paper-3)', borderRadius: 10, padding: '1px 6px', marginRight: 4 }}>
           {totalCount}
         </span>
         <ChevronIcon open={open} />

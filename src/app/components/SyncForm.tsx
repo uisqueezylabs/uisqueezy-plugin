@@ -12,18 +12,18 @@ const label: React.CSSProperties = {
   display: 'block',
   fontSize: 11,
   fontWeight: 500,
-  color: '#6b7280',
+  color: 'var(--mid)',
   marginBottom: 5,
 }
 
 const input: React.CSSProperties = {
   width: '100%',
   padding: '8px 10px',
-  border: '1px solid #e5e7eb',
+  border: '1px solid var(--line)',
   borderRadius: 8,
   fontSize: 12,
-  color: '#111827',
-  background: '#fff',
+  color: 'var(--ink)',
+  background: 'var(--bg)',
   outline: 'none',
   transition: 'border-color 0.15s, box-shadow 0.15s',
   marginBottom: 14,
@@ -50,20 +50,20 @@ export default function SyncForm({ onSync, isSyncing, initialProjectId = '', ini
 
   const focusStyle = (field: string): React.CSSProperties => ({
     ...input,
-    borderColor: focusedField === field ? '#6C63FF' : '#e5e7eb',
-    boxShadow: focusedField === field ? '0 0 0 3px rgba(108,99,255,0.1)' : 'none',
+    borderColor: focusedField === field ? 'var(--accent)' : 'var(--line)',
+    boxShadow: focusedField === field ? '0 0 0 3px var(--accent-2)' : 'none',
   })
 
   return (
     <div>
       {isAutoFilled && (
         <div style={{
-          background: '#eef2ff',
-          border: '1px solid #c7d2fe',
+          background: 'var(--accent-2)',
+          border: '1px solid var(--line-2)',
           borderRadius: 8,
           padding: '8px 12px',
           fontSize: 11,
-          color: '#4338ca',
+          color: 'var(--moss)',
           marginBottom: 16,
           display: 'flex',
           alignItems: 'center',
@@ -110,8 +110,8 @@ export default function SyncForm({ onSync, isSyncing, initialProjectId = '', ini
         style={{
           width: '100%',
           padding: '10px',
-          background: canSync ? '#6C63FF' : '#e5e7eb',
-          color: canSync ? '#fff' : '#9ca3af',
+          background: canSync ? 'var(--primary)' : 'var(--line)',
+          color: canSync ? 'var(--on-primary)' : 'var(--soft)',
           border: 'none',
           borderRadius: 8,
           fontSize: 12,
@@ -121,15 +121,15 @@ export default function SyncForm({ onSync, isSyncing, initialProjectId = '', ini
           letterSpacing: '0.01em',
           fontFamily: 'inherit',
         }}
-        onMouseEnter={e => { if (canSync) (e.currentTarget as HTMLButtonElement).style.background = '#5b52e8' }}
-        onMouseLeave={e => { if (canSync) (e.currentTarget as HTMLButtonElement).style.background = '#6C63FF' }}
+        onMouseEnter={e => { if (canSync) (e.currentTarget as HTMLButtonElement).style.background = 'var(--primary-hover)' }}
+        onMouseLeave={e => { if (canSync) (e.currentTarget as HTMLButtonElement).style.background = 'var(--primary)' }}
       >
         {isSyncing ? 'Syncing…' : 'Sync to Figma'}
       </button>
 
-      <p style={{ fontSize: 11, color: '#d1d5db', textAlign: 'center', marginTop: 14, lineHeight: 1.6 }}>
+      <p style={{ fontSize: 11, color: 'var(--line-2)', textAlign: 'center', marginTop: 14, lineHeight: 1.6 }}>
         Get your API key from{' '}
-        <a href="https://uisqueezy.com" style={{ color: '#6C63FF', textDecoration: 'none' }}>
+        <a href="https://uisqueezy.com" style={{ color: 'var(--accent)', textDecoration: 'none' }}>
           UISqueezy
         </a>
       </p>

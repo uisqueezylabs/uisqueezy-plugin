@@ -35,9 +35,9 @@ function ViewModeButton({
         height: 24,
         border: 'none',
         borderRadius: 6,
-        background: active ? '#fff' : 'transparent',
-        color: active ? '#4f46e5' : '#6b7280',
-        boxShadow: active ? '0 1px 2px rgba(15,23,42,0.08)' : 'none',
+        background: active ? 'var(--bg)' : 'transparent',
+        color: active ? 'var(--accent)' : 'var(--mid)',
+        boxShadow: active ? '0 1px 2px var(--shadow-soft)' : 'none',
         cursor: 'pointer',
         fontFamily: 'inherit',
         display: 'flex',
@@ -76,8 +76,8 @@ export function VariablesHeader({
     : 'Not loaded'
 
   return (
-    <div style={{ height: 48, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderBottom: '1px solid #f3f4f6', background: '#fafafa' }}>
-      <span style={{ fontSize: 11, color: '#6b7280', fontWeight: 700, minWidth: 96 }}>{activeCollection.label}</span>
+    <div style={{ height: 48, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderBottom: '1px solid var(--line)', background: 'var(--bg)' }}>
+      <span style={{ fontSize: 11, color: 'var(--mid)', fontWeight: 700, minWidth: 96 }}>{activeCollection.label}</span>
 
       <div style={{ flex: 1 }} />
 
@@ -91,7 +91,7 @@ export function VariablesHeader({
             whiteSpace: 'nowrap',
             fontSize: 10,
             fontWeight: 600,
-            color: error ? '#dc2626' : isRefreshing ? '#4f46e5' : '#9ca3af',
+            color: error ? 'var(--accent)' : isRefreshing ? 'var(--accent)' : 'var(--soft)',
           }}
         >
           {error ? 'Load failed' : isRefreshing ? 'Refreshing...' : lastFetchedLabel}
@@ -104,10 +104,10 @@ export function VariablesHeader({
           style={{
             width: 30,
             height: 30,
-            border: '1px solid #e5e7eb',
+            border: '1px solid var(--line)',
             borderRadius: 8,
-            background: '#fff',
-            color: isRefreshing ? '#4f46e5' : '#6b7280',
+            background: 'var(--bg)',
+            color: isRefreshing ? 'var(--accent)' : 'var(--mid)',
             cursor: isRefreshing || !onRefresh ? 'default' : 'pointer',
             opacity: isRefreshing || !onRefresh ? 0.65 : 1,
             display: 'flex',
@@ -123,13 +123,13 @@ export function VariablesHeader({
         </button>
 
         {isColors && (
-          <div style={{ height: 28, background: '#f3f4f6', borderRadius: 8, padding: 2, display: 'flex', gap: 2, flexShrink: 0 }}>
+          <div style={{ height: 28, background: 'var(--paper-3)', borderRadius: 8, padding: 2, display: 'flex', gap: 2, flexShrink: 0 }}>
             <ViewModeButton active={colorViewMode === 'list'} mode="list" title="List view" onClick={() => onColorViewModeChange('list')} />
             <ViewModeButton active={colorViewMode === 'grid'} mode="grid" title="Grid view" onClick={() => onColorViewModeChange('grid')} />
           </div>
         )}
 
-        <label style={{ width: 320, height: 30, border: '1px solid #e5e7eb', borderRadius: 8, background: '#fff', display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', color: '#cbd5e1' }}>
+        <label style={{ width: 320, height: 30, border: '1px solid var(--line)', borderRadius: 8, background: 'var(--bg)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', color: 'var(--line-2)' }}>
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
             <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.6" />
             <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -138,7 +138,7 @@ export function VariablesHeader({
             value={query}
             onChange={event => onQueryChange(event.target.value)}
             placeholder={`Search ${activeCollection.label.toLowerCase()}...`}
-            style={{ width: '100%', minWidth: 0, border: 'none', outline: 'none', background: 'transparent', color: '#374151', fontSize: 12, fontFamily: 'inherit' }}
+            style={{ width: '100%', minWidth: 0, border: 'none', outline: 'none', background: 'transparent', color: 'var(--ink-2)', fontSize: 12, fontFamily: 'inherit' }}
           />
         </label>
       </div>

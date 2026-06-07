@@ -452,10 +452,10 @@ export default function App() {
   }
 
   return (
-    <div style={{ display: 'flex', height: '100vh', fontFamily: "'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", background: '#fff', WebkitFontSmoothing: 'antialiased' }}>
+    <div style={{ display: 'flex', height: '100vh', fontFamily: "'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", background: 'var(--bg)', color: 'var(--ink)', WebkitFontSmoothing: 'antialiased' }}>
 
       {/* Sidebar */}
-      <div style={{ width: 56, flexShrink: 0, borderRight: '1px solid #f3f4f6', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 12, background: '#fafafa' }}>
+      <div style={{ width: 56, flexShrink: 0, borderRight: '1px solid var(--line)', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 12, background: 'var(--bg)' }}>
         <div style={{ marginBottom: 16, padding: '4px 0' }}>
           <Logo />
         </div>
@@ -470,10 +470,10 @@ export default function App() {
 
       {/* Main */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <div style={{ padding: '10px 14px 9px', borderBottom: '1px solid #f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-          <span style={{ fontSize: 12, fontWeight: 700, color: '#111827', letterSpacing: '-0.01em' }}>{screenTitle[screen]}</span>
+        <div style={{ padding: '10px 14px 9px', borderBottom: '1px solid var(--paper-3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.01em' }}>{screenTitle[screen]}</span>
           {screen === 'home' && tokenCount > 0 && (
-            <span style={{ background: '#eef2ff', color: '#6C63FF', fontSize: 10, fontWeight: 600, padding: '2px 7px', borderRadius: 20 }}>{tokenCount} synced</span>
+            <span style={{ background: 'var(--accent-2)', color: 'var(--accent)', fontSize: 10, fontWeight: 600, padding: '2px 7px', borderRadius: 20 }}>{tokenCount} synced</span>
           )}
         </div>
 

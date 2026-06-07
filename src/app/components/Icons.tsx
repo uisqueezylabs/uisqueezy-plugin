@@ -6,15 +6,15 @@ export const Logo = () => (
     viewBox="0 0 32 32"
     xmlns="http://www.w3.org/2000/svg"
   >
-    <rect width="32" height="32" rx="6" fill="#161413" />
-    <rect x="4" y="4" width="10" height="10" rx="2.5" fill="#f5f2ec" />
+    <rect width="32" height="32" rx="6" fill="var(--ink)" />
+    <rect x="4" y="4" width="10" height="10" rx="2.5" fill="var(--paper)" />
     <rect
       x="18"
       y="4"
       width="10"
       height="10"
       rx="2.5"
-      fill="#f5f2ec"
+      fill="var(--paper)"
       opacity="0.35"
     />
     <rect
@@ -23,10 +23,10 @@ export const Logo = () => (
       width="10"
       height="10"
       rx="2.5"
-      fill="#f5f2ec"
+      fill="var(--paper)"
       opacity="0.35"
     />
-    <rect x="18" y="18" width="10" height="10" rx="2.5" fill="#ff5722" />
+    <rect x="18" y="18" width="10" height="10" rx="2.5" fill="var(--accent)" />
   </svg>
 );
 
@@ -36,7 +36,7 @@ export const HomeIcon = ({ active }: { active: boolean }) => (
     height="16"
     viewBox="0 0 24 24"
     fill="none"
-    stroke={active ? "#6C63FF" : "#9ca3af"}
+    stroke={active ? "var(--accent)" : "var(--soft)"}
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
@@ -52,7 +52,7 @@ export const VariablesIcon = ({ active }: { active: boolean }) => (
     height="16"
     viewBox="0 0 24 24"
     fill="none"
-    stroke={active ? "#6C63FF" : "#9ca3af"}
+    stroke={active ? "var(--accent)" : "var(--soft)"}
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
@@ -68,7 +68,7 @@ export const SettingsIcon = ({ active }: { active: boolean }) => (
     height="16"
     viewBox="0 0 24 24"
     fill="none"
-    stroke={active ? "#6C63FF" : "#9ca3af"}
+    stroke={active ? "var(--accent)" : "var(--soft)"}
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
@@ -101,7 +101,7 @@ export const ChevronIcon = ({ open }: { open: boolean }) => (
     height="12"
     viewBox="0 0 24 24"
     fill="none"
-    stroke="#9ca3af"
+    stroke="var(--soft)"
     strokeWidth="2.5"
     strokeLinecap="round"
     strokeLinejoin="round"

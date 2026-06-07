@@ -86,26 +86,26 @@ export function VariablesContent({ activeCollection, tokens, copiedValue, onCopy
     }
 
     if (activeCollection.key === 'radii') {
-      return <VariableGroup label="Border Radius" color="#D85A30" kind="radius" items={filterVariables(tokens.radii, query)} copiedValue={copiedValue} onCopy={onCopy} />
+      return <VariableGroup label="Border Radius" color="var(--accent)" kind="radius" items={filterVariables(tokens.radii, query)} copiedValue={copiedValue} onCopy={onCopy} />
     }
 
     if (activeCollection.key === 'spacing') {
-      return <VariableGroup label="Spacing" color="#378ADD" kind="spacing" items={filterVariables(tokens.spacing, query)} copiedValue={copiedValue} onCopy={onCopy} />
+      return <VariableGroup label="Spacing" color="var(--moss)" kind="spacing" items={filterVariables(tokens.spacing, query)} copiedValue={copiedValue} onCopy={onCopy} />
     }
 
     if (activeCollection.key === 'shadow') {
-      return <VariableGroup label="Shadow" color="#6b7280" kind="shadow" items={filterVariables(tokens.shadow, query)} copiedValue={copiedValue} onCopy={onCopy} />
+      return <VariableGroup label="Shadow" color="var(--mid)" kind="shadow" items={filterVariables(tokens.shadow, query)} copiedValue={copiedValue} onCopy={onCopy} />
     }
 
     if (activeCollection.key === 'size') {
-      return <VariableGroup label="Size" color="#7C3AED" kind="size" items={filterVariables(tokens.size, query)} copiedValue={copiedValue} onCopy={onCopy} />
+      return <VariableGroup label="Size" color="var(--moss)" kind="size" items={filterVariables(tokens.size, query)} copiedValue={copiedValue} onCopy={onCopy} />
     }
 
     if (activeCollection.key === 'breakpoint') {
-      return <VariableGroup label="Breakpoint" color="#0891b2" kind="breakpoint" items={filterVariables(tokens.breakpoint, query)} copiedValue={copiedValue} onCopy={onCopy} />
+      return <VariableGroup label="Breakpoint" color="var(--moss)" kind="breakpoint" items={filterVariables(tokens.breakpoint, query)} copiedValue={copiedValue} onCopy={onCopy} />
     }
 
-    return <VariableGroup label="Z-Indices" color="#be185d" kind="zIndices" items={filterVariables(tokens.zIndices, query)} copiedValue={copiedValue} onCopy={onCopy} />
+    return <VariableGroup label="Z-Indices" color="var(--moss)" kind="zIndices" items={filterVariables(tokens.zIndices, query)} copiedValue={copiedValue} onCopy={onCopy} />
   }
 
   return (
