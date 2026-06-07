@@ -3,6 +3,7 @@ const webpack = require('webpack')
 const HtmlWebpackPlugin      = require('html-webpack-plugin')
 const InlineChunkHtmlPlugin  = require('inline-chunk-html-plugin')
 const dotenv = require('dotenv')
+const packageJson = require('./package.json')
 
 module.exports = (env, argv) => {
   const isProd = argv.mode === 'production'
@@ -19,6 +20,7 @@ module.exports = (env, argv) => {
     __API_STG_URL__:   JSON.stringify('https://uisqueezy-api-staging.up.railway.app'),
     __STORAGE_KEY__:   JSON.stringify(envFile.APP_STORAGE_KEY   ?? 'uisqueezy_config'),
     __PLUGIN_NAME__:   JSON.stringify(envFile.APP_PLUGIN_NAME   ?? 'UISqueezy'),
+    __PLUGIN_VERSION__: JSON.stringify(packageJson.version),
     __PLUGIN_WIDTH__:  JSON.stringify(Number(envFile.APP_PLUGIN_WIDTH  ?? 1200)),
     __PLUGIN_HEIGHT__: JSON.stringify(Number(envFile.APP_PLUGIN_HEIGHT ?? 750)),
   }
