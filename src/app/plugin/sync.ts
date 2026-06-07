@@ -9,6 +9,16 @@ import {
   getOrCreateFloatVariable,
 } from './variables'
 
+const SOURCE_NAME_KEY = 'sourceName'
+const SOURCE_NUMBER_KEY = 'sourceNumber'
+
+function writeVariableSourceMetadata(variable: Variable, sourceName: string, sourceNumber?: number): void {
+  variable.setPluginData(SOURCE_NAME_KEY, sourceName)
+  if (sourceNumber !== undefined) {
+    variable.setPluginData(SOURCE_NUMBER_KEY, String(sourceNumber))
+  }
+}
+
 export async function syncColorGroup(
   collectionName: string,
   entries: ColorEntry[],
@@ -25,6 +35,7 @@ export async function syncColorGroup(
       const varName = String(entry.number)
       const variable = await getOrCreateColorVariable(varName, collection)
       const rgb = hexToRgb(entry.hex)
+      writeVariableSourceMetadata(variable, varName, entry.number)
       variable.setValueForMode(modeId, { r: rgb.r, g: rgb.g, b: rgb.b, a: 1 })
       count++
     } catch (err) {
@@ -60,9 +71,11 @@ export async function syncVariableGroup(
 
       if (useFloat) {
         const variable = await getOrCreateFloatVariable(varName, collection)
+        writeVariableSourceMetadata(variable, varName)
         variable.setValueForMode(modeId, numericVal as number)
       } else {
         const variable = await getOrCreateStringVariable(varName, collection)
+        writeVariableSourceMetadata(variable, varName)
         variable.setValueForMode(modeId, item.value)
       }
       count++

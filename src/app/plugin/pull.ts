@@ -12,6 +12,21 @@ function figmaColorToEntry(color: RGB | RGBA, number: number): ColorEntry {
   return { hex, number }
 }
 
+const SOURCE_NAME_KEY = 'sourceName'
+const SOURCE_NUMBER_KEY = 'sourceNumber'
+
+function readSourceName(variable: Variable): string | undefined {
+  const value = variable.getPluginData(SOURCE_NAME_KEY)
+  return value || undefined
+}
+
+function readSourceNumber(variable: Variable): number | undefined {
+  const value = variable.getPluginData(SOURCE_NUMBER_KEY)
+  if (!value) return undefined
+  const parsed = Number(value)
+  return Number.isFinite(parsed) ? parsed : undefined
+}
+
 // ─── Variable adından collection prefix'ini temizle ──────────────────────────
 
 function stripCollectionPrefix(name: string): string {
@@ -79,6 +94,15 @@ function collectionToGroup(collectionName: string, projectId: string): string {
 export interface ColorEntry {
   hex: string
   number: number
+  sourceNumber?: number
+  name?: string
+  sourceName?: string
+}
+
+interface PullVariableItem {
+  name: string
+  value: string
+  sourceName?: string
 }
 
 export interface PullPayload {
@@ -90,19 +114,19 @@ export interface PullPayload {
   typography: {
     fontFamilyBody:    string
     fontFamilyHeading: string
-    base:              { name: string; value: string }[]
-    fontSizeHeading:   { name: string; value: string }[]
-    fontSizeBody:      { name: string; value: string }[]
-    letterSpacing:     { name: string; value: string }[]
-    lineHeight:        { name: string; value: string }[]
-    customTokens:      { name: string; value: string }[]
+    base:              PullVariableItem[]
+    fontSizeHeading:   PullVariableItem[]
+    fontSizeBody:      PullVariableItem[]
+    letterSpacing:     PullVariableItem[]
+    lineHeight:        PullVariableItem[]
+    customTokens:      PullVariableItem[]
   } | null
-  radii:      { name: string; value: string }[]
-  spacing:    { name: string; value: string }[]
-  shadow:     { name: string; value: string }[]
-  size:       { name: string; value: string }[]
-  breakpoint: { name: string; value: string }[]
-  zIndices:   { name: string; value: string }[]
+  radii:      PullVariableItem[]
+  spacing:    PullVariableItem[]
+  shadow:     PullVariableItem[]
+  size:       PullVariableItem[]
+  breakpoint: PullVariableItem[]
+  zIndices:   PullVariableItem[]
 }
 
 // ─── Ana pull fonksiyonu ──────────────────────────────────────────────────────
@@ -129,12 +153,12 @@ export async function pullFromFigma(projectId: string): Promise<PullPayload> {
   const typo = {
     fontFamilyBody:    '',
     fontFamilyHeading: '',
-    base:              [] as { name: string; value: string }[],
-    fontSizeHeading:   [] as { name: string; value: string }[],
-    fontSizeBody:      [] as { name: string; value: string }[],
-    letterSpacing:     [] as { name: string; value: string }[],
-    lineHeight:        [] as { name: string; value: string }[],
-    customTokens:      [] as { name: string; value: string }[],
+    base:              [] as PullVariableItem[],
+    fontSizeHeading:   [] as PullVariableItem[],
+    fontSizeBody:      [] as PullVariableItem[],
+    letterSpacing:     [] as PullVariableItem[],
+    lineHeight:        [] as PullVariableItem[],
+    customTokens:      [] as PullVariableItem[],
   }
   let hasTypography = false
 
@@ -150,6 +174,8 @@ export async function pullFromFigma(projectId: string): Promise<PullPayload> {
       if (rawValue === undefined) continue
 
       const cleanName = variable.name
+      const sourceName = readSourceName(variable)
+      const identityName = sourceName || cleanName
 
       // ─── COLOR ────────────────────────────────────────────────────────────
       if (variable.resolvedType === 'COLOR') {
@@ -157,7 +183,12 @@ export async function pullFromFigma(projectId: string): Promise<PullPayload> {
         const numberPart = parseInt(parts[parts.length - 1])
         if (isNaN(numberPart)) continue
 
-        const entry = figmaColorToEntry(rawValue as RGB, numberPart)
+        const entry = {
+          ...figmaColorToEntry(rawValue as RGB, numberPart),
+          sourceNumber: readSourceNumber(variable),
+          name: cleanName,
+          sourceName,
+        }
 
         if (group === 'palette')           payload.palette.push(entry)
         else if (group === 'successColor') payload.successColor.push(entry)
@@ -169,7 +200,7 @@ export async function pullFromFigma(projectId: string): Promise<PullPayload> {
       // ─── FLOAT ────────────────────────────────────────────────────────────
       else if (variable.resolvedType === 'FLOAT') {
         const value = floatToCssValue(cleanName, rawValue as number)
-        const item = { name: cleanName, value }
+        const item = { name: cleanName, value, sourceName }
 
         if (group === 'radii')            payload.radii.push(item)
         else if (group === 'spacing')     payload.spacing.push(item)
@@ -177,7 +208,7 @@ export async function pullFromFigma(projectId: string): Promise<PullPayload> {
         else if (group === 'breakpoint')  payload.breakpoint.push(item)
         else if (group === 'typography') {
           hasTypography = true
-          const lower = cleanName.toLowerCase()
+          const lower = identityName.toLowerCase()
           if (lower.includes('font-size-heading'))      typo.fontSizeHeading.push(item)
           else if (lower.includes('font-size-body'))    typo.fontSizeBody.push(item)
           else if (lower.includes('letter-spacing'))    typo.letterSpacing.push(item)
@@ -189,13 +220,13 @@ export async function pullFromFigma(projectId: string): Promise<PullPayload> {
       // ─── STRING ───────────────────────────────────────────────────────────
       else if (variable.resolvedType === 'STRING') {
         const value = rawValue as string
-        const item = { name: cleanName, value }
+        const item = { name: cleanName, value, sourceName }
 
         if (group === 'shadow')           payload.shadow.push(item)
         else if (group === 'zIndices')    payload.zIndices.push(item)
         else if (group === 'typography') {
           hasTypography = true
-          const lower = cleanName.toLowerCase()
+          const lower = identityName.toLowerCase()
           if (lower.includes('body'))         typo.fontFamilyBody = value
           else if (lower.includes('heading')) typo.fontFamilyHeading = value
         }
