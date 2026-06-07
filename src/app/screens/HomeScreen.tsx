@@ -1,5 +1,6 @@
 import React from 'react'
 import type { Config, StatusType } from '../types'
+import { HomeFooter } from '../components/HomeFooter'
 import { SyncIcon } from '../components/Icons'
 
 const PullIcon = () => (
@@ -42,7 +43,8 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
   const showCredits = config.capabilities?.planType === 'FREE'
 
   return (
-    <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, height: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+      <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, flex: 1, minHeight: 0, overflowY: 'auto' }}>
       <div style={{ background: 'linear-gradient(135deg, var(--accent) 0%, var(--sun) 100%)', borderRadius: 12, padding: 16, color: 'var(--on-accent)', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', right: -20, top: -20, width: 80, height: 80, borderRadius: '50%', background: 'var(--hero-soft)' }} />
         <div style={{ position: 'absolute', right: 10, bottom: -30, width: 100, height: 100, borderRadius: '50%', background: 'var(--hero-soft)' }} />
@@ -174,6 +176,8 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
       </button>
 
       <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
+      </div>
+      <HomeFooter />
     </div>
   )
 }
