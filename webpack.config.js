@@ -10,6 +10,15 @@ module.exports = (env, argv) => {
 
   // Production → .env.production, development → .env
   const envFile = dotenv.config({ path: isProd ? '.env.production' : '.env' }).parsed ?? {}
+  const envNumber = (key, fallback) => {
+    const value = envFile[key]
+    return value === undefined || value === '' ? fallback : Number(value)
+  }
+
+  const pluginMinWidth = envNumber('APP_PLUGIN_MIN_WIDTH', 720)
+  const pluginMinHeight = envNumber('APP_PLUGIN_MIN_HEIGHT', 520)
+  const pluginMaxWidth = envNumber('APP_PLUGIN_MAX_WIDTH', 1440)
+  const pluginMaxHeight = envNumber('APP_PLUGIN_MAX_HEIGHT', 960)
 
   const defines = {
     global: {},
@@ -21,12 +30,12 @@ module.exports = (env, argv) => {
     __STORAGE_KEY__:   JSON.stringify(envFile.APP_STORAGE_KEY   ?? 'uisqueezy_config'),
     __PLUGIN_NAME__:   JSON.stringify(envFile.APP_PLUGIN_NAME   ?? 'UISqueezy'),
     __PLUGIN_VERSION__: JSON.stringify(packageJson.version),
-    __PLUGIN_WIDTH__:  JSON.stringify(Number(envFile.APP_PLUGIN_WIDTH  ?? 1200)),
-    __PLUGIN_HEIGHT__: JSON.stringify(Number(envFile.APP_PLUGIN_HEIGHT ?? 750)),
-    __PLUGIN_MIN_WIDTH__:  JSON.stringify(Number(envFile.APP_PLUGIN_MIN_WIDTH  ?? 720)),
-    __PLUGIN_MIN_HEIGHT__: JSON.stringify(Number(envFile.APP_PLUGIN_MIN_HEIGHT ?? 520)),
-    __PLUGIN_MAX_WIDTH__:  JSON.stringify(Number(envFile.APP_PLUGIN_MAX_WIDTH  ?? 1440)),
-    __PLUGIN_MAX_HEIGHT__: JSON.stringify(Number(envFile.APP_PLUGIN_MAX_HEIGHT ?? 960)),
+    __PLUGIN_WIDTH__:  JSON.stringify(envNumber('APP_PLUGIN_WIDTH', pluginMinWidth)),
+    __PLUGIN_HEIGHT__: JSON.stringify(envNumber('APP_PLUGIN_HEIGHT', pluginMinHeight)),
+    __PLUGIN_MIN_WIDTH__:  JSON.stringify(pluginMinWidth),
+    __PLUGIN_MIN_HEIGHT__: JSON.stringify(pluginMinHeight),
+    __PLUGIN_MAX_WIDTH__:  JSON.stringify(pluginMaxWidth),
+    __PLUGIN_MAX_HEIGHT__: JSON.stringify(pluginMaxHeight),
   }
 
   return {
