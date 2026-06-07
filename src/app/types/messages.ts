@@ -153,6 +153,13 @@ export interface DisconnectMessage {
   type: 'disconnect'
 }
 
+export interface ResizeUIMessage {
+  type: 'resize-ui'
+  width: number
+  height: number
+  persist?: boolean
+}
+
 export type PluginMessage =
   | SyncMessage
   | PullMessage
@@ -163,3 +170,4 @@ export type PluginMessage =
   | CopyMessage
   | SaveConfigMessage
   | DisconnectMessage
+  | ResizeUIMessage

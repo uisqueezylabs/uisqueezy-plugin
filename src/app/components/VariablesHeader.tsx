@@ -77,11 +77,11 @@ export function VariablesHeader({
 
   return (
     <div style={{ height: 48, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderBottom: '1px solid var(--line)', background: 'var(--bg)' }}>
-      <span style={{ fontSize: 11, color: 'var(--mid)', fontWeight: 700, minWidth: 96 }}>{activeCollection.label}</span>
+      <span style={{ fontSize: 11, color: 'var(--mid)', fontWeight: 700, minWidth: 72, maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{activeCollection.label}</span>
 
       <div style={{ flex: 1 }} />
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10, flexShrink: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, flexShrink: 1, minWidth: 0 }}>
         <span
           title={error || lastFetchedLabel}
           style={{
@@ -129,7 +129,7 @@ export function VariablesHeader({
           </div>
         )}
 
-        <label style={{ width: 320, height: 30, border: '1px solid var(--line)', borderRadius: 8, background: 'var(--bg)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', color: 'var(--line-2)' }}>
+        <label style={{ width: 'clamp(180px, 32vw, 320px)', height: 30, border: '1px solid var(--line)', borderRadius: 8, background: 'var(--bg)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', color: 'var(--line-2)', minWidth: 0 }}>
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
             <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.6" />
             <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />

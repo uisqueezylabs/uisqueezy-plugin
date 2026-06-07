@@ -18,6 +18,10 @@ declare const __STORAGE_KEY__:    string
 declare const __PLUGIN_NAME__:    string
 declare const __PLUGIN_WIDTH__:   number
 declare const __PLUGIN_HEIGHT__:  number
+declare const __PLUGIN_MIN_WIDTH__:  number
+declare const __PLUGIN_MIN_HEIGHT__: number
+declare const __PLUGIN_MAX_WIDTH__:  number
+declare const __PLUGIN_MAX_HEIGHT__: number
 
 export const env = {
   /** Production build'de production, dev build'de staging URL */
@@ -26,5 +30,9 @@ export const env = {
   pluginName:  __PLUGIN_NAME__,
   pluginWidth: __PLUGIN_WIDTH__,
   pluginHeight:__PLUGIN_HEIGHT__,
+  pluginMinWidth: __PLUGIN_MIN_WIDTH__,
+  pluginMinHeight: __PLUGIN_MIN_HEIGHT__,
+  pluginMaxWidth: __PLUGIN_MAX_WIDTH__,
+  pluginMaxHeight: __PLUGIN_MAX_HEIGHT__,
   isLocal:     __DEV__,
 } as const

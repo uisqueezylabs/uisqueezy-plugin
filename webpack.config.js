@@ -23,6 +23,10 @@ module.exports = (env, argv) => {
     __PLUGIN_VERSION__: JSON.stringify(packageJson.version),
     __PLUGIN_WIDTH__:  JSON.stringify(Number(envFile.APP_PLUGIN_WIDTH  ?? 1200)),
     __PLUGIN_HEIGHT__: JSON.stringify(Number(envFile.APP_PLUGIN_HEIGHT ?? 750)),
+    __PLUGIN_MIN_WIDTH__:  JSON.stringify(Number(envFile.APP_PLUGIN_MIN_WIDTH  ?? 720)),
+    __PLUGIN_MIN_HEIGHT__: JSON.stringify(Number(envFile.APP_PLUGIN_MIN_HEIGHT ?? 520)),
+    __PLUGIN_MAX_WIDTH__:  JSON.stringify(Number(envFile.APP_PLUGIN_MAX_WIDTH  ?? 1440)),
+    __PLUGIN_MAX_HEIGHT__: JSON.stringify(Number(envFile.APP_PLUGIN_MAX_HEIGHT ?? 960)),
   }
 
   return {

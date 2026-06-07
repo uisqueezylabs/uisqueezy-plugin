@@ -86,7 +86,7 @@ export function VariablesScreen({ tokens, onCopy, copiedValue, moduleCache = {},
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', height: '100%', minHeight: 0, background: 'var(--bg)', overflow: 'hidden' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(184px, 22%) minmax(0, 1fr)', height: '100%', minHeight: 0, background: 'var(--bg)', overflow: 'hidden' }}>
       <CollectionsPanel
         collections={collections}
         activeKey={activeCollection.key}

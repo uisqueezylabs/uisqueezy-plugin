@@ -12,6 +12,7 @@ import { syncTokens } from './app/plugin/sync'
 import { sendToUI } from './app/plugin/utils'
 import type {
   PartialTokenResponse,
+  PluginMessage,
   PluginCapabilities,
   PluginSession,
   ProjectConfig,
@@ -21,13 +22,33 @@ import type {
   TokenResponse,
 } from './app/types'
 
-figma.showUI(__html__, {
-  width:  env.pluginWidth,
-  height: env.pluginHeight,
-  title:  env.pluginName,
-})
-
 let storedConfig: StoredConfig | null = null
+const uiSizeStorageKey = `${env.storageKey}:ui-size`
+
+interface UISize {
+  width: number
+  height: number
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, Math.round(value)))
+}
+
+function normalizeUISize(size: Partial<UISize> | null | undefined): UISize {
+  return {
+    width: clamp(size?.width || env.pluginWidth, env.pluginMinWidth, env.pluginMaxWidth),
+    height: clamp(size?.height || env.pluginHeight, env.pluginMinHeight, env.pluginMaxHeight),
+  }
+}
+
+async function loadUISize(): Promise<UISize> {
+  const size = await figma.clientStorage.getAsync(uiSizeStorageKey).catch(() => null)
+  return normalizeUISize(size)
+}
+
+async function saveUISize(size: UISize): Promise<void> {
+  await figma.clientStorage.setAsync(uiSizeStorageKey, normalizeUISize(size)).catch(() => undefined)
+}
 
 function upsertProject(projects: ProjectConfig[] | undefined, project: ProjectConfig): ProjectConfig[] {
   return [
@@ -286,6 +307,13 @@ async function fetchAllTokens(apiKey: string | undefined, projectId: string): Pr
 }
 
 async function init(): Promise<void> {
+  const uiSize = await loadUISize()
+  figma.showUI(__html__, {
+    width:  uiSize.width,
+    height: uiSize.height,
+    title:  env.pluginName,
+  })
+
   storedConfig = await loadConfig()
 
   if (figma.command) {
@@ -340,7 +368,14 @@ async function init(): Promise<void> {
 
 init()
 
-figma.ui.onmessage = async function (msg: any) {
+figma.ui.onmessage = async function (msg: PluginMessage) {
+  if (msg.type === 'resize-ui') {
+    const size = normalizeUISize({ width: msg.width, height: msg.height })
+    figma.ui.resize(size.width, size.height)
+    if (msg.persist) await saveUISize(size)
+    return
+  }
+
   if (msg.type === 'cancel') {
     figma.closePlugin()
     return
