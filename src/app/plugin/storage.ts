@@ -19,6 +19,9 @@ function normalizeConfig(config: StoredConfig): StoredConfig {
     projectName: activeProject?.projectName || config.projectName || '',
     activeProjectId: activeProject?.projectId || activeProjectId,
     projects,
+    session: config.session || null,
+    availableProjects: config.availableProjects || [],
+    capabilities: config.capabilities || null,
   }
 }
 

@@ -18,13 +18,28 @@ interface HomeScreenProps {
   onSync: () => void
   onPull: () => void
   onGoVariables: () => void
+  onSignIn: () => void
+  authMessage: string | null
 }
 
-export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCount, onSync, onPull, onGoVariables }: HomeScreenProps) {
+function gateMessage(reason?: string | null): string | null {
+  if (reason === 'permission_denied') return 'You do not have permission to perform this action.'
+  if (reason === 'insufficient_credits') return 'Insufficient credits. Open billing to upgrade or wait for reset.'
+  if (reason === 'plan_limit') return 'This action is not available on your current plan.'
+  return null
+}
+
+export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCount, onSync, onPull, onGoVariables, onSignIn, authMessage }: HomeScreenProps) {
   const isSyncing = status === 'syncing'
   const isPulling = status === 'pulling'
   const isBusy = isSyncing || isPulling
-  const isConfigured = !!config.apiKey && !!config.projectId
+  const isSignedIn = !!config.session
+  const isConfigured = (!!config.session || !!config.apiKey) && !!config.projectId
+  const syncGate = gateMessage(config.capabilities?.actions.syncToFigma.reason)
+  const pullGate = gateMessage(config.capabilities?.actions.pullFromFigma.reason)
+  const disableSync = isBusy || !isConfigured || config.capabilities?.actions.syncToFigma.allowed === false
+  const disablePull = isBusy || !isConfigured || config.capabilities?.actions.pullFromFigma.allowed === false
+  const showCredits = config.capabilities?.planType === 'FREE'
 
   return (
     <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, height: '100%' }}>
@@ -35,9 +50,29 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
         <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 2 }}>
           {isConfigured ? (config.projectName || config.projectId.slice(0, 8) + '...') : 'Not configured'}
         </div>
+        {isSignedIn && (
+          <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.7)', marginTop: 4 }}>
+            {config.session?.user.email}
+          </div>
+        )}
         {lastSynced && <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.6)', marginTop: 6 }}>Last sync: {lastSynced}</div>}
-        {!isConfigured && <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.65)', marginTop: 4 }}>Go to Settings to configure</div>}
+        {!isConfigured && <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.65)', marginTop: 4 }}>Go to Settings to connect</div>}
       </div>
+
+      {isSignedIn && config.capabilities && (
+        <div style={{ display: 'grid', gridTemplateColumns: showCredits ? '1fr 1fr' : '1fr', gap: 8 }}>
+          <div style={{ background: '#f9fafb', border: '1px solid #f3f4f6', borderRadius: 10, padding: '10px 12px' }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: '#111827' }}>{config.capabilities.planType}{config.capabilities.isTrialActive ? ' trial' : ''}</div>
+            <div style={{ fontSize: 10, color: '#9ca3af', marginTop: 2 }}>Plan</div>
+          </div>
+          {showCredits && (
+            <div style={{ background: '#f9fafb', border: '1px solid #f3f4f6', borderRadius: 10, padding: '10px 12px' }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#111827' }}>{config.capabilities.credits.balance}</div>
+              <div style={{ fontSize: 10, color: '#9ca3af', marginTop: 2 }}>Credits</div>
+            </div>
+          )}
+        </div>
+      )}
 
       {tokenCount > 0 && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
@@ -68,6 +103,21 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
           <span>x</span> {errorMessage || 'Sync failed. Check your credentials in Settings.'}
         </div>
       )}
+      {!isSignedIn && (
+        <div style={{ background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: 8, padding: '8px 12px', fontSize: 11, color: '#4338ca', display: 'flex', alignItems: 'center', gap: 6 }}>
+          Sign in to UISqueezy to select your projects.
+        </div>
+      )}
+      {authMessage && (
+        <div style={{ background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: 8, padding: '8px 12px', fontSize: 11, color: '#4338ca', display: 'flex', alignItems: 'center', gap: 6 }}>
+          {authMessage}
+        </div>
+      )}
+      {(syncGate || pullGate) && (
+        <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, padding: '8px 12px', fontSize: 11, color: '#dc2626', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span>x</span> {syncGate || pullGate}
+        </div>
+      )}
       {status === 'syncing' && (
         <div style={{ background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: 8, padding: '8px 12px', fontSize: 11, color: '#4338ca', display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ display: 'inline-block', animation: 'spin 1s linear infinite' }}>*</span>
@@ -83,12 +133,25 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
 
       <div style={{ flex: 1 }} />
 
-      <button onClick={onSync} disabled={isBusy || !isConfigured} style={{
+      {!isSignedIn && (
+        <button onClick={onSignIn} style={{
+          width: '100%', padding: '11px',
+          background: '#6C63FF',
+          color: '#fff',
+          border: 'none', borderRadius: 10, fontSize: 13, fontWeight: 600,
+          cursor: 'pointer',
+          fontFamily: 'inherit', transition: 'background 0.15s', letterSpacing: '-0.01em',
+        }}>
+          Sign in to UISqueezy
+        </button>
+      )}
+
+      <button onClick={onSync} disabled={disableSync} style={{
         width: '100%', padding: '11px',
-        background: isBusy || !isConfigured ? '#e5e7eb' : '#6C63FF',
-        color: isBusy || !isConfigured ? '#9ca3af' : '#fff',
+        background: disableSync ? '#e5e7eb' : '#6C63FF',
+        color: disableSync ? '#9ca3af' : '#fff',
         border: 'none', borderRadius: 10, fontSize: 13, fontWeight: 600,
-        cursor: isBusy || !isConfigured ? 'not-allowed' : 'pointer',
+        cursor: disableSync ? 'not-allowed' : 'pointer',
         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
         fontFamily: 'inherit', transition: 'background 0.15s', letterSpacing: '-0.01em',
       }}>
@@ -96,13 +159,13 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
         {isSyncing ? 'Syncing...' : 'Sync to Figma'}
       </button>
 
-      <button onClick={onPull} disabled={isBusy || !isConfigured} style={{
+      <button onClick={onPull} disabled={disablePull} style={{
         width: '100%', padding: '10px',
         background: 'transparent',
-        color: isBusy || !isConfigured ? '#d1d5db' : '#6b7280',
-        border: `1px solid ${isBusy || !isConfigured ? '#f3f4f6' : '#e5e7eb'}`,
+        color: disablePull ? '#d1d5db' : '#6b7280',
+        border: `1px solid ${disablePull ? '#f3f4f6' : '#e5e7eb'}`,
         borderRadius: 10, fontSize: 12, fontWeight: 500,
-        cursor: isBusy || !isConfigured ? 'not-allowed' : 'pointer',
+        cursor: disablePull ? 'not-allowed' : 'pointer',
         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
         fontFamily: 'inherit', transition: 'all 0.15s', letterSpacing: '-0.01em',
       }}>

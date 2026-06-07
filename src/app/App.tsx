@@ -86,8 +86,9 @@ export default function App() {
   const [lastSynced, setLastSynced]   = useState<string | null>(null)
   const [copiedValue, setCopiedValue] = useState<string | null>(null)
   const [moduleCache, setModuleCache] = useState<ModuleCache>({})
+  const [authMessage, setAuthMessage] = useState<string | null>(null)
   const [config, setConfig]           = useState<Config>({
-    apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [],
+    apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null,
   })
   const activeProjectIdRef = useRef(config.projectId)
   activeProjectIdRef.current = config.projectId
@@ -117,7 +118,41 @@ export default function App() {
           projectName: msg.projectName ?? prev.projectName,
           activeProjectId: msg.activeProjectId || msg.projectId || prev.activeProjectId,
           projects: msg.projects || prev.projects,
+          session: msg.session === undefined ? prev.session : msg.session,
+          availableProjects: msg.availableProjects || prev.availableProjects,
+          capabilities: msg.capabilities === undefined ? prev.capabilities : msg.capabilities,
         }))
+        return
+      }
+      if (msg.type === 'auth-progress') {
+        setAuthMessage(msg.message)
+        setStatus('idle')
+        return
+      }
+      if (msg.type === 'auth-expired') {
+        setAuthMessage(msg.message)
+        setStatus('error')
+        setErrorMessage(msg.message)
+        return
+      }
+      if (msg.type === 'auth-success' || msg.type === 'projects-success') {
+        const activeProject = msg.projects.find(project => project.id === msg.activeProjectId) || msg.projects[0]
+        setAuthMessage(null)
+        setErrorMessage(null)
+        setConfig(prev => ({
+          ...prev,
+          session: msg.type === 'auth-success' ? msg.session : prev.session,
+          projectId: activeProject?.id || '',
+          activeProjectId: activeProject?.id || '',
+          projectName: activeProject?.name || '',
+          projects: msg.projects.map(project => ({ projectId: project.id, projectName: project.name })),
+          availableProjects: msg.projects,
+          capabilities: msg.capabilities || null,
+        }))
+        return
+      }
+      if (msg.type === 'capabilities-success') {
+        setConfig(prev => ({ ...prev, capabilities: msg.capabilities }))
         return
       }
       if (msg.type === 'pull-success') {
@@ -203,7 +238,7 @@ export default function App() {
   }
 
   const handleSync = () => {
-    if (!config.apiKey || !config.projectId) return
+    if ((!config.session && !config.apiKey) || !config.projectId || config.capabilities?.actions.syncToFigma.allowed === false) return
     setStatus('syncing')
     setErrorMessage(null)
     const projects = upsertProject(config.projects, activeProjectFromConfig(config))
@@ -220,7 +255,7 @@ export default function App() {
   }
 
   const handlePull = () => {
-    if (!config.apiKey || !config.projectId) return
+    if ((!config.session && !config.apiKey) || !config.projectId || config.capabilities?.actions.pullFromFigma.allowed === false) return
     setStatus('pulling')
     setErrorMessage(null)
     parent.postMessage({
@@ -233,7 +268,17 @@ export default function App() {
   }
 
   const handleLoadCollection = (module: TokenModule, options: { force?: boolean } = {}) => {
-    if (!config.apiKey || !config.projectId) return
+    if ((!config.session && !config.apiKey) || !config.projectId) return
+    if (config.capabilities?.actions.readTokens.allowed === false) {
+      setModuleCache(prev => ({
+        ...prev,
+        [module]: {
+          status: 'error',
+          error: 'You do not have permission to perform this action.',
+        },
+      }))
+      return
+    }
     const entry = moduleCache[module]
 
     if (!options.force && entry?.status === 'loading') {
@@ -313,7 +358,7 @@ export default function App() {
   }
 
   const handleDisconnect = () => {
-    setConfig({ apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [] })
+    setConfig({ apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null })
     setTokens(null)
     setModuleCache({})
     setLastSynced(null)
@@ -329,6 +374,7 @@ export default function App() {
     const nextConfig = {
       ...config,
       ...project,
+      projectName: project.projectName,
       activeProjectId: project.projectId,
     }
 
@@ -356,6 +402,9 @@ export default function App() {
       projectName: nextProject?.projectName || '',
       activeProjectId: nextProject?.projectId || '',
       projects,
+      session: config.session,
+      availableProjects: config.availableProjects.filter(project => project.id !== projectId),
+      capabilities: config.capabilities?.projectId === nextProject?.projectId ? config.capabilities : null,
     }
 
     setConfig(nextConfig)
@@ -383,6 +432,23 @@ export default function App() {
     home:      'UISqueezy',
     variables: 'Variables',
     settings:  'Settings',
+  }
+
+  const handleStartPluginLogin = () => {
+    setAuthMessage('Opening UISqueezy sign in...')
+    setErrorMessage(null)
+    parent.postMessage({ pluginMessage: { type: 'start-plugin-login' } }, '*')
+  }
+
+  const handlePluginLogout = () => {
+    setConfig({ apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null })
+    setTokens(null)
+    setModuleCache({})
+    setLastSynced(null)
+    setErrorMessage(null)
+    setAuthMessage(null)
+    setStatus('idle')
+    parent.postMessage({ pluginMessage: { type: 'plugin-logout' } }, '*')
   }
 
   return (
@@ -413,13 +479,13 @@ export default function App() {
 
         <div style={{ flex: 1, overflow: 'hidden' }}>
           {screen === 'home' && (
-            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} />
+            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} onSignIn={handleStartPluginLogin} authMessage={authMessage} />
           )}
           {screen === 'variables' && (
             <VariablesScreen tokens={tokens} onCopy={handleCopy} copiedValue={copiedValue} moduleCache={moduleCache} onLoadCollection={handleLoadCollection} />
           )}
           {screen === 'settings' && (
-            <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onDisconnect={handleDisconnect} onSelectProject={handleSelectProject} onRemoveProject={handleRemoveProject} />
+            <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onDisconnect={handleDisconnect} onSelectProject={handleSelectProject} onRemoveProject={handleRemoveProject} onSignIn={handleStartPluginLogin} onLogout={handlePluginLogout} authMessage={authMessage} />
           )}
         </div>
       </div>

@@ -218,8 +218,65 @@ export async function pullFromFigma(projectId: string): Promise<PullPayload> {
 
 // ─── Backend'e push ───────────────────────────────────────────────────────────
 
+async function pushPullPayload(
+  baseUrl: string,
+  projectId: string,
+  payload: PullPayload,
+  headers: Record<string, string>,
+  endpoint = `/api/v1/figma/pull/${projectId}`,
+): Promise<void> {
+  const res = await fetch(`${baseUrl}${endpoint}`, {
+    method: 'POST',
+    headers: {
+      ...headers,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  })
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: 'Unknown error' }))
+    throw new Error(err?.message ?? `HTTP ${res.status}`)
+  }
+}
+
 export async function pullAndPushToBackend(
-  apiKey: string,
+  apiKey: string | undefined,
+  projectId: string,
+  baseUrl: string,
+): Promise<number> {
+  if (!apiKey) throw new Error('Please sign in to UISqueezy first.')
+
+  sendToUI({ type: 'progress', message: 'Reading Figma variables...' })
+
+  const payload = await pullFromFigma(projectId)
+
+  const totalCount =
+    payload.palette.length + payload.successColor.length +
+    payload.warnColor.length + payload.infoColor.length +
+    payload.errorColor.length + payload.radii.length +
+    payload.spacing.length + payload.shadow.length +
+    payload.size.length + payload.breakpoint.length +
+    payload.zIndices.length +
+    (payload.typography
+      ? 2 + payload.typography.base.length + payload.typography.fontSizeHeading.length +
+        payload.typography.fontSizeBody.length + payload.typography.letterSpacing.length +
+        payload.typography.lineHeight.length
+      : 0)
+
+  if (totalCount === 0) {
+    throw new Error('No UISqueezy variables found in this Figma file. Run "Sync to Figma" first.')
+  }
+
+  sendToUI({ type: 'progress', message: `Sending ${totalCount} variables to UISqueezy...` })
+
+  await pushPullPayload(baseUrl, projectId, payload, { 'x-api-key': apiKey })
+
+  return totalCount
+}
+
+export async function pullAndPushToBackendAuthenticated(
+  accessToken: string,
   projectId: string,
   baseUrl: string,
 ): Promise<number> {
@@ -246,19 +303,13 @@ export async function pullAndPushToBackend(
 
   sendToUI({ type: 'progress', message: `Sending ${totalCount} variables to UISqueezy...` })
 
-  const res = await fetch(`${baseUrl}/api/v1/figma/pull/${projectId}`, {
-    method: 'POST',
-    headers: {
-      'x-api-key': apiKey,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  })
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ message: 'Unknown error' }))
-    throw new Error(err?.message ?? `HTTP ${res.status}`)
-  }
+  await pushPullPayload(
+    baseUrl,
+    projectId,
+    payload,
+    { Authorization: `Bearer ${accessToken}` },
+    `/api/v1/plugin/pull/${projectId}`,
+  )
 
   return totalCount
 }
