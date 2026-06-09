@@ -9,6 +9,7 @@ import { VariablesScreen } from './screens/VariablesScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { formatSyncTime } from './utils/date'
 import { PluginResizeHandle } from './components/PluginResizeHandle'
+import { HomeFooter } from './components/HomeFooter'
 
 const TOKEN_MODULES: TokenModule[] = [
   'colors',
@@ -497,6 +498,7 @@ export default function App() {
             <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onDisconnect={handleDisconnect} onSelectProject={handleSelectProject} onRemoveProject={handleRemoveProject} onSignIn={handleStartPluginLogin} onLogout={handlePluginLogout} authMessage={authMessage} />
           )}
         </div>
+        <HomeFooter />
       </div>
       <PluginResizeHandle corner="left" />
       <PluginResizeHandle corner="right" />

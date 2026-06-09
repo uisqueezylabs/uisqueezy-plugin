@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react'
 import type { TokenModule, TokenResponse } from '../types'
 import { CollectionsPanel, type CollectionKey, type CollectionNavItem } from '../components/CollectionsPanel'
 import { VariablesContent } from '../components/VariablesContent'
-import { VariablesFooter } from '../components/VariablesFooter'
 import { VariablesHeader, type ColorViewMode } from '../components/VariablesHeader'
 
 export const COLOR_GROUPS: { key: keyof TokenResponse; label: string; color: string }[] = [
@@ -129,7 +128,6 @@ export function VariablesScreen({
           onSignIn={onSignIn}
           cacheStatus={activeCache?.status}
         />
-        <VariablesFooter />
       </section>
     </div>
   )

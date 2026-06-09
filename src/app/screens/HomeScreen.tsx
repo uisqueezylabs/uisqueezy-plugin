@@ -1,6 +1,5 @@
 import React from 'react'
 import type { Config, StatusType } from '../types'
-import { HomeFooter } from '../components/HomeFooter'
 import { SyncIcon } from '../components/Icons'
 
 const PullIcon = () => (
@@ -148,36 +147,39 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
         </button>
       )}
 
-      <button onClick={onSync} disabled={disableSync} style={{
-        width: '100%', padding: '11px',
-        background: disableSync ? 'var(--line)' : 'var(--primary)',
-        color: disableSync ? 'var(--soft)' : 'var(--on-primary)',
-        border: 'none', borderRadius: 10, fontSize: 13, fontWeight: 600,
-        cursor: disableSync ? 'not-allowed' : 'pointer',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-        fontFamily: 'inherit', transition: 'background 0.15s', letterSpacing: '-0.01em',
-      }}>
-        <SyncIcon />
-        {isSyncing ? 'Syncing...' : 'Sync to Figma'}
-      </button>
+      {isConfigured && (
+        <button onClick={onSync} disabled={disableSync} style={{
+          width: '100%', padding: '11px',
+          background: disableSync ? 'var(--line)' : 'var(--primary)',
+          color: disableSync ? 'var(--soft)' : 'var(--on-primary)',
+          border: 'none', borderRadius: 10, fontSize: 13, fontWeight: 600,
+          cursor: disableSync ? 'not-allowed' : 'pointer',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+          fontFamily: 'inherit', transition: 'background 0.15s', letterSpacing: '-0.01em',
+        }}>
+          <SyncIcon />
+          {isSyncing ? 'Syncing...' : 'Sync to Figma'}
+        </button>
+      )}
 
-      <button onClick={onPull} disabled={disablePull} style={{
-        width: '100%', padding: '10px',
-        background: 'transparent',
-        color: disablePull ? 'var(--line-2)' : 'var(--mid)',
-        border: `1px solid ${disablePull ? 'var(--paper-3)' : 'var(--line)'}`,
-        borderRadius: 10, fontSize: 12, fontWeight: 500,
-        cursor: disablePull ? 'not-allowed' : 'pointer',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-        fontFamily: 'inherit', transition: 'all 0.15s', letterSpacing: '-0.01em',
-      }}>
-        <PullIcon />
-        {isPulling ? 'Pulling...' : 'Pull from Figma'}
-      </button>
+      {isConfigured && (
+        <button onClick={onPull} disabled={disablePull} style={{
+          width: '100%', padding: '10px',
+          background: 'transparent',
+          color: disablePull ? 'var(--line-2)' : 'var(--mid)',
+          border: `1px solid ${disablePull ? 'var(--paper-3)' : 'var(--line)'}`,
+          borderRadius: 10, fontSize: 12, fontWeight: 500,
+          cursor: disablePull ? 'not-allowed' : 'pointer',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+          fontFamily: 'inherit', transition: 'all 0.15s', letterSpacing: '-0.01em',
+        }}>
+          <PullIcon />
+          {isPulling ? 'Pulling...' : 'Pull from Figma'}
+        </button>
+      )}
 
       <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
       </div>
-      <HomeFooter />
     </div>
   )
 }
