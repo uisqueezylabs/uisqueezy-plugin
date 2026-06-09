@@ -25,7 +25,6 @@ function typographyCount(tokens: TokenResponse): number {
   if (!tokens.typography) return 0
 
   return (
-    2 +
     (tokens.typography.base?.length || 0) +
     (tokens.typography.fontSizeHeading?.length || 0) +
     (tokens.typography.fontSizeBody?.length || 0) +
@@ -40,8 +39,8 @@ function buildCollections(tokens: TokenResponse): CollectionNavItem[] {
 
   return [
     { key: 'colors',     label: 'Colors',        count: colorCount,                    color: 'var(--accent)' },
-    { key: 'typography', label: 'Typography',    shortLabel: 'Typogra...',             count: typographyCount(tokens), color: 'var(--sun)' },
-    { key: 'radii',      label: 'Border Radius', shortLabel: 'Border Ra...',           count: tokens.radii?.length || 0, color: 'var(--accent)' },
+    { key: 'typography', label: 'Typography',    shortLabel: 'Typography',             count: typographyCount(tokens), color: 'var(--sun)' },
+    { key: 'radii',      label: 'Border Radius', shortLabel: 'Border Radius',        count: tokens.radii?.length || 0, color: 'var(--accent)' },
     { key: 'spacing',    label: 'Spacing',       count: tokens.spacing?.length || 0,    color: 'var(--moss)' },
     { key: 'shadow',     label: 'Shadow',        count: tokens.shadow?.length || 0,     color: 'var(--mid)' },
     { key: 'size',       label: 'Size',          count: tokens.size?.length || 0,       color: 'var(--moss)' },

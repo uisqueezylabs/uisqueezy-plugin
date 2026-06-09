@@ -100,7 +100,7 @@ export default function App() {
     (tokens.radii?.length || 0) + (tokens.spacing?.length || 0) +
     (tokens.shadow?.length || 0) + (tokens.size?.length || 0) +
     (tokens.breakpoint?.length || 0) + (tokens.zIndices?.length || 0) +
-    (tokens.typography ? 2 + (tokens.typography.base?.length || 0) +
+    (tokens.typography ? (tokens.typography.base?.length || 0) +
       (tokens.typography.fontSizeHeading?.length || 0) + (tokens.typography.fontSizeBody?.length || 0) +
       (tokens.typography.letterSpacing?.length || 0) + (tokens.typography.lineHeight?.length || 0) +
       (tokens.typography.customTokens?.length || 0) : 0)
