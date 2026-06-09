@@ -483,7 +483,15 @@ export default function App() {
             <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} onSignIn={handleStartPluginLogin} authMessage={authMessage} />
           )}
           {screen === 'variables' && (
-            <VariablesScreen tokens={tokens} onCopy={handleCopy} copiedValue={copiedValue} moduleCache={moduleCache} onLoadCollection={handleLoadCollection} />
+            <VariablesScreen
+              tokens={tokens}
+              onCopy={handleCopy}
+              copiedValue={copiedValue}
+              moduleCache={moduleCache}
+              onLoadCollection={handleLoadCollection}
+              isAuthenticated={Boolean(config.session || config.apiKey)}
+              onSignIn={handleStartPluginLogin}
+            />
           )}
           {screen === 'settings' && (
             <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onDisconnect={handleDisconnect} onSelectProject={handleSelectProject} onRemoveProject={handleRemoveProject} onSignIn={handleStartPluginLogin} onLogout={handlePluginLogout} authMessage={authMessage} />

@@ -15,12 +15,82 @@ interface VariablesContentProps {
   colorGroups: { key: keyof TokenResponse; label: string; color: string }[]
   query: string
   colorViewMode: ColorViewMode
+  isAuthenticated: boolean
+  onSignIn?: () => void
+  cacheStatus?: string
 }
+
+// ─── Empty states ─────────────────────────────────────────────────────────────
+
+function EmptyStateUnauthenticated({ onSignIn }: { onSignIn?: () => void }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 12, padding: '0 24px', textAlign: 'center' }}>
+      <div style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--paper-3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="4" y="9" width="12" height="9" rx="2" stroke="var(--soft)" strokeWidth="1.5" />
+          <path d="M7 9V6.5a3 3 0 0 1 6 0V9" stroke="var(--soft)" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-2)' }}>Sign in to view tokens</span>
+        <span style={{ fontSize: 11, color: 'var(--soft)', lineHeight: 1.5 }}>
+          Connect your UISqueezy account to browse design tokens.
+        </span>
+      </div>
+      {onSignIn && (
+        <button
+          onClick={onSignIn}
+          style={{
+            marginTop: 4, padding: '7px 18px', borderRadius: 8,
+            background: 'var(--accent)', color: '#fff',
+            border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600,
+            fontFamily: 'inherit',
+          }}
+        >
+          Sign In
+        </button>
+      )}
+    </div>
+  )
+}
+
+function EmptyStateLoading() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+      {[...Array(5)].map((_, i) => (
+        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderBottom: '1px solid var(--paper-2)' }}>
+          <div style={{ width: 28, height: 28, borderRadius: 6, background: 'var(--paper-3)', flexShrink: 0 }} />
+          <div style={{ flex: 1, height: 10, borderRadius: 4, background: 'var(--paper-3)', maxWidth: `${60 + (i % 3) * 15}%` }} />
+          <div style={{ width: 36, height: 10, borderRadius: 4, background: 'var(--paper-2)', flexShrink: 0 }} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function EmptyStateNoTokens() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 10, padding: '0 24px', textAlign: 'center' }}>
+      <div style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--paper-3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="3" y="3" width="14" height="14" rx="3" stroke="var(--soft)" strokeWidth="1.5" strokeDasharray="3 2" />
+        </svg>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-2)' }}>No tokens found</span>
+        <span style={{ fontSize: 11, color: 'var(--soft)', lineHeight: 1.5 }}>
+          Sync from UISqueezy or pull from Figma to populate this collection.
+        </span>
+      </div>
+    </div>
+  )
+}
+
+// ─── Filters ──────────────────────────────────────────────────────────────────
 
 function matchesQuery(...values: Array<string | number | undefined>): boolean {
   const query = values[0]
   if (typeof query !== 'string' || !query) return true
-
   const normalized = query.toLowerCase()
   return values.slice(1).some(value => String(value || '').toLowerCase().includes(normalized))
 }
@@ -57,8 +127,29 @@ function filterTypography(tokens: TokenResponse, query: string): TokenResponse['
   }
 }
 
-export function VariablesContent({ activeCollection, tokens, copiedValue, onCopy, colorGroups, query, colorViewMode }: VariablesContentProps) {
+// ─── Component ────────────────────────────────────────────────────────────────
+
+export function VariablesContent({
+  activeCollection,
+  tokens,
+  copiedValue,
+  onCopy,
+  colorGroups,
+  query,
+  colorViewMode,
+  isAuthenticated,
+  onSignIn,
+  cacheStatus,
+}: VariablesContentProps) {
   const renderContent = () => {
+    if (!isAuthenticated) {
+      return <EmptyStateUnauthenticated onSignIn={onSignIn} />
+    }
+
+    if (cacheStatus === 'loading' || (!cacheStatus && isAuthenticated)) {
+      return <EmptyStateLoading />
+    }
+
     if (activeCollection.key === 'colors') {
       const groups = colorGroups.map(group => ({
         key: String(group.key),
@@ -66,46 +157,61 @@ export function VariablesContent({ activeCollection, tokens, copiedValue, onCopy
         color: group.color,
         entries: filterColors(tokens[group.key] as ColorEntry[], query, group.label),
       }))
-
+      const totalColorCount = groups.reduce((acc, g) => acc + g.entries.length, 0)
+      if (!totalColorCount) return <EmptyStateNoTokens />
       if (colorViewMode === 'grid') {
         return <ColorsGridSection groups={groups} copiedHex={copiedValue} onCopy={onCopy} />
       }
-
-      return (
-        <ColorsSection
-          groups={groups}
-          copiedHex={copiedValue}
-          onCopy={onCopy}
-        />
-      )
+      return <ColorsSection groups={groups} copiedHex={copiedValue} onCopy={onCopy} />
     }
 
-    if (activeCollection.key === 'typography' && tokens.typography) {
+    if (activeCollection.key === 'typography') {
+      if (!tokens.typography) return <EmptyStateNoTokens />
       const typography = filterTypography(tokens, query)
-      return typography ? <TypographySection typography={typography} copiedValue={copiedValue} onCopy={onCopy} /> : null
+      return typography
+        ? <TypographySection typography={typography} copiedValue={copiedValue} onCopy={onCopy} />
+        : <EmptyStateNoTokens />
     }
 
     if (activeCollection.key === 'radii') {
-      return <VariableGroup label="Border Radius" color="var(--accent)" kind="radius" items={filterVariables(tokens.radii, query)} copiedValue={copiedValue} onCopy={onCopy} />
+      const items = filterVariables(tokens.radii, query)
+      return items.length
+        ? <VariableGroup label="Border Radius" color="var(--accent)" kind="radius" items={items} copiedValue={copiedValue} onCopy={onCopy} />
+        : <EmptyStateNoTokens />
     }
 
     if (activeCollection.key === 'spacing') {
-      return <VariableGroup label="Spacing" color="var(--moss)" kind="spacing" items={filterVariables(tokens.spacing, query)} copiedValue={copiedValue} onCopy={onCopy} />
+      const items = filterVariables(tokens.spacing, query)
+      return items.length
+        ? <VariableGroup label="Spacing" color="var(--moss)" kind="spacing" items={items} copiedValue={copiedValue} onCopy={onCopy} />
+        : <EmptyStateNoTokens />
     }
 
     if (activeCollection.key === 'shadow') {
-      return <VariableGroup label="Shadow" color="var(--mid)" kind="shadow" items={filterVariables(tokens.shadow, query)} copiedValue={copiedValue} onCopy={onCopy} />
+      const items = filterVariables(tokens.shadow, query)
+      return items.length
+        ? <VariableGroup label="Shadow" color="var(--mid)" kind="shadow" items={items} copiedValue={copiedValue} onCopy={onCopy} />
+        : <EmptyStateNoTokens />
     }
 
     if (activeCollection.key === 'size') {
-      return <VariableGroup label="Size" color="var(--moss)" kind="size" items={filterVariables(tokens.size, query)} copiedValue={copiedValue} onCopy={onCopy} />
+      const items = filterVariables(tokens.size, query)
+      return items.length
+        ? <VariableGroup label="Size" color="var(--moss)" kind="size" items={items} copiedValue={copiedValue} onCopy={onCopy} />
+        : <EmptyStateNoTokens />
     }
 
     if (activeCollection.key === 'breakpoint') {
-      return <VariableGroup label="Breakpoint" color="var(--moss)" kind="breakpoint" items={filterVariables(tokens.breakpoint, query)} copiedValue={copiedValue} onCopy={onCopy} />
+      const items = filterVariables(tokens.breakpoint, query)
+      return items.length
+        ? <VariableGroup label="Breakpoint" color="var(--moss)" kind="breakpoint" items={items} copiedValue={copiedValue} onCopy={onCopy} />
+        : <EmptyStateNoTokens />
     }
 
-    return <VariableGroup label="Z-Indices" color="var(--moss)" kind="zIndices" items={filterVariables(tokens.zIndices, query)} copiedValue={copiedValue} onCopy={onCopy} />
+    const items = filterVariables(tokens.zIndices, query)
+    return items.length
+      ? <VariableGroup label="Z-Indices" color="var(--moss)" kind="zIndices" items={items} copiedValue={copiedValue} onCopy={onCopy} />
+      : <EmptyStateNoTokens />
   }
 
   return (

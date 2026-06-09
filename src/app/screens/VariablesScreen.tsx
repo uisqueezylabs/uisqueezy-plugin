@@ -19,11 +19,12 @@ interface VariablesScreenProps {
   copiedValue: string | null
   moduleCache?: Partial<Record<TokenModule, { status: 'idle' | 'loading' | 'success' | 'error'; fetchedAt?: number; error?: string }>>
   onLoadCollection?: (module: TokenModule, options?: { force?: boolean }) => void
+  isAuthenticated: boolean
+  onSignIn?: () => void
 }
 
 function typographyCount(tokens: TokenResponse): number {
   if (!tokens.typography) return 0
-
   return (
     (tokens.typography.base?.length || 0) +
     (tokens.typography.fontSizeHeading?.length || 0) +
@@ -36,11 +37,10 @@ function typographyCount(tokens: TokenResponse): number {
 
 function buildCollections(tokens: TokenResponse): CollectionNavItem[] {
   const colorCount = COLOR_GROUPS.reduce((acc, group) => acc + ((tokens[group.key] as unknown[])?.length || 0), 0)
-
   return [
-    { key: 'colors',     label: 'Colors',        count: colorCount,                    color: 'var(--accent)' },
-    { key: 'typography', label: 'Typography',    shortLabel: 'Typography',             count: typographyCount(tokens), color: 'var(--sun)' },
-    { key: 'radii',      label: 'Border Radius', shortLabel: 'Border Radius',        count: tokens.radii?.length || 0, color: 'var(--accent)' },
+    { key: 'colors',     label: 'Colors',        count: colorCount,                     color: 'var(--accent)' },
+    { key: 'typography', label: 'Typography',    shortLabel: 'Typography',              count: typographyCount(tokens), color: 'var(--sun)' },
+    { key: 'radii',      label: 'Border Radius', shortLabel: 'Border Radius',         count: tokens.radii?.length || 0, color: 'var(--accent)' },
     { key: 'spacing',    label: 'Spacing',       count: tokens.spacing?.length || 0,    color: 'var(--moss)' },
     { key: 'shadow',     label: 'Shadow',        count: tokens.shadow?.length || 0,     color: 'var(--mid)' },
     { key: 'size',       label: 'Size',          count: tokens.size?.length || 0,       color: 'var(--moss)' },
@@ -66,7 +66,15 @@ function emptyTokenResponse(): TokenResponse {
   }
 }
 
-export function VariablesScreen({ tokens, onCopy, copiedValue, moduleCache = {}, onLoadCollection }: VariablesScreenProps) {
+export function VariablesScreen({
+  tokens,
+  onCopy,
+  copiedValue,
+  moduleCache = {},
+  onLoadCollection,
+  isAuthenticated,
+  onSignIn,
+}: VariablesScreenProps) {
   const visibleTokens = tokens || emptyTokenResponse()
   const collections = useMemo(() => buildCollections(visibleTokens), [visibleTokens])
   const [activeKey, setActiveKey] = useState<CollectionKey>('colors')
@@ -90,7 +98,6 @@ export function VariablesScreen({ tokens, onCopy, copiedValue, moduleCache = {},
         collections={collections}
         activeKey={activeCollection.key}
         onSelect={key => {
-          console.log('[UISqueezy UI] Collection selected:', key)
           setActiveKey(key)
           setQuery('')
           onLoadCollection?.(key)
@@ -110,7 +117,18 @@ export function VariablesScreen({ tokens, onCopy, copiedValue, moduleCache = {},
           error={activeCache?.error}
           onRefresh={() => onLoadCollection?.(activeCollection.key, { force: true })}
         />
-        <VariablesContent activeCollection={activeCollection} tokens={visibleTokens} copiedValue={copiedValue} onCopy={onCopy} colorGroups={COLOR_GROUPS} query={query} colorViewMode={colorViewMode} />
+        <VariablesContent
+          activeCollection={activeCollection}
+          tokens={visibleTokens}
+          copiedValue={copiedValue}
+          onCopy={onCopy}
+          colorGroups={COLOR_GROUPS}
+          query={query}
+          colorViewMode={colorViewMode}
+          isAuthenticated={isAuthenticated}
+          onSignIn={onSignIn}
+          cacheStatus={activeCache?.status}
+        />
         <VariablesFooter />
       </section>
     </div>
