@@ -26,7 +26,7 @@ module.exports = (env, argv) => {
     // tüm değerler derleme zamanında sabit stringe dönüşür
     __DEV__:           JSON.stringify(!isProd),
     __API_PROD_URL__:  JSON.stringify('https://uisqueezy-api-production.up.railway.app'),
-    __API_STG_URL__:   JSON.stringify('https://uisqueezy-api-staging.up.railway.app'),
+    __API_STG_URL__:   JSON.stringify('http://localhost:5001'),
     __STORAGE_KEY__:   JSON.stringify(envFile.APP_STORAGE_KEY   ?? 'uisqueezy_config'),
     __PLUGIN_NAME__:   JSON.stringify(envFile.APP_PLUGIN_NAME   ?? 'UISqueezy'),
     __PLUGIN_VERSION__: JSON.stringify(packageJson.version),

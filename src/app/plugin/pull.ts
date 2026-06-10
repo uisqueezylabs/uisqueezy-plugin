@@ -21,7 +21,13 @@ function figmaColorToEntry(color: RGB | RGBA, number: number): ColorEntry {
   const r = (color as RGB).r
   const g = (color as RGB).g
   const b = (color as RGB).b
-  const hex = '#' + [r, g, b].map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('')
+  // VariableValue tipi RGB | RGBA içerir — alpha kanalı varsa 8 haneli hex (#RRGGBBAA) üret.
+  // Alpha kanalı yoksa veya 1 ise standart 6 haneli hex kullan.
+  const a = 'a' in color ? (color as RGBA).a : 1
+  const toHex = (v: number) => Math.round(v * 255).toString(16).padStart(2, '0')
+  const hex = a < 1
+    ? '#' + [r, g, b].map(toHex).join('') + toHex(a)
+    : '#' + [r, g, b].map(toHex).join('')
   const hsl = rgbToHsl(r, g, b)
   return { hex, number, hsl }
 }
@@ -123,24 +129,30 @@ function classifyVariableByScope(
   variable: Variable,
   collectionName: string,
 ): TokenGroup | null {
-  // Remote (başka dosyadan) veya yayınlamadan gizlenmiş → işleme
+  // Remote (başka dosyadan) → işleme
+  // hiddenFromPublishing yalnızca Figma kütüphane yayınlamasını etkiler,
+  // Plugin API erişimini ENGELLEMEZ — bu filtre kaldırıldı.
   if (variable.remote) return null
-  if (variable.hiddenFromPublishing) return null
   // Boolean variable'lar hiçbir modüle eşlenemez
   if (variable.resolvedType === 'BOOLEAN') return null
   // VariableAlias (başka variable'a referans) — değeri yoktur → işleme
   const scopes = variable.scopes
 
   // ── Spesifik scope varsa doğrudan modüle yönlendir ───────────────────────
-  if (scopes.includes('CORNER_RADIUS'))  return 'radii'
-  if (scopes.includes('WIDTH_HEIGHT'))   return 'size'
-  if (scopes.includes('GAP'))            return 'spacing'
-  if (scopes.includes('FONT_FAMILY'))    return 'typography'
-  if (scopes.includes('FONT_SIZE'))      return 'typography'
-  if (scopes.includes('FONT_WEIGHT'))    return 'typography'
-  if (scopes.includes('FONT_STYLE'))     return 'typography'
-  if (scopes.includes('LINE_HEIGHT'))    return 'typography'
-  if (scopes.includes('LETTER_SPACING')) return 'typography'
+  // NOT: GAP, WIDTH_HEIGHT'tan ÖNCE kontrol edilir.
+  // Üretim Figma dosyalarında spacing token'ları ['WIDTH_HEIGHT', 'GAP'] içerebilir;
+  // GAP önceliği spacing'in 'size'a yanlış yönlendirilmesini önler.
+  if (scopes.includes('CORNER_RADIUS'))    return 'radii'
+  if (scopes.includes('GAP'))              return 'spacing'
+  if (scopes.includes('WIDTH_HEIGHT'))     return 'size'
+  if (scopes.includes('FONT_FAMILY'))      return 'typography'
+  if (scopes.includes('FONT_SIZE'))        return 'typography'
+  if (scopes.includes('FONT_WEIGHT'))      return 'typography'
+  if (scopes.includes('FONT_STYLE'))       return 'typography'
+  if (scopes.includes('LINE_HEIGHT'))      return 'typography'
+  if (scopes.includes('LETTER_SPACING'))   return 'typography'
+  if (scopes.includes('PARAGRAPH_SPACING')) return 'typography'
+  if (scopes.includes('PARAGRAPH_INDENT')) return 'typography'
   if (scopes.some(s => COLOR_FILL_SCOPES.includes(s as VariableScope))) {
     return detectColorGroup(variable.name, collectionName)
   }
@@ -155,7 +167,7 @@ function classifyVariableByScope(
     return classifyByName(variable.name, collectionName, variable.resolvedType)
   }
 
-  // OPACITY, TEXT_CONTENT, STROKE_FLOAT, PARAGRAPH_* → eşlenemez
+  // OPACITY, TEXT_CONTENT, STROKE_FLOAT → eşlenemez
   return null
 }
 
@@ -202,6 +214,38 @@ function detectColorGroup(
   return 'palette'
 }
 
+// ─── VariableAlias zincir çözümleme ──────────────────────────────────────────
+//
+// Figma'da bir variable'ın değeri başka bir variable'a referans olabilir
+// (VariableAlias). Bu fonksiyon referans zincirini takip ederek gerçek
+// primitive değeri döner. Döngüsel referans koruması visited kümesi ile sağlanır.
+// collectionModeMap: collection.id → defaultModeId (önceden yüklenmiş)
+
+async function resolveVariableAlias(
+  alias: { type: 'VARIABLE_ALIAS'; id: string },
+  collectionModeMap: Map<string, string>,
+  visited = new Set<string>(),
+): Promise<VariableValue | null> {
+  if (visited.has(alias.id)) return null   // döngüsel referans
+  visited.add(alias.id)
+
+  const targetVar = await figma.variables.getVariableByIdAsync(alias.id)
+  if (!targetVar) return null
+
+  const modeId = collectionModeMap.get(targetVar.variableCollectionId)
+  if (!modeId) return null  // hedef collection lokal değil (remote library)
+
+  const value = targetVar.valuesByMode[modeId]
+  if (value === undefined || value === null) return null
+
+  // Değer yine alias ise → ilerle
+  if (typeof value === 'object' && 'type' in value && (value as any).type === 'VARIABLE_ALIAS') {
+    return resolveVariableAlias(value as { type: 'VARIABLE_ALIAS'; id: string }, collectionModeMap, visited)
+  }
+
+  return value
+}
+
 // ─── Pull payload tipi (backend'e gönderilecek) ───────────────────────────────
 
 export interface ColorEntry {
@@ -225,6 +269,9 @@ export interface PullPayload {
   warnColor:    ColorEntry[]
   infoColor:    ColorEntry[]
   errorColor:   ColorEntry[]
+  /** Kullanıcı tanımlı isimli renk grupları — magenta, lime, neutral vb.
+   *  Her anahtar Figma variable yolundan çıkarılan aile adıdır. */
+  colorGroups:  Record<string, ColorEntry[]>
   typography: {
     fontFamilyBody:    string
     fontFamilyHeading: string
@@ -233,6 +280,9 @@ export interface PullPayload {
     fontSizeBody:      PullVariableItem[]
     letterSpacing:     PullVariableItem[]
     lineHeight:        PullVariableItem[]
+    fontWeight:        PullVariableItem[]
+    fontFamilyList:    PullVariableItem[]
+    paragraphSpacing:  PullVariableItem[]
     customTokens:      PullVariableItem[]
   } | null
   radii:      PullVariableItem[]
@@ -255,6 +305,7 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
     warnColor:    [],
     infoColor:    [],
     errorColor:   [],
+    colorGroups:  {},
     typography:   null,
     radii:        [],
     spacing:      [],
@@ -272,6 +323,9 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
     fontSizeBody:      [] as PullVariableItem[],
     letterSpacing:     [] as PullVariableItem[],
     lineHeight:        [] as PullVariableItem[],
+    fontWeight:        [] as PullVariableItem[],
+    fontFamilyList:    [] as PullVariableItem[],
+    paragraphSpacing:  [] as PullVariableItem[],
     customTokens:      [] as PullVariableItem[],
   }
   let hasTypography = false
@@ -283,18 +337,35 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
     palette: 0, successColor: 0, warnColor: 0, infoColor: 0, errorColor: 0,
   }
 
+  // collection.id → defaultModeId haritası — alias çözümlemede kullanılır.
+  // defaultModeId, Figma'nın resmi olarak belirlediği default modun ID'sidir;
+  // modes[0] her zaman default değildir.
+  const collectionModeMap = new Map<string, string>()
+  for (const col of collections) {
+    collectionModeMap.set(col.id, col.defaultModeId)
+  }
+
   for (const collection of collections) {
-    const modeId = collection.modes[0].modeId
+    // modes[0] yerine defaultModeId — Figma API resmi önerisi
+    const modeId = collection.defaultModeId
     const isUISqueezy = stripProjectCollectionPrefix(collection.name, projectId) !== null
 
     const vars = allVariables.filter(v => v.variableCollectionId === collection.id)
 
     for (const variable of vars) {
-      const rawValue = variable.valuesByMode[modeId]
+      let rawValue = variable.valuesByMode[modeId] as VariableValue
       if (rawValue === undefined || rawValue === null) continue
 
-      // VariableAlias (başka variable'a referans) → değeri yok → skip
-      if (typeof rawValue === 'object' && 'type' in rawValue && (rawValue as any).type === 'VARIABLE_ALIAS') continue
+      // VariableAlias (başka variable'a referans) → zinciri takip et
+      // Önceki yaklaşım bu değerleri sessizce atlıyordu; artık gerçek değer çözümlenir.
+      if (typeof rawValue === 'object' && 'type' in rawValue && (rawValue as any).type === 'VARIABLE_ALIAS') {
+        const resolved = await resolveVariableAlias(
+          rawValue as { type: 'VARIABLE_ALIAS'; id: string },
+          collectionModeMap,
+        )
+        if (resolved === null) continue  // çözümlenemedi (remote/döngüsel)
+        rawValue = resolved
+      }
 
       let group: string
 
@@ -317,6 +388,9 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
       // ─── COLOR ────────────────────────────────────────────────────────────
       if (variable.resolvedType === 'COLOR') {
         let colorNumber: number
+        // Kullanıcı collection'larındaki palette renkleri için aile adı:
+        // "color/core/magenta/10" → "magenta", "color/core/neutral/80" → "neutral"
+        let colorFamilyName: string | null = null
 
         if (isUISqueezy) {
           // UISqueezy convention: adın son parçası sayıdır (örn. "primary/500")
@@ -324,26 +398,46 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
           const parsed = parseInt(parts[parts.length - 1])
           if (isNaN(parsed)) continue
           colorNumber = parsed
+          // UISqueezy renkleri her zaman semantik gruba (palette/successColor/…) gider
         } else {
-          // Kullanıcı variable'ı: adda sayı varsa kullan, yoksa sıralı ata
           const parts = cleanName.split('/')
-          const parsed = parseInt(parts[parts.length - 1])
-          if (!isNaN(parsed)) {
-            colorNumber = parsed
+          const lastPart = parts[parts.length - 1]
+          const parsed = parseInt(lastPart)
+
+          if (group === 'palette') {
+            // Semantik olmayan kullanıcı rengi → aile adını yoldan çıkar
+            // Yolun son sayısal olmayan kısmı renk ailesini belirtir.
+            colorFamilyName = parts.length >= 2 ? parts[parts.length - 2] : 'palette'
+            if (!isNaN(parsed)) {
+              colorNumber = parsed
+            } else {
+              // İsimsel ton (örn. "base/white") → aile bazlı sayaç
+              colorCounters[colorFamilyName] = (colorCounters[colorFamilyName] ?? 0) + 100
+              colorNumber = colorCounters[colorFamilyName]!
+            }
           } else {
-            colorCounters[group] = (colorCounters[group] ?? 0) + 100
-            colorNumber = colorCounters[group]!
+            // Semantik grup (successColor, errorColor, …) — eski davranış korunur
+            if (!isNaN(parsed)) {
+              colorNumber = parsed
+            } else {
+              colorCounters[group] = (colorCounters[group] ?? 0) + 100
+              colorNumber = colorCounters[group]!
+            }
           }
         }
 
         const entry = {
-          ...figmaColorToEntry(rawValue as RGB, colorNumber),
+          ...figmaColorToEntry(rawValue as RGB | RGBA, colorNumber),
           sourceNumber: isUISqueezy ? readSourceNumber(variable) : undefined,
           name: cleanName,
           sourceName,
         }
 
-        if (group === 'palette')           payload.palette.push(entry)
+        if (colorFamilyName !== null) {
+          // Kullanıcı tanımlı isimli renk grubu
+          if (!payload.colorGroups[colorFamilyName]) payload.colorGroups[colorFamilyName] = []
+          payload.colorGroups[colorFamilyName].push(entry)
+        } else if (group === 'palette')           payload.palette.push(entry)
         else if (group === 'successColor') payload.successColor.push(entry)
         else if (group === 'warnColor')    payload.warnColor.push(entry)
         else if (group === 'infoColor')    payload.infoColor.push(entry)
@@ -366,16 +460,29 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
         else if (group === 'typography') {
           hasTypography = true
           const lower = identityName.toLowerCase()
-          if (lower.includes('font-size-heading') || (lower.includes('font-size') && lower.includes('heading')))
-            typo.fontSizeHeading.push(item)
-          else if (lower.includes('font-size-body') || (lower.includes('font-size') && lower.includes('body')))
-            typo.fontSizeBody.push(item)
-          else if (lower.includes('letter-spacing') || lower.includes('letter spacing'))
+          const scopes = variable.scopes
+
+          // Scope-first routing — isim kalıplarına güvenmek yerine Figma scope'u önceliklidir.
+          // FONT_SIZE scope'lu variable'lar heading/title kelimesi içermedikçe fontSizeBody'ye gider.
+          // LETTER_SPACING ve LINE_HEIGHT scope check'i isim bazlı fallback'e ek güvenlik sağlar.
+          if (scopes.includes('FONT_SIZE')) {
+            if (lower.includes('heading') || lower.includes('display') || lower.includes('title'))
+              typo.fontSizeHeading.push(item)
+            else
+              typo.fontSizeBody.push(item)
+          } else if (scopes.includes('LETTER_SPACING') || lower.includes('letter-spacing') || lower.includes('letter spacing')) {
             typo.letterSpacing.push(item)
-          else if (lower.includes('line-height') || lower.includes('line height'))
+          } else if (scopes.includes('LINE_HEIGHT') || lower.includes('line-height') || lower.includes('line height')) {
             typo.lineHeight.push(item)
-          else
+          } else if (scopes.includes('PARAGRAPH_SPACING') || scopes.includes('PARAGRAPH_INDENT')) {
+            typo.paragraphSpacing.push(item)
+          } else if (lower.includes('font-size-heading') || (lower.includes('font-size') && lower.includes('heading'))) {
+            typo.fontSizeHeading.push(item)
+          } else if (lower.includes('font-size-body') || (lower.includes('font-size') && lower.includes('body'))) {
+            typo.fontSizeBody.push(item)
+          } else {
             typo.base.push(item)
+          }
         }
       }
 
@@ -389,9 +496,19 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
         else if (group === 'typography') {
           hasTypography = true
           const lower = identityName.toLowerCase()
-          if (lower.includes('body'))         typo.fontFamilyBody    = value
-          else if (lower.includes('heading')) typo.fontFamilyHeading = value
-          else                                typo.base.push({ name: cleanName, value: value, sourceName })
+          const scopes = variable.scopes
+          // body/heading önceliği — FONT_FAMILY scalar alanlarını doldurur
+          if (lower.includes('body'))
+            typo.fontFamilyBody = value
+          else if (lower.includes('heading'))
+            typo.fontFamilyHeading = value
+          // Scope-first: font ağırlıkları ve font ailelerini ayrı dizilere yönlendir
+          else if (scopes.includes('FONT_WEIGHT') || scopes.includes('FONT_STYLE'))
+            typo.fontWeight.push({ name: cleanName, value, sourceName })
+          else if (scopes.includes('FONT_FAMILY'))
+            typo.fontFamilyList.push({ name: cleanName, value, sourceName })
+          else
+            typo.base.push({ name: cleanName, value, sourceName })
         }
       }
     }
@@ -401,10 +518,64 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
     payload.typography = typo
   }
 
+  // ─── Deduplicate — UISqueezy + kullanıcı collection'larının aynı variable'ları
+  // çift işlemesini önler (örn. UISqueezy Typography + kullanıcı font collection'ı
+  // aynı LINE_HEIGHT/LETTER_SPACING token'larını iki kez gönderir).
+
+  const dedupByName = (items: PullVariableItem[]): PullVariableItem[] => {
+    const seen = new Set<string>()
+    return items.filter(item => {
+      if (seen.has(item.name)) return false
+      seen.add(item.name)
+      return true
+    })
+  }
+
+  const dedupColors = (items: ColorEntry[]): ColorEntry[] => {
+    const seen = new Set<string>()
+    return items.filter(item => {
+      // Renk kimliği: tam Figma adı varsa önce onu kullan, yoksa number+hex
+      const key = item.name ? item.name : `${item.number}:${item.hex}`
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+  }
+
+  payload.palette      = dedupColors(payload.palette)
+  payload.successColor = dedupColors(payload.successColor)
+  payload.warnColor    = dedupColors(payload.warnColor)
+  payload.infoColor    = dedupColors(payload.infoColor)
+  payload.errorColor   = dedupColors(payload.errorColor)
+  for (const groupName of Object.keys(payload.colorGroups)) {
+    payload.colorGroups[groupName] = dedupColors(payload.colorGroups[groupName])
+  }
+
+  payload.radii        = dedupByName(payload.radii)
+  payload.spacing      = dedupByName(payload.spacing)
+  payload.shadow       = dedupByName(payload.shadow)
+  payload.size         = dedupByName(payload.size)
+  payload.breakpoint   = dedupByName(payload.breakpoint)
+  payload.zIndices     = dedupByName(payload.zIndices)
+
+  if (payload.typography) {
+    payload.typography.base             = dedupByName(payload.typography.base)
+    payload.typography.fontSizeHeading  = dedupByName(payload.typography.fontSizeHeading)
+    payload.typography.fontSizeBody     = dedupByName(payload.typography.fontSizeBody)
+    payload.typography.letterSpacing    = dedupByName(payload.typography.letterSpacing)
+    payload.typography.lineHeight       = dedupByName(payload.typography.lineHeight)
+    payload.typography.fontWeight       = dedupByName(payload.typography.fontWeight)
+    payload.typography.fontFamilyList   = dedupByName(payload.typography.fontFamilyList)
+    payload.typography.paragraphSpacing = dedupByName(payload.typography.paragraphSpacing)
+  }
+
   // Renk gruplarını shade numarasına göre sırala
   const colorKeys = ['palette', 'successColor', 'warnColor', 'infoColor', 'errorColor'] as const
   for (const key of colorKeys) {
     payload[key].sort((a, b) => a.number - b.number)
+  }
+  for (const groupName of Object.keys(payload.colorGroups)) {
+    payload.colorGroups[groupName].sort((a, b) => a.number - b.number)
   }
 
   return payload
@@ -439,17 +610,19 @@ async function pushPullPayload(
 }
 
 function countPayloadVariables(payload: PullPayload): number {
+  const colorGroupsCount = Object.values(payload.colorGroups).reduce((s, a) => s + a.length, 0)
   return (
     payload.palette.length + payload.successColor.length +
     payload.warnColor.length + payload.infoColor.length +
-    payload.errorColor.length + payload.radii.length +
+    payload.errorColor.length + colorGroupsCount + payload.radii.length +
     payload.spacing.length + payload.shadow.length +
     payload.size.length + payload.breakpoint.length +
     payload.zIndices.length +
     (payload.typography
       ? 2 + payload.typography.base.length + payload.typography.fontSizeHeading.length +
         payload.typography.fontSizeBody.length + payload.typography.letterSpacing.length +
-        payload.typography.lineHeight.length
+        payload.typography.lineHeight.length + payload.typography.fontWeight.length +
+        payload.typography.fontFamilyList.length + payload.typography.paragraphSpacing.length
       : 0)
   )
 }
