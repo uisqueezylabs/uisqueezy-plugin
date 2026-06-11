@@ -95,17 +95,31 @@ export default function App() {
   const activeProjectIdRef = useRef(config.projectId)
   activeProjectIdRef.current = config.projectId
 
-  const tokenCount = tokens ? (
-    tokens.palette.length + tokens.successColor.length +
-    tokens.warnColor.length + tokens.infoColor.length + tokens.errorColor.length +
-    (tokens.radii?.length || 0) + (tokens.spacing?.length || 0) +
-    (tokens.shadow?.length || 0) + (tokens.size?.length || 0) +
-    (tokens.breakpoint?.length || 0) + (tokens.zIndices?.length || 0) +
-    (tokens.typography ? (tokens.typography.base?.length || 0) +
-      (tokens.typography.fontSizeHeading?.length || 0) + (tokens.typography.fontSizeBody?.length || 0) +
-      (tokens.typography.letterSpacing?.length || 0) + (tokens.typography.lineHeight?.length || 0) +
-      (tokens.typography.customTokens?.length || 0) : 0)
-  ) : 0
+  const tokenCount = tokens ? (() => {
+    const colorGroupsCount = tokens.colorGroups
+      ? Object.values(tokens.colorGroups).reduce((acc, arr) => acc + arr.length, 0)
+      : 0
+    const typoCount = tokens.typography
+      ? (tokens.typography.base?.length || 0) +
+        (tokens.typography.fontSizeHeading?.length || 0) +
+        (tokens.typography.fontSizeBody?.length || 0) +
+        (tokens.typography.letterSpacing?.length || 0) +
+        (tokens.typography.lineHeight?.length || 0) +
+        (tokens.typography.fontWeight?.length || 0) +
+        (tokens.typography.fontFamilyList?.length || 0) +
+        (tokens.typography.paragraphSpacing?.length || 0) +
+        (tokens.typography.customTokens?.length || 0)
+      : 0
+    return (
+      tokens.palette.length + tokens.successColor.length +
+      tokens.warnColor.length + tokens.infoColor.length + tokens.errorColor.length +
+      colorGroupsCount +
+      (tokens.radii?.length || 0) + (tokens.spacing?.length || 0) +
+      (tokens.shadow?.length || 0) + (tokens.size?.length || 0) +
+      (tokens.breakpoint?.length || 0) + (tokens.zIndices?.length || 0) +
+      typoCount
+    )
+  })() : 0
 
   useEffect(() => {
     const handler = (event: MessageEvent) => {

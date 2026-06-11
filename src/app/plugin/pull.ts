@@ -108,7 +108,8 @@ function collectionToGroup(collectionName: string, projectId: string): string {
   if (lower === 'size')          return 'size'
   if (lower === 'breakpoint')    return 'breakpoint'
   if (lower === 'z-indices')     return 'zIndices'
-  return 'unknown'
+  // Bilinmeyen UISqueezy collection'ları → isimli renk grubu (magenta, lime, vb.)
+  return `colorGroup:${lower}`
 }
 
 // ─── Kullanıcı collection'ları için scope-based modül tespiti ────────────────
@@ -393,12 +394,15 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
         let colorFamilyName: string | null = null
 
         if (isUISqueezy) {
-          // UISqueezy convention: adın son parçası sayıdır (örn. "primary/500")
+          // UISqueezy convention: adın son parçası sayıdır (örn. "primary/500" veya "10")
+          // colorGroup:* → isimli renk grubu (Magenta, Lime vb.)
+          if (group.startsWith('colorGroup:')) {
+            colorFamilyName = group.slice('colorGroup:'.length)
+          }
           const parts = cleanName.split('/')
           const parsed = parseInt(parts[parts.length - 1])
           if (isNaN(parsed)) continue
           colorNumber = parsed
-          // UISqueezy renkleri her zaman semantik gruba (palette/successColor/…) gider
         } else {
           const parts = cleanName.split('/')
           const lastPart = parts[parts.length - 1]
@@ -532,12 +536,14 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
   }
 
   const dedupColors = (items: ColorEntry[]): ColorEntry[] => {
-    const seen = new Set<string>()
+    // Shade numarası bazlı dedup — UISqueezy + kullanıcı collection çakışmasını önler.
+    // Örn: "UISqueezy - pepsi - Magenta/10" ve "color/core/magenta/10" aynı shade → tek kayıt.
+    // İsim bazlı dedup kullanıcı adı ("core/magenta/10") ile UISqueezy adı ("10")
+    // farklı göründüğü için ikisini de geçirirdi.
+    const seen = new Set<number>()
     return items.filter(item => {
-      // Renk kimliği: tam Figma adı varsa önce onu kullan, yoksa number+hex
-      const key = item.name ? item.name : `${item.number}:${item.hex}`
-      if (seen.has(key)) return false
-      seen.add(key)
+      if (seen.has(item.number)) return false
+      seen.add(item.number)
       return true
     })
   }
@@ -619,7 +625,9 @@ function countPayloadVariables(payload: PullPayload): number {
     payload.size.length + payload.breakpoint.length +
     payload.zIndices.length +
     (payload.typography
-      ? 2 + payload.typography.base.length + payload.typography.fontSizeHeading.length +
+      ? (payload.typography.fontFamilyBody ? 1 : 0) +
+        (payload.typography.fontFamilyHeading ? 1 : 0) +
+        payload.typography.base.length + payload.typography.fontSizeHeading.length +
         payload.typography.fontSizeBody.length + payload.typography.letterSpacing.length +
         payload.typography.lineHeight.length + payload.typography.fontWeight.length +
         payload.typography.fontFamilyList.length + payload.typography.paragraphSpacing.length

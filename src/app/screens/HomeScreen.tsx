@@ -77,7 +77,7 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
 
       {tokenCount > 0 && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          {[{ label: 'Variables', value: tokenCount }, { label: 'Collections', value: 7 }].map(s => (
+          {[{ label: 'Variables', value: tokenCount }, { label: 'Collections', value: 8 }].map(s => (
             <div key={s.label} style={{ background: 'var(--paper-2)', border: '1px solid var(--paper-3)', borderRadius: 10, padding: '10px 12px' }}>
               <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.02em' }}>{s.value}</div>
               <div style={{ fontSize: 10, color: 'var(--soft)', marginTop: 2 }}>{s.label}</div>

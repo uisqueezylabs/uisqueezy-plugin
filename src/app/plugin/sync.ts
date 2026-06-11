@@ -51,6 +51,7 @@ export async function syncVariableGroup(
   collectionName: string,
   items: VariableItem[],
   forceString: boolean,
+  scopes?: VariableScope[],
 ): Promise<number> {
   if (!items || !items.length) return 0
 
@@ -58,6 +59,7 @@ export async function syncVariableGroup(
     collectionName,
     count: items.length,
     type: forceString ? 'STRING' : 'FLOAT_OR_STRING',
+    scopes,
   })
   const collection = await getOrCreateCollection(collectionName)
   const modeId = collection.modes[0].modeId
@@ -72,10 +74,13 @@ export async function syncVariableGroup(
       if (useFloat) {
         const variable = await getOrCreateFloatVariable(varName, collection)
         writeVariableSourceMetadata(variable, varName)
+        // Figma scope'ları ayarla — pull geri-dönüşünde doğru sınıflandırma sağlar
+        if (scopes?.length) variable.scopes = scopes
         variable.setValueForMode(modeId, numericVal as number)
       } else {
         const variable = await getOrCreateStringVariable(varName, collection)
         writeVariableSourceMetadata(variable, varName)
+        if (scopes?.length) variable.scopes = scopes
         variable.setValueForMode(modeId, item.value)
       }
       count++
@@ -108,8 +113,8 @@ export async function syncTokens(tokens: TokenResponse, projectId: string, proje
     projectName: projectName || tokens.projectName || '',
   })
 
-  // ─── Colors ───────────────────────────────────────────────────────────────
-  const colorGroups: { name: string; entries: ColorEntry[] }[] = [
+  // ─── Semantic Colors ──────────────────────────────────────────────────────
+  const semanticColors: { name: string; entries: ColorEntry[] }[] = [
     { name: 'Primary', entries: tokens.palette },
     { name: 'Success', entries: tokens.successColor },
     { name: 'Warning', entries: tokens.warnColor },
@@ -117,40 +122,80 @@ export async function syncTokens(tokens: TokenResponse, projectId: string, proje
     { name: 'Error',   entries: tokens.errorColor },
   ]
 
-  for (const group of colorGroups) {
+  for (const group of semanticColors) {
     sendToUI({ type: 'progress', message: group.name + ' colors syncing...' })
     total += await syncColorGroup(projectCollectionName(projectId, group.name, projectName), group.entries)
+  }
+
+  // ─── Named Color Groups (kullanıcı tanımlı: magenta, lime, neutral vb.) ──
+  if (tokens.colorGroups) {
+    for (const [groupName, entries] of Object.entries(tokens.colorGroups)) {
+      if (!entries?.length) continue
+      const capitalizedName = groupName.charAt(0).toUpperCase() + groupName.slice(1)
+      sendToUI({ type: 'progress', message: capitalizedName + ' colors syncing...' })
+      total += await syncColorGroup(
+        projectCollectionName(projectId, capitalizedName, projectName),
+        entries,
+      )
+    }
   }
 
   // ─── Typography ───────────────────────────────────────────────────────────
   if (tokens.typography) {
     sendToUI({ type: 'progress', message: 'Typography syncing...' })
     const typo = tokens.typography
+    const collName = projectCollectionName(projectId, 'Typography', projectName)
 
-    const familyItems: VariableItem[] = [
+    // font-family scalar'ları — FONT_FAMILY scope
+    const familyScalars: VariableItem[] = [
       { name: 'font-family/body',    value: typo.fontFamilyBody },
       { name: 'font-family/heading', value: typo.fontFamilyHeading },
-    ]
-    total += await syncVariableGroup(projectCollectionName(projectId, 'Typography', projectName), familyItems, true)
-
-    const numericGroups: { key: keyof typeof typo }[] = [
-      { key: 'base' },
-      { key: 'fontSizeHeading' },
-      { key: 'fontSizeBody' },
-      { key: 'letterSpacing' },
-      { key: 'lineHeight' },
-    ]
-
-    for (const g of numericGroups) {
-      const items = typo[g.key] as VariableItem[]
-      if (items && items.length) {
-        total += await syncVariableGroup(projectCollectionName(projectId, 'Typography', projectName), items, false)
-      }
+    ].filter(item => item.value) as VariableItem[]
+    if (familyScalars.length) {
+      total += await syncVariableGroup(collName, familyScalars, true, ['FONT_FAMILY'])
     }
 
-    // Custom typography token'ları — string olarak sakla (fontFamily, fontWeight vb.)
-    if (typo.customTokens && typo.customTokens.length) {
-      total += await syncVariableGroup(projectCollectionName(projectId, 'Typography', projectName), typo.customTokens, true)
+    // Font ailesi listesi — FONT_FAMILY scope
+    if (typo.fontFamilyList?.length) {
+      total += await syncVariableGroup(collName, typo.fontFamilyList as VariableItem[], true, ['FONT_FAMILY'])
+    }
+
+    // Font ağırlıkları — FONT_STYLE scope (Figma STRING weight için FONT_STYLE kullanır)
+    if (typo.fontWeight?.length) {
+      total += await syncVariableGroup(collName, typo.fontWeight as VariableItem[], true, ['FONT_STYLE'])
+    }
+
+    // Font boyutları — FONT_SIZE scope
+    if (typo.fontSizeHeading?.length) {
+      total += await syncVariableGroup(collName, typo.fontSizeHeading as VariableItem[], false, ['FONT_SIZE'])
+    }
+    if (typo.fontSizeBody?.length) {
+      total += await syncVariableGroup(collName, typo.fontSizeBody as VariableItem[], false, ['FONT_SIZE'])
+    }
+
+    // Harf aralığı — LETTER_SPACING scope
+    if (typo.letterSpacing?.length) {
+      total += await syncVariableGroup(collName, typo.letterSpacing as VariableItem[], false, ['LETTER_SPACING'])
+    }
+
+    // Satır yüksekliği — LINE_HEIGHT scope
+    if (typo.lineHeight?.length) {
+      total += await syncVariableGroup(collName, typo.lineHeight as VariableItem[], false, ['LINE_HEIGHT'])
+    }
+
+    // Paragraf aralığı — PARAGRAPH_SPACING scope
+    if (typo.paragraphSpacing?.length) {
+      total += await syncVariableGroup(collName, typo.paragraphSpacing as VariableItem[], false, ['PARAGRAPH_SPACING'])
+    }
+
+    // Base (genel) typography — scope yok, pull scope-fallback ile yönetir
+    if (typo.base?.length) {
+      total += await syncVariableGroup(collName, typo.base as VariableItem[], false)
+    }
+
+    // Custom token'lar — string, scope yok
+    if (typo.customTokens?.length) {
+      total += await syncVariableGroup(collName, typo.customTokens as VariableItem[], true)
     }
   }
 
