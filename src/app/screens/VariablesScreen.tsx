@@ -30,12 +30,19 @@ function typographyCount(tokens: TokenResponse): number {
     (tokens.typography.fontSizeBody?.length || 0) +
     (tokens.typography.letterSpacing?.length || 0) +
     (tokens.typography.lineHeight?.length || 0) +
+    (tokens.typography.fontWeight?.length || 0) +
+    (tokens.typography.fontFamilyList?.length || 0) +
+    (tokens.typography.paragraphSpacing?.length || 0) +
     (tokens.typography.customTokens?.length || 0)
   )
 }
 
 function buildCollections(tokens: TokenResponse): CollectionNavItem[] {
-  const colorCount = COLOR_GROUPS.reduce((acc, group) => acc + ((tokens[group.key] as unknown[])?.length || 0), 0)
+  const semanticColorCount = COLOR_GROUPS.reduce((acc, group) => acc + ((tokens[group.key] as unknown[])?.length || 0), 0)
+  const namedGroupCount = tokens.colorGroups
+    ? Object.values(tokens.colorGroups).reduce((acc, arr) => acc + arr.length, 0)
+    : 0
+  const colorCount = semanticColorCount + namedGroupCount
   return [
     { key: 'colors',     label: 'Colors',        count: colorCount,                     color: 'var(--accent)' },
     { key: 'typography', label: 'Typography',    shortLabel: 'Typography',              count: typographyCount(tokens), color: 'var(--sun)' },

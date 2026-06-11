@@ -123,6 +123,9 @@ function filterTypography(tokens: TokenResponse, query: string): TokenResponse['
     fontSizeBody: filterVariables(tokens.typography.fontSizeBody, query),
     letterSpacing: filterVariables(tokens.typography.letterSpacing, query),
     lineHeight: filterVariables(tokens.typography.lineHeight, query),
+    fontWeight: filterVariables(tokens.typography.fontWeight, query),
+    fontFamilyList: filterVariables(tokens.typography.fontFamilyList, query),
+    paragraphSpacing: filterVariables(tokens.typography.paragraphSpacing, query),
     customTokens: filterVariables(tokens.typography.customTokens, query),
   }
 }
@@ -151,12 +154,22 @@ export function VariablesContent({
     }
 
     if (activeCollection.key === 'colors') {
-      const groups = colorGroups.map(group => ({
+      const semanticGroups = colorGroups.map(group => ({
         key: String(group.key),
         label: group.label,
         color: group.color,
         entries: filterColors(tokens[group.key] as ColorEntry[], query, group.label),
       }))
+      // Kullanıcı tanımlı isimli renk grupları (magenta, lime, neutral, blue vb.)
+      const namedGroups = tokens.colorGroups
+        ? Object.entries(tokens.colorGroups).map(([groupName, entries]) => ({
+            key: `colorGroup-${groupName}`,
+            label: groupName.charAt(0).toUpperCase() + groupName.slice(1),
+            color: entries[Math.floor(entries.length / 2)]?.hex || 'var(--soft)',
+            entries: filterColors(entries, query, groupName),
+          }))
+        : []
+      const groups = [...semanticGroups, ...namedGroups]
       const totalColorCount = groups.reduce((acc, g) => acc + g.entries.length, 0)
       if (!totalColorCount) return <EmptyStateNoTokens />
       if (colorViewMode === 'grid') {

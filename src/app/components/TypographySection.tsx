@@ -25,15 +25,10 @@ function buildSubGroups(typography: TypographyTokens): TypoSubGroup[] {
       label: 'Font Family',
       color: 'var(--sun)',
       items: [
+        ...(typography.fontFamilyList || []),
         { name: 'font-family/body',    value: typography.fontFamilyBody },
         { name: 'font-family/heading', value: typography.fontFamilyHeading },
       ].filter(item => item.value),
-    },
-    {
-      key: 'base',
-      label: 'Base',
-      color: 'var(--moss)',
-      items: typography.base || [],
     },
     {
       key: 'font-size-heading',
@@ -48,6 +43,12 @@ function buildSubGroups(typography: TypographyTokens): TypoSubGroup[] {
       items: typography.fontSizeBody || [],
     },
     {
+      key: 'font-weight',
+      label: 'Font Weight',
+      color: 'var(--moss)',
+      items: typography.fontWeight || [],
+    },
+    {
       key: 'letter-spacing',
       label: 'Letter Spacing',
       color: 'var(--moss)',
@@ -58,6 +59,18 @@ function buildSubGroups(typography: TypographyTokens): TypoSubGroup[] {
       label: 'Line Height',
       color: 'var(--moss)',
       items: typography.lineHeight || [],
+    },
+    {
+      key: 'paragraph-spacing',
+      label: 'Paragraph Spacing',
+      color: 'var(--moss)',
+      items: typography.paragraphSpacing || [],
+    },
+    {
+      key: 'base',
+      label: 'Base',
+      color: 'var(--moss)',
+      items: typography.base || [],
     },
   ].filter(g => g.items.length > 0)
 }

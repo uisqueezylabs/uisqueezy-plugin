@@ -23,6 +23,9 @@ export interface TypographyTokens {
   fontSizeBody:      VariableItem[]
   letterSpacing:     VariableItem[]
   lineHeight:        VariableItem[]
+  fontWeight?:       VariableItem[]
+  fontFamilyList?:   VariableItem[]
+  paragraphSpacing?: VariableItem[]
   /** Custom typography token'ları — tokenType'a göre flatten edilmiş */
   customTokens:      VariableItem[]
 }
@@ -35,6 +38,8 @@ export interface TokenResponse {
   warnColor:    ColorEntry[]
   infoColor:    ColorEntry[]
   errorColor:   ColorEntry[]
+  /** Kullanıcı tanımlı isimli renk grupları — magenta, lime, neutral vb. */
+  colorGroups?: Record<string, ColorEntry[]>
   // ─── Typography ───────────────────────────────────────────────────────────
   typography:   TypographyTokens | null
   // ─── Dimensions ───────────────────────────────────────────────────────────
