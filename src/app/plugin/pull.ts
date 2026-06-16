@@ -264,7 +264,42 @@ interface PullVariableItem {
   sourceName?: string
 }
 
+type FigmaCollectionTokenModule =
+  | 'color'
+  | 'typography'
+  | 'spacing'
+  | 'size'
+  | 'radii'
+  | 'shadow'
+  | 'breakpoint'
+  | 'zIndex'
+
+interface FigmaCollectionVariablePayload {
+  id: string
+  figmaVariableId: string
+  name: string
+  value: string | null
+  module: FigmaCollectionTokenModule
+  resolvedType: VariableResolvedDataType
+  scopes: VariableScope[]
+  modeId: string
+  alias?: Record<string, unknown> | null
+  linkedToken?: Record<string, unknown> | null
+  metadata?: Record<string, unknown> | null
+}
+
+interface FigmaCollectionPayload {
+  id: string
+  figmaCollectionId: string
+  name: string
+  defaultModeId: string
+  modes: Array<{ id: string; name: string }>
+  variables: FigmaCollectionVariablePayload[]
+  metadata?: Record<string, unknown> | null
+}
+
 export interface PullPayload {
+  figmaCollections: FigmaCollectionPayload[]
   palette:      ColorEntry[]
   successColor: ColorEntry[]
   warnColor:    ColorEntry[]
@@ -294,6 +329,138 @@ export interface PullPayload {
   zIndices:   PullVariableItem[]
 }
 
+function isVariableAlias(value: VariableValue): value is { type: 'VARIABLE_ALIAS'; id: string } {
+  return typeof value === 'object' && value !== null && 'type' in value && (value as any).type === 'VARIABLE_ALIAS'
+}
+
+function tokenGroupToCollectionModule(group: string): FigmaCollectionTokenModule | null {
+  if (
+    group === 'palette' ||
+    group === 'successColor' ||
+    group === 'warnColor' ||
+    group === 'infoColor' ||
+    group === 'errorColor' ||
+    group.startsWith('colorGroup:')
+  ) {
+    return 'color'
+  }
+
+  if (group === 'typography') return 'typography'
+  if (group === 'radii') return 'radii'
+  if (group === 'spacing') return 'spacing'
+  if (group === 'shadow') return 'shadow'
+  if (group === 'size') return 'size'
+  if (group === 'breakpoint') return 'breakpoint'
+  if (group === 'zIndices') return 'zIndex'
+  return null
+}
+
+function stringifyCollectionValue(
+  variable: Variable,
+  value: VariableValue,
+  module: FigmaCollectionTokenModule,
+): string | null {
+  if (variable.resolvedType === 'COLOR') {
+    return figmaColorToEntry(value as RGB | RGBA, 0).hex
+  }
+
+  if (variable.resolvedType === 'FLOAT') {
+    if (typeof value !== 'number') return null
+    if (module === 'zIndex') return String(Math.round(value))
+    return floatToCssValue(variable.name, value)
+  }
+
+  if (variable.resolvedType === 'STRING') {
+    return typeof value === 'string' ? value : null
+  }
+
+  return null
+}
+
+async function buildFigmaCollectionSnapshots(
+  projectId: string,
+  collections: VariableCollection[],
+  allVariables: Variable[],
+  collectionModeMap: Map<string, string>,
+): Promise<FigmaCollectionPayload[]> {
+  const snapshots: FigmaCollectionPayload[] = []
+
+  for (const collection of collections) {
+    const modeId = collection.defaultModeId
+    const isUISqueezy = stripProjectCollectionPrefix(collection.name, projectId) !== null
+    const variables = allVariables.filter(v => v.variableCollectionId === collection.id)
+    const snapshotVariables: FigmaCollectionVariablePayload[] = []
+
+    for (const variable of variables) {
+      let rawValue = variable.valuesByMode[modeId] as VariableValue
+      if (rawValue === undefined || rawValue === null) continue
+
+      const alias = isVariableAlias(rawValue) ? rawValue : null
+      let linkedToken: Record<string, unknown> | null = null
+
+      if (alias) {
+        const targetVar = await figma.variables.getVariableByIdAsync(alias.id)
+        linkedToken = targetVar
+          ? {
+              figmaVariableId: targetVar.id,
+              name: targetVar.name,
+              collectionId: targetVar.variableCollectionId,
+              resolvedType: targetVar.resolvedType,
+            }
+          : { figmaVariableId: alias.id }
+
+        const resolved = await resolveVariableAlias(alias, collectionModeMap)
+        if (resolved === null) continue
+        rawValue = resolved
+      }
+
+      const group = isUISqueezy
+        ? collectionToGroup(collection.name, projectId)
+        : (classifyVariableByScope(variable, collection.name) ?? 'unknown')
+      const module = tokenGroupToCollectionModule(group)
+      if (!module) continue
+
+      const value = stringifyCollectionValue(variable, rawValue, module)
+      if (value === null) continue
+
+      snapshotVariables.push({
+        id: variable.id,
+        figmaVariableId: variable.id,
+        name: variable.name,
+        value,
+        module,
+        resolvedType: variable.resolvedType,
+        scopes: [...variable.scopes],
+        modeId,
+        alias: alias ? { figmaVariableId: alias.id } : null,
+        linkedToken,
+        metadata: {
+          collectionName: collection.name,
+          group,
+          isUISqueezyManaged: isUISqueezy,
+          sourceName: isUISqueezy ? readSourceName(variable) : undefined,
+          sourceNumber: isUISqueezy ? readSourceNumber(variable) : undefined,
+        },
+      })
+    }
+
+    snapshots.push({
+      id: collection.id,
+      figmaCollectionId: collection.id,
+      name: collection.name,
+      defaultModeId: collection.defaultModeId,
+      modes: collection.modes.map(mode => ({ id: mode.modeId, name: mode.name })),
+      variables: snapshotVariables,
+      metadata: {
+        hiddenFromPublishing: collection.hiddenFromPublishing,
+        variableCount: variables.length,
+      },
+    })
+  }
+
+  return snapshots
+}
+
 // ─── Ana pull fonksiyonu — UISqueezy + kullanıcı collection'larını birleşik işler
 
 export async function pullAllCollections(projectId: string): Promise<PullPayload> {
@@ -301,6 +468,7 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
   const allVariables = await figma.variables.getLocalVariablesAsync()
 
   const payload: PullPayload = {
+    figmaCollections: [],
     palette:      [],
     successColor: [],
     warnColor:    [],
@@ -346,6 +514,13 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
     collectionModeMap.set(col.id, col.defaultModeId)
   }
 
+  payload.figmaCollections = await buildFigmaCollectionSnapshots(
+    projectId,
+    collections,
+    allVariables,
+    collectionModeMap,
+  )
+
   for (const collection of collections) {
     // modes[0] yerine defaultModeId — Figma API resmi önerisi
     const modeId = collection.defaultModeId
@@ -359,9 +534,9 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
 
       // VariableAlias (başka variable'a referans) → zinciri takip et
       // Önceki yaklaşım bu değerleri sessizce atlıyordu; artık gerçek değer çözümlenir.
-      if (typeof rawValue === 'object' && 'type' in rawValue && (rawValue as any).type === 'VARIABLE_ALIAS') {
+      if (isVariableAlias(rawValue)) {
         const resolved = await resolveVariableAlias(
-          rawValue as { type: 'VARIABLE_ALIAS'; id: string },
+          rawValue,
           collectionModeMap,
         )
         if (resolved === null) continue  // çözümlenemedi (remote/döngüsel)
@@ -617,7 +792,10 @@ async function pushPullPayload(
 
 function countPayloadVariables(payload: PullPayload): number {
   const colorGroupsCount = Object.values(payload.colorGroups).reduce((s, a) => s + a.length, 0)
-  return (
+  const collectionSnapshotCount = payload.figmaCollections.reduce((sum, collection) => {
+    return sum + Math.max(collection.variables.length, collection.variables.length === 0 ? 1 : 0)
+  }, 0)
+  const legacyCount = (
     payload.palette.length + payload.successColor.length +
     payload.warnColor.length + payload.infoColor.length +
     payload.errorColor.length + colorGroupsCount + payload.radii.length +
@@ -633,6 +811,7 @@ function countPayloadVariables(payload: PullPayload): number {
         payload.typography.fontFamilyList.length + payload.typography.paragraphSpacing.length
       : 0)
   )
+  return Math.max(legacyCount, collectionSnapshotCount)
 }
 
 export async function pullAndPushToBackend(
