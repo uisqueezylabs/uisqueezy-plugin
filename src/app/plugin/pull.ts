@@ -69,9 +69,15 @@ function floatToCssValue(cleanName: string, value: number): string {
 // ─── UISqueezy collection prefix'ini temizle ─────────────────────────────────
 
 function stripProjectCollectionPrefix(collectionName: string, projectId: string): string | null {
+  const shortIdSuffix = `(${projectId.slice(0, 8)})`
+
   const legacyPrefix = `UISqueezy/${projectId}/`
   if (collectionName.startsWith(legacyPrefix)) {
     return collectionName.slice(legacyPrefix.length)
+  }
+
+  if (collectionName.startsWith('UISqueezy - ') && collectionName.endsWith(shortIdSuffix)) {
+    return ''
   }
 
   const shortIdMarker = `(${projectId.slice(0, 8)}) - `
@@ -122,6 +128,8 @@ type TokenGroup =
   | 'palette' | 'successColor' | 'warnColor' | 'infoColor' | 'errorColor'
   | 'typography' | 'radii' | 'spacing' | 'shadow' | 'size' | 'breakpoint' | 'zIndices'
 
+type ResolvedTokenGroup = TokenGroup | `colorGroup:${string}`
+
 const COLOR_FILL_SCOPES: VariableScope[] = [
   'ALL_FILLS', 'FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL', 'STROKE_COLOR', 'EFFECT_COLOR',
 ]
@@ -129,7 +137,7 @@ const COLOR_FILL_SCOPES: VariableScope[] = [
 function classifyVariableByScope(
   variable: Variable,
   collectionName: string,
-): TokenGroup | null {
+): ResolvedTokenGroup | null {
   // Remote (başka dosyadan) → işleme
   // hiddenFromPublishing yalnızca Figma kütüphane yayınlamasını etkiler,
   // Plugin API erişimini ENGELLEMEZ — bu filtre kaldırıldı.
@@ -178,7 +186,7 @@ function classifyByName(
   variableName: string,
   collectionName: string,
   resolvedType: VariableResolvedDataType,
-): TokenGroup | null {
+): ResolvedTokenGroup | null {
   const lower = `${collectionName} ${variableName}`.toLowerCase()
 
   if (resolvedType === 'FLOAT') {
@@ -206,8 +214,21 @@ function classifyByName(
 function detectColorGroup(
   variableName: string,
   collectionName: string,
-): TokenGroup {
+): ResolvedTokenGroup {
   const lower = `${collectionName} ${variableName}`.toLowerCase()
+  const pathParts = variableName.toLowerCase().split('/').filter(Boolean)
+  const coreIndex = pathParts[0] === 'color' && pathParts[1] === 'core' ? 2 : -1
+  const family = coreIndex === -1 ? null : pathParts[coreIndex]
+
+  if (family) {
+    if (family === 'primary') return 'palette'
+    if (family === 'success') return 'successColor'
+    if (family === 'warning' || family === 'warn') return 'warnColor'
+    if (family === 'info') return 'infoColor'
+    if (family === 'error') return 'errorColor'
+    return `colorGroup:${family}`
+  }
+
   if (/success|positive/.test(lower))           return 'successColor'
   if (/warn|warning/.test(lower))               return 'warnColor'
   if (/error|danger|destructive/.test(lower))   return 'errorColor'
@@ -387,7 +408,8 @@ async function buildFigmaCollectionSnapshots(
 
   for (const collection of collections) {
     const modeId = collection.defaultModeId
-    const isUISqueezy = stripProjectCollectionPrefix(collection.name, projectId) !== null
+    const scopedCollectionName = stripProjectCollectionPrefix(collection.name, projectId)
+    const isUISqueezy = scopedCollectionName !== null
     const variables = allVariables.filter(v => v.variableCollectionId === collection.id)
     const snapshotVariables: FigmaCollectionVariablePayload[] = []
 
@@ -414,7 +436,7 @@ async function buildFigmaCollectionSnapshots(
         rawValue = resolved
       }
 
-      const group = isUISqueezy
+      const group = isUISqueezy && scopedCollectionName
         ? collectionToGroup(collection.name, projectId)
         : (classifyVariableByScope(variable, collection.name) ?? 'unknown')
       const module = tokenGroupToCollectionModule(group)
@@ -524,7 +546,8 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
   for (const collection of collections) {
     // modes[0] yerine defaultModeId — Figma API resmi önerisi
     const modeId = collection.defaultModeId
-    const isUISqueezy = stripProjectCollectionPrefix(collection.name, projectId) !== null
+    const scopedCollectionName = stripProjectCollectionPrefix(collection.name, projectId)
+    const isUISqueezy = scopedCollectionName !== null
 
     const vars = allVariables.filter(v => v.variableCollectionId === collection.id)
 
@@ -545,7 +568,7 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
 
       let group: string
 
-      if (isUISqueezy) {
+      if (isUISqueezy && scopedCollectionName) {
         // UISqueezy collection'ları → mevcut adlandırma bazlı eşleştirme
         group = collectionToGroup(collection.name, projectId)
       } else {

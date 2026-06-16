@@ -4,9 +4,18 @@ import type { StoredConfig } from '../types'
 import { env } from './env'
 
 function normalizeConfig(config: StoredConfig): StoredConfig {
-  const projects = config.projects?.length
-    ? config.projects
-    : (config.projectId && config.apiKey
+  const availableProjects = (config.availableProjects || [])
+    .filter(project => project.deleted !== true && project.isActive !== false)
+  const availableProjectIds = new Set(availableProjects.map(project => project.id))
+  const storedProjects = availableProjectIds.size
+    ? config.projects?.filter(project => availableProjectIds.has(project.projectId))
+    : config.projects
+
+  const projects = storedProjects?.length
+    ? storedProjects
+    : (config.session || availableProjectIds.size
+      ? []
+      : config.projectId && config.apiKey
       ? [{ projectId: config.projectId, apiKey: config.apiKey, projectName: config.projectName }]
       : [])
 
@@ -20,7 +29,7 @@ function normalizeConfig(config: StoredConfig): StoredConfig {
     activeProjectId: activeProject?.projectId || activeProjectId,
     projects,
     session: config.session || null,
-    availableProjects: config.availableProjects || [],
+    availableProjects,
     capabilities: config.capabilities || null,
   }
 }

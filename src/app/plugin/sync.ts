@@ -1,12 +1,12 @@
 /// <reference types="@figma/plugin-typings" />
 
-import type { TokenResponse, ColorEntry, VariableItem } from '../types'
+import type { ColorEntry, TokenResponse, VariableItem } from '../types'
 import { hexToRgb, parseNumericValue, sendToUI } from './utils'
 import {
   getOrCreateCollection,
   getOrCreateColorVariable,
-  getOrCreateStringVariable,
   getOrCreateFloatVariable,
+  getOrCreateStringVariable,
 } from './variables'
 
 const SOURCE_NAME_KEY = 'sourceName'
@@ -19,28 +19,63 @@ function writeVariableSourceMetadata(variable: Variable, sourceName: string, sou
   }
 }
 
+function normalizePathPart(value: string | number | undefined): string {
+  return String(value ?? '')
+    .trim()
+    .replace(/[\/\\]+/g, '/')
+    .replace(/\s+/g, '-')
+    .replace(/^\/+|\/+$/g, '')
+}
+
+function joinVariablePath(...parts: Array<string | number | undefined>): string {
+  return parts.map(normalizePathPart).filter(Boolean).join('/')
+}
+
+function resolveVariableName(groupPath: string, name: string | number | undefined): string {
+  const normalizedGroupPath = normalizePathPart(groupPath).toLowerCase()
+  const normalizedName = normalizePathPart(name)
+
+  if (!normalizedGroupPath) return normalizedName
+  if (normalizedName.toLowerCase() === normalizedGroupPath) return normalizedName
+  if (normalizedName.toLowerCase().startsWith(`${normalizedGroupPath}/`)) return normalizedName
+
+  return joinVariablePath(groupPath, normalizedName)
+}
+
 export async function syncColorGroup(
-  collectionName: string,
+  collection: VariableCollection,
+  groupPath: string,
   entries: ColorEntry[],
 ): Promise<number> {
   if (!entries || !entries.length) return 0
 
-  console.log('[UISqueezy] Sync color group:', { collectionName, count: entries.length })
-  const collection = await getOrCreateCollection(collectionName)
+  console.log('[UISqueezy] Sync color group:', {
+    collectionName: collection.name,
+    groupPath,
+    count: entries.length,
+  })
+
   const modeId = collection.modes[0].modeId
   let count = 0
 
   for (const entry of entries) {
     try {
-      const varName = String(entry.number)
-      const variable = await getOrCreateColorVariable(varName, collection)
+      const sourceName = entry.name || String(entry.number)
+      const variableName = resolveVariableName(groupPath, sourceName)
+      const variable = await getOrCreateColorVariable(variableName, collection)
       const rgb = hexToRgb(entry.hex)
-      writeVariableSourceMetadata(variable, varName, entry.number)
+
+      writeVariableSourceMetadata(variable, sourceName, entry.number)
       variable.setValueForMode(modeId, { r: rgb.r, g: rgb.g, b: rgb.b, a: 1 })
       count++
     } catch (err) {
-      console.error('[UISqueezy] Color variable sync failed:', { collectionName, entry, error: err })
-      throw new Error(`Failed to sync color ${entry.number} in ${collectionName}`)
+      console.error('[UISqueezy] Color variable sync failed:', {
+        collectionName: collection.name,
+        groupPath,
+        entry,
+        error: err,
+      })
+      throw new Error(`Failed to sync color ${entry.number} in ${collection.name}`)
     }
   }
 
@@ -48,7 +83,8 @@ export async function syncColorGroup(
 }
 
 export async function syncVariableGroup(
-  collectionName: string,
+  collection: VariableCollection,
+  groupPath: string,
   items: VariableItem[],
   forceString: boolean,
   scopes?: VariableScope[],
@@ -56,12 +92,13 @@ export async function syncVariableGroup(
   if (!items || !items.length) return 0
 
   console.log('[UISqueezy] Sync variable group:', {
-    collectionName,
+    collectionName: collection.name,
+    groupPath,
     count: items.length,
     type: forceString ? 'STRING' : 'FLOAT_OR_STRING',
     scopes,
   })
-  const collection = await getOrCreateCollection(collectionName)
+
   const modeId = collection.modes[0].modeId
   let count = 0
 
@@ -69,24 +106,29 @@ export async function syncVariableGroup(
     try {
       const numericVal = parseNumericValue(item.value)
       const useFloat = !forceString && numericVal !== null
-      const varName = item.name
+      const variableName = resolveVariableName(groupPath, item.name)
 
       if (useFloat) {
-        const variable = await getOrCreateFloatVariable(varName, collection)
-        writeVariableSourceMetadata(variable, varName)
-        // Figma scope'ları ayarla — pull geri-dönüşünde doğru sınıflandırma sağlar
+        const variable = await getOrCreateFloatVariable(variableName, collection)
+        writeVariableSourceMetadata(variable, item.name)
         if (scopes?.length) variable.scopes = scopes
         variable.setValueForMode(modeId, numericVal as number)
       } else {
-        const variable = await getOrCreateStringVariable(varName, collection)
-        writeVariableSourceMetadata(variable, varName)
+        const variable = await getOrCreateStringVariable(variableName, collection)
+        writeVariableSourceMetadata(variable, item.name)
         if (scopes?.length) variable.scopes = scopes
         variable.setValueForMode(modeId, item.value)
       }
+
       count++
     } catch (err) {
-      console.error('[UISqueezy] Variable sync failed:', { collectionName, item, error: err })
-      throw new Error(`Failed to sync variable ${item.name} in ${collectionName}`)
+      console.error('[UISqueezy] Variable sync failed:', {
+        collectionName: collection.name,
+        groupPath,
+        item,
+        error: err,
+      })
+      throw new Error(`Failed to sync variable ${item.name} in ${collection.name}`)
     }
   }
 
@@ -102,141 +144,160 @@ function projectLabel(projectId: string, projectName?: string): string {
   return `${safeName || 'Project'} (${projectId.slice(0, 8)})`
 }
 
-export function projectCollectionName(projectId: string, collectionName: string, projectName?: string): string {
-  return `UISqueezy - ${projectLabel(projectId, projectName)} - ${collectionName}`
+export function projectCollectionName(
+  projectId: string,
+  collectionName?: string,
+  projectName?: string,
+): string {
+  const baseName = `UISqueezy - ${projectLabel(projectId, projectName)}`
+  return collectionName ? `${baseName} - ${collectionName}` : baseName
 }
 
-export async function syncTokens(tokens: TokenResponse, projectId: string, projectName?: string): Promise<number> {
+function colorGroupPath(groupName: string): string {
+  return joinVariablePath('color', 'core', groupName.toLowerCase())
+}
+
+function tokenGroupPath(moduleName: string): string {
+  return joinVariablePath(moduleName, 'core')
+}
+
+async function removeLegacyProjectCollections(
+  projectId: string,
+  activeCollection: VariableCollection,
+): Promise<void> {
+  const collections = await figma.variables.getLocalVariableCollectionsAsync()
+  const shortIdMarker = `(${projectId.slice(0, 8)}) - `
+  const legacyPrefix = `UISqueezy/${projectId}/`
+
+  for (const collection of collections) {
+    if (collection.id === activeCollection.id) continue
+
+    const isLegacyProjectCollection =
+      collection.name.startsWith(legacyPrefix) ||
+      (collection.name.startsWith('UISqueezy - ') && collection.name.includes(shortIdMarker))
+
+    if (!isLegacyProjectCollection) continue
+
+    try {
+      collection.remove()
+    } catch (err) {
+      console.warn('[UISqueezy] Failed to remove legacy Figma collection:', {
+        collectionName: collection.name,
+        error: err,
+      })
+    }
+  }
+}
+
+export async function syncTokens(
+  tokens: TokenResponse,
+  projectId: string,
+  projectName?: string,
+): Promise<number> {
   let total = 0
+  const collection = await getOrCreateCollection(projectCollectionName(projectId, undefined, projectName))
+  await removeLegacyProjectCollections(projectId, collection)
+
   console.log('[UISqueezy] Sync tokens started:', {
     projectId,
     projectName: projectName || tokens.projectName || '',
+    collectionName: collection.name,
   })
 
-  // ─── Semantic Colors ──────────────────────────────────────────────────────
   const semanticColors: { name: string; entries: ColorEntry[] }[] = [
     { name: 'Primary', entries: tokens.palette },
     { name: 'Success', entries: tokens.successColor },
     { name: 'Warning', entries: tokens.warnColor },
-    { name: 'Info',    entries: tokens.infoColor },
-    { name: 'Error',   entries: tokens.errorColor },
+    { name: 'Info', entries: tokens.infoColor },
+    { name: 'Error', entries: tokens.errorColor },
   ]
 
   for (const group of semanticColors) {
     sendToUI({ type: 'progress', message: group.name + ' colors syncing...' })
-    total += await syncColorGroup(projectCollectionName(projectId, group.name, projectName), group.entries)
+    total += await syncColorGroup(collection, colorGroupPath(group.name), group.entries)
   }
 
-  // ─── Named Color Groups (kullanıcı tanımlı: magenta, lime, neutral vb.) ──
   if (tokens.colorGroups) {
     for (const [groupName, entries] of Object.entries(tokens.colorGroups)) {
       if (!entries?.length) continue
       const capitalizedName = groupName.charAt(0).toUpperCase() + groupName.slice(1)
       sendToUI({ type: 'progress', message: capitalizedName + ' colors syncing...' })
-      total += await syncColorGroup(
-        projectCollectionName(projectId, capitalizedName, projectName),
-        entries,
-      )
+      total += await syncColorGroup(collection, colorGroupPath(capitalizedName), entries)
     }
   }
 
-  // ─── Typography ───────────────────────────────────────────────────────────
   if (tokens.typography) {
     sendToUI({ type: 'progress', message: 'Typography syncing...' })
     const typo = tokens.typography
-    const collName = projectCollectionName(projectId, 'Typography', projectName)
+    const typoPath = tokenGroupPath('font')
 
-    // font-family scalar'ları — FONT_FAMILY scope
     const familyScalars: VariableItem[] = [
-      { name: 'font-family/body',    value: typo.fontFamilyBody },
+      { name: 'font-family/body', value: typo.fontFamilyBody },
       { name: 'font-family/heading', value: typo.fontFamilyHeading },
     ].filter(item => item.value) as VariableItem[]
+
     if (familyScalars.length) {
-      total += await syncVariableGroup(collName, familyScalars, true, ['FONT_FAMILY'])
+      total += await syncVariableGroup(collection, typoPath, familyScalars, true, ['FONT_FAMILY'])
     }
-
-    // Font ailesi listesi — FONT_FAMILY scope
     if (typo.fontFamilyList?.length) {
-      total += await syncVariableGroup(collName, typo.fontFamilyList as VariableItem[], true, ['FONT_FAMILY'])
+      total += await syncVariableGroup(collection, typoPath, typo.fontFamilyList as VariableItem[], true, ['FONT_FAMILY'])
     }
-
-    // Font ağırlıkları — FONT_STYLE scope (Figma STRING weight için FONT_STYLE kullanır)
     if (typo.fontWeight?.length) {
-      total += await syncVariableGroup(collName, typo.fontWeight as VariableItem[], true, ['FONT_STYLE'])
+      total += await syncVariableGroup(collection, typoPath, typo.fontWeight as VariableItem[], true, ['FONT_STYLE'])
     }
-
-    // Font boyutları — FONT_SIZE scope
     if (typo.fontSizeHeading?.length) {
-      total += await syncVariableGroup(collName, typo.fontSizeHeading as VariableItem[], false, ['FONT_SIZE'])
+      total += await syncVariableGroup(collection, typoPath, typo.fontSizeHeading as VariableItem[], false, ['FONT_SIZE'])
     }
     if (typo.fontSizeBody?.length) {
-      total += await syncVariableGroup(collName, typo.fontSizeBody as VariableItem[], false, ['FONT_SIZE'])
+      total += await syncVariableGroup(collection, typoPath, typo.fontSizeBody as VariableItem[], false, ['FONT_SIZE'])
     }
-
-    // Harf aralığı — LETTER_SPACING scope
     if (typo.letterSpacing?.length) {
-      total += await syncVariableGroup(collName, typo.letterSpacing as VariableItem[], false, ['LETTER_SPACING'])
+      total += await syncVariableGroup(collection, typoPath, typo.letterSpacing as VariableItem[], false, ['LETTER_SPACING'])
     }
-
-    // Satır yüksekliği — LINE_HEIGHT scope
     if (typo.lineHeight?.length) {
-      total += await syncVariableGroup(collName, typo.lineHeight as VariableItem[], false, ['LINE_HEIGHT'])
+      total += await syncVariableGroup(collection, typoPath, typo.lineHeight as VariableItem[], false, ['LINE_HEIGHT'])
     }
-
-    // Paragraf aralığı — PARAGRAPH_SPACING scope
     if (typo.paragraphSpacing?.length) {
-      total += await syncVariableGroup(collName, typo.paragraphSpacing as VariableItem[], false, ['PARAGRAPH_SPACING'])
+      total += await syncVariableGroup(collection, typoPath, typo.paragraphSpacing as VariableItem[], false, ['PARAGRAPH_SPACING'])
     }
-
-    // Base (genel) typography — scope yok, pull scope-fallback ile yönetir
     if (typo.base?.length) {
-      total += await syncVariableGroup(collName, typo.base as VariableItem[], false)
+      total += await syncVariableGroup(collection, typoPath, typo.base as VariableItem[], false)
     }
-
-    // Custom token'lar — string, scope yok
     if (typo.customTokens?.length) {
-      total += await syncVariableGroup(collName, typo.customTokens as VariableItem[], true)
+      total += await syncVariableGroup(collection, typoPath, typo.customTokens as VariableItem[], true)
     }
   }
 
-  // ─── Border Radius ────────────────────────────────────────────────────────
   if (tokens.radii?.length) {
     sendToUI({ type: 'progress', message: 'Border radius syncing...' })
-    total += await syncVariableGroup(projectCollectionName(projectId, 'Border Radius', projectName), tokens.radii, false)
+    total += await syncVariableGroup(collection, tokenGroupPath('radii'), tokens.radii, false)
   }
 
-  // ─── Spacing ──────────────────────────────────────────────────────────────
   if (tokens.spacing?.length) {
     sendToUI({ type: 'progress', message: 'Spacing syncing...' })
-    total += await syncVariableGroup(projectCollectionName(projectId, 'Spacing', projectName), tokens.spacing, false)
+    total += await syncVariableGroup(collection, tokenGroupPath('spacing'), tokens.spacing, false)
   }
 
-  // ─── Shadow ───────────────────────────────────────────────────────────────
-  // Shadow değerleri CSS box-shadow string'idir — daima STRING variable
   if (tokens.shadow?.length) {
     sendToUI({ type: 'progress', message: 'Shadow syncing...' })
-    total += await syncVariableGroup(projectCollectionName(projectId, 'Shadow', projectName), tokens.shadow, true)
+    total += await syncVariableGroup(collection, tokenGroupPath('shadow'), tokens.shadow, true)
   }
 
-  // ─── Size ─────────────────────────────────────────────────────────────────
   if (tokens.size?.length) {
     sendToUI({ type: 'progress', message: 'Size syncing...' })
-    total += await syncVariableGroup(projectCollectionName(projectId, 'Size', projectName), tokens.size, false)
+    total += await syncVariableGroup(collection, tokenGroupPath('size'), tokens.size, false)
   }
 
-  // ─── Breakpoint ───────────────────────────────────────────────────────────
   if (tokens.breakpoint?.length) {
     sendToUI({ type: 'progress', message: 'Breakpoint syncing...' })
-    total += await syncVariableGroup(projectCollectionName(projectId, 'Breakpoint', projectName), tokens.breakpoint, false)
+    total += await syncVariableGroup(collection, tokenGroupPath('breakpoint'), tokens.breakpoint, false)
   }
 
-  // ─── Z-Indices ────────────────────────────────────────────────────────────
-  // Z-index değerleri 'auto' string içerebilir — STRING olarak sakla
   if (tokens.zIndices?.length) {
     sendToUI({ type: 'progress', message: 'Z-Indices syncing...' })
-    total += await syncVariableGroup(projectCollectionName(projectId, 'Z-Indices', projectName), tokens.zIndices, true)
+    total += await syncVariableGroup(collection, tokenGroupPath('z-index'), tokens.zIndices, true)
   }
 
-  console.log('[UISqueezy] Sync tokens completed:', { projectId, total })
+  console.log('[UISqueezy] Sync tokens completed:', { projectId, total, collectionName: collection.name })
   return total
 }

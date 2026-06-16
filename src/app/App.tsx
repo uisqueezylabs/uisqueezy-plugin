@@ -72,6 +72,14 @@ function upsertProject(projects: ProjectConfig[], project: ProjectConfig): Proje
   ]
 }
 
+function filterAccessibleProjects(projects: Config['availableProjects']): Config['availableProjects'] {
+  return projects.filter(project => project.deleted !== true && project.isActive !== false)
+}
+
+function toSavedProjects(projects: Config['availableProjects']): ProjectConfig[] {
+  return projects.map(project => ({ projectId: project.id, projectName: project.name }))
+}
+
 function activeProjectFromConfig(config: Config): ProjectConfig {
   return {
     projectId: config.projectId,
@@ -127,15 +135,22 @@ export default function App() {
       if (!msg) return
 
       if (msg.type === 'init') {
+        const availableProjects = filterAccessibleProjects(msg.availableProjects || [])
+        const savedProjects = msg.projects?.filter(project =>
+          availableProjects.some(item => item.id === project.projectId)
+        )
+        const activeProject = availableProjects.find(project =>
+          project.id === (msg.activeProjectId || msg.projectId)
+        ) || availableProjects[0]
         setConfig(prev => ({
           ...prev,
-          projectId:   msg.projectId   || prev.projectId,
+          projectId:   activeProject?.id || msg.projectId || prev.projectId,
           apiKey:      msg.apiKey      || prev.apiKey,
-          projectName: msg.projectName ?? prev.projectName,
-          activeProjectId: msg.activeProjectId || msg.projectId || prev.activeProjectId,
-          projects: msg.projects || prev.projects,
+          projectName: activeProject?.name || msg.projectName || '',
+          activeProjectId: activeProject?.id || msg.activeProjectId || msg.projectId || '',
+          projects: savedProjects?.length ? savedProjects : toSavedProjects(availableProjects),
           session: msg.session === undefined ? prev.session : msg.session,
-          availableProjects: msg.availableProjects || prev.availableProjects,
+          availableProjects,
           capabilities: msg.capabilities === undefined ? prev.capabilities : msg.capabilities,
         }))
         return
@@ -152,7 +167,8 @@ export default function App() {
         return
       }
       if (msg.type === 'auth-success' || msg.type === 'projects-success') {
-        const activeProject = msg.projects.find(project => project.id === msg.activeProjectId) || msg.projects[0]
+        const projects = filterAccessibleProjects(msg.projects)
+        const activeProject = projects.find(project => project.id === msg.activeProjectId) || projects[0]
         setAuthMessage(null)
         setErrorMessage(null)
         setConfig(prev => ({
@@ -161,8 +177,8 @@ export default function App() {
           projectId: activeProject?.id || '',
           activeProjectId: activeProject?.id || '',
           projectName: activeProject?.name || '',
-          projects: msg.projects.map(project => ({ projectId: project.id, projectName: project.name })),
-          availableProjects: msg.projects,
+          projects: toSavedProjects(projects),
+          availableProjects: projects,
           capabilities: msg.capabilities || null,
         }))
         return

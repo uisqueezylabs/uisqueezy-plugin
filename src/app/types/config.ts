@@ -14,6 +14,7 @@ export interface PluginSessionUser {
   email: string
   name?: string
   image?: string
+  organizationId?: string | null
 }
 
 export interface PluginSession {
@@ -31,6 +32,7 @@ export interface ProjectSummary {
   name: string
   organizationId?: string | null
   isActive?: boolean
+  deleted?: boolean
 }
 
 export interface PluginActionCapability {

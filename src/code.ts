@@ -57,6 +57,17 @@ function upsertProject(projects: ProjectConfig[] | undefined, project: ProjectCo
   ]
 }
 
+function filterAccessibleProjects(projects: ProjectSummary[]): ProjectSummary[] {
+  return projects.filter(project => project.deleted !== true && project.isActive !== false)
+}
+
+function toSavedProjects(projects: ProjectSummary[]): ProjectConfig[] {
+  return projects.map(project => ({
+    projectId: project.id,
+    projectName: project.name,
+  }))
+}
+
 function errorMessage(err: unknown): string {
   if (err instanceof Error) return err.message
   if (typeof err === 'string') return err
@@ -136,11 +147,13 @@ async function authenticatedFetch<T>(
 ): Promise<T> {
   const session = storedConfig?.session
   if (!session?.accessToken) throw new Error('Please sign in to UISqueezy first.')
+  const organizationId = session.user.organizationId
 
   const res = await fetch(`${env.apiBaseUrl}/api/v1${endpoint}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
+      ...(organizationId ? { 'x-organization-id': organizationId } : {}),
       ...((options.headers as Record<string, string>) || {}),
       Authorization: `Bearer ${session.accessToken}`,
     },
@@ -157,7 +170,12 @@ async function authenticatedFetch<T>(
 }
 
 async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
-  const projects = await authenticatedFetch<ProjectSummary[]>('/plugin/projects')
+  const fetchedProjects = await authenticatedFetch<ProjectSummary[]>('/plugin/projects')
+  const projects = filterAccessibleProjects(fetchedProjects)
+  console.log('[UISqueezy] Accessible projects loaded:', {
+    fetched: fetchedProjects.length,
+    visible: projects.length,
+  })
   const legacyProjectId = storedConfig?.projectId || storedConfig?.activeProjectId || ''
   const activeProject =
     projects.find(project => project.id === preferredProjectId)
@@ -170,10 +188,7 @@ async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
     capabilities = await authenticatedFetch<PluginCapabilities>(`/plugin/projects/${activeProject.id}/capabilities`)
   }
 
-  const savedProjects = projects.map(project => ({
-    projectId: project.id,
-    projectName: project.name,
-  }))
+  const savedProjects = toSavedProjects(projects)
 
   await persistConfig({
     ...(storedConfig || { projectId: '', apiKey: '', projects: [] }),
