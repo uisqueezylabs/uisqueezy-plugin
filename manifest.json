@@ -1,5 +1,5 @@
 {
-  "name": "UISqueezy Figma Variables Sync",
+  "name": "UISqueezy: Design Tokens for Figma",
   "id": "1636779149231946582",
   "api": "1.0.0",
   "main": "dist/code.js",
@@ -16,6 +16,6 @@
       "http://localhost:5001",
       "https://uisqueezy-api-staging.up.railway.app"
     ],
-    "reasoning": "UISqueezy Figma Variables Sync fetches design tokens from the UISqueezy API (api.uisqueezy.com) and creates Figma Variables from them. Localhost access is used during local development and testing."
+    "reasoning": "UISqueezy: Design Tokens for Figma fetches design tokens from the UISqueezy API (api.uisqueezy.com) and creates Figma Variables from them. Localhost access is used during local development and testing."
   }
 }
