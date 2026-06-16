@@ -12,6 +12,8 @@ import { syncTokens } from './app/plugin/sync'
 import { sendToUI } from './app/plugin/utils'
 import type {
   PartialTokenResponse,
+  FigmaVariableCollectionDetail,
+  FigmaVariableCollectionSummary,
   PluginMessage,
   PluginCapabilities,
   PluginSession,
@@ -321,6 +323,27 @@ async function fetchAllTokens(apiKey: string | undefined, projectId: string): Pr
   return readJson<TokenResponse>(res)
 }
 
+async function fetchFigmaCollections(projectId: string): Promise<FigmaVariableCollectionSummary[]> {
+  if (!storedConfig?.session) {
+    throw new Error('Please sign in to UISqueezy to view Figma collections.')
+  }
+
+  return authenticatedFetch<FigmaVariableCollectionSummary[]>(`/plugin/collections/${projectId}`)
+}
+
+async function fetchFigmaCollectionDetail(
+  projectId: string,
+  collectionId: string,
+): Promise<FigmaVariableCollectionDetail> {
+  if (!storedConfig?.session) {
+    throw new Error('Please sign in to UISqueezy to view Figma collections.')
+  }
+
+  return authenticatedFetch<FigmaVariableCollectionDetail>(
+    `/plugin/collections/${projectId}/${collectionId}`,
+  )
+}
+
 async function init(): Promise<void> {
   const uiSize = await loadUISize()
   figma.showUI(__html__, {
@@ -474,6 +497,40 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
       figma.notify(`${count} variables synced to UISqueezy`, { timeout: 2000 })
     } catch (err: unknown) {
       sendToUI({ type: 'error', message: errorMessage(err) })
+    }
+    return
+  }
+
+  if (msg.type === 'fetch-collections') {
+    try {
+      const collections = await fetchFigmaCollections(msg.projectId)
+      sendToUI({ type: 'collections-success', projectId: msg.projectId, collections })
+    } catch (err: unknown) {
+      sendToUI({
+        type: 'collections-error',
+        projectId: msg.projectId,
+        message: errorMessage(err),
+      })
+    }
+    return
+  }
+
+  if (msg.type === 'fetch-collection-detail') {
+    try {
+      const collection = await fetchFigmaCollectionDetail(msg.projectId, msg.collectionId)
+      sendToUI({
+        type: 'collection-detail-success',
+        projectId: msg.projectId,
+        collectionId: msg.collectionId,
+        collection,
+      })
+    } catch (err: unknown) {
+      sendToUI({
+        type: 'collections-error',
+        projectId: msg.projectId,
+        collectionId: msg.collectionId,
+        message: errorMessage(err),
+      })
     }
     return
   }

@@ -1,11 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react'
-import type { PartialTokenResponse, ProjectConfig, SyncMessage, TokenModule, TokenResponse, UIMessage } from './types'
+import type {
+  FigmaVariableCollectionDetail,
+  FigmaVariableCollectionSummary,
+  PartialTokenResponse,
+  ProjectConfig,
+  SyncMessage,
+  TokenModule,
+  TokenResponse,
+  UIMessage,
+} from './types'
 import type { Screen, StatusType, Config } from './types/index'
 
-import { Logo, HomeIcon, VariablesIcon, SettingsIcon } from './components/Icons'
+import { Logo, HomeIcon, VariablesIcon, CollectionsIcon, SettingsIcon } from './components/Icons'
 import { NavItem } from './components/NavItem'
 import { HomeScreen } from './screens/HomeScreen'
 import { VariablesScreen } from './screens/VariablesScreen'
+import { CollectionsScreen } from './screens/CollectionsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { formatSyncTime } from './utils/date'
 import { PluginResizeHandle } from './components/PluginResizeHandle'
@@ -96,12 +106,58 @@ export default function App() {
   const [lastSynced, setLastSynced]   = useState<string | null>(null)
   const [copiedValue, setCopiedValue] = useState<string | null>(null)
   const [moduleCache, setModuleCache] = useState<ModuleCache>({})
+  const [figmaCollections, setFigmaCollections] = useState<FigmaVariableCollectionSummary[]>([])
+  const [selectedFigmaCollectionId, setSelectedFigmaCollectionId] = useState<string | null>(null)
+  const [figmaCollectionDetail, setFigmaCollectionDetail] = useState<FigmaVariableCollectionDetail | null>(null)
+  const [collectionsLoading, setCollectionsLoading] = useState(false)
+  const [collectionsError, setCollectionsError] = useState<string | null>(null)
   const [authMessage, setAuthMessage] = useState<string | null>(null)
   const [config, setConfig]           = useState<Config>({
     apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null,
   })
   const activeProjectIdRef = useRef(config.projectId)
   activeProjectIdRef.current = config.projectId
+  const selectedFigmaCollectionIdRef = useRef(selectedFigmaCollectionId)
+  selectedFigmaCollectionIdRef.current = selectedFigmaCollectionId
+
+  const clearCollectionsState = () => {
+    selectedFigmaCollectionIdRef.current = null
+    setFigmaCollections([])
+    setSelectedFigmaCollectionId(null)
+    setFigmaCollectionDetail(null)
+    setCollectionsLoading(false)
+    setCollectionsError(null)
+  }
+
+  const requestCollections = (projectId = config.projectId) => {
+    if (!config.session || !projectId) {
+      setCollectionsLoading(false)
+      return
+    }
+
+    setCollectionsLoading(true)
+    setCollectionsError(null)
+    parent.postMessage({
+      pluginMessage: {
+        type: 'fetch-collections',
+        projectId,
+      },
+    }, '*')
+  }
+
+  const requestCollectionDetail = (collectionId: string, projectId = config.projectId) => {
+    if (!config.session || !projectId || !collectionId) return
+
+    setCollectionsLoading(true)
+    setCollectionsError(null)
+    parent.postMessage({
+      pluginMessage: {
+        type: 'fetch-collection-detail',
+        projectId,
+        collectionId,
+      },
+    }, '*')
+  }
 
   const tokenCount = tokens ? (() => {
     const colorGroupsCount = tokens.colorGroups
@@ -181,6 +237,7 @@ export default function App() {
           availableProjects: projects,
           capabilities: msg.capabilities || null,
         }))
+        clearCollectionsState()
         return
       }
       if (msg.type === 'capabilities-success') {
@@ -229,6 +286,51 @@ export default function App() {
             error: msg.message,
           },
         }))
+        return
+      }
+      if (msg.type === 'collections-success') {
+        if (msg.projectId !== activeProjectIdRef.current) return
+
+        const selected =
+          msg.collections.find(collection => collection.id === selectedFigmaCollectionIdRef.current)
+          || msg.collections[0]
+
+        const selectedId = selected?.id || null
+
+        selectedFigmaCollectionIdRef.current = selectedId
+        setFigmaCollections(msg.collections)
+        setSelectedFigmaCollectionId(selectedId)
+        setCollectionsLoading(Boolean(selected?.id))
+        setCollectionsError(null)
+
+        if (selectedId) {
+          parent.postMessage({
+            pluginMessage: {
+              type: 'fetch-collection-detail',
+              projectId: msg.projectId,
+              collectionId: selectedId,
+            },
+          }, '*')
+        } else {
+          setFigmaCollectionDetail(null)
+        }
+        return
+      }
+      if (msg.type === 'collection-detail-success') {
+        if (msg.projectId !== activeProjectIdRef.current) return
+        if (msg.collectionId !== selectedFigmaCollectionIdRef.current) return
+
+        setFigmaCollectionDetail(msg.collection)
+        setCollectionsLoading(false)
+        setCollectionsError(null)
+        return
+      }
+      if (msg.type === 'collections-error') {
+        if (msg.projectId !== activeProjectIdRef.current) return
+        if (msg.collectionId && msg.collectionId !== selectedFigmaCollectionIdRef.current) return
+
+        setCollectionsLoading(false)
+        setCollectionsError(msg.message)
         return
       }
       if (msg.type === 'progress') return
@@ -347,10 +449,16 @@ export default function App() {
     handleLoadCollection('colors')
   }
 
+  const handleOpenCollections = () => {
+    setScreen('collections')
+    requestCollections()
+  }
+
   const handleSaveAndSync = (newConfig: Config) => {
     const projects = upsertProject(newConfig.projects, activeProjectFromConfig(newConfig))
     const nextConfig = { ...newConfig, projects, activeProjectId: newConfig.projectId }
     setConfig(nextConfig)
+    clearCollectionsState()
     setScreen('home')
     setStatus('syncing')
     setErrorMessage(null)
@@ -369,6 +477,7 @@ export default function App() {
     const projects = upsertProject(newConfig.projects, activeProjectFromConfig(newConfig))
     const nextConfig = { ...newConfig, projects, activeProjectId: newConfig.projectId }
     setConfig(nextConfig)
+    clearCollectionsState()
     parent.postMessage({
       pluginMessage: {
         type:        'save-config',
@@ -393,6 +502,7 @@ export default function App() {
     setConfig({ apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null })
     setTokens(null)
     setModuleCache({})
+    clearCollectionsState()
     setLastSynced(null)
     setErrorMessage(null)
     setStatus('idle')
@@ -413,6 +523,7 @@ export default function App() {
     setConfig(nextConfig)
     setTokens(null)
     setModuleCache({})
+    clearCollectionsState()
     parent.postMessage({
       pluginMessage: {
         type: 'save-config',
@@ -442,6 +553,7 @@ export default function App() {
     setConfig(nextConfig)
     setTokens(null)
     setModuleCache({})
+    clearCollectionsState()
 
     if (!nextProject) {
       parent.postMessage({ pluginMessage: { type: 'disconnect' } }, '*')
@@ -463,6 +575,7 @@ export default function App() {
   const screenTitle: Record<Screen, string> = {
     home:      'UISqueezy',
     variables: 'Variables',
+    collections: 'Collections',
     settings:  'Settings',
   }
 
@@ -476,6 +589,7 @@ export default function App() {
     setConfig({ apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null })
     setTokens(null)
     setModuleCache({})
+    clearCollectionsState()
     setLastSynced(null)
     setErrorMessage(null)
     setAuthMessage(null)
@@ -493,7 +607,8 @@ export default function App() {
         </div>
         <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
           <NavItem icon={<HomeIcon active={screen === 'home'} />} label="Home" active={screen === 'home'} onClick={() => setScreen('home')} />
-          <NavItem icon={<VariablesIcon active={screen === 'variables'} />} label="Vars" active={screen === 'variables'} onClick={handleOpenVariables} badge={tokenCount || undefined} />
+          <NavItem icon={<VariablesIcon active={screen === 'variables'} />} label="Tokens" active={screen === 'variables'} onClick={handleOpenVariables} badge={tokenCount || undefined} />
+          <NavItem icon={<CollectionsIcon active={screen === 'collections'} />} label="Collections" active={screen === 'collections'} onClick={handleOpenCollections} badge={figmaCollections.length || undefined} />
         </div>
         <div style={{ flex: 1 }} />
         <NavItem icon={<SettingsIcon active={screen === 'settings'} />} label="Settings" active={screen === 'settings'} onClick={() => setScreen('settings')} />
@@ -522,6 +637,24 @@ export default function App() {
               onLoadCollection={handleLoadCollection}
               isAuthenticated={Boolean(config.session || config.apiKey)}
               onSignIn={handleStartPluginLogin}
+            />
+          )}
+          {screen === 'collections' && (
+            <CollectionsScreen
+              collections={figmaCollections}
+              selectedCollectionId={selectedFigmaCollectionId}
+              detail={figmaCollectionDetail}
+              isAuthenticated={Boolean(config.session)}
+              isLoading={collectionsLoading}
+              error={collectionsError}
+              onSignIn={handleStartPluginLogin}
+              onRefresh={() => requestCollections()}
+              onSelectCollection={(collectionId) => {
+                selectedFigmaCollectionIdRef.current = collectionId
+                setSelectedFigmaCollectionId(collectionId)
+                setFigmaCollectionDetail(null)
+                requestCollectionDetail(collectionId)
+              }}
             />
           )}
           {screen === 'settings' && (

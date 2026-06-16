@@ -4,6 +4,7 @@
 // -----------------------------------------------------------------
 
 import type { PluginCapabilities, PluginSession, ProjectConfig, ProjectSummary } from './config'
+import type { FigmaVariableCollectionDetail, FigmaVariableCollectionSummary } from './collections'
 import type { TokenResponse, TokenModule, PartialTokenResponse } from './tokens'
 
 // ─── Plugin → UI mesajları ────────────────────────────────────────────────────
@@ -73,6 +74,26 @@ export interface ModuleErrorMessage {
   message: string
 }
 
+export interface CollectionsSuccessMessage {
+  type: 'collections-success'
+  projectId: string
+  collections: FigmaVariableCollectionSummary[]
+}
+
+export interface CollectionDetailSuccessMessage {
+  type: 'collection-detail-success'
+  projectId: string
+  collectionId: string
+  collection: FigmaVariableCollectionDetail
+}
+
+export interface CollectionsErrorMessage {
+  type: 'collections-error'
+  projectId: string
+  collectionId?: string
+  message: string
+}
+
 export interface InitMessage {
   type: 'init'
   projectId:    string
@@ -90,6 +111,9 @@ export type UIMessage =
   | PullSuccessMessage
   | ModuleSuccessMessage
   | ModuleErrorMessage
+  | CollectionsSuccessMessage
+  | CollectionDetailSuccessMessage
+  | CollectionsErrorMessage
   | ErrorMessage
   | ProgressMessage
   | AuthProgressMessage
@@ -121,6 +145,17 @@ export interface FetchModuleMessage {
   apiKey?: string
   projectId: string
   module: TokenModule
+}
+
+export interface FetchCollectionsMessage {
+  type: 'fetch-collections'
+  projectId: string
+}
+
+export interface FetchCollectionDetailMessage {
+  type: 'fetch-collection-detail'
+  projectId: string
+  collectionId: string
 }
 
 export interface CancelMessage {
@@ -164,6 +199,8 @@ export type PluginMessage =
   | SyncMessage
   | PullMessage
   | FetchModuleMessage
+  | FetchCollectionsMessage
+  | FetchCollectionDetailMessage
   | StartPluginLoginMessage
   | PluginLogoutMessage
   | CancelMessage
