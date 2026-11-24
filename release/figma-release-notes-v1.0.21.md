@@ -26,8 +26,6 @@ UISqueezy Plugin v1.0.21 brings the plugin to the new UISqueezy design language.
 
 - Fixed text and icon contrast on primary colored elements in dark theme.
 - Fixed the plugin logo not matching the current UISqueezy brand.
-- Fixed sign in getting stuck on "Opening UISqueezy sign in..." when the request failed. The error is now shown with a Try again button.
-- Sign in now stops with a clear message if UISqueezy cannot be reached, instead of waiting indefinitely.
 
 ## Copy For Figma Publish
 
