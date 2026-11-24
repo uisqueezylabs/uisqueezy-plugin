@@ -357,6 +357,7 @@ export default function App() {
         ) as ModuleCache)
         setLastSynced(formatSyncTime(new Date()))
       } else if (msg.type === 'error') {
+        setAuthMessage(null)
         setStatus('error')
         setErrorMessage(msg.message)
       }
@@ -666,7 +667,7 @@ export default function App() {
             />
           )}
           {screen === 'settings' && (
-            <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onDisconnect={handleDisconnect} onSelectProject={handleSelectProject} onRemoveProject={handleRemoveProject} onSignIn={handleStartPluginLogin} onLogout={handlePluginLogout} authMessage={authMessage} />
+            <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onDisconnect={handleDisconnect} onSelectProject={handleSelectProject} onRemoveProject={handleRemoveProject} onSignIn={handleStartPluginLogin} onLogout={handlePluginLogout} authMessage={authMessage} authError={!config.session && status === 'error' ? errorMessage : null} />
           )}
         </div>
         <HomeFooter />

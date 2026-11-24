@@ -84,11 +84,13 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
           <div style={{ marginTop: 6, fontSize: 11.5, lineHeight: 1.55, color: 'var(--mid)' }}>
             Sign in to choose a project and sync its design tokens to Figma Variables.
           </div>
-          {authMessage && (
+          {authMessage ? (
             <div className="uq-notice" style={{ marginTop: 14, justifyContent: 'center' }}><Spinner />{authMessage}</div>
+          ) : status === 'error' && (
+            <div className="uq-notice uq-notice-error" style={{ marginTop: 14, textAlign: 'left' }}><AlertIcon /><span>{errorMessage || 'Sign in failed. Please try again.'}</span></div>
           )}
           <button className="uq-btn uq-btn-primary" style={{ marginTop: 16, width: '100%' }} onClick={onSignIn}>
-            Sign in to UISqueezy
+            {status === 'error' && !authMessage ? 'Try again' : 'Sign in to UISqueezy'}
           </button>
         </div>
       </div>

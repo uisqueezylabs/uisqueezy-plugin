@@ -12,6 +12,7 @@ interface SettingsScreenProps {
   onSignIn: () => void
   onLogout: () => void
   authMessage: string | null
+  authError?: string | null
 }
 
 export function SettingsScreen({
@@ -24,6 +25,7 @@ export function SettingsScreen({
   onSignIn,
   onLogout,
   authMessage,
+  authError,
 }: SettingsScreenProps) {
   const isSignedIn = !!config.session
   const activeProject = config.availableProjects.find(project => project.id === config.projectId)
@@ -63,7 +65,9 @@ export function SettingsScreen({
           <div style={{ marginTop: 6, fontSize: 11.5, lineHeight: 1.55, color: 'var(--mid)' }}>
             Connect your account to load projects, permissions, credits and plan limits.
           </div>
-          {authMessage && <div className="uq-notice" style={{ marginTop: 14, justifyContent: 'center' }}>{authMessage}</div>}
+          {authMessage
+            ? <div className="uq-notice" style={{ marginTop: 14, justifyContent: 'center' }}>{authMessage}</div>
+            : authError && <div className="uq-notice uq-notice-error" style={{ marginTop: 14, textAlign: 'left' }}><span>{authError}</span></div>}
           <button className="uq-btn uq-btn-primary" style={{ marginTop: 16, width: '100%' }} onClick={onSignIn}>Sign in to UISqueezy</button>
           {(config.apiKey || config.projectId) && (
             <button className="uq-btn uq-btn-danger" style={{ marginTop: 8, width: '100%' }} onClick={onDisconnect}>Clear legacy credentials</button>

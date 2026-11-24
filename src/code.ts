@@ -215,11 +215,20 @@ async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
 async function startPluginLogin(): Promise<void> {
   sendToUI({ type: 'auth-progress', message: 'Opening UISqueezy sign in...' })
 
-  const sessionRes = await fetch(`${env.apiBaseUrl}/api/v1/plugin/auth/sessions`, {
-    method: 'POST',
-    body: JSON.stringify({}),
-    headers: { 'Content-Type': 'application/json' },
-  })
+  let sessionRes: Response
+  try {
+    sessionRes = await Promise.race([
+      fetch(`${env.apiBaseUrl}/api/v1/plugin/auth/sessions`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+        headers: { 'Content-Type': 'application/json' },
+      }),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 20000)),
+    ])
+  } catch (err) {
+    console.error('[UISqueezy] Plugin sign in request failed:', env.apiBaseUrl, err)
+    throw new Error('Could not reach UISqueezy. Check your connection and try again.')
+  }
   const authSession = await readJson<{
     sessionId: string
     userCode: string

@@ -1,6 +1,6 @@
 {
   "name": "uisqueezy-figma-plugin",
-  "version": "1.0.20",
+  "version": "1.0.22",
   "description": "UISqueezy design token sync plugin for Figma",
   "scripts": {
     "build": "webpack --mode production",
