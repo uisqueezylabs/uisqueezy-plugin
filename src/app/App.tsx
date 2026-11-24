@@ -573,8 +573,8 @@ export default function App() {
   }
 
   const screenTitle: Record<Screen, string> = {
-    home:      'UISqueezy',
-    variables: 'Variables',
+    home:      'Overview',
+    variables: 'Tokens',
     collections: 'Collections',
     settings:  'Settings',
   }
@@ -598,11 +598,11 @@ export default function App() {
   }
 
   return (
-    <div style={{ position: 'relative', display: 'flex', height: '100vh', minWidth: 720, minHeight: 520, fontFamily: "'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", background: 'var(--bg)', color: 'var(--ink)', WebkitFontSmoothing: 'antialiased' }}>
+    <div style={{ position: 'relative', display: 'flex', height: '100vh', minWidth: 720, minHeight: 520, fontFamily: 'var(--font)', background: 'var(--bg)', color: 'var(--ink)', WebkitFontSmoothing: 'antialiased' }}>
 
       {/* Sidebar */}
-      <div style={{ width: 56, flexShrink: 0, borderRight: '1px solid var(--line)', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 12, background: 'var(--bg)' }}>
-        <div style={{ marginBottom: 16, padding: '4px 0' }}>
+      <div style={{ width: 60, flexShrink: 0, borderRight: '1px solid var(--line)', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 12, background: 'var(--bg-muted)' }}>
+        <div style={{ marginBottom: 14, padding: '4px 0' }}>
           <Logo />
         </div>
         <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -617,16 +617,24 @@ export default function App() {
 
       {/* Main */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <div style={{ padding: '10px 14px 9px', borderBottom: '1px solid var(--paper-3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.01em' }}>{screenTitle[screen]}</span>
+        <div style={{ height: 44, padding: '0 16px', borderBottom: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexShrink: 0 }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, fontSize: 12, color: 'var(--mid)' }}>
+            {config.projectName && screen !== 'settings' && (
+              <>
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{config.projectName}</span>
+                <span style={{ color: 'var(--soft)' }}>/</span>
+              </>
+            )}
+            <span style={{ fontWeight: 700, color: 'var(--ink)' }}>{screenTitle[screen]}</span>
+          </span>
           {screen === 'home' && tokenCount > 0 && (
-            <span style={{ background: 'var(--accent-2)', color: 'var(--accent)', fontSize: 10, fontWeight: 600, padding: '2px 7px', borderRadius: 20 }}>{tokenCount} synced</span>
+            <span style={{ border: '1px solid var(--line-2)', color: 'var(--ink-2)', fontSize: 10.5, fontWeight: 600, padding: '2px 8px', borderRadius: 999, fontVariantNumeric: 'tabular-nums' }}>{tokenCount} synced</span>
           )}
         </div>
 
         <div style={{ flex: 1, overflow: 'hidden' }}>
           {screen === 'home' && (
-            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} onSignIn={handleStartPluginLogin} authMessage={authMessage} />
+            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} collectionsCount={figmaCollections.length || null} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} onGoSettings={() => setScreen('settings')} onSignIn={handleStartPluginLogin} authMessage={authMessage} />
           )}
           {screen === 'variables' && (
             <VariablesScreen

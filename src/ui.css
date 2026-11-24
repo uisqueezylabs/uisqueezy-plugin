@@ -1,59 +1,183 @@
-/* UISqueezy Plugin — Global Styles */
+/*
+ * UISqueezy Plugin — Global Styles
+ * Studio ile aynı UI dili: Manrope, tek renkli slate paleti, siyah ana aksiyon. Figma'nın koyu
+ * temasında (themeColors → html.figma-dark) aynı roller koyu tonlara geçer.
+ * Renkler oklch; eski değişken adları (paper, ink, accent, moss…) yeni rollere bağlanır.
+ */
+
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('./assets/fonts/manrope-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('./assets/fonts/manrope-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  --paper: #f5f2ec;
-  --paper-2: #efebe2;
-  --paper-3: #e6e1d4;
-  --ink: #161413;
-  --ink-2: #2a2622;
-  --mid: #6b645c;
-  --soft: #a39b8e;
-  --line: #d9d2c2;
-  --line-2: #c7bfac;
-  --accent: #ff5722;
-  --accent-2: #ffe9dd;
-  --moss: #1f4d3f;
-  --moss-soft: #ddeae3;
-  --sun: #e8b83a;
-  --brand: var(--accent);
-  --brand-dim: var(--accent-2);
-  --success: var(--moss);
-  --success-bg: var(--moss-soft);
-  --error: var(--accent);
-  --error-bg: var(--accent-2);
-  --success-border: var(--moss-soft);
-  --error-border: var(--accent-2);
-  --on-accent: var(--paper);
-  --shadow-soft: color-mix(in srgb, var(--ink) 10%, transparent);
-  --swatch-border: color-mix(in srgb, var(--ink) 8%, transparent);
-  --hero-soft: color-mix(in srgb, var(--paper) 8%, transparent);
-  --hero-text-muted: color-mix(in srgb, var(--paper) 66%, transparent);
-  --progress-bg: var(--accent-2);
-  --progress-text: var(--moss);
-  --border: var(--line);
-  --primary: var(--ink);
-  --primary-hover: var(--ink-2);
-  --on-primary: var(--paper);
-  --bg: #ffffff;
-  --bg-subtle: var(--paper-2);
-  --bg-elevated: var(--paper-3);
-  --text: var(--ink);
-  --text-secondary: var(--mid);
-  --text-tertiary: var(--soft);
+  /* ─── Roller ─────────────────────────────────────────────────────────── */
+  --bg: oklch(100% 0 0);
+  --bg-muted: oklch(98.4% 0.003 247.86);          /* slate-50  */
+  --bg-elevated: oklch(96.8% 0.007 247.9);        /* slate-100 */
+  --bg-accented: oklch(92.9% 0.013 255.51);       /* slate-200 */
+  --text-highlighted: oklch(19.32% 0.0038 48.52); /* ana mürekkep */
+  --text: oklch(37.2% 0.044 257.29);              /* slate-700 */
+  --text-muted: oklch(55.4% 0.046 257.42);        /* slate-500 */
+  --text-dimmed: oklch(70.4% 0.04 256.79);        /* slate-400 */
+  --border: oklch(92.9% 0.013 255.51);            /* slate-200 */
+  --border-accented: oklch(86.9% 0.022 252.89);   /* slate-300 */
+  --primary: oklch(19.32% 0.0038 48.52);
+  --primary-hover: oklch(30% 0.01 260);
+  --on-primary: oklch(100% 0 0);
+  --success: oklch(52.7% 0.154 150.07);
+  --success-bg: oklch(98.2% 0.018 155.83);
+  --warning: oklch(66.6% 0.179 58.32);
+  --warning-bg: oklch(98.7% 0.022 95.28);
+  --error: oklch(57.7% 0.245 27.33);
+  --error-bg: oklch(97.1% 0.013 17.38);
+  --dot: oklch(86.9% 0.022 252.89);
+  --shadow-soft: oklch(19.32% 0.0038 48.52 / 10%);
+  --swatch-border: oklch(19.32% 0.0038 48.52 / 8%);
+
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
+  --font: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* ─── Eski adlar → yeni roller (bileşenler bunları kullanıyor) ──────── */
+  --paper: var(--bg);
+  --paper-2: var(--bg-muted);
+  --paper-3: var(--bg-elevated);
+  --ink: var(--text-highlighted);
+  --ink-2: var(--text);
+  --mid: var(--text-muted);
+  --soft: var(--text-dimmed);
+  --line: var(--border);
+  --line-2: var(--border-accented);
+  --accent: var(--primary);          /* tek renkli dil: vurgu = ana mürekkep */
+  --accent-2: var(--bg-elevated);
+  --moss: var(--text);               /* dekoratif kategori rengi */
+  --moss-soft: var(--bg-elevated);
+  --sun: var(--text);
+  --brand: var(--primary);
+  --brand-dim: var(--bg-elevated);
+  --success-border: var(--border);
+  --error-border: oklch(88.5% 0.062 18.33);
+  --on-accent: var(--on-primary);
+  --bg-subtle: var(--bg-muted);
+  --text-secondary: var(--text-muted);
+  --text-tertiary: var(--text-dimmed);
+  --progress-bg: var(--bg-elevated);
+  --progress-text: var(--text);
+  --hero-soft: transparent;
+  --hero-text-muted: var(--text-muted);
+
+  color-scheme: light;
+}
+
+/* Figma koyu tema */
+html.figma-dark {
+  --bg: oklch(20.8% 0.042 265.76);                /* slate-900 */
+  --bg-muted: oklch(23.5% 0.042 265.76);
+  --bg-elevated: oklch(27.9% 0.041 260.03);       /* slate-800 */
+  --bg-accented: oklch(37.2% 0.044 257.29);       /* slate-700 */
+  --text-highlighted: oklch(100% 0 0);
+  --text: oklch(86.9% 0.022 252.89);              /* slate-300 */
+  --text-muted: oklch(70.4% 0.04 256.79);         /* slate-400 */
+  --text-dimmed: oklch(55.4% 0.046 257.42);       /* slate-500 */
+  --border: oklch(27.9% 0.041 260.03);
+  --border-accented: oklch(37.2% 0.044 257.29);
+  --primary: oklch(100% 0 0);
+  --primary-hover: oklch(92.9% 0.013 255.51);
+  --on-primary: oklch(19.32% 0.0038 48.52);
+  --success: oklch(79.2% 0.209 151.71);
+  --success-bg: oklch(26.6% 0.065 152.93 / 40%);
+  --warning: oklch(82.8% 0.189 84.43);
+  --warning-bg: oklch(27.9% 0.077 45.64 / 40%);
+  --error: oklch(70.4% 0.191 22.22);
+  --error-bg: oklch(25.8% 0.092 26.04 / 40%);
+  --error-border: oklch(39.6% 0.141 25.72);
+  --dot: oklch(27.9% 0.041 260.03);
+  --shadow-soft: oklch(0% 0 0 / 40%);
+  --swatch-border: oklch(100% 0 0 / 12%);
+
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font);
   font-size: 12px;
   background: var(--bg);
-  color: var(--text);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
   height: 100vh;
 }
 
+button, input, select, textarea { font-family: inherit; }
+
 #root { height: 100vh; display: flex; flex-direction: column; }
+
+/* Ortak parçalar */
+.uq-dots {
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+  background-size: 14px 14px;
+}
+
+.uq-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.uq-btn:disabled { cursor: not-allowed; opacity: 0.45; }
+
+.uq-btn-primary { background: var(--primary); color: var(--on-primary); border: 1px solid var(--primary); }
+.uq-btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+
+.uq-btn-outline { background: var(--bg); color: var(--ink); border: 1px solid var(--border-accented); }
+.uq-btn-outline:hover:not(:disabled) { background: var(--bg-muted); }
+
+.uq-btn-danger { background: var(--bg); color: var(--error); border: 1px solid var(--error-border); }
+.uq-btn-danger:hover:not(:disabled) { background: var(--error-bg); }
+
+.uq-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.uq-notice svg { flex-shrink: 0; }
+.uq-notice-success svg { color: var(--success); }
+.uq-notice-error { border-color: var(--error-border); background: var(--error-bg); color: var(--error); }
+
+@keyframes spin { to { transform: rotate(360deg) } }
+.uq-spin { animation: spin 0.9s linear infinite; }

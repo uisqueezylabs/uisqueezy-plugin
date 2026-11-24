@@ -350,6 +350,8 @@ async function init(): Promise<void> {
     width:  uiSize.width,
     height: uiSize.height,
     title:  env.pluginName,
+    // Figma'nın açık/koyu temasını izle: html.figma-dark sınıfı ui.css'teki koyu rolleri açar
+    themeColors: true,
   })
 
   storedConfig = await loadConfig()

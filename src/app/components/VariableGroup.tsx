@@ -112,7 +112,7 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
     <div style={{
       width: 28, height: 28, borderRadius: 5, background: 'var(--paper-3)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      flexShrink: 0, fontSize: 10, color: 'var(--soft)', fontFamily: 'monospace',
+      flexShrink: 0, fontSize: 10, color: 'var(--soft)', fontFamily: 'var(--font-mono)',
     }}>
       {}
     </div>
@@ -168,11 +168,11 @@ export function VariableGroup({ label, color, kind, items, copiedValue, onCopy, 
               onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
             >
               <TokenPreview kind={kind} item={item} />
-              <span style={{ fontSize: 11, color: 'var(--ink-2)', flex: 1, fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 11, color: 'var(--ink-2)', flex: 1, fontFamily: 'var(--font-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {item.name}
               </span>
               <span style={{
-                fontSize: 10, flexShrink: 0, fontFamily: 'monospace',
+                fontSize: 10, flexShrink: 0, fontFamily: 'var(--font-mono)',
                 color: copiedValue === item.value ? 'var(--moss)' : 'var(--soft)',
                 fontWeight: copiedValue === item.value ? 600 : 400,
               }}>

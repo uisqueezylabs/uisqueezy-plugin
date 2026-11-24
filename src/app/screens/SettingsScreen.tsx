@@ -1,5 +1,6 @@
 import React from 'react'
 import type { Config } from '../types'
+import { Logo } from '../components/Icons'
 
 interface SettingsScreenProps {
   config: Config
@@ -26,7 +27,10 @@ export function SettingsScreen({
 }: SettingsScreenProps) {
   const isSignedIn = !!config.session
   const activeProject = config.availableProjects.find(project => project.id === config.projectId)
-  const showCredits = config.capabilities?.planType === 'FREE'
+  const caps = config.capabilities
+  const showCredits = caps?.planType === 'FREE' && !caps.isTrialActive
+  const canSync = !!config.projectId && caps?.actions.syncToFigma.allowed !== false
+  const user = config.session?.user
 
   const selectProject = (projectId: string) => {
     const project = config.availableProjects.find(item => item.id === projectId)
@@ -45,200 +49,115 @@ export function SettingsScreen({
     onSelectProject(project.id)
   }
 
+  const sectionLabel: React.CSSProperties = {
+    padding: '8px 16px', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)',
+    background: 'var(--bg-muted)', fontSize: 10.5, fontWeight: 600, color: 'var(--mid)',
+  }
+
   if (!isSignedIn) {
     return (
-      <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14, height: '100%', overflowY: 'auto' }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-2)', marginBottom: -6 }}>Connection</div>
-
-        <div style={{ background: 'var(--paper-2)', border: '1px solid var(--paper-3)', borderRadius: 8, padding: 14 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)', marginBottom: 6 }}>Sign in to UISqueezy</div>
-          <div style={{ fontSize: 11, color: 'var(--mid)', lineHeight: 1.5 }}>
-            Connect your UISqueezy account to load projects, permissions, credits, and plan limits.
+      <div className="uq-dots" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, background: 'var(--bg-muted)' }}>
+        <div style={{ width: '100%', maxWidth: 340, background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: 12, padding: 24, textAlign: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'center' }}><Logo size={36} /></div>
+          <div style={{ marginTop: 14, fontSize: 15, fontWeight: 700, letterSpacing: '-0.01em', color: 'var(--ink)' }}>Sign in to UISqueezy</div>
+          <div style={{ marginTop: 6, fontSize: 11.5, lineHeight: 1.55, color: 'var(--mid)' }}>
+            Connect your account to load projects, permissions, credits and plan limits.
           </div>
+          {authMessage && <div className="uq-notice" style={{ marginTop: 14, justifyContent: 'center' }}>{authMessage}</div>}
+          <button className="uq-btn uq-btn-primary" style={{ marginTop: 16, width: '100%' }} onClick={onSignIn}>Sign in to UISqueezy</button>
+          {(config.apiKey || config.projectId) && (
+            <button className="uq-btn uq-btn-danger" style={{ marginTop: 8, width: '100%' }} onClick={onDisconnect}>Clear legacy credentials</button>
+          )}
         </div>
-
-        {authMessage && (
-          <div style={{ background: 'var(--accent-2)', border: '1px solid var(--line-2)', borderRadius: 8, padding: '8px 12px', fontSize: 11, color: 'var(--moss)' }}>
-            {authMessage}
-          </div>
-        )}
-
-        <div style={{ flex: 1 }} />
-
-        <button
-          onClick={onSignIn}
-          style={{
-            width: '100%', padding: '11px',
-            background: 'var(--primary)',
-            color: 'var(--on-primary)',
-            border: 'none',
-            borderRadius: 8,
-            fontSize: 12,
-            fontWeight: 600,
-            cursor: 'pointer',
-            fontFamily: 'inherit',
-          }}
-        >
-          Sign in to UISqueezy
-        </button>
-
-        {(config.apiKey || config.projectId) && (
-          <button
-            onClick={onDisconnect}
-            style={{
-              width: '100%', padding: '9px',
-              background: 'transparent',
-              color: 'var(--accent)',
-              border: '1px solid var(--accent-2)',
-              borderRadius: 8,
-              fontSize: 12,
-              fontWeight: 500,
-              cursor: 'pointer',
-              fontFamily: 'inherit',
-            }}
-          >
-            Clear legacy credentials
-          </button>
-        )}
       </div>
     )
   }
 
   return (
-    <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14, height: '100%', overflowY: 'auto' }}>
-      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-2)', marginBottom: -6 }}>Connection</div>
-
-      <div style={{ background: 'var(--paper-2)', border: '1px solid var(--paper-3)', borderRadius: 8, padding: 14 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)', marginBottom: 4 }}>
-          {config.session?.user.name || config.session?.user.email}
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+        {/* Hesap */}
+        <div style={{ ...sectionLabel, borderTop: 'none' }}>Account</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
+          <span style={{ width: 32, height: 32, borderRadius: 999, flexShrink: 0, background: 'var(--primary)', color: 'var(--on-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>
+            {(user?.name || user?.email || '?').charAt(0).toUpperCase()}
+          </span>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.name || user?.email}</div>
+            {user?.name && <div style={{ fontSize: 11, color: 'var(--mid)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</div>}
+          </div>
+          <button className="uq-btn uq-btn-outline" style={{ height: 30 }} onClick={onLogout}>Sign out</button>
         </div>
-        <div style={{ fontSize: 11, color: 'var(--mid)' }}>{config.session?.user.email}</div>
-      </div>
 
-      <div>
-        <label style={{ display: 'block', fontSize: 11, fontWeight: 500, color: 'var(--mid)', marginBottom: 6 }}>
-          Saved Projects
-        </label>
-
-        {config.availableProjects.length === 0 && (
-          <div style={{ background: 'var(--accent-2)', border: '1px solid var(--accent-2)', borderRadius: 8, padding: '8px 12px', fontSize: 11, color: 'var(--accent)' }}>
-            No accessible project found for this account.
+        {/* Projeler */}
+        <div style={sectionLabel}>Project</div>
+        {config.availableProjects.length === 0 ? (
+          <div style={{ padding: '12px 16px' }}>
+            <div className="uq-notice">No project you can access was found for this account.</div>
+          </div>
+        ) : (
+          <div role="radiogroup" aria-label="Project" style={{ padding: '10px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {config.availableProjects.map(project => {
+              const active = project.id === config.projectId
+              return (
+                <div key={project.id} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <button
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => selectProject(project.id)}
+                    style={{
+                      flex: 1, minWidth: 0, height: 36, padding: '0 10px', display: 'flex', alignItems: 'center', gap: 10,
+                      borderRadius: 8, cursor: 'pointer', background: 'var(--bg)', color: 'var(--ink)', textAlign: 'left',
+                      border: active ? '1.5px solid var(--primary)' : '1px solid var(--line)',
+                    }}
+                  >
+                    <span aria-hidden="true" style={{
+                      width: 14, height: 14, borderRadius: 999, flexShrink: 0,
+                      boxShadow: active ? 'inset 0 0 0 1px var(--primary), inset 0 0 0 3.5px var(--bg), inset 0 0 0 10px var(--primary)' : 'inset 0 0 0 1px var(--line-2)',
+                    }} />
+                    <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, fontWeight: active ? 700 : 500 }}>{project.name}</span>
+                    <span style={{ fontSize: 10, color: 'var(--soft)', fontFamily: 'var(--font-mono)', flexShrink: 0 }}>{project.id.slice(0, 8)}</span>
+                  </button>
+                  <button
+                    title="Remove from this file"
+                    aria-label={`Remove ${project.name}`}
+                    onClick={() => onRemoveProject(project.id)}
+                    className="uq-btn uq-btn-outline"
+                    style={{ width: 36, height: 36, padding: 0, color: 'var(--mid)' }}
+                  >
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                    </svg>
+                  </button>
+                </div>
+              )
+            })}
           </div>
         )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {config.availableProjects.map(project => {
-            const active = project.id === config.projectId
-
-            return (
-              <div key={project.id} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <button
-                  onClick={() => selectProject(project.id)}
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                    height: 34,
-                    border: `1px solid ${active ? 'var(--line-2)' : 'var(--line)'}`,
-                    borderRadius: 8,
-                    background: active ? 'var(--accent-2)' : 'var(--bg)',
-                    color: active ? 'var(--accent)' : 'var(--ink-2)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    padding: '0 10px',
-                    fontFamily: 'inherit',
-                  }}
-                >
-                  <span style={{ width: 8, height: 8, borderRadius: 8, background: active ? 'var(--accent)' : 'var(--line-2)', flexShrink: 0 }} />
-                  <span style={{ minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 11, fontWeight: 700, textAlign: 'left' }}>
-                    {project.name}
-                  </span>
-                  <span style={{ fontSize: 10, color: active ? 'var(--soft)' : 'var(--soft)', flexShrink: 0 }}>
-                    {project.id.slice(0, 8)}
-                  </span>
-                </button>
-                <button
-                  title="Remove project"
-                  onClick={() => onRemoveProject(project.id)}
-                  style={{
-                    width: 30,
-                    height: 30,
-                    border: '1px solid var(--accent-2)',
-                    borderRadius: 8,
-                    background: 'var(--bg)',
-                    color: 'var(--accent)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                  </svg>
-                </button>
-              </div>
-            )
-          })}
-        </div>
+        {/* Erişim */}
+        {activeProject && caps && (
+          <>
+            <div style={sectionLabel}>Access</div>
+            <dl>
+              {[
+                { label: 'Role', value: caps.role ? caps.role.charAt(0) + caps.role.slice(1).toLowerCase() : 'None' },
+                { label: 'Plan', value: caps.isTrialActive ? `${caps.planType.charAt(0) + caps.planType.slice(1).toLowerCase()} trial` : caps.planType.charAt(0) + caps.planType.slice(1).toLowerCase() },
+                ...(showCredits ? [{ label: 'Credits left today', value: String(caps.credits.balance) }] : []),
+              ].map((item, i) => (
+                <div key={item.label} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '9px 16px', borderTop: i ? '1px solid var(--line)' : 'none' }}>
+                  <dt style={{ fontSize: 11.5, color: 'var(--mid)' }}>{item.label}</dt>
+                  <dd style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        )}
       </div>
 
-      {activeProject && config.capabilities && (
-        <div style={{ background: 'var(--paper-2)', borderRadius: 8, padding: 12, border: '1px solid var(--paper-3)' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-2)', marginBottom: 8 }}>Project access</div>
-          <div style={{ display: 'grid', gridTemplateColumns: showCredits ? '1fr 1fr 1fr' : '1fr 1fr', gap: 8 }}>
-            {[
-              { label: 'Role', value: config.capabilities.role || 'None' },
-              { label: 'Plan', value: config.capabilities.planType },
-              ...(showCredits ? [{ label: 'Credits', value: String(config.capabilities.credits.balance) }] : []),
-            ].map(item => (
-              <div key={item.label}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink)' }}>{item.value}</div>
-                <div style={{ fontSize: 10, color: 'var(--soft)', marginTop: 2 }}>{item.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div style={{ flex: 1 }} />
-
-      <button
-        onClick={() => onSaveAndSync(config)}
-        disabled={!config.projectId || config.capabilities?.actions.syncToFigma.allowed === false}
-        style={{
-          width: '100%', padding: '11px',
-          background: config.projectId && config.capabilities?.actions.syncToFigma.allowed !== false ? 'var(--primary)' : 'var(--line)',
-          color: config.projectId && config.capabilities?.actions.syncToFigma.allowed !== false ? 'var(--on-primary)' : 'var(--soft)',
-          border: 'none',
-          borderRadius: 8,
-          fontSize: 12,
-          fontWeight: 600,
-          cursor: config.projectId && config.capabilities?.actions.syncToFigma.allowed !== false ? 'pointer' : 'not-allowed',
-          fontFamily: 'inherit',
-        }}
-      >
-        Save & Sync
-      </button>
-
-      <button
-        onClick={onLogout}
-        style={{
-          width: '100%', padding: '9px',
-          background: 'transparent',
-          color: 'var(--accent)',
-          border: '1px solid var(--accent-2)',
-          borderRadius: 8,
-          fontSize: 12,
-          fontWeight: 500,
-          cursor: 'pointer',
-          fontFamily: 'inherit',
-        }}
-      >
-        Sign out
-      </button>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '10px 16px', borderTop: '1px solid var(--line)', flexShrink: 0 }}>
+        <button className="uq-btn uq-btn-primary" onClick={() => onSaveAndSync(config)} disabled={!canSync}>Save &amp; sync</button>
+      </div>
     </div>
   )
 }

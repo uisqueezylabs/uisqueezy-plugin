@@ -45,7 +45,7 @@ export function ColorGroup({ label, color, entries, copiedHex, onCopy, indent = 
             >
               <div style={{ width: 22, height: 22, borderRadius: 5, background: entry.hex, border: '1px solid var(--swatch-border)', flexShrink: 0 }} />
               <span style={{ fontSize: 11, color: 'var(--ink-2)', flex: 1 }}>{label}/{entry.number}</span>
-              <span style={{ fontSize: 10, color: copiedHex === entry.hex ? 'var(--moss)' : 'var(--soft)', fontFamily: 'monospace', fontWeight: copiedHex === entry.hex ? 600 : 400, flexShrink: 0 }}>
+              <span style={{ fontSize: 10, color: copiedHex === entry.hex ? 'var(--moss)' : 'var(--soft)', fontFamily: 'var(--font-mono)', fontWeight: copiedHex === entry.hex ? 600 : 400, flexShrink: 0 }}>
                 {copiedHex === entry.hex ? 'Copied!' : entry.hex}
               </span>
             </button>

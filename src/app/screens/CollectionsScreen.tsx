@@ -128,7 +128,7 @@ function EmptyState({
         {actionLabel && onAction && (
           <button
             onClick={onAction}
-            style={{ marginTop: 4, border: 'none', borderRadius: 8, background: 'var(--accent)', color: '#fff', padding: '7px 18px', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' }}
+            style={{ marginTop: 4, border: 'none', borderRadius: 8, background: 'var(--accent)', color: 'var(--on-primary)', padding: '7px 18px', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' }}
           >
             {actionLabel}
           </button>
@@ -348,9 +348,9 @@ export function CollectionsScreen({
               </div>
               {filteredTokens.map(token => (
                 <div key={token.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 1.2fr) 92px minmax(120px, 0.8fr) 74px', gap: 10, alignItems: 'center', minHeight: 38, padding: '6px 14px', borderBottom: '1px solid var(--paper-2)', fontSize: 11, color: 'var(--ink-2)' }}>
-                  <span title={token.name} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>{token.name}</span>
+                  <span title={token.name} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'var(--font-mono)' }}>{token.name}</span>
                   <span style={{ justifySelf: 'start', border: '1px solid var(--line)', borderRadius: 6, padding: '2px 6px', background: 'var(--paper-3)', color: 'var(--ink-2)', fontSize: 10, fontWeight: 700 }}>{MODULE_LABELS[token.module]}</span>
-                  <span title={String(token.value ?? '')} style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>
+                  <span title={String(token.value ?? '')} style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'var(--font-mono)' }}>
                     {isColorValue(token) && <span style={{ width: 16, height: 16, borderRadius: 4, border: '1px solid var(--line)', background: String(token.value), flexShrink: 0 }} />}
                     {token.value ?? '-'}
                   </span>

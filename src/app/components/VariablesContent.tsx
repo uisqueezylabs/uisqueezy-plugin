@@ -42,7 +42,7 @@ function EmptyStateUnauthenticated({ onSignIn }: { onSignIn?: () => void }) {
           onClick={onSignIn}
           style={{
             marginTop: 4, padding: '7px 18px', borderRadius: 8,
-            background: 'var(--accent)', color: '#fff',
+            background: 'var(--accent)', color: 'var(--on-primary)',
             border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600,
             fontFamily: 'inherit',
           }}

@@ -48,11 +48,11 @@ function ColorRow({ entry, label }: { entry: ColorEntry; label: string }) {
         <div style={{ fontSize: 11, fontWeight: 500, color: 'var(--ink)' }}>
           {label}/{entry.number}
         </div>
-        <div style={{ fontSize: 10, color: 'var(--soft)', fontFamily: 'SF Mono, Monaco, monospace' }}>
+        <div style={{ fontSize: 10, color: 'var(--soft)', fontFamily: 'var(--font-mono)' }}>
           {entry.hex}
         </div>
       </div>
-      <div style={{ fontSize: 10, color: 'var(--line-2)', fontFamily: 'SF Mono, Monaco, monospace', flexShrink: 0 }}>
+      <div style={{ fontSize: 10, color: 'var(--line-2)', fontFamily: 'var(--font-mono)', flexShrink: 0 }}>
         {copied
           ? <span style={{ color: 'var(--moss)', fontWeight: 600 }}>Copied!</span>
           : `${entry.hsl.h}° ${entry.hsl.s}% ${entry.hsl.l}%`

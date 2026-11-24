@@ -54,7 +54,7 @@ export function ColorsGridSection({ groups, copiedHex, onCopy }: ColorsGridSecti
                     <span style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--ink-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {group.label}/{entry.number}
                     </span>
-                    <span style={{ display: 'block', marginTop: 2, fontSize: 10, color: copied ? 'var(--moss)' : 'var(--soft)', fontFamily: 'monospace', fontWeight: copied ? 700 : 400 }}>
+                    <span style={{ display: 'block', marginTop: 2, fontSize: 10, color: copied ? 'var(--moss)' : 'var(--soft)', fontFamily: 'var(--font-mono)', fontWeight: copied ? 700 : 400 }}>
                       {copied ? 'Copied!' : entry.hex}
                     </span>
                   </span>

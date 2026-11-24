@@ -8,17 +8,24 @@ interface NavItemProps {
   badge?: number
 }
 
+/** Kenar menüsü öğesi: Studio'daki gibi tek renkli; etkin öğe gri zeminli kutu ve koyu yazı. */
 export function NavItem({ icon, label, active, onClick, badge }: NavItemProps) {
   return (
-    <button onClick={onClick} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '10px 0', width: '100%', background: 'none', border: 'none', cursor: 'pointer', position: 'relative' }}>
-      {active && <div style={{ position: 'absolute', left: 0, top: '50%', transform: 'translateY(-50%)', width: 2, height: 24, background: 'var(--accent)', borderRadius: '0 2px 2px 0' }} />}
-      <div style={{ width: 32, height: 32, borderRadius: 8, background: active ? 'var(--accent-2)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.15s', position: 'relative' }}>
+    <button
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      className="uq-nav"
+      style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '6px 0', width: '100%', background: 'none', border: 'none', cursor: 'pointer', color: active ? 'var(--ink)' : 'var(--mid)' }}
+    >
+      <span style={{ width: 34, height: 30, borderRadius: 8, background: active ? 'var(--bg-elevated)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.15s', position: 'relative' }}>
         {icon}
         {badge !== undefined && badge > 0 && (
-          <div style={{ position: 'absolute', top: -2, right: -2, background: 'var(--accent)', color: 'var(--paper)', fontSize: 8, fontWeight: 700, borderRadius: 10, padding: '1px 4px', lineHeight: 1.4 }}>{badge}</div>
+          <span style={{ position: 'absolute', top: -4, right: -6, minWidth: 16, height: 14, padding: '0 4px', borderRadius: 7, background: 'var(--bg)', border: '1px solid var(--border-accented)', color: 'var(--ink)', fontSize: 8.5, fontWeight: 700, lineHeight: '12px', textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>
+            {badge}
+          </span>
         )}
-      </div>
-      <span style={{ fontSize: 9, color: active ? 'var(--accent)' : 'var(--soft)', fontWeight: active ? 600 : 400 }}>{label}</span>
+      </span>
+      <span style={{ fontSize: 9.5, fontWeight: active ? 700 : 500 }}>{label}</span>
     </button>
   )
 }

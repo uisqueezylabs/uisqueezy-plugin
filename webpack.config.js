@@ -52,6 +52,8 @@ module.exports = (env, argv) => {
         { test: /\.tsx?$/, use: 'ts-loader', exclude: /node_modules/ },
         { test: /\.css$/,  use: ['style-loader', 'css-loader'] },
         { test: /\.svg$/,  type: 'asset/inline' },
+        // Manrope: Figma eklentisi dış font sunucusuna erişemez, font ui.html içine gömülür
+        { test: /\.woff2$/, type: 'asset/inline' },
       ],
     },
 
