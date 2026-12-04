@@ -20,7 +20,9 @@ import {
   saveConfig,
   saveSession,
 } from './app/plugin/storage'
-import { syncTokens } from './app/plugin/sync'
+import { figmaPushApi } from './app/plugin/push/figma-api'
+import { figmaPendingAckStore } from './app/plugin/push/pending-ack'
+import { flushPendingAck, runPush, type PushSummary, type PushTransport } from './app/plugin/push/push'
 import { sendToUI } from './app/plugin/utils'
 import type {
   PartialTokenResponse,
@@ -256,6 +258,38 @@ async function fetchTokenModule(
   return api.request<PartialTokenResponse>(`/figma/tokens/${projectId}/${module}`, apiKeyRequest(apiKey))
 }
 
+/** Push transport for the active credentials: plugin session, else the legacy project API key. */
+function pushTransport(apiKey: string | undefined): PushTransport {
+  const request: PushTransport['request'] = (path, options) => api.request(path, options)
+  return storedConfig?.session
+    ? { request, session: true }
+    : { request, session: false, base: apiKeyRequest(apiKey) }
+}
+
+/**
+ * Sends a push ack that waited for credits or a connection. Best effort: called on start and
+ * before a sync or pull of the project.
+ */
+async function flushPendingAckFor(projectId: string, apiKey?: string): Promise<void> {
+  if (!projectId || (!storedConfig?.session && !apiKey)) return
+  try {
+    const outcome = await flushPendingAck(projectId, pushTransport(apiKey), figmaPendingAckStore)
+    if (outcome?.state === 'recorded') {
+      figma.notify('An earlier sync is now recorded in UISqueezy', { timeout: 2000 })
+    }
+  } catch (err) {
+    console.warn('[UISqueezy] Stored push ack not sent yet:', errorMessage(err))
+  }
+}
+
+function pushNotice(summary: PushSummary): string {
+  const written = summary.created + summary.updated
+  if (summary.ack === 'pending_credits') return 'Figma updated. UISqueezy records the sync once credits are available.'
+  if (summary.ack === 'pending_retry') return 'Figma updated. Recording the sync in UISqueezy will be retried.'
+  if (!written) return 'Figma Variables are already up to date'
+  return `${written} Figma variable${written === 1 ? '' : 's'} updated`
+}
+
 async function fetchAllTokens(apiKey: string | undefined, projectId: string): Promise<TokenResponse> {
   if (storedConfig?.session) {
     return api.request<TokenResponse>(`/plugin/tokens/${projectId}`)
@@ -333,6 +367,7 @@ async function init(): Promise<void> {
       reportError(err)
     }
   }
+  void flushPendingAckFor(storedConfig?.activeProjectId || storedConfig?.projectId || '', storedConfig?.apiKey)
 
   sendToUI({
     type: 'init',
@@ -435,6 +470,8 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
   if (msg.type === 'pull') {
     try {
       let result: { count: number; response: PullResponse | undefined }
+      // A waiting push ack first, so the backend knows the variables that push created.
+      await flushPendingAckFor(msg.projectId, msg.apiKey)
       if (storedConfig?.session) {
         await assertActionAllowed(msg.projectId, 'pullFromFigma')
         result = await pullAndSend(msg.projectId, payload => api.request<PullResponse | undefined>(
@@ -522,7 +559,6 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
   try {
     // Before touching the Figma file: viewers cannot finish a push (the ack needs write access).
     await assertActionAllowed(msg.projectId, 'syncToFigma')
-    sendToUI({ type: 'progress', message: 'Fetching tokens...' })
 
     await persistConfig({
       ...(storedConfig || { projectId: '', apiKey: '', projects: [] }),
@@ -533,25 +569,34 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
       projects: msg.projects || storedConfig?.projects || [],
     })
 
-    const tokens = await fetchAllTokens(msg.apiKey, msg.projectId)
-    const projects = upsertProject(storedConfig?.projects, {
+    const { summary } = await runPush({
       projectId: msg.projectId,
-      apiKey: msg.apiKey,
-      projectName: tokens.projectName || msg.projectName || '',
+      transport: pushTransport(msg.apiKey),
+      figmaApi: figmaPushApi(),
+      pendingAcks: figmaPendingAckStore,
+      onProgress: message => sendToUI({ type: 'progress', message }),
     })
 
+    // The token list the Variables screen shows (free; the push itself is done).
+    const tokens = await fetchAllTokens(msg.apiKey, msg.projectId).catch(() => null)
+    const projectName = tokens?.projectName || msg.projectName || ''
     await persistConfig({
       ...(storedConfig || { projectId: '', apiKey: '', projects: [] }),
       projectId:   msg.projectId,
       apiKey:      msg.apiKey || storedConfig?.apiKey || '',
-      projectName: tokens.projectName || msg.projectName || '',
+      projectName,
       activeProjectId: msg.activeProjectId || msg.projectId,
-      projects,
+      projects: upsertProject(storedConfig?.projects, { projectId: msg.projectId, apiKey: msg.apiKey, projectName }),
     })
 
-    const count = await syncTokens(tokens, msg.projectId, tokens.projectName || msg.projectName)
     await fetchProjectsAndCapabilities(msg.projectId).catch(() => undefined)
-    sendToUI({ type: 'success', count, tokens })
+    sendToUI({
+      type: 'success',
+      count: summary.created + summary.updated + summary.unchanged,
+      tokens,
+      push: summary,
+    })
+    figma.notify(pushNotice(summary), { timeout: 2500 })
   } catch (err: unknown) {
     console.error('[UISqueezy] Sync error:', err)
     reportError(await explainForbidden(err, msg.projectId, 'syncToFigma'))

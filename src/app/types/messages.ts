@@ -7,13 +7,17 @@ import type { PluginCapabilities, PluginSession, ProjectConfig, ProjectSummary }
 import type { FigmaVariableCollectionDetail, FigmaVariableCollectionSummary } from './collections'
 import type { TokenResponse, TokenModule, PartialTokenResponse } from './tokens'
 import type { PullReportSummary } from '../plugin/pull-report'
+import type { PushSummary } from '../plugin/push/push'
 
 // ─── Plugin → UI mesajları ────────────────────────────────────────────────────
 
 export interface SuccessMessage {
   type: 'success'
   count: number
-  tokens: TokenResponse
+  /** v1 token list for the Variables screen; null when it could not be loaded after the push. */
+  tokens: TokenResponse | null
+  /** Push v2 outcome. */
+  push?: PushSummary
 }
 
 export interface PullSuccessMessage {

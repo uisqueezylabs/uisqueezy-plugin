@@ -22,6 +22,7 @@ import { PluginResizeHandle } from './components/PluginResizeHandle'
 import { HomeFooter } from './components/HomeFooter'
 import { gateAction } from './plugin/permissions'
 import type { PullReportSummary } from './plugin/pull-report'
+import type { PushSummary } from './plugin/push/push'
 
 const TOKEN_MODULES: TokenModule[] = [
   'colors',
@@ -105,6 +106,8 @@ export default function App() {
   const [status, setStatus]           = useState<StatusType>('idle')
   /** Report of the last pull; stays on Overview until dismissed or the next sync/pull. */
   const [pullReport, setPullReport]   = useState<PullReportSummary | null>(null)
+  /** Outcome of the last sync to Figma; stays on Overview until the next sync/pull. */
+  const [pushSummary, setPushSummary] = useState<PushSummary | null>(null)
   const [tokens, setTokens]           = useState<TokenResponse | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [lastSynced, setLastSynced]   = useState<string | null>(null)
@@ -222,6 +225,7 @@ export default function App() {
       }
       if (msg.type === 'session-ended') {
         setPullReport(null)
+        setPushSummary(null)
         // Tokens are gone on the plugin side: back to the sign in cards, with the reason.
         setConfig(prev => ({ ...prev, session: null, availableProjects: [], capabilities: null }))
         setTokens(null)
@@ -354,12 +358,20 @@ export default function App() {
       if (msg.type === 'success') {
         setStatus('success')
         setErrorMessage(null)
-        setTokens(msg.tokens)
+        setPushSummary(msg.push ?? null)
+        if (!msg.tokens) {
+          // The push is done but the token list did not load: let the screens fetch it again.
+          setModuleCache({})
+          setLastSynced(formatSyncTime(new Date()))
+          return
+        }
+        const syncedTokens = msg.tokens
+        setTokens(syncedTokens)
         setConfig(prev => {
           const project = {
             projectId: prev.projectId,
             apiKey: prev.apiKey,
-            projectName: msg.tokens.projectName || prev.projectName,
+            projectName: syncedTokens.projectName || prev.projectName,
           }
 
           return {
@@ -393,6 +405,7 @@ export default function App() {
     if ((!config.session && !config.apiKey) || !config.projectId || !gateAction(config.capabilities, 'syncToFigma').allowed) return
     setStatus('syncing')
     setPullReport(null)
+    setPushSummary(null)
     setErrorMessage(null)
     const projects = upsertProject(config.projects, activeProjectFromConfig(config))
     const msg: SyncMessage = {
@@ -411,6 +424,7 @@ export default function App() {
     if ((!config.session && !config.apiKey) || !config.projectId || !gateAction(config.capabilities, 'pullFromFigma').allowed) return
     setStatus('pulling')
     setPullReport(null)
+    setPushSummary(null)
     setErrorMessage(null)
     parent.postMessage({
       pluginMessage: {
@@ -482,6 +496,7 @@ export default function App() {
     setScreen('home')
     setStatus('syncing')
     setPullReport(null)
+    setPushSummary(null)
     setErrorMessage(null)
     const msg: SyncMessage = {
       type:      'sync',
@@ -532,6 +547,7 @@ export default function App() {
 
   const handleSelectProject = (projectId: string) => {
     setPullReport(null)
+    setPushSummary(null)
     const project = config.projects.find(item => item.projectId === projectId)
     if (!project) return
 
@@ -609,6 +625,7 @@ export default function App() {
 
   const handlePluginLogout = () => {
     setPullReport(null)
+    setPushSummary(null)
     setConfig({ apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null })
     setTokens(null)
     setModuleCache({})
@@ -657,7 +674,7 @@ export default function App() {
 
         <div style={{ flex: 1, overflow: 'hidden' }}>
           {screen === 'home' && (
-            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} collectionsCount={figmaCollections.length || null} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} onGoSettings={() => setScreen('settings')} onSignIn={handleStartPluginLogin} authMessage={authMessage} pullReport={pullReport} onDismissPullReport={() => setPullReport(null)} />
+            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} collectionsCount={figmaCollections.length || null} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} onGoSettings={() => setScreen('settings')} onSignIn={handleStartPluginLogin} authMessage={authMessage} pullReport={pullReport} onDismissPullReport={() => setPullReport(null)} pushSummary={pushSummary} />
           )}
           {screen === 'variables' && (
             <VariablesScreen

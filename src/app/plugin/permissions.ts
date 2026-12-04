@@ -22,11 +22,15 @@ export type GateReason = 'read_only' | 'permission_denied' | 'insufficient_credi
 export interface ActionGate {
   allowed: boolean
   reason: GateReason | null
-  /** Shown next to the disabled action; null when allowed. */
+  /** Shown next to the action: why it is disabled, or a note on an allowed action. */
   message: string | null
   /** Informational (a role limit) rather than a problem to fix (credits, plan). */
   tone: 'info' | 'error' | null
 }
+
+export const SYNC_WITHOUT_CREDITS_MESSAGE =
+  'Not enough credits to record a sync in UISqueezy right now. Sync still updates this Figma file; ' +
+  'UISqueezy records it once credits are available.'
 
 export const READ_ONLY_MESSAGE =
   'You have view access to this project. Ask a project owner or admin for Editor access to sync or pull.'
@@ -59,6 +63,12 @@ export function gateAction(caps: PluginCapabilities | null | undefined, action: 
   const capability = caps.actions[action]
   if (!capability || capability.allowed) return ALLOWED
 
+  // Sync writes the Figma file first and only the ack costs credits: without credits the ack
+  // waits in the plugin and is sent once credits are back (push/pending-ack.ts).
+  if (action === 'syncToFigma' && capability.reason === 'insufficient_credits') {
+    return { allowed: true, reason: 'insufficient_credits', message: SYNC_WITHOUT_CREDITS_MESSAGE, tone: 'info' }
+  }
+
   switch (capability.reason) {
     case 'insufficient_credits':
       return { allowed: false, reason: 'insufficient_credits', message: creditMessage(caps, capability.cost), tone: 'error' }
@@ -79,11 +89,11 @@ export function gateAction(caps: PluginCapabilities | null | undefined, action: 
   }
 }
 
-/** First blocking gate worth showing: a role limit explains both actions in one notice. */
+/**
+ * The one gate worth a notice: a blocking one first (a role limit explains both actions), then a
+ * note on an allowed action.
+ */
 export function primaryGate(caps: PluginCapabilities | null | undefined): ActionGate | null {
-  const sync = gateAction(caps, 'syncToFigma')
-  const pull = gateAction(caps, 'pullFromFigma')
-  if (!sync.allowed) return sync
-  if (!pull.allowed) return pull
-  return null
+  const gates = [gateAction(caps, 'syncToFigma'), gateAction(caps, 'pullFromFigma')]
+  return gates.find(gate => !gate.allowed) ?? gates.find(gate => gate.message) ?? null
 }

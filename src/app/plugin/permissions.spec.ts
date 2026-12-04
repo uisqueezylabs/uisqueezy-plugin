@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 import type { PluginActionCapability, PluginCapabilities } from '../types'
-import { READ_ONLY_MESSAGE, canWriteToProject, gateAction, primaryGate } from './permissions'
+import { READ_ONLY_MESSAGE, SYNC_WITHOUT_CREDITS_MESSAGE, canWriteToProject, gateAction, primaryGate } from './permissions'
 
 const allowed: PluginActionCapability = { allowed: true, reason: null, cost: 10 }
 const denied: PluginActionCapability = { allowed: false, reason: 'permission_denied', cost: 10 }
@@ -65,6 +65,21 @@ describe('plugin permissions', () => {
     expect(gate.reason).toBe('insufficient_credits')
     expect(gate.tone).toBe('error')
     expect(gate.message).toContain('needs 10 credits, you have 3')
+  })
+
+  it('lets an editor without credits sync, with a note, but not pull', () => {
+    const editor = caps({ credits: { balance: 0, resetAt: null } }, {
+      syncToFigma: broke,
+      pullFromFigma: broke,
+      tokenUpdate: broke,
+    })
+
+    const sync = gateAction(editor, 'syncToFigma')
+    expect(sync).toMatchObject({ allowed: true, reason: 'insufficient_credits', tone: 'info' })
+    expect(sync.message).toBe(SYNC_WITHOUT_CREDITS_MESSAGE)
+    expect(gateAction(editor, 'pullFromFigma').allowed).toBe(false)
+    expect(primaryGate(editor)?.reason).toBe('insufficient_credits')
+    expect(primaryGate(editor)?.allowed).toBe(false)
   })
 
   it('without a role falls back to the write capability', () => {

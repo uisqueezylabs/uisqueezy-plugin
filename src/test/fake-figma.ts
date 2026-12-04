@@ -10,6 +10,7 @@
  * Not a Figma emulator; anything else on the objects is undefined.
  */
 
+import type { PushFigmaApi } from '../app/plugin/push/figma-api'
 import type { VariableAlias, VariableSource } from '../app/plugin/pull-v2'
 
 export interface FakeVariableInit {
@@ -68,4 +69,136 @@ export function stubFigmaGlobal(): { messages: unknown[] } {
     ui: { postMessage: (message: unknown) => messages.push(message) },
   }
   return { messages }
+}
+
+// ─── Writable file for push tests ──────────────────────────────────────────────
+
+export interface FakeFileOptions {
+  /** Highest number of modes a collection accepts (Figma plan limit). */
+  maxModes?: number
+}
+
+/**
+ * An in-memory Figma file implementing the calls push makes. Collections and variables behave
+ * like Figma's for what push touches: modes, values, aliases, names, code syntax, pluginData.
+ */
+export class FakeFigmaFile implements PushFigmaApi {
+  collections: VariableCollection[] = []
+  variables: Variable[] = []
+  private nextId = 1
+
+  constructor(private readonly options: FakeFileOptions = {}) {}
+
+  /** Modes as names, or [modeId, name] pairs to match manifest fixtures. */
+  addCollection(name: string, modes: Array<string | [string, string]>, id = `VariableCollectionId:${this.nextId++}:0`): VariableCollection {
+    const pluginData: Record<string, string> = {}
+    const maxModes = this.options.maxModes ?? 40
+    let modeSeq = 0
+    const collection = {
+      id,
+      name,
+      remote: false,
+      modes: modes.map(mode => (Array.isArray(mode)
+        ? { modeId: mode[0], name: mode[1] }
+        : { modeId: `${id}/m${modeSeq++}`, name: mode })),
+      get defaultModeId() {
+        return this.modes[0].modeId
+      },
+      getPluginData: (key: string) => pluginData[key] ?? '',
+      setPluginData: (key: string, value: string) => {
+        pluginData[key] = value
+      },
+      addMode(modeName: string) {
+        if (this.modes.length >= maxModes) throw new Error('Limited to 1 modes only')
+        const modeId = `${id}/m${modeSeq++}`
+        this.modes.push({ modeId, name: modeName })
+        return modeId
+      },
+      renameMode(modeId: string, modeName: string) {
+        const mode = this.modes.find(item => item.modeId === modeId)
+        if (mode) mode.name = modeName
+      },
+    }
+    this.collections.push(collection as unknown as VariableCollection)
+    return collection as unknown as VariableCollection
+  }
+
+  addVariable(
+    name: string,
+    collection: VariableCollection,
+    type: VariableResolvedDataType,
+    values: Record<string, VariableValue> = {},
+    id = `VariableID:${this.nextId++}:0`,
+  ): Variable {
+    const pluginData: Record<string, string> = {}
+    const file = this
+    const variable = {
+      id,
+      remote: false,
+      resolvedType: type,
+      variableCollectionId: collection.id,
+      valuesByMode: { ...values } as Record<string, VariableValue>,
+      codeSyntax: {} as Record<string, string>,
+      scopes: ['ALL_SCOPES'],
+      _name: name,
+      get name() {
+        return this._name
+      },
+      set name(next: string) {
+        if (file.variables.some(other => other !== (this as unknown) && other.variableCollectionId === collection.id && other.name === next)) {
+          throw new Error(`A variable named "${next}" already exists`)
+        }
+        this._name = next
+      },
+      getPluginData: (key: string) => pluginData[key] ?? '',
+      setPluginData: (key: string, value: string) => {
+        pluginData[key] = value
+      },
+      setValueForMode(modeId: string, value: VariableValue) {
+        const target = value as VariableAlias
+        if (target?.type === 'VARIABLE_ALIAS' && target.id === this.id) throw new Error('Alias cycle')
+        this.valuesByMode[modeId] = value
+      },
+      setVariableCodeSyntax(platform: string, value: string) {
+        this.codeSyntax[platform] = value
+      },
+    }
+    this.variables.push(variable as unknown as Variable)
+    return variable as unknown as Variable
+  }
+
+  byName(name: string): Variable | undefined {
+    return this.variables.find(variable => variable.name === name)
+  }
+
+  async getLocalCollections() {
+    return [...this.collections]
+  }
+
+  async getLocalVariables() {
+    return [...this.variables]
+  }
+
+  async getCollectionById(id: string) {
+    return this.collections.find(collection => collection.id === id) ?? null
+  }
+
+  async getVariableById(id: string) {
+    return this.variables.find(variable => variable.id === id) ?? null
+  }
+
+  createCollection(name: string) {
+    return this.addCollection(name, ['Mode 1'])
+  }
+
+  createVariable(name: string, collection: VariableCollection, type: VariableResolvedDataType) {
+    if (this.variables.some(variable => variable.variableCollectionId === collection.id && variable.name === name)) {
+      throw new Error(`A variable named "${name}" already exists`)
+    }
+    return this.addVariable(name, collection, type)
+  }
+
+  createAlias(target: Variable): VariableAlias {
+    return { type: 'VARIABLE_ALIAS', id: target.id }
+  }
 }
