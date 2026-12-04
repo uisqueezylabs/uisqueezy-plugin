@@ -6,9 +6,10 @@
 /// <reference types="@figma/plugin-typings" />
 
 import { createApiClient } from './app/plugin/api/client'
-import { SIGN_IN_REQUIRED_MESSAGE, isReauthRequired, type ReauthRequiredError } from './app/plugin/api/errors'
+import { SIGN_IN_REQUIRED_MESSAGE, isApiError, isReauthRequired, type ReauthRequiredError } from './app/plugin/api/errors'
 import { runDeviceLogin } from './app/plugin/auth/device-login'
 import { env } from './app/plugin/env'
+import { gateAction, type GatedAction } from './app/plugin/permissions'
 import { pullAndSend } from './app/plugin/pull'
 import {
   clearConfig,
@@ -127,6 +128,39 @@ function reportError(err: unknown): void {
 function apiKeyRequest(apiKey: string | undefined) {
   if (!apiKey) throw new Error(SIGN_IN_REQUIRED_MESSAGE)
   return { auth: false, headers: { 'x-api-key': apiKey } } as const
+}
+
+/** Fresh capabilities of a project; the UI gets them too so its buttons follow role changes. */
+async function refreshCapabilities(projectId: string): Promise<PluginCapabilities> {
+  const capabilities = await api.request<PluginCapabilities>(`/plugin/projects/${projectId}/capabilities`)
+  if (storedConfig && (storedConfig.activeProjectId || storedConfig.projectId) === projectId) {
+    await persistConfig({ ...storedConfig, capabilities })
+  }
+  sendToUI({ type: 'capabilities-success', capabilities })
+  return capabilities
+}
+
+/**
+ * Checked on the main thread right before an action writes anything (Figma variables or
+ * UISqueezy tokens): the role may have changed since the UI loaded its capabilities.
+ * Legacy API key sessions have no role; the server decides there.
+ */
+async function assertActionAllowed(projectId: string, action: GatedAction): Promise<void> {
+  if (!storedConfig?.session) return
+  const gate = gateAction(await refreshCapabilities(projectId), action)
+  if (!gate.allowed) throw new Error(gate.message ?? 'This action is not allowed in this project.')
+}
+
+/** A 403 usually means the role changed: reload capabilities and explain with the gate message. */
+async function explainForbidden(err: unknown, projectId: string, action: GatedAction): Promise<unknown> {
+  if (!isApiError(err) || err.status !== 403 || !storedConfig?.session) return err
+  try {
+    const gate = gateAction(await refreshCapabilities(projectId), action)
+    if (!gate.allowed && gate.message) return new Error(gate.message)
+  } catch {
+    // Keep the original 403 message.
+  }
+  return err
 }
 
 async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
@@ -401,7 +435,7 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
     try {
       let count: number
       if (storedConfig?.session) {
-        await api.request<PluginCapabilities>(`/plugin/projects/${msg.projectId}/capabilities`)
+        await assertActionAllowed(msg.projectId, 'pullFromFigma')
         count = await pullAndSend(msg.projectId, payload => api.request<void>(
           `/plugin/pull/${msg.projectId}`,
           { method: 'POST', body: payload, timeoutMs: PULL_TIMEOUT_MS },
@@ -417,7 +451,7 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
       sendToUI({ type: 'pull-success', count })
       figma.notify(`${count} variables synced to UISqueezy`, { timeout: 2000 })
     } catch (err: unknown) {
-      reportError(err)
+      reportError(await explainForbidden(err, msg.projectId, 'pullFromFigma'))
     }
     return
   }
@@ -484,6 +518,8 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
   if (msg.type !== 'sync') return
 
   try {
+    // Before touching the Figma file: viewers cannot finish a push (the ack needs write access).
+    await assertActionAllowed(msg.projectId, 'syncToFigma')
     sendToUI({ type: 'progress', message: 'Fetching tokens...' })
 
     await persistConfig({
@@ -516,6 +552,6 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
     sendToUI({ type: 'success', count, tokens })
   } catch (err: unknown) {
     console.error('[UISqueezy] Sync error:', err)
-    reportError(err)
+    reportError(await explainForbidden(err, msg.projectId, 'syncToFigma'))
   }
 }

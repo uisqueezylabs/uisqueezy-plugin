@@ -1,6 +1,7 @@
 import React from 'react'
 import type { Config } from '../types'
 import { Logo } from '../components/Icons'
+import { gateAction } from '../plugin/permissions'
 
 interface SettingsScreenProps {
   config: Config
@@ -31,7 +32,10 @@ export function SettingsScreen({
   const activeProject = config.availableProjects.find(project => project.id === config.projectId)
   const caps = config.capabilities
   const showCredits = caps?.planType === 'FREE' && !caps.isTrialActive
-  const canSync = !!config.projectId && caps?.actions.syncToFigma.allowed !== false
+  const syncGate = gateAction(caps, 'syncToFigma')
+  // Viewers can still switch projects; the footer button then only saves.
+  const canSync = !!config.projectId && syncGate.allowed
+  const saveOnly = syncGate.reason === 'read_only'
   const user = config.session?.user
 
   const selectProject = (projectId: string) => {
@@ -160,7 +164,11 @@ export function SettingsScreen({
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '10px 16px', borderTop: '1px solid var(--line)', flexShrink: 0 }}>
-        <button className="uq-btn uq-btn-primary" onClick={() => onSaveAndSync(config)} disabled={!canSync}>Save &amp; sync</button>
+        {saveOnly ? (
+          <button className="uq-btn uq-btn-primary" onClick={() => onSave(config)} disabled={!config.projectId} title={syncGate.message ?? undefined}>Save</button>
+        ) : (
+          <button className="uq-btn uq-btn-primary" onClick={() => onSaveAndSync(config)} disabled={!canSync} title={syncGate.message ?? undefined}>Save &amp; sync</button>
+        )}
       </div>
     </div>
   )

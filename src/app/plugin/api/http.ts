@@ -79,9 +79,9 @@ function creditMessage(serverMessage?: string): string {
   const match = serverMessage?.match(/(\d+)\D+?(\d+)\s*$/)
   if (match) {
     return `Not enough credits: this action needs ${match[1]}, you have ${match[2]}. ` +
-      'Credits reset monthly, or upgrade your plan in UISqueezy.'
+      'Wait for your credits to reset or upgrade your plan in UISqueezy.'
   }
-  return 'Not enough credits for this action. Credits reset monthly, or upgrade your plan in UISqueezy.'
+  return 'Not enough credits for this action. Wait for your credits to reset or upgrade your plan in UISqueezy.'
 }
 
 /** Turns status + envelope into the message the plugin shows. */

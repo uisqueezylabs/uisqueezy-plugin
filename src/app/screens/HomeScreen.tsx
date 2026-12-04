@@ -1,6 +1,7 @@
 import React from 'react'
 import type { Config, StatusType } from '../types'
 import { Logo, SyncIcon } from '../components/Icons'
+import { gateAction, primaryGate } from '../plugin/permissions'
 
 const PullIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -48,13 +49,6 @@ interface HomeScreenProps {
   authMessage: string | null
 }
 
-function gateMessage(reason?: string | null): string | null {
-  if (reason === 'permission_denied') return 'You do not have permission to perform this action.'
-  if (reason === 'insufficient_credits') return 'Not enough credits. Upgrade your plan or wait for the daily reset.'
-  if (reason === 'plan_limit') return 'This action is not available on your current plan.'
-  return null
-}
-
 const PLAN_LABEL: Record<string, string> = { FREE: 'Free plan', PRO: 'Pro plan', TEAM: 'Team plan' }
 
 /**
@@ -68,10 +62,11 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
   const isSignedIn = !!config.session
   const isConfigured = (!!config.session || !!config.apiKey) && !!config.projectId
   const caps = config.capabilities
-  const syncGate = gateMessage(caps?.actions.syncToFigma.reason)
-  const pullGate = gateMessage(caps?.actions.pullFromFigma.reason)
-  const disableSync = isBusy || !isConfigured || caps?.actions.syncToFigma.allowed === false
-  const disablePull = isBusy || !isConfigured || caps?.actions.pullFromFigma.allowed === false
+  const syncGate = gateAction(caps, 'syncToFigma')
+  const pullGate = gateAction(caps, 'pullFromFigma')
+  const gate = primaryGate(caps)
+  const disableSync = isBusy || !isConfigured || !syncGate.allowed
+  const disablePull = isBusy || !isConfigured || !pullGate.allowed
   const projectName = config.projectName || (config.projectId ? config.projectId.slice(0, 8) : '')
 
   // ─── Oturum yok: tek ekran, tek aksiyon ────────────────────────────────────
@@ -157,11 +152,13 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
         )}
         {isSyncing && <div className="uq-notice"><Spinner /><span>Syncing tokens to Figma…</span></div>}
         {isPulling && <div className="uq-notice"><Spinner /><span>Reading Figma variables…</span></div>}
-        {status === 'error' && (
+        {status === 'error' && errorMessage !== gate?.message && (
           <div className="uq-notice uq-notice-error"><AlertIcon /><span>{errorMessage || 'Sync failed. Check your connection in Settings.'}</span></div>
         )}
-        {(syncGate || pullGate) && (
-          <div className="uq-notice uq-notice-error"><AlertIcon /><span>{syncGate || pullGate}</span></div>
+        {gate?.message && (
+          gate.tone === 'info'
+            ? <div className="uq-notice"><InfoIcon /><span>{gate.message}</span></div>
+            : <div className="uq-notice uq-notice-error"><AlertIcon /><span>{gate.message}</span></div>
         )}
         {authMessage && <div className="uq-notice"><Spinner /><span>{authMessage}</span></div>}
         {!isSignedIn && isConfigured && (
@@ -192,11 +189,11 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
       {/* Aksiyonlar */}
       {isConfigured && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, padding: '10px 16px', borderTop: '1px solid var(--line)', flexShrink: 0 }}>
-          <button className="uq-btn uq-btn-outline" onClick={onPull} disabled={disablePull}>
+          <button className="uq-btn uq-btn-outline" onClick={onPull} disabled={disablePull} title={pullGate.message ?? undefined}>
             {isPulling ? <Spinner /> : <PullIcon />}
             {isPulling ? 'Pulling…' : 'Pull from Figma'}
           </button>
-          <button className="uq-btn uq-btn-primary" onClick={onSync} disabled={disableSync}>
+          <button className="uq-btn uq-btn-primary" onClick={onSync} disabled={disableSync} title={syncGate.message ?? undefined}>
             {isSyncing ? <Spinner /> : <SyncIcon />}
             {isSyncing ? 'Syncing…' : 'Sync to Figma'}
           </button>

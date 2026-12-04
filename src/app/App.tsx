@@ -20,6 +20,7 @@ import { SettingsScreen } from './screens/SettingsScreen'
 import { formatSyncTime } from './utils/date'
 import { PluginResizeHandle } from './components/PluginResizeHandle'
 import { HomeFooter } from './components/HomeFooter'
+import { gateAction } from './plugin/permissions'
 
 const TOKEN_MODULES: TokenModule[] = [
   'colors',
@@ -384,7 +385,7 @@ export default function App() {
   }
 
   const handleSync = () => {
-    if ((!config.session && !config.apiKey) || !config.projectId || config.capabilities?.actions.syncToFigma.allowed === false) return
+    if ((!config.session && !config.apiKey) || !config.projectId || !gateAction(config.capabilities, 'syncToFigma').allowed) return
     setStatus('syncing')
     setErrorMessage(null)
     const projects = upsertProject(config.projects, activeProjectFromConfig(config))
@@ -401,7 +402,7 @@ export default function App() {
   }
 
   const handlePull = () => {
-    if ((!config.session && !config.apiKey) || !config.projectId || config.capabilities?.actions.pullFromFigma.allowed === false) return
+    if ((!config.session && !config.apiKey) || !config.projectId || !gateAction(config.capabilities, 'pullFromFigma').allowed) return
     setStatus('pulling')
     setErrorMessage(null)
     parent.postMessage({
