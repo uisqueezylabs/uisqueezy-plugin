@@ -1,0 +1,150 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://uisqueezy.com/schemas/figma-pull-payload.json",
+  "title": "UISqueezy Figma pull payload",
+  "description": "POST /api/v1/figma/pull/:projectId ve /api/v1/plugin/pull/:projectId gövdesi. v1: schemaVersion yok; v2: schemaVersion 2. Ayrıntı: docs/figma-pull-contract.md",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "enum": [1, 2] },
+    "collections": { "type": "array", "items": { "$ref": "#/definitions/collection" } },
+    "figmaCollections": { "type": "array" },
+    "palette": { "$ref": "#/definitions/colorList" },
+    "successColor": { "$ref": "#/definitions/colorList" },
+    "warnColor": { "$ref": "#/definitions/colorList" },
+    "infoColor": { "$ref": "#/definitions/colorList" },
+    "errorColor": { "$ref": "#/definitions/colorList" },
+    "colorGroups": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/colorList" }
+    },
+    "typography": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "properties": {
+            "fontFamilyBody": { "type": "string" },
+            "fontFamilyHeading": { "type": "string" },
+            "base": { "$ref": "#/definitions/variableList" },
+            "fontSizeHeading": { "$ref": "#/definitions/variableList" },
+            "fontSizeBody": { "$ref": "#/definitions/variableList" },
+            "letterSpacing": { "$ref": "#/definitions/variableList" },
+            "lineHeight": { "$ref": "#/definitions/variableList" },
+            "fontWeight": { "$ref": "#/definitions/variableList" },
+            "fontFamilyList": { "$ref": "#/definitions/variableList" },
+            "paragraphSpacing": { "$ref": "#/definitions/variableList" },
+            "customTokens": { "$ref": "#/definitions/variableList" }
+          }
+        }
+      ]
+    },
+    "radii": { "$ref": "#/definitions/variableList" },
+    "spacing": { "$ref": "#/definitions/variableList" },
+    "shadow": { "$ref": "#/definitions/variableList" },
+    "size": { "$ref": "#/definitions/variableList" },
+    "breakpoint": { "$ref": "#/definitions/variableList" },
+    "zIndices": { "$ref": "#/definitions/variableList" }
+  },
+  "if": { "properties": { "schemaVersion": { "const": 2 } }, "required": ["schemaVersion"] },
+  "then": {
+    "required": ["collections"],
+    "properties": {
+      "palette": { "$ref": "#/definitions/colorListV2" },
+      "successColor": { "$ref": "#/definitions/colorListV2" },
+      "warnColor": { "$ref": "#/definitions/colorListV2" },
+      "infoColor": { "$ref": "#/definitions/colorListV2" },
+      "errorColor": { "$ref": "#/definitions/colorListV2" },
+      "colorGroups": { "type": "object", "additionalProperties": { "$ref": "#/definitions/colorListV2" } },
+      "radii": { "$ref": "#/definitions/variableListV2" },
+      "spacing": { "$ref": "#/definitions/variableListV2" },
+      "shadow": { "$ref": "#/definitions/variableListV2" },
+      "size": { "$ref": "#/definitions/variableListV2" },
+      "breakpoint": { "$ref": "#/definitions/variableListV2" },
+      "zIndices": { "$ref": "#/definitions/variableListV2" }
+    }
+  },
+  "definitions": {
+    "collection": {
+      "type": "object",
+      "required": ["id", "name", "defaultModeId", "modes"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "defaultModeId": { "type": "string", "minLength": 1 },
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "properties": { "id": { "type": "string", "minLength": 1 }, "name": { "type": "string", "minLength": 1 } }
+          }
+        }
+      }
+    },
+    "modeValue": {
+      "type": "object",
+      "properties": {
+        "value": { "anyOf": [{ "type": "string" }, { "type": "number" }] },
+        "alias": { "type": "string", "minLength": 1, "description": "Hedefin figmaVariableId'si" },
+        "resolvedValue": { "anyOf": [{ "type": "string" }, { "type": "number" }] }
+      },
+      "anyOf": [{ "required": ["value"] }, { "required": ["alias", "resolvedValue"] }]
+    },
+    "figmaFields": {
+      "type": "object",
+      "properties": {
+        "figmaVariableId": { "type": "string", "minLength": 1 },
+        "figmaCollectionId": { "type": "string", "minLength": 1 },
+        "valuesByMode": {
+          "type": "object",
+          "description": "Figma mod kimliği → değer",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/definitions/modeValue" }
+        }
+      },
+      "dependencies": { "valuesByMode": ["figmaVariableId", "figmaCollectionId"] }
+    },
+    "variable": {
+      "allOf": [
+        { "$ref": "#/definitions/figmaFields" },
+        {
+          "type": "object",
+          "required": ["name", "value"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "value": { "type": "string" },
+            "sourceName": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "variableV2": {
+      "allOf": [{ "$ref": "#/definitions/variable" }, { "type": "object", "required": ["figmaVariableId", "figmaCollectionId"] }]
+    },
+    "color": {
+      "allOf": [
+        { "$ref": "#/definitions/figmaFields" },
+        {
+          "type": "object",
+          "required": ["hex", "number"],
+          "properties": {
+            "hex": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" },
+            "number": { "type": "number" },
+            "sourceNumber": { "type": "number" },
+            "name": { "type": "string" },
+            "sourceName": { "type": "string" },
+            "hsl": { "type": "object" }
+          }
+        }
+      ]
+    },
+    "colorV2": {
+      "allOf": [{ "$ref": "#/definitions/color" }, { "type": "object", "required": ["figmaVariableId", "figmaCollectionId"] }]
+    },
+    "variableList": { "type": "array", "items": { "$ref": "#/definitions/variable" } },
+    "variableListV2": { "type": "array", "items": { "$ref": "#/definitions/variableV2" } },
+    "colorList": { "type": "array", "items": { "$ref": "#/definitions/color" } },
+    "colorListV2": { "type": "array", "items": { "$ref": "#/definitions/colorV2" } }
+  }
+}

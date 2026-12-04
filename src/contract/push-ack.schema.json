@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://uisqueezy.com/schemas/figma-push-ack.json",
+  "title": "UISqueezy Figma push ack (v2)",
+  "description": "POST /api/v1/plugin/push/:projectId/ack (ya da /figma/push/:projectId/ack + x-api-key) gövdesi. valuesByMode PULL v2 biçimindedir (Figma mod kimliği → { value | alias + resolvedValue }). Ayrıntı: docs/figma-push-contract.md",
+  "type": "object",
+  "required": ["schemaVersion", "collections", "results"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "collections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "defaultModeId", "modes"],
+        "properties": {
+          "key": { "type": "string", "description": "Manifest koleksiyon anahtarı (yeni oluşturulan koleksiyonlar için zorunlu)" },
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string" },
+          "defaultModeId": { "type": "string", "minLength": 1 },
+          "modes": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "object", "required": ["id", "name"], "properties": { "id": { "type": "string" }, "name": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "enum": ["created", "updated", "unchanged", "failed", "skipped_conflict", "deleted"] },
+          "tokenId": { "type": "string" },
+          "manifestHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "figmaVariableId": { "type": "string" },
+          "figmaCollectionId": { "type": "string" },
+          "valuesByMode": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": { "anyOf": [{ "type": "string" }, { "type": "number" }] },
+                "alias": { "type": "string" },
+                "resolvedValue": { "anyOf": [{ "type": "string" }, { "type": "number" }] }
+              },
+              "anyOf": [{ "required": ["value"] }, { "required": ["alias", "resolvedValue"] }]
+            }
+          },
+          "error": { "type": "string" }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "status": { "enum": ["created", "updated", "unchanged"] } } },
+            "then": { "required": ["tokenId", "manifestHash", "figmaVariableId", "figmaCollectionId", "valuesByMode"] }
+          },
+          {
+            "if": { "properties": { "status": { "enum": ["failed", "skipped_conflict"] } } },
+            "then": { "required": ["tokenId"] }
+          },
+          {
+            "if": { "properties": { "status": { "const": "deleted" } } },
+            "then": { "required": ["figmaVariableId"] }
+          }
+        ]
+      }
+    }
+  }
+}

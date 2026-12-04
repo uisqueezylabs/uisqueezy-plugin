@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 2,
+  "projectId": "0b6a3f2e-1111-4111-8111-111111111111",
+  "generatedAt": "2026-11-26T09:00:00.000Z",
+  "baseFontSize": 16,
+  "collections": [
+    {
+      "key": "axis:theme",
+      "name": "Theme",
+      "kind": "axis",
+      "figmaCollectionId": null,
+      "modes": [
+        { "key": "default", "name": "Light", "isDefault": true, "figmaModeId": null },
+        { "key": "dark", "name": "Dark", "isDefault": false, "figmaModeId": null }
+      ]
+    },
+    {
+      "key": "figma:VariableCollectionId:2:0",
+      "name": "Spacing",
+      "kind": "figma",
+      "figmaCollectionId": "VariableCollectionId:2:0",
+      "modes": [{ "key": "default", "name": "Value", "isDefault": true, "figmaModeId": "2:0" }]
+    }
+  ],
+  "variables": [
+    {
+      "order": 1,
+      "tokenId": "6f1c0a52-8b1e-4c63-9a7a-2b9c7d1e0f11",
+      "module": "color",
+      "name": "palette/500",
+      "resolvedType": "COLOR",
+      "group": "palette",
+      "number": 500,
+      "pullFormat": "hex",
+      "collectionKey": "axis:theme",
+      "figmaVariableId": null,
+      "syncState": "new",
+      "manifestHash": "1f0e9a6c3b2d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789ab",
+      "valuesByMode": {
+        "default": { "value": { "r": 0.2314, "g": 0.5098, "b": 0.9647, "a": 1 } },
+        "dark": { "value": { "r": 0.1176, "g": 0.2275, "b": 0.5412, "a": 1 } }
+      },
+      "codeSyntax": { "WEB": "var(--acme-color-blue-500)" }
+    },
+    {
+      "order": 2,
+      "tokenId": "7a2d1b63-9c2f-4d74-8b8b-3cad8e2f1022",
+      "module": "color",
+      "name": "button-bg",
+      "resolvedType": "COLOR",
+      "group": "palette",
+      "number": 0,
+      "pullFormat": "hex",
+      "collectionKey": "axis:theme",
+      "figmaVariableId": null,
+      "syncState": "new",
+      "manifestHash": "2a1f0b7d4c3e5f6071829304b5c6d7e8f90123456789abcdef0123456789abcd",
+      "valuesByMode": {
+        "default": { "aliasTokenId": "6f1c0a52-8b1e-4c63-9a7a-2b9c7d1e0f11", "resolvedValue": { "r": 0.2314, "g": 0.5098, "b": 0.9647, "a": 1 } },
+        "dark": { "aliasTokenId": "6f1c0a52-8b1e-4c63-9a7a-2b9c7d1e0f11", "resolvedValue": { "r": 0.1176, "g": 0.2275, "b": 0.5412, "a": 1 } }
+      }
+    },
+    {
+      "order": 3,
+      "tokenId": "8b3e2c74-ad30-4e85-9c9c-4dbe9f302133",
+      "module": "spacing",
+      "name": "space-m",
+      "resolvedType": "FLOAT",
+      "group": "variables",
+      "pullFormat": "px",
+      "collectionKey": "figma:VariableCollectionId:2:0",
+      "figmaVariableId": "VariableID:2:1",
+      "syncState": "changed",
+      "manifestHash": "3b2a1c8e5d4f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef",
+      "valuesByMode": { "default": { "value": 24 } },
+      "originalValue": "1.5rem",
+      "codeSyntax": { "WEB": "var(--acme-space-m)" },
+      "figmaBaseline": {
+        "figmaCollectionId": "VariableCollectionId:2:0",
+        "valuesByMode": { "2:0": { "value": "16px" } }
+      }
+    }
+  ],
+  "unsupported": [
+    {
+      "tokenId": "9c4f3d85-be41-4f96-ad0d-5ecf0a413244",
+      "module": "shadow",
+      "name": "shadow-sm",
+      "reason": "UNSUPPORTED_TYPE",
+      "message": "Shadow Figma değişkeni olarak temsil edilemez"
+    }
+  ],
+  "deletedInUISqueezy": [
+    {
+      "figmaVariableId": "VariableID:2:9",
+      "figmaCollectionId": "VariableCollectionId:2:0",
+      "tokenId": "ad5a4e96-cf52-4a07-be1e-6fd01b524355",
+      "since": "2026-11-25T14:00:00.000Z"
+    }
+  ],
+  "unmapped": { "tokens": 1, "modeValues": 0 }
+}

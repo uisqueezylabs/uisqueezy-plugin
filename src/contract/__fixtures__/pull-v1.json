@@ -1,0 +1,16 @@
+{
+  "palette": [
+    { "hex": "#3B82F6", "number": 500, "name": "Primary/500", "hsl": { "h": 217, "s": 91, "l": 60 } }
+  ],
+  "successColor": [],
+  "warnColor": [],
+  "infoColor": [],
+  "errorColor": [],
+  "typography": null,
+  "radii": [{ "name": "radius-m", "value": "8px" }],
+  "spacing": [{ "name": "space-m", "value": "16px", "sourceName": "space-m" }],
+  "shadow": [],
+  "size": [],
+  "breakpoint": [],
+  "zIndices": [{ "name": "z-modal", "value": "1300" }]
+}

@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://uisqueezy.com/schemas/figma-push-manifest.json",
+  "title": "UISqueezy Figma push manifest (v2)",
+  "description": "GET /api/v1/plugin/tokens/:projectId?schemaVersion=2 (ya da /figma/tokens/:projectId?schemaVersion=2 + x-api-key) yanıtının data alanı. Ayrıntı: docs/figma-push-contract.md",
+  "type": "object",
+  "required": ["schemaVersion", "projectId", "generatedAt", "baseFontSize", "collections", "variables", "unsupported", "deletedInUISqueezy", "unmapped"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "projectId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "baseFontSize": { "type": "number", "exclusiveMinimum": 0 },
+    "collections": { "type": "array", "items": { "$ref": "#/definitions/collection" } },
+    "variables": { "type": "array", "items": { "$ref": "#/definitions/variable" } },
+    "unsupported": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tokenId", "module", "name", "reason", "message"],
+        "properties": {
+          "tokenId": { "type": "string" },
+          "module": { "type": "string" },
+          "name": { "type": "string" },
+          "reason": { "enum": ["UNSUPPORTED_TYPE", "UNSUPPORTED_UNIT", "UNSUPPORTED_VALUE"] },
+          "message": { "type": "string" }
+        }
+      }
+    },
+    "deletedInUISqueezy": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["figmaVariableId", "figmaCollectionId", "tokenId", "since"],
+        "properties": {
+          "figmaVariableId": { "type": "string" },
+          "figmaCollectionId": { "type": ["string", "null"] },
+          "tokenId": { "type": "string" },
+          "since": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "unmapped": {
+      "type": "object",
+      "required": ["tokens", "modeValues"],
+      "additionalProperties": false,
+      "properties": {
+        "tokens": { "type": "integer", "minimum": 0 },
+        "modeValues": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "definitions": {
+    "rgba": {
+      "type": "object",
+      "required": ["r", "g", "b", "a"],
+      "properties": {
+        "r": { "type": "number", "minimum": 0, "maximum": 1 },
+        "g": { "type": "number", "minimum": 0, "maximum": 1 },
+        "b": { "type": "number", "minimum": 0, "maximum": 1 },
+        "a": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "native": { "oneOf": [{ "$ref": "#/definitions/rgba" }, { "type": "number" }, { "type": "string" }, { "type": "boolean" }] },
+    "modeValue": {
+      "type": "object",
+      "properties": {
+        "value": { "$ref": "#/definitions/native" },
+        "aliasTokenId": { "type": "string" },
+        "alias": { "type": "string" },
+        "resolvedValue": { "$ref": "#/definitions/native" }
+      },
+      "oneOf": [{ "required": ["value"] }, { "required": ["aliasTokenId", "resolvedValue"] }]
+    },
+    "collection": {
+      "type": "object",
+      "required": ["key", "name", "kind", "figmaCollectionId", "modes"],
+      "properties": {
+        "key": { "type": "string" },
+        "name": { "type": "string" },
+        "kind": { "enum": ["axis", "module", "figma"] },
+        "figmaCollectionId": { "type": ["string", "null"] },
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["key", "name", "isDefault", "figmaModeId"],
+            "properties": {
+              "key": { "type": "string" },
+              "name": { "type": "string" },
+              "isDefault": { "type": "boolean" },
+              "figmaModeId": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "variable": {
+      "type": "object",
+      "required": ["order", "tokenId", "module", "name", "resolvedType", "group", "pullFormat", "collectionKey", "figmaVariableId", "syncState", "manifestHash", "valuesByMode"],
+      "properties": {
+        "order": { "type": "integer", "minimum": 1 },
+        "tokenId": { "type": "string" },
+        "module": { "enum": ["color", "typography", "spacing", "size", "radii", "shadow", "zIndex", "breakpoint"] },
+        "name": { "type": "string", "minLength": 1 },
+        "resolvedType": { "enum": ["COLOR", "FLOAT", "STRING", "BOOLEAN"] },
+        "group": { "type": "string" },
+        "number": { "type": "number" },
+        "pullFormat": { "enum": ["px", "number", "hex", "string"] },
+        "collectionKey": { "type": "string" },
+        "figmaVariableId": { "type": ["string", "null"] },
+        "syncState": { "enum": ["new", "changed", "unchanged"] },
+        "manifestHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "valuesByMode": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/definitions/modeValue" } },
+        "codeSyntax": { "type": "object", "properties": { "WEB": { "type": "string" } } },
+        "originalValue": { "type": "string" },
+        "figmaBaseline": { "type": "object" },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

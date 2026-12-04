@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "collections": [
+    {
+      "key": "axis:theme",
+      "id": "VariableCollectionId:1:0",
+      "name": "Theme",
+      "defaultModeId": "1:0",
+      "modes": [
+        { "id": "1:0", "name": "Light" },
+        { "id": "1:1", "name": "Dark" }
+      ]
+    },
+    {
+      "key": "figma:VariableCollectionId:2:0",
+      "id": "VariableCollectionId:2:0",
+      "name": "Spacing",
+      "defaultModeId": "2:0",
+      "modes": [{ "id": "2:0", "name": "Value" }]
+    }
+  ],
+  "results": [
+    {
+      "status": "created",
+      "tokenId": "6f1c0a52-8b1e-4c63-9a7a-2b9c7d1e0f11",
+      "manifestHash": "1f0e9a6c3b2d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789ab",
+      "figmaVariableId": "VariableID:1:10",
+      "figmaCollectionId": "VariableCollectionId:1:0",
+      "valuesByMode": { "1:0": { "value": "#3b82f6" }, "1:1": { "value": "#1e3a8a" } }
+    },
+    {
+      "status": "created",
+      "tokenId": "7a2d1b63-9c2f-4d74-8b8b-3cad8e2f1022",
+      "manifestHash": "2a1f0b7d4c3e5f6071829304b5c6d7e8f90123456789abcdef0123456789abcd",
+      "figmaVariableId": "VariableID:1:11",
+      "figmaCollectionId": "VariableCollectionId:1:0",
+      "valuesByMode": {
+        "1:0": { "alias": "VariableID:1:10", "resolvedValue": "#3b82f6" },
+        "1:1": { "alias": "VariableID:1:10", "resolvedValue": "#1e3a8a" }
+      }
+    },
+    {
+      "status": "skipped_conflict",
+      "tokenId": "8b3e2c74-ad30-4e85-9c9c-4dbe9f302133",
+      "figmaVariableId": "VariableID:2:1",
+      "error": "Figma'daki değer (20px) son senkrondan (16px) farklı; kullanıcı atladı"
+    },
+    { "status": "deleted", "figmaVariableId": "VariableID:2:9" }
+  ]
+}

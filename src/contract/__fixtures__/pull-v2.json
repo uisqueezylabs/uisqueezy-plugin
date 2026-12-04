@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 2,
+  "collections": [
+    {
+      "id": "VariableCollectionId:1:0",
+      "name": "Theme",
+      "defaultModeId": "1:0",
+      "modes": [
+        { "id": "1:0", "name": "Light" },
+        { "id": "1:1", "name": "Dark" }
+      ]
+    },
+    {
+      "id": "VariableCollectionId:2:0",
+      "name": "Spacing",
+      "defaultModeId": "2:0",
+      "modes": [{ "id": "2:0", "name": "Value" }]
+    }
+  ],
+  "palette": [
+    {
+      "hex": "#3B82F6",
+      "number": 500,
+      "name": "color/primary/500",
+      "hsl": { "h": 217, "s": 91, "l": 60 },
+      "figmaVariableId": "VariableID:1:10",
+      "figmaCollectionId": "VariableCollectionId:1:0",
+      "valuesByMode": { "1:0": { "value": "#3B82F6" }, "1:1": { "value": "#1E3A8A" } }
+    },
+    {
+      "hex": "#1E3A8A",
+      "number": 900,
+      "name": "color/primary/900",
+      "hsl": { "h": 224, "s": 64, "l": 33 },
+      "figmaVariableId": "VariableID:1:11",
+      "figmaCollectionId": "VariableCollectionId:1:0",
+      "valuesByMode": { "1:0": { "value": "#1E3A8A" }, "1:1": { "value": "#1E3A8A" } }
+    }
+  ],
+  "successColor": [],
+  "warnColor": [],
+  "infoColor": [],
+  "errorColor": [],
+  "colorGroups": {
+    "semantic": [
+      {
+        "hex": "#3B82F6",
+        "number": 100,
+        "name": "color/semantic/accent",
+        "hsl": { "h": 217, "s": 91, "l": 60 },
+        "figmaVariableId": "VariableID:1:20",
+        "figmaCollectionId": "VariableCollectionId:1:0",
+        "valuesByMode": {
+          "1:0": { "alias": "VariableID:1:10", "resolvedValue": "#3B82F6" },
+          "1:1": { "alias": "VariableID:1:11", "resolvedValue": "#1E3A8A" }
+        }
+      }
+    ]
+  },
+  "typography": null,
+  "radii": [],
+  "spacing": [
+    {
+      "name": "space-m",
+      "value": "16px",
+      "figmaVariableId": "VariableID:2:1",
+      "figmaCollectionId": "VariableCollectionId:2:0",
+      "valuesByMode": { "2:0": { "value": "16px" } }
+    },
+    {
+      "name": "space-l",
+      "value": "16px",
+      "figmaVariableId": "VariableID:2:2",
+      "figmaCollectionId": "VariableCollectionId:2:0",
+      "valuesByMode": { "2:0": { "alias": "VariableID:2:1", "resolvedValue": "16px" } }
+    }
+  ],
+  "shadow": [],
+  "size": [],
+  "breakpoint": [],
+  "zIndices": []
+}
