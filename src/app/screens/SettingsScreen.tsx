@@ -7,26 +7,26 @@ interface SettingsScreenProps {
   config: Config
   onSave: (c: Config) => void
   onSaveAndSync: (c: Config) => void
-  onDisconnect: () => void
   onSelectProject: (projectId: string) => void
   onRemoveProject: (projectId: string) => void
   onSignIn: () => void
   onLogout: () => void
   authMessage: string | null
   authError?: string | null
+  signInNotice?: string | null
 }
 
 export function SettingsScreen({
   config,
   onSave,
   onSaveAndSync,
-  onDisconnect,
   onSelectProject,
   onRemoveProject,
   onSignIn,
   onLogout,
   authMessage,
   authError,
+  signInNotice,
 }: SettingsScreenProps) {
   const isSignedIn = !!config.session
   const activeProject = config.availableProjects.find(project => project.id === config.projectId)
@@ -71,11 +71,9 @@ export function SettingsScreen({
           </div>
           {authMessage
             ? <div className="uq-notice" style={{ marginTop: 14, justifyContent: 'center' }}>{authMessage}</div>
-            : authError && <div className="uq-notice uq-notice-error" style={{ marginTop: 14, textAlign: 'left' }}><span>{authError}</span></div>}
+            : authError ? <div className="uq-notice uq-notice-error" style={{ marginTop: 14, textAlign: 'left' }}><span>{authError}</span></div>
+            : signInNotice && <div className="uq-notice" style={{ marginTop: 14, textAlign: 'left' }}><span>{signInNotice}</span></div>}
           <button className="uq-btn uq-btn-primary" style={{ marginTop: 16, width: '100%' }} onClick={onSignIn}>Sign in to UISqueezy</button>
-          {(config.apiKey || config.projectId) && (
-            <button className="uq-btn uq-btn-danger" style={{ marginTop: 8, width: '100%' }} onClick={onDisconnect}>Clear legacy credentials</button>
-          )}
         </div>
       </div>
     )

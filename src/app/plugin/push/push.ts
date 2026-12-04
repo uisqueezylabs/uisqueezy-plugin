@@ -19,12 +19,9 @@ import { KEEP_EVERYTHING, reviewPush, type PushDecisions, type PushReview } from
 
 export type RequestFn = <T>(path: string, options?: RequestOptions) => Promise<T>
 
+/** How push talks to UISqueezy: the plugin session's API client. */
 export interface PushTransport {
   request: RequestFn
-  /** Extra request options for every call, e.g. the legacy x-api-key header. */
-  base?: RequestOptions
-  /** true: /plugin/* with the plugin session; false: /figma/* with the project API key. */
-  session: boolean
 }
 
 export const LINK_FIRST_MESSAGE =
@@ -66,14 +63,12 @@ export interface PushSummary {
 
 export const MAX_SUMMARY_ITEMS = 25
 
-function paths(projectId: string, session: boolean) {
-  return session
-    ? { manifest: `/plugin/tokens/${projectId}?schemaVersion=2`, ack: `/plugin/push/${projectId}/ack` }
-    : { manifest: `/figma/tokens/${projectId}?schemaVersion=2`, ack: `/figma/push/${projectId}/ack` }
+function paths(projectId: string) {
+  return { manifest: `/plugin/tokens/${projectId}?schemaVersion=2`, ack: `/plugin/push/${projectId}/ack` }
 }
 
 export async function fetchManifest(projectId: string, transport: PushTransport): Promise<FigmaPushManifest> {
-  const manifest = await transport.request<FigmaPushManifest>(paths(projectId, transport.session).manifest, transport.base)
+  const manifest = await transport.request<FigmaPushManifest>(paths(projectId).manifest)
   if (manifest?.schemaVersion !== 2 || !Array.isArray(manifest.variables)) {
     throw new ApiError(502, 'UISqueezy sent an unexpected token list. Update the plugin and try again.')
   }
@@ -88,8 +83,7 @@ export async function sendAck(
   store: PendingAckStore,
 ): Promise<AckOutcome> {
   try {
-    const result = await transport.request<FigmaPushAckResult>(paths(projectId, transport.session).ack, {
-      ...transport.base,
+    const result = await transport.request<FigmaPushAckResult>(paths(projectId).ack, {
       method: 'POST',
       body: ack,
       // A 429 is retried later from storage rather than holding the user here.

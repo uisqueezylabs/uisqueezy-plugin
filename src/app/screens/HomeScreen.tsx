@@ -55,6 +55,7 @@ interface HomeScreenProps {
   authMessage: string | null
   pullReport: PullReportSummary | null
   onDismissPullReport: () => void
+  signInNotice: string | null
   pushSummary: PushSummary | null
   pushReview: PushReview | null
   onApplyPush: (decisions: PushDecisions) => void
@@ -67,12 +68,12 @@ const PLAN_LABEL: Record<string, string> = { FREE: 'Free plan', PRO: 'Pro plan',
  * Genel bakış: Studio'daki çerçeveli düzen. Üstte bağlı proje kartı ve gerçek sayılar, altında
  * durum bildirimleri; aksiyonlar alt çubukta (çizgili Pull, siyah Sync). Oturum yoksa tek CTA.
  */
-export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCount, collectionsCount, onSync, onPull, onGoVariables, onGoSettings, onSignIn, authMessage, pullReport, onDismissPullReport, pushSummary, pushReview, onApplyPush, onCancelPush }: HomeScreenProps) {
+export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCount, collectionsCount, onSync, onPull, onGoVariables, onGoSettings, onSignIn, authMessage, pullReport, onDismissPullReport, signInNotice, pushSummary, pushReview, onApplyPush, onCancelPush }: HomeScreenProps) {
   const isSyncing = status === 'syncing'
   const isPulling = status === 'pulling'
   const isBusy = isSyncing || isPulling
   const isSignedIn = !!config.session
-  const isConfigured = (!!config.session || !!config.apiKey) && !!config.projectId
+  const isConfigured = !!config.session && !!config.projectId
   const caps = config.capabilities
   const syncGate = gateAction(caps, 'syncToFigma')
   const pullGate = gateAction(caps, 'pullFromFigma')
@@ -93,8 +94,10 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
           </div>
           {authMessage ? (
             <div className="uq-notice" style={{ marginTop: 14, justifyContent: 'center' }}><Spinner />{authMessage}</div>
-          ) : status === 'error' && (
+          ) : status === 'error' ? (
             <div className="uq-notice uq-notice-error" style={{ marginTop: 14, textAlign: 'left' }}><AlertIcon /><span>{errorMessage || 'Sign in failed. Please try again.'}</span></div>
+          ) : signInNotice && (
+            <div className="uq-notice" style={{ marginTop: 14, textAlign: 'left' }}><InfoIcon /><span>{signInNotice}</span></div>
           )}
           <button className="uq-btn uq-btn-primary" style={{ marginTop: 16, width: '100%' }} onClick={onSignIn}>
             {status === 'error' && !authMessage ? 'Try again' : 'Sign in to UISqueezy'}

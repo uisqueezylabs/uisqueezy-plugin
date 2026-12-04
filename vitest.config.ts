@@ -6,6 +6,21 @@
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  // Build-time constants webpack's DefinePlugin injects (src/app/plugin/env.ts); test values here.
+  define: {
+    __DEV__: 'true',
+    __API_PROD_URL__: JSON.stringify('https://api.test'),
+    __API_STG_URL__: JSON.stringify('https://api.test'),
+    __STORAGE_KEY__: JSON.stringify('uisqueezy_config'),
+    __PLUGIN_NAME__: JSON.stringify('UISqueezy'),
+    __PLUGIN_VERSION__: JSON.stringify('test'),
+    __PLUGIN_WIDTH__: '720',
+    __PLUGIN_HEIGHT__: '520',
+    __PLUGIN_MIN_WIDTH__: '720',
+    __PLUGIN_MIN_HEIGHT__: '520',
+    __PLUGIN_MAX_WIDTH__: '1440',
+    __PLUGIN_MAX_HEIGHT__: '960',
+  },
   test: {
     // Contract and plugin logic tests; the Figma sandbox and UI iframe are not simulated.
     environment: 'node',

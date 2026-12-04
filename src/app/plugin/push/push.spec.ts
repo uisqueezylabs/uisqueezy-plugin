@@ -27,12 +27,10 @@ class MemoryAcks implements PendingAckStore {
 }
 
 /** Routes requests by path; a handler may throw to simulate an API error. */
-function transport(routes: Record<string, (body: unknown) => unknown>, session = true): PushTransport & { calls: string[] } {
+function transport(routes: Record<string, (body: unknown) => unknown>): PushTransport & { calls: string[] } {
   const calls: string[] = []
   return {
-    session,
     calls,
-    base: session ? undefined : { auth: false, headers: { 'x-api-key': 'uisq_live_x' } },
     request: (async (path: string, options?: { body?: unknown }) => {
       calls.push(path)
       const handler = routes[path]
@@ -83,12 +81,6 @@ describe('sendAck', () => {
 
     await expect(sendAck(PROJECT, ack(), transport({ [ACK_PATH]: refuse }), store)).rejects.toBeInstanceOf(ApiError)
     expect(store.stored.size).toBe(0)
-  })
-
-  it('uses the API key endpoint without a plugin session', async () => {
-    const t = transport({ [`/figma/push/${PROJECT}/ack`]: () => okResult }, false)
-    await sendAck(PROJECT, ack(), t, new MemoryAcks())
-    expect(t.calls).toEqual([`/figma/push/${PROJECT}/ack`])
   })
 })
 

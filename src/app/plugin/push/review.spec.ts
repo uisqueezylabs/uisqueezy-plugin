@@ -42,7 +42,6 @@ function context(f: FakeFigmaFile, sent: FigmaPushAck[] = []): PushContext {
     figmaApi: f,
     pendingAcks: new MemoryAcks(),
     transport: {
-      session: true,
       request: (async (path: string, options?: { body?: unknown }) => {
         if (path.includes('/ack')) {
           sent.push(options?.body as FigmaPushAck)

@@ -5,7 +5,6 @@
 
 export interface ProjectConfig {
   projectId:    string
-  apiKey?:      string
   projectName?: string
 }
 
@@ -62,7 +61,6 @@ export interface PluginCapabilities {
 
 export interface StoredConfig {
   projectId:    string
-  apiKey?:      string
   projectName?: string
   activeProjectId?: string
   projects?: ProjectConfig[]
@@ -72,7 +70,6 @@ export interface StoredConfig {
 }
 
 export interface Config {
-  apiKey?:      string
   projectId:    string
   projectName?: string
   activeProjectId?: string

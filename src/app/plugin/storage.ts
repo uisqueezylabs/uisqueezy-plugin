@@ -19,20 +19,14 @@ function normalizeConfig(config: StoredConfig): StoredConfig {
     ? config.projects?.filter(project => availableProjectIds.has(project.projectId))
     : config.projects
 
-  const projects = storedProjects?.length
-    ? storedProjects
-    : (config.session || availableProjectIds.size
-      ? []
-      : config.projectId && config.apiKey
-      ? [{ projectId: config.projectId, apiKey: config.apiKey, projectName: config.projectName }]
-      : [])
+  // Only id and name per project: a project API key from 1.0.22 and earlier is not carried over.
+  const projects = (storedProjects || []).map(project => ({ projectId: project.projectId, projectName: project.projectName }))
 
   const activeProjectId = config.activeProjectId || config.projectId || projects[0]?.projectId || ''
   const activeProject = projects.find(project => project.projectId === activeProjectId) || projects[0]
 
   return {
     projectId: activeProject?.projectId || config.projectId || '',
-    apiKey: activeProject?.apiKey || config.apiKey || '',
     projectName: activeProject?.projectName || config.projectName || '',
     activeProjectId: activeProject?.projectId || activeProjectId,
     projects,
@@ -104,6 +98,12 @@ export async function saveConfig(config: StoredConfig): Promise<void> {
 
 export async function clearConfig(): Promise<void> {
   await figma.clientStorage.deleteAsync(env.storageKey)
+}
+
+/** True when the stored config still holds a project API key (plugin 1.0.22 and earlier). */
+export async function hasLegacyApiKey(): Promise<boolean> {
+  const raw = (await readRawConfig()) as { apiKey?: unknown; projects?: Array<{ apiKey?: unknown }> } | null
+  return Boolean(raw?.apiKey || raw?.projects?.some(project => project?.apiKey))
 }
 
 /** Config with the current session attached (session from its own key). */

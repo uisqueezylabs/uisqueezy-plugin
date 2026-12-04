@@ -117,13 +117,14 @@ export interface CollectionsErrorMessage {
 export interface InitMessage {
   type: 'init'
   projectId:    string
-  apiKey:       string
   projectName?: string
   activeProjectId?: string
   projects?: ProjectConfig[]
   session?: PluginSession | null
   availableProjects?: ProjectSummary[]
   capabilities?: PluginCapabilities | null
+  /** One-off note for the sign in card, e.g. after a stored project API key was removed. */
+  notice?: string
 }
 
 export type UIMessage =
@@ -149,7 +150,6 @@ export type UIMessage =
 
 export interface SyncMessage {
   type:      'sync'
-  apiKey?:   string
   projectId: string
   projectName?: string
   activeProjectId?: string
@@ -169,13 +169,11 @@ export interface PushCancelMessage {
 
 export interface PullMessage {
   type:      'pull'
-  apiKey?:   string
   projectId: string
 }
 
 export interface FetchModuleMessage {
   type: 'fetch-module'
-  apiKey?: string
   projectId: string
   module: TokenModule
 }
@@ -202,7 +200,6 @@ export interface CopyMessage {
 
 export interface SaveConfigMessage {
   type: 'save-config'
-  apiKey?: string
   projectId: string
   projectName?: string
   activeProjectId?: string

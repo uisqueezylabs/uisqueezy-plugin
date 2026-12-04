@@ -97,7 +97,6 @@ function toSavedProjects(projects: Config['availableProjects']): ProjectConfig[]
 function activeProjectFromConfig(config: Config): ProjectConfig {
   return {
     projectId: config.projectId,
-    apiKey: config.apiKey,
     projectName: config.projectName,
   }
 }
@@ -122,8 +121,10 @@ export default function App() {
   const [collectionsLoading, setCollectionsLoading] = useState(false)
   const [collectionsError, setCollectionsError] = useState<string | null>(null)
   const [authMessage, setAuthMessage] = useState<string | null>(null)
+  /** Shown once on the sign in card (e.g. the stored project API key was removed). */
+  const [signInNotice, setSignInNotice] = useState<string | null>(null)
   const [config, setConfig]           = useState<Config>({
-    apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null,
+    projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null,
   })
   const activeProjectIdRef = useRef(config.projectId)
   activeProjectIdRef.current = config.projectId
@@ -201,6 +202,7 @@ export default function App() {
       if (!msg) return
 
       if (msg.type === 'init') {
+        if (msg.notice) setSignInNotice(msg.notice)
         const availableProjects = filterAccessibleProjects(msg.availableProjects || [])
         const savedProjects = msg.projects?.filter(project =>
           availableProjects.some(item => item.id === project.projectId)
@@ -211,7 +213,6 @@ export default function App() {
         setConfig(prev => ({
           ...prev,
           projectId:   activeProject?.id || msg.projectId || prev.projectId,
-          apiKey:      msg.apiKey      || prev.apiKey,
           projectName: activeProject?.name || msg.projectName || '',
           activeProjectId: activeProject?.id || msg.activeProjectId || msg.projectId || '',
           projects: savedProjects?.length ? savedProjects : toSavedProjects(availableProjects),
@@ -253,6 +254,7 @@ export default function App() {
         return
       }
       if (msg.type === 'auth-success' || msg.type === 'projects-success') {
+        if (msg.type === 'auth-success') setSignInNotice(null)
         const projects = filterAccessibleProjects(msg.projects)
         const activeProject = projects.find(project => project.id === msg.activeProjectId) || projects[0]
         setAuthMessage(null)
@@ -294,7 +296,6 @@ export default function App() {
           setConfig(prev => {
             const project = {
               projectId: prev.projectId,
-              apiKey: prev.apiKey,
               projectName: msg.tokens.projectName || prev.projectName,
             }
 
@@ -380,7 +381,6 @@ export default function App() {
         setConfig(prev => {
           const project = {
             projectId: prev.projectId,
-            apiKey: prev.apiKey,
             projectName: syncedTokens.projectName || prev.projectName,
           }
 
@@ -413,7 +413,7 @@ export default function App() {
   }
 
   const handleSync = () => {
-    if ((!config.session && !config.apiKey) || !config.projectId || !gateAction(config.capabilities, 'syncToFigma').allowed) return
+    if (!config.session || !config.projectId || !gateAction(config.capabilities, 'syncToFigma').allowed) return
     setStatus('syncing')
     setPullReport(null)
     setPushSummary(null)
@@ -422,7 +422,6 @@ export default function App() {
     const projects = upsertProject(config.projects, activeProjectFromConfig(config))
     const msg: SyncMessage = {
       type:      'sync',
-      apiKey:    config.apiKey,
       projectId: config.projectId,
       projectName: config.projectName,
       activeProjectId: config.projectId,
@@ -447,7 +446,7 @@ export default function App() {
   }
 
   const handlePull = () => {
-    if ((!config.session && !config.apiKey) || !config.projectId || !gateAction(config.capabilities, 'pullFromFigma').allowed) return
+    if (!config.session || !config.projectId || !gateAction(config.capabilities, 'pullFromFigma').allowed) return
     if (pushReview) parent.postMessage({ pluginMessage: { type: 'push-cancel' } }, '*')
     setStatus('pulling')
     setPullReport(null)
@@ -457,14 +456,13 @@ export default function App() {
     parent.postMessage({
       pluginMessage: {
         type:      'pull',
-        apiKey:    config.apiKey,
         projectId: config.projectId,
       }
     }, '*')
   }
 
   const handleLoadCollection = (module: TokenModule, options: { force?: boolean } = {}) => {
-    if ((!config.session && !config.apiKey) || !config.projectId) return
+    if (!config.session || !config.projectId) return
     if (config.capabilities?.actions.readTokens.allowed === false) {
       setModuleCache(prev => ({
         ...prev,
@@ -499,7 +497,6 @@ export default function App() {
     parent.postMessage({
       pluginMessage: {
         type: 'fetch-module',
-        apiKey: config.apiKey,
         projectId: config.projectId,
         module,
       },
@@ -529,7 +526,6 @@ export default function App() {
     setErrorMessage(null)
     const msg: SyncMessage = {
       type:      'sync',
-      apiKey:    nextConfig.apiKey,
       projectId: nextConfig.projectId,
       projectName: nextConfig.projectName,
       activeProjectId: nextConfig.activeProjectId,
@@ -546,7 +542,6 @@ export default function App() {
     parent.postMessage({
       pluginMessage: {
         type:        'save-config',
-        apiKey:      nextConfig.apiKey,
         projectId:   nextConfig.projectId,
         projectName: nextConfig.projectName,
         activeProjectId: nextConfig.activeProjectId,
@@ -556,22 +551,10 @@ export default function App() {
     parent.postMessage({
       pluginMessage: {
         type: 'fetch-module',
-        apiKey: nextConfig.apiKey,
         projectId: nextConfig.projectId,
         module: 'colors',
       },
     }, '*')
-  }
-
-  const handleDisconnect = () => {
-    setConfig({ apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null })
-    setTokens(null)
-    setModuleCache({})
-    clearCollectionsState()
-    setLastSynced(null)
-    setErrorMessage(null)
-    setStatus('idle')
-    parent.postMessage({ pluginMessage: { type: 'disconnect' } }, '*')
   }
 
   const handleSelectProject = (projectId: string) => {
@@ -595,7 +578,6 @@ export default function App() {
     parent.postMessage({
       pluginMessage: {
         type: 'save-config',
-        apiKey: nextConfig.apiKey,
         projectId: nextConfig.projectId,
         projectName: nextConfig.projectName,
         activeProjectId: nextConfig.activeProjectId,
@@ -608,7 +590,6 @@ export default function App() {
     const projects = config.projects.filter(project => project.projectId !== projectId)
     const nextProject = projects[0]
     const nextConfig: Config = {
-      apiKey: nextProject?.apiKey || '',
       projectId: nextProject?.projectId || '',
       projectName: nextProject?.projectName || '',
       activeProjectId: nextProject?.projectId || '',
@@ -631,7 +612,6 @@ export default function App() {
     parent.postMessage({
       pluginMessage: {
         type: 'save-config',
-        apiKey: nextConfig.apiKey,
         projectId: nextConfig.projectId,
         projectName: nextConfig.projectName,
         activeProjectId: nextConfig.activeProjectId,
@@ -657,7 +637,7 @@ export default function App() {
     setPullReport(null)
     setPushSummary(null)
     setPushReview(null)
-    setConfig({ apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null })
+    setConfig({ projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null })
     setTokens(null)
     setModuleCache({})
     clearCollectionsState()
@@ -705,7 +685,7 @@ export default function App() {
 
         <div style={{ flex: 1, overflow: 'hidden' }}>
           {screen === 'home' && (
-            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} collectionsCount={figmaCollections.length || null} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} onGoSettings={() => setScreen('settings')} onSignIn={handleStartPluginLogin} authMessage={authMessage} pullReport={pullReport} onDismissPullReport={() => setPullReport(null)} pushSummary={pushSummary} pushReview={pushReview} onApplyPush={handleApplyPush} onCancelPush={handleCancelPush} />
+            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} collectionsCount={figmaCollections.length || null} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} onGoSettings={() => setScreen('settings')} onSignIn={handleStartPluginLogin} authMessage={authMessage} pullReport={pullReport} onDismissPullReport={() => setPullReport(null)} signInNotice={signInNotice} pushSummary={pushSummary} pushReview={pushReview} onApplyPush={handleApplyPush} onCancelPush={handleCancelPush} />
           )}
           {screen === 'variables' && (
             <VariablesScreen
@@ -714,7 +694,7 @@ export default function App() {
               copiedValue={copiedValue}
               moduleCache={moduleCache}
               onLoadCollection={handleLoadCollection}
-              isAuthenticated={Boolean(config.session || config.apiKey)}
+              isAuthenticated={Boolean(config.session)}
               onSignIn={handleStartPluginLogin}
             />
           )}
@@ -737,7 +717,7 @@ export default function App() {
             />
           )}
           {screen === 'settings' && (
-            <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onDisconnect={handleDisconnect} onSelectProject={handleSelectProject} onRemoveProject={handleRemoveProject} onSignIn={handleStartPluginLogin} onLogout={handlePluginLogout} authMessage={authMessage} authError={!config.session && status === 'error' ? errorMessage : null} />
+            <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onSelectProject={handleSelectProject} onRemoveProject={handleRemoveProject} onSignIn={handleStartPluginLogin} onLogout={handlePluginLogout} authMessage={authMessage} authError={!config.session && status === 'error' ? errorMessage : null} signInNotice={signInNotice} />
           )}
         </div>
         <HomeFooter />

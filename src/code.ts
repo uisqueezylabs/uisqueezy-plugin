@@ -16,6 +16,7 @@ import {
   clearConfig,
   clearSession,
   figmaSessionStore,
+  hasLegacyApiKey,
   loadConfig,
   saveConfig,
   saveSession,
@@ -48,6 +49,8 @@ import type {
 } from './app/types'
 
 let storedConfig: StoredConfig | null = null
+const LEGACY_KEY_REMOVED_NOTICE =
+  'The plugin now connects with your UISqueezy account instead of a project API key. Sign in to continue.'
 /** A pull is processed in one transaction on the server; give it longer than a normal request. */
 const PULL_TIMEOUT_MS = 120_000
 const uiSizeStorageKey = `${env.storageKey}:ui-size`
@@ -116,7 +119,7 @@ async function persistConfig(config: StoredConfig): Promise<StoredConfig> {
   return config
 }
 
-const emptyConfig = (): StoredConfig => ({ projectId: '', apiKey: '', projects: [] })
+const emptyConfig = (): StoredConfig => ({ projectId: '', projects: [] })
 
 const api = createApiClient({
   baseUrl: `${env.apiBaseUrl}/api/v1`,
@@ -139,10 +142,6 @@ function reportError(err: unknown): void {
   sendToUI({ type: 'error', message: errorMessage(err) })
 }
 
-function apiKeyRequest(apiKey: string | undefined) {
-  if (!apiKey) throw new Error(SIGN_IN_REQUIRED_MESSAGE)
-  return { auth: false, headers: { 'x-api-key': apiKey } } as const
-}
 
 /** Fresh capabilities of a project; the UI gets them too so its buttons follow role changes. */
 async function refreshCapabilities(projectId: string): Promise<PluginCapabilities> {
@@ -157,10 +156,9 @@ async function refreshCapabilities(projectId: string): Promise<PluginCapabilitie
 /**
  * Checked on the main thread right before an action writes anything (Figma variables or
  * UISqueezy tokens): the role may have changed since the UI loaded its capabilities.
- * Legacy API key sessions have no role; the server decides there.
  */
 async function assertActionAllowed(projectId: string, action: GatedAction): Promise<void> {
-  if (!storedConfig?.session) return
+  if (!storedConfig?.session) throw new Error(SIGN_IN_REQUIRED_MESSAGE)
   const gate = gateAction(await refreshCapabilities(projectId), action)
   if (!gate.allowed) throw new Error(gate.message ?? 'This action is not allowed in this project.')
 }
@@ -199,7 +197,7 @@ async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
   const savedProjects = toSavedProjects(projects)
 
   await persistConfig({
-    ...(storedConfig || { projectId: '', apiKey: '', projects: [] }),
+    ...(storedConfig || emptyConfig()),
     projectId: activeProject?.id || '',
     projectName: activeProject?.name || '',
     activeProjectId: activeProject?.id || '',
@@ -255,36 +253,20 @@ async function startPluginLogin(): Promise<void> {
   figma.notify('UISqueezy account connected', { timeout: 1800 })
 }
 
-async function fetchTokenModule(
-  apiKey: string | undefined,
-  projectId: string,
-  module: TokenModule,
-): Promise<PartialTokenResponse> {
-  if (storedConfig?.session) {
-    console.log('[UISqueezy] Authenticated module request:', { module, projectId })
-    return api.request<PartialTokenResponse>(`/plugin/tokens/${projectId}/${module}`)
-  }
-
-  console.log('[UISqueezy] Legacy module request:', { module, projectId })
-  return api.request<PartialTokenResponse>(`/figma/tokens/${projectId}/${module}`, apiKeyRequest(apiKey))
+async function fetchTokenModule(projectId: string, module: TokenModule): Promise<PartialTokenResponse> {
+  return api.request<PartialTokenResponse>(`/plugin/tokens/${projectId}/${module}`)
 }
 
-/** Push transport for the active credentials: plugin session, else the legacy project API key. */
-function pushTransport(apiKey: string | undefined): PushTransport {
-  const request: PushTransport['request'] = (path, options) => api.request(path, options)
-  return storedConfig?.session
-    ? { request, session: true }
-    : { request, session: false, base: apiKeyRequest(apiKey) }
-}
+const pushTransport: PushTransport = { request: (path, options) => api.request(path, options) }
 
 /**
  * Sends a push ack that waited for credits or a connection. Best effort: called on start and
  * before a sync or pull of the project.
  */
-async function flushPendingAckFor(projectId: string, apiKey?: string): Promise<void> {
-  if (!projectId || (!storedConfig?.session && !apiKey)) return
+async function flushPendingAckFor(projectId: string): Promise<void> {
+  if (!projectId || !storedConfig?.session) return
   try {
-    const outcome = await flushPendingAck(projectId, pushTransport(apiKey), figmaPendingAckStore)
+    const outcome = await flushPendingAck(projectId, pushTransport, figmaPendingAckStore)
     if (outcome?.state === 'recorded') {
       figma.notify('An earlier sync is now recorded in UISqueezy', { timeout: 2000 })
     }
@@ -301,15 +283,14 @@ const REVIEW_TTL_MS = 10 * 60 * 1000
 /** After a push: refresh the token list, project and capabilities, then tell the UI. */
 async function finishSync(request: SyncMessage, summary: PushSummary): Promise<void> {
   // The token list the Variables screen shows (free; the push itself is done).
-  const tokens = await fetchAllTokens(request.apiKey, request.projectId).catch(() => null)
+  const tokens = await fetchAllTokens(request.projectId).catch(() => null)
   const projectName = tokens?.projectName || request.projectName || ''
   await persistConfig({
-    ...(storedConfig || { projectId: '', apiKey: '', projects: [] }),
+    ...(storedConfig || emptyConfig()),
     projectId:   request.projectId,
-    apiKey:      request.apiKey || storedConfig?.apiKey || '',
     projectName,
     activeProjectId: request.activeProjectId || request.projectId,
-    projects: upsertProject(storedConfig?.projects, { projectId: request.projectId, apiKey: request.apiKey, projectName }),
+    projects: upsertProject(storedConfig?.projects, { projectId: request.projectId, projectName }),
   })
 
   await fetchProjectsAndCapabilities(request.projectId).catch(() => undefined)
@@ -330,12 +311,8 @@ function pushNotice(summary: PushSummary): string {
   return `${written} Figma variable${written === 1 ? '' : 's'} updated`
 }
 
-async function fetchAllTokens(apiKey: string | undefined, projectId: string): Promise<TokenResponse> {
-  if (storedConfig?.session) {
-    return api.request<TokenResponse>(`/plugin/tokens/${projectId}`)
-  }
-
-  return api.request<TokenResponse>(`/figma/tokens/${projectId}`, apiKeyRequest(apiKey))
+async function fetchAllTokens(projectId: string): Promise<TokenResponse> {
+  return api.request<TokenResponse>(`/plugin/tokens/${projectId}`)
 }
 
 async function fetchFigmaCollections(projectId: string): Promise<FigmaVariableCollectionSummary[]> {
@@ -369,30 +346,22 @@ async function init(): Promise<void> {
     themeColors: true,
   })
 
+  // Versions up to 1.0.22 could use a project API key; the plugin now signs in only.
+  const removedApiKey = await hasLegacyApiKey()
   storedConfig = await loadConfig()
+  if (removedApiKey) await persistConfig(storedConfig || emptyConfig()) // saving drops the key
 
+  // "Open in Figma" from the web app passes the project to select: {"projectId": "…"}.
   if (figma.command) {
     try {
-      const data = JSON.parse(figma.command) as {
-        projectId?:   string
-        apiKey?:      string
-        projectName?: string
-      }
-      if (data.projectId || data.apiKey) {
-        const projectId = data.projectId || storedConfig?.projectId || ''
-        const apiKey = data.apiKey || storedConfig?.apiKey || ''
+      const data = JSON.parse(figma.command) as { projectId?: string; projectName?: string }
+      if (data.projectId) {
         const projectName = data.projectName || storedConfig?.projectName || ''
-        const projects = projectId && apiKey
-          ? upsertProject(storedConfig?.projects, { projectId, apiKey, projectName })
-          : (storedConfig?.projects || [])
-
         await persistConfig({
-          ...(storedConfig || { projectId: '', apiKey: '', projects: [] }),
-          projectId,
-          apiKey,
+          ...(storedConfig || emptyConfig()),
+          projectId: data.projectId,
           projectName,
-          activeProjectId: projectId,
-          projects,
+          activeProjectId: data.projectId,
         })
       }
     } catch {
@@ -407,18 +376,18 @@ async function init(): Promise<void> {
       reportError(err)
     }
   }
-  void flushPendingAckFor(storedConfig?.activeProjectId || storedConfig?.projectId || '', storedConfig?.apiKey)
+  void flushPendingAckFor(storedConfig?.activeProjectId || storedConfig?.projectId || '')
 
   sendToUI({
     type: 'init',
     projectId: storedConfig?.projectId || '',
-    apiKey: storedConfig?.apiKey || '',
     projectName: storedConfig?.projectName || '',
     activeProjectId: storedConfig?.activeProjectId || storedConfig?.projectId || '',
     projects: storedConfig?.projects || [],
     session: storedConfig?.session || null,
     availableProjects: storedConfig?.availableProjects || [],
     capabilities: storedConfig?.capabilities || null,
+    ...(removedApiKey && !storedConfig?.session ? { notice: LEGACY_KEY_REMOVED_NOTICE } : {}),
   })
 }
 
@@ -458,7 +427,6 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
     await api.logout()
     await persistConfig({
       projectId: storedConfig?.projectId || '',
-      apiKey: storedConfig?.apiKey || '',
       projectName: '',
       activeProjectId: '',
       projects: [],
@@ -469,7 +437,6 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
     sendToUI({
       type: 'init',
       projectId: '',
-      apiKey: '',
       projectName: '',
       activeProjectId: '',
       projects: [],
@@ -486,9 +453,8 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
     const projects = msg.projects || storedConfig?.projects || []
 
     await persistConfig({
-      ...(storedConfig || { projectId: '', apiKey: '', projects: [] }),
+      ...(storedConfig || emptyConfig()),
       projectId:   msg.projectId,
-      apiKey:      msg.apiKey || storedConfig?.apiKey || '',
       projectName: msg.projectName || project?.name || '',
       activeProjectId: msg.activeProjectId || msg.projectId,
       projects,
@@ -514,20 +480,12 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
     try {
       let result: { count: number; response: PullResponse | undefined }
       // A waiting push ack first, so the backend knows the variables that push created.
-      await flushPendingAckFor(msg.projectId, msg.apiKey)
-      if (storedConfig?.session) {
-        await assertActionAllowed(msg.projectId, 'pullFromFigma')
-        result = await pullAndSend(msg.projectId, payload => api.request<PullResponse | undefined>(
-          `/plugin/pull/${msg.projectId}`,
-          { method: 'POST', body: payload, timeoutMs: PULL_TIMEOUT_MS },
-        ))
-      } else {
-        const legacy = apiKeyRequest(msg.apiKey)
-        result = await pullAndSend(msg.projectId, payload => api.request<PullResponse | undefined>(
-          `/figma/pull/${msg.projectId}`,
-          { ...legacy, method: 'POST', body: payload, timeoutMs: PULL_TIMEOUT_MS },
-        ))
-      }
+      await flushPendingAckFor(msg.projectId)
+      await assertActionAllowed(msg.projectId, 'pullFromFigma')
+      result = await pullAndSend(msg.projectId, payload => api.request<PullResponse | undefined>(
+        `/plugin/pull/${msg.projectId}`,
+        { method: 'POST', body: payload, timeoutMs: PULL_TIMEOUT_MS },
+      ))
       await fetchProjectsAndCapabilities(msg.projectId).catch(() => undefined)
       const report = summarizePullResponse(result.response, result.count)
       sendToUI({ type: 'pull-success', count: result.count, report })
@@ -574,17 +532,15 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
 
   if (msg.type === 'fetch-module') {
     try {
-      const tokens = await fetchTokenModule(msg.apiKey, msg.projectId, msg.module)
+      const tokens = await fetchTokenModule(msg.projectId, msg.module)
       if (tokens.projectName) {
         const projects = upsertProject(storedConfig?.projects, {
           projectId: msg.projectId,
-          apiKey: msg.apiKey,
           projectName: tokens.projectName,
         })
         await persistConfig({
-          ...(storedConfig || { projectId: '', apiKey: '', projects: [] }),
+          ...(storedConfig || emptyConfig()),
           projectId: msg.projectId,
-          apiKey: msg.apiKey || storedConfig?.apiKey || '',
           projectName: tokens.projectName,
           activeProjectId: storedConfig?.activeProjectId || msg.projectId,
           projects,
@@ -629,9 +585,8 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
     await assertActionAllowed(msg.projectId, 'syncToFigma')
 
     await persistConfig({
-      ...(storedConfig || { projectId: '', apiKey: '', projects: [] }),
+      ...(storedConfig || emptyConfig()),
       projectId:   msg.projectId,
-      apiKey:      msg.apiKey || storedConfig?.apiKey || '',
       projectName: msg.projectName || '',
       activeProjectId: msg.activeProjectId || msg.projectId,
       projects: msg.projects || storedConfig?.projects || [],
@@ -639,7 +594,7 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
 
     const context: PushContext = {
       projectId: msg.projectId,
-      transport: pushTransport(msg.apiKey),
+      transport: pushTransport,
       figmaApi: figmaPushApi(),
       pendingAcks: figmaPendingAckStore,
       onProgress: message => sendToUI({ type: 'progress', message }),
