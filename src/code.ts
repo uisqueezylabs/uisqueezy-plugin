@@ -22,7 +22,16 @@ import {
 } from './app/plugin/storage'
 import { figmaPushApi } from './app/plugin/push/figma-api'
 import { figmaPendingAckStore } from './app/plugin/push/pending-ack'
-import { flushPendingAck, runPush, type PushSummary, type PushTransport } from './app/plugin/push/push'
+import {
+  completePush,
+  flushPendingAck,
+  preparePush,
+  type PreparedPush,
+  type PushContext,
+  type PushSummary,
+  type PushTransport,
+} from './app/plugin/push/push'
+import { reviewNeeded } from './app/plugin/push/review'
 import { sendToUI } from './app/plugin/utils'
 import type {
   PartialTokenResponse,
@@ -30,6 +39,7 @@ import type {
   FigmaVariableCollectionSummary,
   PluginMessage,
   PluginCapabilities,
+  SyncMessage,
   ProjectConfig,
   ProjectSummary,
   StoredConfig,
@@ -116,6 +126,7 @@ const api = createApiClient({
 
 /** The API client cleared the tokens: drop the signed-in state and send the UI to sign in. */
 async function handleSessionEnded(error: ReauthRequiredError): Promise<void> {
+  pendingPush = null
   if (storedConfig?.session) {
     await persistConfig({ ...storedConfig, session: null, availableProjects: [], capabilities: null })
   }
@@ -282,6 +293,35 @@ async function flushPendingAckFor(projectId: string, apiKey?: string): Promise<v
   }
 }
 
+/** A push waiting for the user's decisions in the review panel. */
+let pendingPush: { context: PushContext; prepared: PreparedPush; request: SyncMessage; preparedAt: number } | null = null
+/** After this the file or UISqueezy may have moved on; the user syncs again for a fresh review. */
+const REVIEW_TTL_MS = 10 * 60 * 1000
+
+/** After a push: refresh the token list, project and capabilities, then tell the UI. */
+async function finishSync(request: SyncMessage, summary: PushSummary): Promise<void> {
+  // The token list the Variables screen shows (free; the push itself is done).
+  const tokens = await fetchAllTokens(request.apiKey, request.projectId).catch(() => null)
+  const projectName = tokens?.projectName || request.projectName || ''
+  await persistConfig({
+    ...(storedConfig || { projectId: '', apiKey: '', projects: [] }),
+    projectId:   request.projectId,
+    apiKey:      request.apiKey || storedConfig?.apiKey || '',
+    projectName,
+    activeProjectId: request.activeProjectId || request.projectId,
+    projects: upsertProject(storedConfig?.projects, { projectId: request.projectId, apiKey: request.apiKey, projectName }),
+  })
+
+  await fetchProjectsAndCapabilities(request.projectId).catch(() => undefined)
+  sendToUI({
+    type: 'success',
+    count: summary.created + summary.updated + summary.unchanged,
+    tokens,
+    push: summary,
+  })
+  figma.notify(pushNotice(summary), { timeout: 2500 })
+}
+
 function pushNotice(summary: PushSummary): string {
   const written = summary.created + summary.updated
   if (summary.ack === 'pending_credits') return 'Figma updated. UISqueezy records the sync once credits are available.'
@@ -413,6 +453,7 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
 
   if (msg.type === 'plugin-logout') {
     loginAttempt++
+    pendingPush = null
     // Ends this plugin session on the server (the web session stays) and clears the tokens.
     await api.logout()
     await persistConfig({
@@ -440,6 +481,7 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
   }
 
   if (msg.type === 'save-config') {
+    if (pendingPush?.context.projectId !== msg.projectId) pendingPush = null
     const project = storedConfig?.availableProjects?.find(item => item.id === msg.projectId)
     const projects = msg.projects || storedConfig?.projects || []
 
@@ -460,6 +502,7 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
 
   if (msg.type === 'disconnect') {
     loginAttempt++
+    pendingPush = null
     if (storedConfig?.session) await api.logout()
     await clearSession().catch(() => undefined)
     await clearConfig()
@@ -554,9 +597,34 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
     return
   }
 
+  if (msg.type === 'push-cancel') {
+    pendingPush = null
+    return
+  }
+
+  if (msg.type === 'push-apply') {
+    const prepared = pendingPush
+    pendingPush = null
+    if (!prepared || prepared.context.projectId !== msg.projectId || Date.now() - prepared.preparedAt > REVIEW_TTL_MS) {
+      sendToUI({ type: 'error', message: 'This review has expired. Sync to Figma again to see the latest changes.' })
+      return
+    }
+    try {
+      // The role may have changed while the review was open.
+      await assertActionAllowed(msg.projectId, 'syncToFigma')
+      const summary = await completePush(prepared.context, prepared.prepared, msg.decisions)
+      await finishSync(prepared.request, summary)
+    } catch (err: unknown) {
+      console.error('[UISqueezy] Sync error:', err)
+      reportError(await explainForbidden(err, msg.projectId, 'syncToFigma'))
+    }
+    return
+  }
+
   if (msg.type !== 'sync') return
 
   try {
+    pendingPush = null
     // Before touching the Figma file: viewers cannot finish a push (the ack needs write access).
     await assertActionAllowed(msg.projectId, 'syncToFigma')
 
@@ -569,34 +637,23 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
       projects: msg.projects || storedConfig?.projects || [],
     })
 
-    const { summary } = await runPush({
+    const context: PushContext = {
       projectId: msg.projectId,
       transport: pushTransport(msg.apiKey),
       figmaApi: figmaPushApi(),
       pendingAcks: figmaPendingAckStore,
       onProgress: message => sendToUI({ type: 'progress', message }),
-    })
+    }
+    const prepared = await preparePush(context)
 
-    // The token list the Variables screen shows (free; the push itself is done).
-    const tokens = await fetchAllTokens(msg.apiKey, msg.projectId).catch(() => null)
-    const projectName = tokens?.projectName || msg.projectName || ''
-    await persistConfig({
-      ...(storedConfig || { projectId: '', apiKey: '', projects: [] }),
-      projectId:   msg.projectId,
-      apiKey:      msg.apiKey || storedConfig?.apiKey || '',
-      projectName,
-      activeProjectId: msg.activeProjectId || msg.projectId,
-      projects: upsertProject(storedConfig?.projects, { projectId: msg.projectId, apiKey: msg.apiKey, projectName }),
-    })
+    if (reviewNeeded(prepared.review)) {
+      // Conflicts, deletions or unlinked variables: the user decides, nothing is written yet.
+      pendingPush = { context, prepared, request: msg, preparedAt: Date.now() }
+      sendToUI({ type: 'push-review', review: prepared.review })
+      return
+    }
 
-    await fetchProjectsAndCapabilities(msg.projectId).catch(() => undefined)
-    sendToUI({
-      type: 'success',
-      count: summary.created + summary.updated + summary.unchanged,
-      tokens,
-      push: summary,
-    })
-    figma.notify(pushNotice(summary), { timeout: 2500 })
+    await finishSync(msg, await completePush(context, prepared))
   } catch (err: unknown) {
     console.error('[UISqueezy] Sync error:', err)
     reportError(await explainForbidden(err, msg.projectId, 'syncToFigma'))

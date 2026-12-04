@@ -5,6 +5,8 @@ import { gateAction, primaryGate } from '../plugin/permissions'
 import type { PullReportSummary } from '../plugin/pull-report'
 import { PullReportCard } from '../components/PullReportCard'
 import { PushSummaryNotices, pushSuccessText } from '../components/PushSummaryNotices'
+import { PushReviewPanel } from '../components/PushReviewPanel'
+import type { PushDecisions, PushReview } from '../plugin/push/review'
 import type { PushSummary } from '../plugin/push/push'
 
 const PullIcon = () => (
@@ -54,6 +56,9 @@ interface HomeScreenProps {
   pullReport: PullReportSummary | null
   onDismissPullReport: () => void
   pushSummary: PushSummary | null
+  pushReview: PushReview | null
+  onApplyPush: (decisions: PushDecisions) => void
+  onCancelPush: () => void
 }
 
 const PLAN_LABEL: Record<string, string> = { FREE: 'Free plan', PRO: 'Pro plan', TEAM: 'Team plan' }
@@ -62,7 +67,7 @@ const PLAN_LABEL: Record<string, string> = { FREE: 'Free plan', PRO: 'Pro plan',
  * Genel bakış: Studio'daki çerçeveli düzen. Üstte bağlı proje kartı ve gerçek sayılar, altında
  * durum bildirimleri; aksiyonlar alt çubukta (çizgili Pull, siyah Sync). Oturum yoksa tek CTA.
  */
-export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCount, collectionsCount, onSync, onPull, onGoVariables, onGoSettings, onSignIn, authMessage, pullReport, onDismissPullReport, pushSummary }: HomeScreenProps) {
+export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCount, collectionsCount, onSync, onPull, onGoVariables, onGoSettings, onSignIn, authMessage, pullReport, onDismissPullReport, pushSummary, pushReview, onApplyPush, onCancelPush }: HomeScreenProps) {
   const isSyncing = status === 'syncing'
   const isPulling = status === 'pulling'
   const isBusy = isSyncing || isPulling
@@ -96,6 +101,18 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
           </button>
         </div>
       </div>
+    )
+  }
+
+  if (pushReview && isConfigured) {
+    return (
+      <PushReviewPanel
+        review={pushReview}
+        onApply={onApplyPush}
+        onCancel={onCancelPush}
+        onPullFirst={onPull}
+        canPull={pullGate.allowed}
+      />
     )
   }
 

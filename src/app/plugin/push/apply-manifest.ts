@@ -17,7 +17,8 @@
  * - A variable whose Figma value moved away from `figmaBaseline` since the last sync is skipped
  *   (`skipped_conflict`) unless the user chose to overwrite it.
  * - `codeSyntax.WEB` is written as is whenever it differs; that alone is not a value change.
- * - Nothing is deleted here; `deletedInUISqueezy` needs the user's decision.
+ * - Variables deleted in UISqueezy are removed only when the user chose so (`deleteVariableIds`);
+ *   ones already gone from the file are reported as deleted so the backend drops the link.
  */
 
 import type {
@@ -45,6 +46,10 @@ export interface ApplyOptions {
   api: PushFigmaApi
   /** Tokens the user chose to write even though Figma changed them since the last sync. */
   overwriteTokenIds?: ReadonlySet<string>
+  /** `deletedInUISqueezy` variables the user chose to remove from the file. */
+  deleteVariableIds?: ReadonlySet<string>
+  /** `deletedInUISqueezy` variables no longer in the file (removed by hand). */
+  goneVariableIds?: ReadonlySet<string>
   onProgress?: (message: string) => void
 }
 
@@ -65,6 +70,8 @@ export interface ApplyResult {
   created: number
   updated: number
   unchanged: number
+  /** Variables removed from the file (deleted in UISqueezy) or already gone; reported as deleted. */
+  deleted: number
   /** Variables whose code syntax (WEB) changed without a value change. */
   codeSyntaxUpdated: number
   conflicts: PushConflict[]
@@ -215,7 +222,7 @@ async function currentModeValue(
   return value === null ? null : { value }
 }
 
-async function differsFromBaseline(
+export async function differsFromBaseline(
   variable: Variable,
   entry: PushVariable,
   api: PushFigmaApi,
@@ -324,6 +331,7 @@ export async function applyManifest(manifest: FigmaPushManifest, options: ApplyO
     created: 0,
     updated: 0,
     unchanged: 0,
+    deleted: 0,
     codeSyntaxUpdated: 0,
     conflicts: [],
     failures: [],
@@ -437,8 +445,35 @@ export async function applyManifest(manifest: FigmaPushManifest, options: ApplyO
     }
   }
 
+  await applyDeletions(manifest, options, result)
+
   result.ack.collections = [...usedCollections.values()].map(({ collection, key }) => ackCollection(collection, key))
   return result
+}
+
+/** After the writes, so nothing written above still points at a removed variable. */
+async function applyDeletions(manifest: FigmaPushManifest, options: ApplyOptions, result: ApplyResult): Promise<void> {
+  const remove = options.deleteVariableIds ?? new Set<string>()
+  const gone = options.goneVariableIds ?? new Set<string>()
+
+  for (const entry of manifest.deletedInUISqueezy) {
+    const id = entry.figmaVariableId
+    if (gone.has(id)) {
+      result.deleted++
+      result.ack.results.push({ status: 'deleted', figmaVariableId: id })
+      continue
+    }
+    if (!remove.has(id)) continue
+
+    try {
+      const variable = await options.api.getVariableById(id)
+      if (variable && !variable.remote) variable.remove()
+      result.deleted++
+      result.ack.results.push({ status: 'deleted', figmaVariableId: id })
+    } catch (error) {
+      result.warnings.push(`A variable deleted in UISqueezy could not be removed from Figma (${errorText(error)}).`)
+    }
+  }
 }
 
 /** Collection names the v1 sync created for this project ("UISqueezy - Name (1a2b3c4d)"). */

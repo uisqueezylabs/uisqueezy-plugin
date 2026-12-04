@@ -12,9 +12,10 @@
 import type { FigmaPushAck, FigmaPushAckResult, FigmaPushManifest } from '../../../contract'
 import type { RequestOptions } from '../api/client'
 import { ApiError, NetworkError } from '../api/errors'
-import { applyManifest, needsLinkingFirst, type ApplyResult, type PushConflict, type PushFailure } from './apply-manifest'
+import { applyManifest, type ApplyResult, type PushConflict, type PushFailure } from './apply-manifest'
 import type { PushFigmaApi } from './figma-api'
 import type { PendingAckStore } from './pending-ack'
+import { KEEP_EVERYTHING, reviewPush, type PushDecisions, type PushReview } from './review'
 
 export type RequestFn = <T>(path: string, options?: RequestOptions) => Promise<T>
 
@@ -43,6 +44,8 @@ export interface PushSummary {
   created: number
   updated: number
   unchanged: number
+  /** Variables removed from the file because they were deleted in UISqueezy. */
+  deleted: number
   codeSyntaxUpdated: number
   conflicts: PushConflict[]
   conflictCount: number
@@ -52,6 +55,7 @@ export interface PushSummary {
   unsupported: Array<{ name: string; message: string }>
   unsupportedCount: number
   unmapped: { tokens: number; modeValues: number }
+  /** Deleted in UISqueezy and still in the file (the user kept them). */
   deletedInUISqueezy: number
   ack: AckState
   charged: boolean
@@ -139,6 +143,7 @@ export function summarizePush(manifest: FigmaPushManifest, applied: ApplyResult,
     created: applied.created,
     updated: applied.updated,
     unchanged: applied.unchanged,
+    deleted: applied.deleted,
     codeSyntaxUpdated: applied.codeSyntaxUpdated,
     conflicts: applied.conflicts.slice(0, MAX_SUMMARY_ITEMS),
     conflictCount: applied.conflicts.length,
@@ -148,7 +153,7 @@ export function summarizePush(manifest: FigmaPushManifest, applied: ApplyResult,
     unsupported: manifest.unsupported.slice(0, MAX_SUMMARY_ITEMS).map(item => ({ name: item.name, message: item.message })),
     unsupportedCount: manifest.unsupported.length,
     unmapped: manifest.unmapped ?? { tokens: 0, modeValues: 0 },
-    deletedInUISqueezy: manifest.deletedInUISqueezy.length,
+    deletedInUISqueezy: Math.max(0, manifest.deletedInUISqueezy.length - applied.deleted),
     ack: outcome.state,
     charged: result?.charged === true,
     stale: result?.stale?.length ?? 0,
@@ -156,33 +161,65 @@ export function summarizePush(manifest: FigmaPushManifest, applied: ApplyResult,
   }
 }
 
-export interface RunPushOptions {
+export interface PushContext {
   projectId: string
   transport: PushTransport
   figmaApi: PushFigmaApi
   pendingAcks: PendingAckStore
-  overwriteTokenIds?: ReadonlySet<string>
   onProgress?: (message: string) => void
 }
 
-export async function runPush(options: RunPushOptions): Promise<{ manifest: FigmaPushManifest; summary: PushSummary }> {
-  const { projectId, transport, figmaApi, pendingAcks } = options
+/** A manifest checked against the file, waiting for the user's decisions (or none needed). */
+export interface PreparedPush {
+  manifest: FigmaPushManifest
+  review: PushReview
+  goneVariableIds: string[]
+}
+
+/** Step 1: manifest and review, nothing written yet. */
+export async function preparePush(context: PushContext): Promise<PreparedPush> {
+  const { projectId, transport, figmaApi, pendingAcks } = context
 
   // An earlier ack first: the manifest then already links what that push created.
   await flushPendingAck(projectId, transport, pendingAcks).catch(() => null)
 
-  options.onProgress?.('Fetching tokens...')
+  context.onProgress?.('Fetching tokens...')
   const manifest = await fetchManifest(projectId, transport)
-  if (await needsLinkingFirst(manifest, figmaApi)) throw new Error(LINK_FIRST_MESSAGE)
+  context.onProgress?.('Checking the Figma file...')
+  const { review, goneVariableIds } = await reviewPush(manifest, figmaApi)
+  return { manifest, review, goneVariableIds }
+}
 
-  const applied = await applyManifest(manifest, {
+/** Step 2: write the file with the user's decisions and send the ack. */
+export async function completePush(
+  context: PushContext,
+  prepared: PreparedPush,
+  decisions: PushDecisions = KEEP_EVERYTHING,
+): Promise<PushSummary> {
+  const { projectId, transport, figmaApi, pendingAcks } = context
+  if (prepared.review.needsLinking && !decisions.allowUnlinked) throw new Error(LINK_FIRST_MESSAGE)
+
+  // Only ids the review offered: a decision cannot reach outside this manifest.
+  const offeredConflicts = new Set(prepared.review.conflicts.map(item => item.tokenId))
+  const offeredDeletions = new Set(prepared.review.deletions.map(item => item.figmaVariableId))
+
+  const applied = await applyManifest(prepared.manifest, {
     projectId,
     api: figmaApi,
-    overwriteTokenIds: options.overwriteTokenIds,
-    onProgress: options.onProgress,
+    overwriteTokenIds: new Set(decisions.overwriteTokenIds.filter(id => offeredConflicts.has(id))),
+    deleteVariableIds: new Set(decisions.deleteVariableIds.filter(id => offeredDeletions.has(id))),
+    goneVariableIds: new Set(prepared.goneVariableIds),
+    onProgress: context.onProgress,
   })
 
-  options.onProgress?.('Recording the sync in UISqueezy...')
+  context.onProgress?.('Recording the sync in UISqueezy...')
   const outcome = await sendAck(projectId, applied.ack, transport, pendingAcks)
-  return { manifest, summary: summarizePush(manifest, applied, outcome) }
+  return summarizePush(prepared.manifest, applied, outcome)
+}
+
+/** Both steps with the defaults: keep Figma's changes, keep deleted variables. */
+export async function runPush(context: PushContext): Promise<{ manifest: FigmaPushManifest; summary: PushSummary }> {
+  const prepared = await preparePush(context)
+  const summary = await completePush(context, prepared)
+  return { manifest: prepared.manifest, summary }
 }

@@ -50,6 +50,7 @@ export function pushSuccessText(summary: PushSummary): string {
     summary.created ? `${summary.created} new` : '',
     summary.updated ? `${summary.updated} updated` : '',
     summary.unchanged ? `${summary.unchanged} unchanged` : '',
+    summary.deleted ? `${summary.deleted} deleted` : '',
   ].filter(Boolean)
   return parts.length ? `Tokens synced to Figma Variables: ${parts.join(', ')}.` : 'Tokens synced to Figma Variables.'
 }
@@ -88,7 +89,7 @@ export function PushSummaryNotices({ summary }: { summary: PushSummary }) {
     })
   }
   if (summary.deletedInUISqueezy) {
-    notices.push({ tone: 'info', text: `${plural(summary.deletedInUISqueezy, 'variable is', 'variables are')} deleted in UISqueezy but still in this file. They were not removed.` })
+    notices.push({ tone: 'info', text: `${plural(summary.deletedInUISqueezy, 'variable', 'variables')} deleted in UISqueezy ${summary.deletedInUISqueezy === 1 ? 'stays' : 'stay'} in this file. You can delete ${summary.deletedInUISqueezy === 1 ? 'it' : 'them'} on the next sync.` })
   }
   if (summary.unsupportedCount) {
     notices.push({

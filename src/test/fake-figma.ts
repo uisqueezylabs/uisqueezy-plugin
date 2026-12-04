@@ -162,6 +162,9 @@ export class FakeFigmaFile implements PushFigmaApi {
       setVariableCodeSyntax(platform: string, value: string) {
         this.codeSyntax[platform] = value
       },
+      remove() {
+        file.variables = file.variables.filter(other => other !== (this as unknown))
+      },
     }
     this.variables.push(variable as unknown as Variable)
     return variable as unknown as Variable

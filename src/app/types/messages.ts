@@ -8,6 +8,7 @@ import type { FigmaVariableCollectionDetail, FigmaVariableCollectionSummary } fr
 import type { TokenResponse, TokenModule, PartialTokenResponse } from './tokens'
 import type { PullReportSummary } from '../plugin/pull-report'
 import type { PushSummary } from '../plugin/push/push'
+import type { PushDecisions, PushReview } from '../plugin/push/review'
 
 // ─── Plugin → UI mesajları ────────────────────────────────────────────────────
 
@@ -53,6 +54,12 @@ export interface AuthSuccessMessage {
 export interface AuthExpiredMessage {
   type: 'auth-expired'
   message: string
+}
+
+/** A sync needs the user's decisions before anything is written (conflicts, deletions, linking). */
+export interface PushReviewMessage {
+  type: 'push-review'
+  review: PushReview
 }
 
 /** The plugin session ended (expired, revoked, signed out elsewhere); tokens are already cleared. */
@@ -133,6 +140,7 @@ export type UIMessage =
   | AuthSuccessMessage
   | AuthExpiredMessage
   | SessionEndedMessage
+  | PushReviewMessage
   | ProjectsSuccessMessage
   | CapabilitiesSuccessMessage
   | InitMessage
@@ -146,6 +154,17 @@ export interface SyncMessage {
   projectName?: string
   activeProjectId?: string
   projects?: ProjectConfig[]
+}
+
+/** Applies the reviewed push with the user's choices. */
+export interface PushApplyMessage {
+  type: 'push-apply'
+  projectId: string
+  decisions: PushDecisions
+}
+
+export interface PushCancelMessage {
+  type: 'push-cancel'
 }
 
 export interface PullMessage {
@@ -211,6 +230,8 @@ export interface ResizeUIMessage {
 
 export type PluginMessage =
   | SyncMessage
+  | PushApplyMessage
+  | PushCancelMessage
   | PullMessage
   | FetchModuleMessage
   | FetchCollectionsMessage

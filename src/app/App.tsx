@@ -23,6 +23,7 @@ import { HomeFooter } from './components/HomeFooter'
 import { gateAction } from './plugin/permissions'
 import type { PullReportSummary } from './plugin/pull-report'
 import type { PushSummary } from './plugin/push/push'
+import type { PushDecisions, PushReview } from './plugin/push/review'
 
 const TOKEN_MODULES: TokenModule[] = [
   'colors',
@@ -108,6 +109,8 @@ export default function App() {
   const [pullReport, setPullReport]   = useState<PullReportSummary | null>(null)
   /** Outcome of the last sync to Figma; stays on Overview until the next sync/pull. */
   const [pushSummary, setPushSummary] = useState<PushSummary | null>(null)
+  /** A sync waiting for the user's decisions (conflicts, deletions, linking). */
+  const [pushReview, setPushReview]   = useState<PushReview | null>(null)
   const [tokens, setTokens]           = useState<TokenResponse | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [lastSynced, setLastSynced]   = useState<string | null>(null)
@@ -223,7 +226,14 @@ export default function App() {
         setStatus('idle')
         return
       }
+      if (msg.type === 'push-review') {
+        setPushReview(msg.review)
+        setStatus('reviewing')
+        setScreen('home')
+        return
+      }
       if (msg.type === 'session-ended') {
+        setPushReview(null)
         setPullReport(null)
         setPushSummary(null)
         // Tokens are gone on the plugin side: back to the sign in cards, with the reason.
@@ -386,6 +396,7 @@ export default function App() {
         ) as ModuleCache)
         setLastSynced(formatSyncTime(new Date()))
       } else if (msg.type === 'error') {
+        setPushReview(null)
         setAuthMessage(null)
         setStatus('error')
         setErrorMessage(msg.message)
@@ -406,6 +417,7 @@ export default function App() {
     setStatus('syncing')
     setPullReport(null)
     setPushSummary(null)
+    setPushReview(null)
     setErrorMessage(null)
     const projects = upsertProject(config.projects, activeProjectFromConfig(config))
     const msg: SyncMessage = {
@@ -420,11 +432,27 @@ export default function App() {
     parent.postMessage({ pluginMessage: msg }, '*')
   }
 
+  const handleApplyPush = (decisions: PushDecisions) => {
+    if (!pushReview) return
+    setStatus('syncing')
+    setErrorMessage(null)
+    setPushReview(null)
+    parent.postMessage({ pluginMessage: { type: 'push-apply', projectId: pushReview.projectId, decisions } }, '*')
+  }
+
+  const handleCancelPush = () => {
+    setPushReview(null)
+    setStatus('idle')
+    parent.postMessage({ pluginMessage: { type: 'push-cancel' } }, '*')
+  }
+
   const handlePull = () => {
     if ((!config.session && !config.apiKey) || !config.projectId || !gateAction(config.capabilities, 'pullFromFigma').allowed) return
+    if (pushReview) parent.postMessage({ pluginMessage: { type: 'push-cancel' } }, '*')
     setStatus('pulling')
     setPullReport(null)
     setPushSummary(null)
+    setPushReview(null)
     setErrorMessage(null)
     parent.postMessage({
       pluginMessage: {
@@ -497,6 +525,7 @@ export default function App() {
     setStatus('syncing')
     setPullReport(null)
     setPushSummary(null)
+    setPushReview(null)
     setErrorMessage(null)
     const msg: SyncMessage = {
       type:      'sync',
@@ -548,6 +577,7 @@ export default function App() {
   const handleSelectProject = (projectId: string) => {
     setPullReport(null)
     setPushSummary(null)
+    setPushReview(null)
     const project = config.projects.find(item => item.projectId === projectId)
     if (!project) return
 
@@ -626,6 +656,7 @@ export default function App() {
   const handlePluginLogout = () => {
     setPullReport(null)
     setPushSummary(null)
+    setPushReview(null)
     setConfig({ apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null })
     setTokens(null)
     setModuleCache({})
@@ -674,7 +705,7 @@ export default function App() {
 
         <div style={{ flex: 1, overflow: 'hidden' }}>
           {screen === 'home' && (
-            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} collectionsCount={figmaCollections.length || null} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} onGoSettings={() => setScreen('settings')} onSignIn={handleStartPluginLogin} authMessage={authMessage} pullReport={pullReport} onDismissPullReport={() => setPullReport(null)} pushSummary={pushSummary} />
+            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} collectionsCount={figmaCollections.length || null} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} onGoSettings={() => setScreen('settings')} onSignIn={handleStartPluginLogin} authMessage={authMessage} pullReport={pullReport} onDismissPullReport={() => setPullReport(null)} pushSummary={pushSummary} pushReview={pushReview} onApplyPush={handleApplyPush} onCancelPush={handleCancelPush} />
           )}
           {screen === 'variables' && (
             <VariablesScreen

@@ -141,10 +141,12 @@ describe('runPush', () => {
     const { summary } = await runPush({ projectId: PROJECT, transport: t, figmaApi: file, pendingAcks: store })
 
     expect(t.calls).toEqual([MANIFEST_PATH, ACK_PATH])
-    expect(sentAck?.results).toHaveLength(3)
+    // Three variables written, plus the deleted-in-UISqueezy variable that is not in this file.
+    expect(sentAck?.results).toHaveLength(4)
+    expect(sentAck?.results).toContainEqual({ status: 'deleted', figmaVariableId: 'VariableID:2:9' })
     expect(summary).toMatchObject({
-      created: 2, updated: 1, unchanged: 0, ack: 'recorded', charged: true,
-      unsupportedCount: 1, deletedInUISqueezy: 1, unmapped: { tokens: 1, modeValues: 0 },
+      created: 2, updated: 1, unchanged: 0, deleted: 1, ack: 'recorded', charged: true,
+      unsupportedCount: 1, deletedInUISqueezy: 0, unmapped: { tokens: 1, modeValues: 0 },
     })
   })
 
