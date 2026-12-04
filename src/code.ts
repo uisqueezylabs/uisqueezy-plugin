@@ -11,6 +11,7 @@ import { runDeviceLogin } from './app/plugin/auth/device-login'
 import { env } from './app/plugin/env'
 import { gateAction, type GatedAction } from './app/plugin/permissions'
 import { pullAndSend } from './app/plugin/pull'
+import { pullHeadline, summarizePullResponse, type PullResponse } from './app/plugin/pull-report'
 import {
   clearConfig,
   clearSession,
@@ -433,23 +434,24 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
 
   if (msg.type === 'pull') {
     try {
-      let count: number
+      let result: { count: number; response: PullResponse | undefined }
       if (storedConfig?.session) {
         await assertActionAllowed(msg.projectId, 'pullFromFigma')
-        count = await pullAndSend(msg.projectId, payload => api.request<void>(
+        result = await pullAndSend(msg.projectId, payload => api.request<PullResponse | undefined>(
           `/plugin/pull/${msg.projectId}`,
           { method: 'POST', body: payload, timeoutMs: PULL_TIMEOUT_MS },
         ))
       } else {
         const legacy = apiKeyRequest(msg.apiKey)
-        count = await pullAndSend(msg.projectId, payload => api.request<void>(
+        result = await pullAndSend(msg.projectId, payload => api.request<PullResponse | undefined>(
           `/figma/pull/${msg.projectId}`,
           { ...legacy, method: 'POST', body: payload, timeoutMs: PULL_TIMEOUT_MS },
         ))
       }
       await fetchProjectsAndCapabilities(msg.projectId).catch(() => undefined)
-      sendToUI({ type: 'pull-success', count })
-      figma.notify(`${count} variables synced to UISqueezy`, { timeout: 2000 })
+      const report = summarizePullResponse(result.response, result.count)
+      sendToUI({ type: 'pull-success', count: result.count, report })
+      figma.notify(pullHeadline(report), { timeout: 2500 })
     } catch (err: unknown) {
       reportError(await explainForbidden(err, msg.projectId, 'pullFromFigma'))
     }

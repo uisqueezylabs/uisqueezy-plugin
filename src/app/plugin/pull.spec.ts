@@ -1,0 +1,160 @@
+// -----------------------------------------------------------------
+// Copyright (c) 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+import { beforeEach, describe, expect, it } from 'vitest'
+import { formatErrors, validatePullPayload } from '../../test/contract-validators'
+import { alias, fakeCollection, fakeSource, fakeVariable, stubFigmaGlobal } from '../../test/fake-figma'
+import { PLUGIN_DATA_KEYS } from './plugin-data'
+import { collectPayloadItems, pullAllCollections, pullAndSend, type PullPayload } from './pull'
+import { PULL_TOO_LARGE_MESSAGE, utf8ByteLength } from './pull-v2'
+
+const PROJECT = '9c7c7e77-c1f2-4619-adf4-42c41c4c95c5'
+const blue = { r: 0.2, g: 0.4, b: 0.8, a: 1 }
+const halfWhite = { r: 1, g: 1, b: 1, a: 0.5 }
+
+function fixture() {
+  const theme = fakeCollection('C:1', 'Theme', [['m-light', 'Light'], ['m-dark', 'Dark']])
+  const spacing = fakeCollection('C:2', 'Spacing', [['m-s', 'Value']])
+  const flags = fakeCollection('C:3', 'Flags', [['m-a', 'A'], ['m-b', 'B']])
+
+  const variables = [
+    fakeVariable({
+      id: 'V:1', name: 'brand/500', collection: 'C:1', type: 'COLOR', scopes: ['ALL_FILLS'],
+      values: { 'm-light': blue, 'm-dark': halfWhite },
+    }),
+    fakeVariable({
+      id: 'V:2', name: 'surface/accent', collection: 'C:1', type: 'COLOR', scopes: ['ALL_FILLS'],
+      values: { 'm-light': alias('V:1'), 'm-dark': alias('V:1') },
+    }),
+    fakeVariable({
+      id: 'V:3', name: 'space/m', collection: 'C:2', type: 'FLOAT', scopes: ['GAP'],
+      values: { 'm-s': 16 },
+    }),
+    fakeVariable({
+      id: 'V:4', name: 'space/gap', collection: 'C:2', type: 'FLOAT', scopes: ['GAP'],
+      values: { 'm-s': alias('V:3') },
+    }),
+    fakeVariable({
+      id: 'V:5', name: 'space/remote', collection: 'C:2', type: 'FLOAT', scopes: ['GAP'],
+      values: { 'm-s': alias('V:404') },
+    }),
+    fakeVariable({
+      id: 'V:6', name: 'space/ratio', collection: 'C:2', type: 'FLOAT', scopes: ['GAP'],
+      values: { 'm-s': 1.5 },
+      pluginData: { [PLUGIN_DATA_KEYS.pullFormat]: 'number' },
+    }),
+    fakeVariable({
+      id: 'V:7', name: 'color/core/lime/40', collection: 'C:2', type: 'COLOR', scopes: ['ALL_FILLS'],
+      values: { 'm-s': alias('V:1') },
+    }),
+    fakeVariable({
+      id: 'V:8', name: 'enabled', collection: 'C:3', type: 'BOOLEAN', values: { 'm-a': true, 'm-b': false },
+    }),
+  ]
+  return fakeSource([theme, spacing, flags], variables)
+}
+
+const findItem = (payload: PullPayload, id: string) =>
+  collectPayloadItems(payload).find(item => item.figmaVariableId === id)
+
+describe('pull v2 payload', () => {
+  let payload: PullPayload
+
+  beforeEach(async () => {
+    payload = await pullAllCollections(PROJECT, fixture())
+  })
+
+  it('conforms to the shared pull schema', () => {
+    expect(payload.schemaVersion).toBe(2)
+    expect(validatePullPayload(payload), formatErrors(validatePullPayload.errors)).toBe(true)
+  })
+
+  it('lists only the collections its items live in, with their modes', () => {
+    expect(payload.collections).toEqual([
+      { id: 'C:1', name: 'Theme', defaultModeId: 'm-light', modes: [{ id: 'm-light', name: 'Light' }, { id: 'm-dark', name: 'Dark' }] },
+      { id: 'C:2', name: 'Spacing', defaultModeId: 'm-s', modes: [{ id: 'm-s', name: 'Value' }] },
+    ])
+  })
+
+  it('sends the value of every mode, with alpha as #rrggbbaa', () => {
+    expect(findItem(payload, 'V:1')).toMatchObject({
+      figmaCollectionId: 'C:1',
+      hex: '#3366cc',
+      valuesByMode: { 'm-light': { value: '#3366cc' }, 'm-dark': { value: '#ffffff80' } },
+    })
+  })
+
+  it('keeps aliases as the direct target with the value resolved in each mode', () => {
+    expect(findItem(payload, 'V:2')?.valuesByMode).toEqual({
+      'm-light': { alias: 'V:1', resolvedValue: '#3366cc' },
+      'm-dark': { alias: 'V:1', resolvedValue: '#ffffff80' },
+    })
+    expect(findItem(payload, 'V:4')).toMatchObject({
+      value: '16px',
+      valuesByMode: { 'm-s': { alias: 'V:3', resolvedValue: '16px' } },
+    })
+  })
+
+  it('reads an alias into another collection in that collection\'s default mode', () => {
+    expect(findItem(payload, 'V:7')?.valuesByMode).toEqual({ 'm-s': { alias: 'V:1', resolvedValue: '#3366cc' } })
+  })
+
+  it('puts "color/core/<family>/<tone>" from a user collection into its colour group', () => {
+    expect(payload.colorGroups.lime?.map(entry => entry.figmaVariableId)).toEqual(['V:7'])
+  })
+
+  it('uses the pull format a push stored on the variable', () => {
+    expect(findItem(payload, 'V:6')).toMatchObject({ value: '1.5', valuesByMode: { 'm-s': { value: '1.5' } } })
+  })
+
+  it('skips variables whose value cannot be resolved (remote library) and booleans', () => {
+    expect(findItem(payload, 'V:5')).toBeUndefined()
+    expect(findItem(payload, 'V:8')).toBeUndefined()
+  })
+})
+
+describe('pullAndSend', () => {
+  beforeEach(() => {
+    stubFigmaGlobal()
+  })
+
+  it('returns the count and the server response', async () => {
+    const sent: PullPayload[] = []
+    const result = await pullAndSend(PROJECT, async payload => {
+      sent.push(payload)
+      return { updated: 3 }
+    }, fixture())
+
+    expect(result.response).toEqual({ updated: 3 })
+    expect(result.count).toBeGreaterThan(0)
+    expect(sent[0].schemaVersion).toBe(2)
+  })
+
+  it('refuses a payload over 1 MiB before uploading it', async () => {
+    const collection = fakeCollection('C:9', 'Huge', [['m', 'Value']])
+    const variables = Array.from({ length: 6000 }, (_, i) => fakeVariable({
+      id: `V:${i}`,
+      name: `shadow/${'x'.repeat(120)}-${i}`,
+      collection: 'C:9',
+      type: 'STRING',
+      scopes: ['ALL_SCOPES'],
+      values: { m: '0 1px 2px rgba(0,0,0,0.2)' },
+    }))
+    let uploaded = false
+
+    await expect(pullAndSend(PROJECT, async () => {
+      uploaded = true
+    }, fakeSource([collection], variables))).rejects.toThrow(PULL_TOO_LARGE_MESSAGE)
+    expect(uploaded).toBe(false)
+  })
+})
+
+describe('utf8ByteLength', () => {
+  it('counts multi-byte characters like TextEncoder', () => {
+    for (const text of ['abc', 'ğüşıöç', '€', '😀 emoji', '']) {
+      expect(utf8ByteLength(text)).toBe(Buffer.byteLength(text, 'utf8'))
+    }
+  })
+})

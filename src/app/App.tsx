@@ -21,6 +21,7 @@ import { formatSyncTime } from './utils/date'
 import { PluginResizeHandle } from './components/PluginResizeHandle'
 import { HomeFooter } from './components/HomeFooter'
 import { gateAction } from './plugin/permissions'
+import type { PullReportSummary } from './plugin/pull-report'
 
 const TOKEN_MODULES: TokenModule[] = [
   'colors',
@@ -102,6 +103,8 @@ function activeProjectFromConfig(config: Config): ProjectConfig {
 export default function App() {
   const [screen, setScreen]           = useState<Screen>('home')
   const [status, setStatus]           = useState<StatusType>('idle')
+  /** Report of the last pull; stays on Overview until dismissed or the next sync/pull. */
+  const [pullReport, setPullReport]   = useState<PullReportSummary | null>(null)
   const [tokens, setTokens]           = useState<TokenResponse | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [lastSynced, setLastSynced]   = useState<string | null>(null)
@@ -218,6 +221,7 @@ export default function App() {
         return
       }
       if (msg.type === 'session-ended') {
+        setPullReport(null)
         // Tokens are gone on the plugin side: back to the sign in cards, with the reason.
         setConfig(prev => ({ ...prev, session: null, availableProjects: [], capabilities: null }))
         setTokens(null)
@@ -257,6 +261,7 @@ export default function App() {
         return
       }
       if (msg.type === 'pull-success') {
+        setPullReport(msg.report ?? null)
         setStatus('pull-success')
         setTimeout(() => setStatus('idle'), 3000)
         return
@@ -387,6 +392,7 @@ export default function App() {
   const handleSync = () => {
     if ((!config.session && !config.apiKey) || !config.projectId || !gateAction(config.capabilities, 'syncToFigma').allowed) return
     setStatus('syncing')
+    setPullReport(null)
     setErrorMessage(null)
     const projects = upsertProject(config.projects, activeProjectFromConfig(config))
     const msg: SyncMessage = {
@@ -404,6 +410,7 @@ export default function App() {
   const handlePull = () => {
     if ((!config.session && !config.apiKey) || !config.projectId || !gateAction(config.capabilities, 'pullFromFigma').allowed) return
     setStatus('pulling')
+    setPullReport(null)
     setErrorMessage(null)
     parent.postMessage({
       pluginMessage: {
@@ -474,6 +481,7 @@ export default function App() {
     clearCollectionsState()
     setScreen('home')
     setStatus('syncing')
+    setPullReport(null)
     setErrorMessage(null)
     const msg: SyncMessage = {
       type:      'sync',
@@ -523,6 +531,7 @@ export default function App() {
   }
 
   const handleSelectProject = (projectId: string) => {
+    setPullReport(null)
     const project = config.projects.find(item => item.projectId === projectId)
     if (!project) return
 
@@ -599,6 +608,7 @@ export default function App() {
   }
 
   const handlePluginLogout = () => {
+    setPullReport(null)
     setConfig({ apiKey: '', projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null })
     setTokens(null)
     setModuleCache({})
@@ -647,7 +657,7 @@ export default function App() {
 
         <div style={{ flex: 1, overflow: 'hidden' }}>
           {screen === 'home' && (
-            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} collectionsCount={figmaCollections.length || null} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} onGoSettings={() => setScreen('settings')} onSignIn={handleStartPluginLogin} authMessage={authMessage} />
+            <HomeScreen config={config} status={status} errorMessage={errorMessage} lastSynced={lastSynced} tokenCount={tokenCount} collectionsCount={figmaCollections.length || null} onSync={handleSync} onPull={handlePull} onGoVariables={handleOpenVariables} onGoSettings={() => setScreen('settings')} onSignIn={handleStartPluginLogin} authMessage={authMessage} pullReport={pullReport} onDismissPullReport={() => setPullReport(null)} />
           )}
           {screen === 'variables' && (
             <VariablesScreen

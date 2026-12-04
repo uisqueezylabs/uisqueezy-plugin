@@ -2,6 +2,8 @@ import React from 'react'
 import type { Config, StatusType } from '../types'
 import { Logo, SyncIcon } from '../components/Icons'
 import { gateAction, primaryGate } from '../plugin/permissions'
+import type { PullReportSummary } from '../plugin/pull-report'
+import { PullReportCard } from '../components/PullReportCard'
 
 const PullIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -47,6 +49,8 @@ interface HomeScreenProps {
   onGoSettings: () => void
   onSignIn: () => void
   authMessage: string | null
+  pullReport: PullReportSummary | null
+  onDismissPullReport: () => void
 }
 
 const PLAN_LABEL: Record<string, string> = { FREE: 'Free plan', PRO: 'Pro plan', TEAM: 'Team plan' }
@@ -55,7 +59,7 @@ const PLAN_LABEL: Record<string, string> = { FREE: 'Free plan', PRO: 'Pro plan',
  * Genel bakış: Studio'daki çerçeveli düzen. Üstte bağlı proje kartı ve gerçek sayılar, altında
  * durum bildirimleri; aksiyonlar alt çubukta (çizgili Pull, siyah Sync). Oturum yoksa tek CTA.
  */
-export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCount, collectionsCount, onSync, onPull, onGoVariables, onGoSettings, onSignIn, authMessage }: HomeScreenProps) {
+export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCount, collectionsCount, onSync, onPull, onGoVariables, onGoSettings, onSignIn, authMessage, pullReport, onDismissPullReport }: HomeScreenProps) {
   const isSyncing = status === 'syncing'
   const isPulling = status === 'pulling'
   const isBusy = isSyncing || isPulling
@@ -147,9 +151,10 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
             <button onClick={onGoVariables} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--ink)', fontSize: 11, fontWeight: 700, cursor: 'pointer', padding: 0 }}>View tokens →</button>
           </div>
         )}
-        {status === 'pull-success' && (
+        {status === 'pull-success' && !pullReport && (
           <div className="uq-notice uq-notice-success"><CheckIcon /><span>UISqueezy updated from Figma.</span></div>
         )}
+        {pullReport && isConfigured && <PullReportCard report={pullReport} onDismiss={onDismissPullReport} />}
         {isSyncing && <div className="uq-notice"><Spinner /><span>Syncing tokens to Figma…</span></div>}
         {isPulling && <div className="uq-notice"><Spinner /><span>Reading Figma variables…</span></div>}
         {status === 'error' && errorMessage !== gate?.message && (

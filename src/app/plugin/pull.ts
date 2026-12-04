@@ -1,5 +1,21 @@
 /// <reference types="@figma/plugin-typings" />
 
+import type { FigmaPullCollection, FigmaVariableFields } from '../../contract'
+import { readPullFormat } from './plugin-data'
+import {
+  MAX_PULL_BODY_BYTES,
+  PULL_TOO_LARGE_MESSAGE,
+  createModeContext,
+  figmaFieldsFor,
+  figmaVariableSource,
+  isVariableAlias,
+  resolveAliasInMode,
+  toPullCollection,
+  utf8ByteLength,
+  type ModeContext,
+  type ValueFormatter,
+  type VariableSource,
+} from './pull-v2'
 import { sendToUI } from './utils'
 
 // ─── Figma COLOR değerinden ColorEntry üret ───────────────────────────────────
@@ -64,6 +80,23 @@ function floatToCssValue(cleanName: string, value: number): string {
   if (lower.includes('letter-spacing')) return `${rounded}em`
   if (lower.includes('line-height'))    return `${rounded}`
   return `${rounded}px`
+}
+
+function isFigmaColor(value: VariableValue): value is RGB | RGBA {
+  return typeof value === 'object' && value !== null && 'r' in value && 'g' in value && 'b' in value
+}
+
+/**
+ * FLOAT → payload string. A variable written by push v2 carries its pull format in pluginData;
+ * otherwise the name decides (v1 behaviour), and z-indices are whole numbers.
+ */
+function formatFloatValue(variable: Variable, cleanName: string, group: string, value: number): string {
+  const rounded = parseFloat(value.toFixed(4))
+  const pullFormat = readPullFormat(variable)
+  if (pullFormat === 'px') return `${rounded}px`
+  if (pullFormat === 'number') return String(rounded)
+  if (group === 'zIndices') return String(Math.round(value))
+  return floatToCssValue(cleanName, value)
 }
 
 // ─── UISqueezy collection prefix'ini temizle ─────────────────────────────────
@@ -236,50 +269,18 @@ function detectColorGroup(
   return 'palette'
 }
 
-// ─── VariableAlias zincir çözümleme ──────────────────────────────────────────
-//
-// Figma'da bir variable'ın değeri başka bir variable'a referans olabilir
-// (VariableAlias). Bu fonksiyon referans zincirini takip ederek gerçek
-// primitive değeri döner. Döngüsel referans koruması visited kümesi ile sağlanır.
-// collectionModeMap: collection.id → defaultModeId (önceden yüklenmiş)
-
-async function resolveVariableAlias(
-  alias: { type: 'VARIABLE_ALIAS'; id: string },
-  collectionModeMap: Map<string, string>,
-  visited = new Set<string>(),
-): Promise<VariableValue | null> {
-  if (visited.has(alias.id)) return null   // döngüsel referans
-  visited.add(alias.id)
-
-  const targetVar = await figma.variables.getVariableByIdAsync(alias.id)
-  if (!targetVar) return null
-
-  const modeId = collectionModeMap.get(targetVar.variableCollectionId)
-  if (!modeId) return null  // hedef collection lokal değil (remote library)
-
-  const value = targetVar.valuesByMode[modeId]
-  if (value === undefined || value === null) return null
-
-  // Değer yine alias ise → ilerle
-  if (typeof value === 'object' && 'type' in value && (value as any).type === 'VARIABLE_ALIAS') {
-    return resolveVariableAlias(value as { type: 'VARIABLE_ALIAS'; id: string }, collectionModeMap, visited)
-  }
-
-  return value
-}
-
 // ─── Pull payload tipi (backend'e gönderilecek) ───────────────────────────────
 
-export interface ColorEntry {
+export interface ColorEntry extends FigmaVariableFields {
   hex: string
   number: number
-  hsl?: { h: number; s: number; l: number }
+  hsl: { h: number; s: number; l: number }
   sourceNumber?: number
   name?: string
   sourceName?: string
 }
 
-interface PullVariableItem {
+interface PullVariableItem extends FigmaVariableFields {
   name: string
   value: string
   sourceName?: string
@@ -320,6 +321,10 @@ interface FigmaCollectionPayload {
 }
 
 export interface PullPayload {
+  /** Pull v2: Figma ids and per-mode values on every item (figma-pull-contract.md). */
+  schemaVersion: 2
+  /** Collections and modes of the items in this payload. */
+  collections: FigmaPullCollection[]
   figmaCollections: FigmaCollectionPayload[]
   palette:      ColorEntry[]
   successColor: ColorEntry[]
@@ -348,10 +353,6 @@ export interface PullPayload {
   size:       PullVariableItem[]
   breakpoint: PullVariableItem[]
   zIndices:   PullVariableItem[]
-}
-
-function isVariableAlias(value: VariableValue): value is { type: 'VARIABLE_ALIAS'; id: string } {
-  return typeof value === 'object' && value !== null && 'type' in value && (value as any).type === 'VARIABLE_ALIAS'
 }
 
 function tokenGroupToCollectionModule(group: string): FigmaCollectionTokenModule | null {
@@ -402,7 +403,7 @@ async function buildFigmaCollectionSnapshots(
   projectId: string,
   collections: VariableCollection[],
   allVariables: Variable[],
-  collectionModeMap: Map<string, string>,
+  modeContext: ModeContext,
 ): Promise<FigmaCollectionPayload[]> {
   const snapshots: FigmaCollectionPayload[] = []
 
@@ -421,7 +422,7 @@ async function buildFigmaCollectionSnapshots(
       let linkedToken: Record<string, unknown> | null = null
 
       if (alias) {
-        const targetVar = await figma.variables.getVariableByIdAsync(alias.id)
+        const targetVar = await modeContext.source.getVariableById(alias.id)
         linkedToken = targetVar
           ? {
               figmaVariableId: targetVar.id,
@@ -431,7 +432,7 @@ async function buildFigmaCollectionSnapshots(
             }
           : { figmaVariableId: alias.id }
 
-        const resolved = await resolveVariableAlias(alias, collectionModeMap)
+        const resolved = await resolveAliasInMode(alias, collection.id, modeId, modeContext)
         if (resolved === null) continue
         rawValue = resolved
       }
@@ -485,11 +486,15 @@ async function buildFigmaCollectionSnapshots(
 
 // ─── Ana pull fonksiyonu — UISqueezy + kullanıcı collection'larını birleşik işler
 
-export async function pullAllCollections(projectId: string): Promise<PullPayload> {
-  const collections = await figma.variables.getLocalVariableCollectionsAsync()
-  const allVariables = await figma.variables.getLocalVariablesAsync()
+export async function pullAllCollections(projectId: string, source?: VariableSource): Promise<PullPayload> {
+  const variableSource = source ?? await figmaVariableSource()
+  const collections = variableSource.collections
+  const allVariables = variableSource.variables
+  const modeContext = createModeContext(variableSource)
 
   const payload: PullPayload = {
+    schemaVersion: 2,
+    collections:  [],
     figmaCollections: [],
     palette:      [],
     successColor: [],
@@ -528,19 +533,11 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
     palette: 0, successColor: 0, warnColor: 0, infoColor: 0, errorColor: 0,
   }
 
-  // collection.id → defaultModeId haritası — alias çözümlemede kullanılır.
-  // defaultModeId, Figma'nın resmi olarak belirlediği default modun ID'sidir;
-  // modes[0] her zaman default değildir.
-  const collectionModeMap = new Map<string, string>()
-  for (const col of collections) {
-    collectionModeMap.set(col.id, col.defaultModeId)
-  }
-
   payload.figmaCollections = await buildFigmaCollectionSnapshots(
     projectId,
     collections,
     allVariables,
-    collectionModeMap,
+    modeContext,
   )
 
   for (const collection of collections) {
@@ -558,10 +555,7 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
       // VariableAlias (başka variable'a referans) → zinciri takip et
       // Önceki yaklaşım bu değerleri sessizce atlıyordu; artık gerçek değer çözümlenir.
       if (isVariableAlias(rawValue)) {
-        const resolved = await resolveVariableAlias(
-          rawValue,
-          collectionModeMap,
-        )
+        const resolved = await resolveAliasInMode(rawValue, collection.id, modeId, modeContext)
         if (resolved === null) continue  // çözümlenemedi (remote/döngüsel)
         rawValue = resolved
       }
@@ -583,6 +577,14 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
       // sourceName/sourceNumber yalnızca UISqueezy managed variable'larda anlamlıdır
       const sourceName = isUISqueezy ? readSourceName(variable) : undefined
       const identityName = sourceName || cleanName
+
+      // Pull v2: Figma identity and the value in every mode, in the same format as `value`.
+      const formatValue: ValueFormatter = variable.resolvedType === 'COLOR'
+        ? raw => (isFigmaColor(raw) ? figmaColorToEntry(raw, 0).hex : null)
+        : variable.resolvedType === 'FLOAT'
+        ? raw => (typeof raw === 'number' ? formatFloatValue(variable, cleanName, group, raw) : null)
+        : raw => (typeof raw === 'string' ? raw : null)
+      const fields = await figmaFieldsFor(variable, collection, formatValue, modeContext)
 
       // ─── COLOR ────────────────────────────────────────────────────────────
       if (variable.resolvedType === 'COLOR') {
@@ -618,6 +620,9 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
               colorNumber = colorCounters[colorFamilyName]!
             }
           } else {
+            // "color/core/<aile>/<ton>" yolu isimli bir renk grubu verir (detectColorGroup);
+            // aile adı atanmazsa öğe hiçbir diziye girmeden düşüyordu.
+            if (group.startsWith('colorGroup:')) colorFamilyName = group.slice('colorGroup:'.length)
             // Semantik grup (successColor, errorColor, …) — eski davranış korunur
             if (!isNaN(parsed)) {
               colorNumber = parsed
@@ -633,6 +638,7 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
           sourceNumber: isUISqueezy ? readSourceNumber(variable) : undefined,
           name: cleanName,
           sourceName,
+          ...fields,
         }
 
         if (colorFamilyName !== null) {
@@ -648,8 +654,8 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
 
       // ─── FLOAT ────────────────────────────────────────────────────────────
       else if (variable.resolvedType === 'FLOAT') {
-        const value = floatToCssValue(cleanName, rawValue as number)
-        const item = { name: cleanName, value, sourceName }
+        const value = formatFloatValue(variable, cleanName, group, rawValue as number)
+        const item = { name: cleanName, value, sourceName, ...fields }
 
         if (group === 'radii')           payload.radii.push(item)
         else if (group === 'spacing')    payload.spacing.push(item)
@@ -657,7 +663,7 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
         else if (group === 'breakpoint') payload.breakpoint.push(item)
         else if (group === 'zIndices') {
           // zIndices FLOAT olabilir — CSS number string olarak saklanır
-          payload.zIndices.push({ name: cleanName, value: String(Math.round(rawValue as number)), sourceName })
+          payload.zIndices.push(item)
         }
         else if (group === 'typography') {
           hasTypography = true
@@ -691,7 +697,7 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
       // ─── STRING ───────────────────────────────────────────────────────────
       else if (variable.resolvedType === 'STRING') {
         const value = rawValue as string
-        const item = { name: cleanName, value, sourceName }
+        const item = { name: cleanName, value, sourceName, ...fields }
 
         if (group === 'shadow')          payload.shadow.push(item)
         else if (group === 'zIndices')   payload.zIndices.push(item)
@@ -706,11 +712,11 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
             typo.fontFamilyHeading = value
           // Scope-first: font ağırlıkları ve font ailelerini ayrı dizilere yönlendir
           else if (scopes.includes('FONT_WEIGHT') || scopes.includes('FONT_STYLE'))
-            typo.fontWeight.push({ name: cleanName, value, sourceName })
+            typo.fontWeight.push(item)
           else if (scopes.includes('FONT_FAMILY'))
-            typo.fontFamilyList.push({ name: cleanName, value, sourceName })
+            typo.fontFamilyList.push(item)
           else
-            typo.base.push({ name: cleanName, value, sourceName })
+            typo.base.push(item)
         }
       }
     }
@@ -782,7 +788,46 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
     payload.colorGroups[groupName].sort((a, b) => a.number - b.number)
   }
 
+  // Only the collections the remaining items live in: an unrelated multi-mode collection would
+  // otherwise become a mode axis in UISqueezy.
+  const usedCollectionIds = new Set(collectPayloadItems(payload).map(item => item.figmaCollectionId))
+  payload.collections = collections
+    .filter(collection => usedCollectionIds.has(collection.id))
+    .map(toPullCollection)
+
   return payload
+}
+
+/** Every item of the payload (colors, module variables, typography), for counting and checks. */
+export function collectPayloadItems(payload: PullPayload): FigmaVariableFields[] {
+  const typography = payload.typography
+  return [
+    ...payload.palette,
+    ...payload.successColor,
+    ...payload.warnColor,
+    ...payload.infoColor,
+    ...payload.errorColor,
+    ...Object.values(payload.colorGroups).flat(),
+    ...payload.radii,
+    ...payload.spacing,
+    ...payload.shadow,
+    ...payload.size,
+    ...payload.breakpoint,
+    ...payload.zIndices,
+    ...(typography
+      ? [
+          ...typography.base,
+          ...typography.fontSizeHeading,
+          ...typography.fontSizeBody,
+          ...typography.letterSpacing,
+          ...typography.lineHeight,
+          ...typography.fontWeight,
+          ...typography.fontFamilyList,
+          ...typography.paragraphSpacing,
+          ...typography.customTokens,
+        ]
+      : []),
+  ]
 }
 
 // Geriye dönük uyumluluk — eski çağrılar için alias
@@ -815,23 +860,30 @@ function countPayloadVariables(payload: PullPayload): number {
 
 /**
  * Reads the Figma variables and hands the payload to `send`, which posts it to UISqueezy
- * (plugin session or legacy API key; see code.ts). Returns the number of variables sent.
+ * (plugin session or legacy API key; see code.ts). Returns the number of variables sent and
+ * whatever `send` returned (the pull response).
  */
-export async function pullAndSend(
+export async function pullAndSend<T>(
   projectId: string,
-  send: (payload: PullPayload) => Promise<void>,
-): Promise<number> {
+  send: (payload: PullPayload) => Promise<T>,
+  source?: VariableSource,
+): Promise<{ count: number; response: T }> {
   sendToUI({ type: 'progress', message: 'Reading Figma variables...' })
 
-  const payload = await pullAllCollections(projectId)
+  const payload = await pullAllCollections(projectId, source)
   const totalCount = countPayloadVariables(payload)
 
   if (totalCount === 0) {
     throw new Error('No variables found in this Figma file. Add some variables or run "Sync to Figma" first.')
   }
 
-  sendToUI({ type: 'progress', message: `Sending ${totalCount} variables to UISqueezy...` })
-  await send(payload)
+  // Checked here so the user gets a clear message instead of a 413 after the upload.
+  if (utf8ByteLength(JSON.stringify(payload)) > MAX_PULL_BODY_BYTES) {
+    throw new Error(PULL_TOO_LARGE_MESSAGE)
+  }
 
-  return totalCount
+  sendToUI({ type: 'progress', message: `Sending ${totalCount} variables to UISqueezy...` })
+  const response = await send(payload)
+
+  return { count: totalCount, response }
 }

@@ -6,6 +6,7 @@
 import type { PluginCapabilities, PluginSession, ProjectConfig, ProjectSummary } from './config'
 import type { FigmaVariableCollectionDetail, FigmaVariableCollectionSummary } from './collections'
 import type { TokenResponse, TokenModule, PartialTokenResponse } from './tokens'
+import type { PullReportSummary } from '../plugin/pull-report'
 
 // ─── Plugin → UI mesajları ────────────────────────────────────────────────────
 
@@ -18,6 +19,8 @@ export interface SuccessMessage {
 export interface PullSuccessMessage {
   type: 'pull-success'
   count: number
+  /** Pull v2 report summary (missing when the server sent no report). */
+  report?: PullReportSummary
 }
 
 export interface ErrorMessage {
