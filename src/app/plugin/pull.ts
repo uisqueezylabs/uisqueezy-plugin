@@ -789,30 +789,6 @@ export async function pullAllCollections(projectId: string): Promise<PullPayload
 /** @deprecated pullAllCollections kullan */
 export const pullFromFigma = pullAllCollections
 
-// ─── Backend'e push ───────────────────────────────────────────────────────────
-
-async function pushPullPayload(
-  baseUrl: string,
-  projectId: string,
-  payload: PullPayload,
-  headers: Record<string, string>,
-  endpoint = `/api/v1/figma/pull/${projectId}`,
-): Promise<void> {
-  const res = await fetch(`${baseUrl}${endpoint}`, {
-    method: 'POST',
-    headers: {
-      ...headers,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  })
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ message: 'Unknown error' }))
-    throw new Error(err?.message ?? `HTTP ${res.status}`)
-  }
-}
-
 function countPayloadVariables(payload: PullPayload): number {
   const colorGroupsCount = Object.values(payload.colorGroups).reduce((s, a) => s + a.length, 0)
   const collectionSnapshotCount = payload.figmaCollections.reduce((sum, collection) => {
@@ -837,33 +813,13 @@ function countPayloadVariables(payload: PullPayload): number {
   return Math.max(legacyCount, collectionSnapshotCount)
 }
 
-export async function pullAndPushToBackend(
-  apiKey: string | undefined,
+/**
+ * Reads the Figma variables and hands the payload to `send`, which posts it to UISqueezy
+ * (plugin session or legacy API key; see code.ts). Returns the number of variables sent.
+ */
+export async function pullAndSend(
   projectId: string,
-  baseUrl: string,
-): Promise<number> {
-  if (!apiKey) throw new Error('Please sign in to UISqueezy first.')
-
-  sendToUI({ type: 'progress', message: 'Reading Figma variables...' })
-
-  const payload = await pullAllCollections(projectId)
-  const totalCount = countPayloadVariables(payload)
-
-  if (totalCount === 0) {
-    throw new Error('No variables found in this Figma file. Add some variables or run "Sync to Figma" first.')
-  }
-
-  sendToUI({ type: 'progress', message: `Sending ${totalCount} variables to UISqueezy...` })
-
-  await pushPullPayload(baseUrl, projectId, payload, { 'x-api-key': apiKey })
-
-  return totalCount
-}
-
-export async function pullAndPushToBackendAuthenticated(
-  accessToken: string,
-  projectId: string,
-  baseUrl: string,
+  send: (payload: PullPayload) => Promise<void>,
 ): Promise<number> {
   sendToUI({ type: 'progress', message: 'Reading Figma variables...' })
 
@@ -875,14 +831,7 @@ export async function pullAndPushToBackendAuthenticated(
   }
 
   sendToUI({ type: 'progress', message: `Sending ${totalCount} variables to UISqueezy...` })
-
-  await pushPullPayload(
-    baseUrl,
-    projectId,
-    payload,
-    { Authorization: `Bearer ${accessToken}` },
-    `/api/v1/plugin/pull/${projectId}`,
-  )
+  await send(payload)
 
   return totalCount
 }

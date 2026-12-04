@@ -216,6 +216,17 @@ export default function App() {
         setStatus('idle')
         return
       }
+      if (msg.type === 'session-ended') {
+        // Tokens are gone on the plugin side: back to the sign in cards, with the reason.
+        setConfig(prev => ({ ...prev, session: null, availableProjects: [], capabilities: null }))
+        setTokens(null)
+        setModuleCache({})
+        clearCollectionsState()
+        setAuthMessage(null)
+        setStatus('error')
+        setErrorMessage(msg.message)
+        return
+      }
       if (msg.type === 'auth-expired') {
         setAuthMessage(msg.message)
         setStatus('error')

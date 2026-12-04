@@ -5,9 +5,19 @@
 
 /// <reference types="@figma/plugin-typings" />
 
+import { createApiClient } from './app/plugin/api/client'
+import { SIGN_IN_REQUIRED_MESSAGE, isReauthRequired, type ReauthRequiredError } from './app/plugin/api/errors'
+import { runDeviceLogin } from './app/plugin/auth/device-login'
 import { env } from './app/plugin/env'
-import { pullAndPushToBackend, pullAndPushToBackendAuthenticated } from './app/plugin/pull'
-import { clearConfig, loadConfig, saveConfig } from './app/plugin/storage'
+import { pullAndSend } from './app/plugin/pull'
+import {
+  clearConfig,
+  clearSession,
+  figmaSessionStore,
+  loadConfig,
+  saveConfig,
+  saveSession,
+} from './app/plugin/storage'
 import { syncTokens } from './app/plugin/sync'
 import { sendToUI } from './app/plugin/utils'
 import type {
@@ -16,7 +26,6 @@ import type {
   FigmaVariableCollectionSummary,
   PluginMessage,
   PluginCapabilities,
-  PluginSession,
   ProjectConfig,
   ProjectSummary,
   StoredConfig,
@@ -25,6 +34,8 @@ import type {
 } from './app/types'
 
 let storedConfig: StoredConfig | null = null
+/** A pull is processed in one transaction on the server; give it longer than a normal request. */
+const PULL_TIMEOUT_MS = 120_000
 const uiSizeStorageKey = `${env.storageKey}:ui-size`
 
 interface UISize {
@@ -85,94 +96,41 @@ function errorMessage(err: unknown): string {
   }
 }
 
-async function responseError(res: Response): Promise<string> {
-  const text = await res.text().catch(() => '')
-  if (!text) return `HTTP ${res.status}`
-
-  try {
-    const parsed = JSON.parse(text)
-    return parsed?.message || parsed?.data?.message || parsed?.error || text
-  } catch {
-    return text
-  }
-}
-
-function unwrapApiData<T>(response: unknown): T {
-  if (response && typeof response === 'object' && 'data' in response) {
-    return (response as { data: T }).data
-  }
-  return response as T
-}
-
-async function readJson<T>(res: Response): Promise<T> {
-  if (!res.ok) throw new Error(await responseError(res))
-  return unwrapApiData<T>(await res.json())
-}
-
 async function persistConfig(config: StoredConfig): Promise<StoredConfig> {
   storedConfig = config
   await saveConfig(config)
   return config
 }
 
-async function saveSession(session: PluginSession): Promise<StoredConfig> {
-  return persistConfig({
-    ...(storedConfig || { projectId: '', apiKey: '', projects: [] }),
-    session,
-  })
+const emptyConfig = (): StoredConfig => ({ projectId: '', apiKey: '', projects: [] })
+
+const api = createApiClient({
+  baseUrl: `${env.apiBaseUrl}/api/v1`,
+  store: figmaSessionStore,
+  onSessionEnded: handleSessionEnded,
+})
+
+/** The API client cleared the tokens: drop the signed-in state and send the UI to sign in. */
+async function handleSessionEnded(error: ReauthRequiredError): Promise<void> {
+  if (storedConfig?.session) {
+    await persistConfig({ ...storedConfig, session: null, availableProjects: [], capabilities: null })
+  }
+  sendToUI({ type: 'session-ended', message: error.message })
 }
 
-async function refreshSession(session: PluginSession): Promise<PluginSession | null> {
-  const res = await fetch(`${env.apiBaseUrl}/api/v1/auth/refresh`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refreshToken: session.refreshToken }),
-  })
-
-  if (!res.ok) return null
-
-  const data = unwrapApiData<{ accessToken: string; refreshToken?: string }>(await res.json())
-  const nextSession = {
-    ...session,
-    accessToken: data.accessToken,
-    refreshToken: data.refreshToken || session.refreshToken,
-  }
-
-  await saveSession(nextSession)
-  return nextSession
+/** Generic error to the UI; a lost session was already reported as `session-ended`. */
+function reportError(err: unknown): void {
+  if (isReauthRequired(err)) return
+  sendToUI({ type: 'error', message: errorMessage(err) })
 }
 
-async function authenticatedFetch<T>(
-  endpoint: string,
-  options: RequestInit = {},
-  retry = true,
-): Promise<T> {
-  const session = storedConfig?.session
-  if (!session?.accessToken) throw new Error('Please sign in to UISqueezy first.')
-  const organizationId = session.user.organizationId
-
-  const res = await fetch(`${env.apiBaseUrl}/api/v1${endpoint}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(organizationId ? { 'x-organization-id': organizationId } : {}),
-      ...((options.headers as Record<string, string>) || {}),
-      Authorization: `Bearer ${session.accessToken}`,
-    },
-  })
-
-  if (res.status === 401 && retry) {
-    const refreshed = await refreshSession(session)
-    if (refreshed) return authenticatedFetch<T>(endpoint, options, false)
-    await persistConfig({ ...(storedConfig || { projectId: '', apiKey: '', projects: [] }), session: null })
-    throw new Error('Session expired. Please sign in again.')
-  }
-
-  return readJson<T>(res)
+function apiKeyRequest(apiKey: string | undefined) {
+  if (!apiKey) throw new Error(SIGN_IN_REQUIRED_MESSAGE)
+  return { auth: false, headers: { 'x-api-key': apiKey } } as const
 }
 
 async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
-  const fetchedProjects = await authenticatedFetch<ProjectSummary[]>('/plugin/projects')
+  const fetchedProjects = await api.request<ProjectSummary[]>('/plugin/projects')
   const projects = filterAccessibleProjects(fetchedProjects)
   console.log('[UISqueezy] Accessible projects loaded:', {
     fetched: fetchedProjects.length,
@@ -187,7 +145,7 @@ async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
 
   let capabilities: PluginCapabilities | null = null
   if (activeProject?.id) {
-    capabilities = await authenticatedFetch<PluginCapabilities>(`/plugin/projects/${activeProject.id}/capabilities`)
+    capabilities = await api.request<PluginCapabilities>(`/plugin/projects/${activeProject.id}/capabilities`)
   }
 
   const savedProjects = toSavedProjects(projects)
@@ -212,80 +170,41 @@ async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
   return { projects, activeProject, capabilities }
 }
 
+/** Bumped by every sign in, sign out and disconnect; an older sign in loop then stops. */
+let loginAttempt = 0
+
 async function startPluginLogin(): Promise<void> {
-  sendToUI({ type: 'auth-progress', message: 'Opening UISqueezy sign in...' })
+  const attempt = ++loginAttempt
+  const isCurrent = () => attempt === loginAttempt
 
-  let sessionRes: Response
-  try {
-    sessionRes = await Promise.race([
-      fetch(`${env.apiBaseUrl}/api/v1/plugin/auth/sessions`, {
-        method: 'POST',
-        body: JSON.stringify({}),
-        headers: { 'Content-Type': 'application/json' },
-      }),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 20000)),
-    ])
-  } catch (err) {
-    console.error('[UISqueezy] Plugin sign in request failed:', env.apiBaseUrl, err)
-    throw new Error('Could not reach UISqueezy. Check your connection and try again.')
-  }
-  const authSession = await readJson<{
-    sessionId: string
-    userCode: string
-    verificationUrl: string
-    expiresAt: string
-    pollInterval: number
-  }>(sessionRes)
+  const result = await runDeviceLogin({
+    baseUrl: `${env.apiBaseUrl}/api/v1`,
+    openUrl: url => figma.openExternal(url),
+    onProgress: message => {
+      if (isCurrent()) sendToUI({ type: 'auth-progress', message })
+    },
+    isCancelled: () => !isCurrent(),
+  })
 
-  figma.openExternal(authSession.verificationUrl)
-
-  const startedAt = Date.now()
-  const intervalMs = Math.max(authSession.pollInterval || 2, 1) * 1000
-
-  while (Date.now() - startedAt < 10 * 60 * 1000) {
-    await new Promise(resolve => setTimeout(resolve, intervalMs))
-    const pollRes = await fetch(`${env.apiBaseUrl}/api/v1/plugin/auth/sessions/${authSession.sessionId}`)
-    const poll = await readJson<{
-      status: 'pending' | 'authorized' | 'expired'
-      accessToken?: string
-      refreshToken?: string
-      user?: PluginSession['user']
-    }>(pollRes)
-
-    if (poll.status === 'pending') {
-      sendToUI({ type: 'auth-progress', message: 'Waiting for browser approval...' })
-      continue
-    }
-
-    if (poll.status === 'expired') {
-      sendToUI({ type: 'auth-expired', message: 'Sign in expired. Please try again.' })
-      return
-    }
-
-    if (!poll.accessToken || !poll.refreshToken || !poll.user) {
-      throw new Error('Plugin authorization response is incomplete.')
-    }
-
-    const session: PluginSession = {
-      accessToken: poll.accessToken,
-      refreshToken: poll.refreshToken,
-      user: poll.user,
-    }
-    await saveSession(session)
-    const { projects, activeProject, capabilities } = await fetchProjectsAndCapabilities()
-
-    sendToUI({
-      type: 'auth-success',
-      session,
-      projects,
-      activeProjectId: activeProject?.id,
-      capabilities,
-    })
-    figma.notify('UISqueezy account connected', { timeout: 1800 })
+  if (result.status === 'cancelled') return
+  if (result.status !== 'authorized') {
+    sendToUI({ type: 'auth-expired', message: result.message })
     return
   }
 
-  sendToUI({ type: 'auth-expired', message: 'Sign in expired. Please try again.' })
+  // The tokens are handed out only once: store them before anything else can fail.
+  await saveSession(result.session)
+  storedConfig = { ...(storedConfig || emptyConfig()), session: result.session }
+
+  const { projects, activeProject, capabilities } = await fetchProjectsAndCapabilities()
+  sendToUI({
+    type: 'auth-success',
+    session: result.session,
+    projects,
+    activeProjectId: activeProject?.id,
+    capabilities,
+  })
+  figma.notify('UISqueezy account connected', { timeout: 1800 })
 }
 
 async function fetchTokenModule(
@@ -295,41 +214,19 @@ async function fetchTokenModule(
 ): Promise<PartialTokenResponse> {
   if (storedConfig?.session) {
     console.log('[UISqueezy] Authenticated module request:', { module, projectId })
-    return authenticatedFetch<PartialTokenResponse>(`/plugin/tokens/${projectId}/${module}`)
+    return api.request<PartialTokenResponse>(`/plugin/tokens/${projectId}/${module}`)
   }
 
-  if (!apiKey) throw new Error('Please sign in to UISqueezy first.')
-
-  const endpoint = `${env.apiBaseUrl}/api/v1/figma/tokens/${projectId}/${module}`
-  console.log('[UISqueezy] Legacy module request:', { module, endpoint })
-  const res = await fetch(endpoint, {
-    method: 'GET',
-    headers: {
-      'x-api-key':    apiKey,
-      'Content-Type': 'application/json',
-    },
-  })
-
-  return readJson<PartialTokenResponse>(res)
+  console.log('[UISqueezy] Legacy module request:', { module, projectId })
+  return api.request<PartialTokenResponse>(`/figma/tokens/${projectId}/${module}`, apiKeyRequest(apiKey))
 }
 
 async function fetchAllTokens(apiKey: string | undefined, projectId: string): Promise<TokenResponse> {
   if (storedConfig?.session) {
-    return authenticatedFetch<TokenResponse>(`/plugin/tokens/${projectId}`)
+    return api.request<TokenResponse>(`/plugin/tokens/${projectId}`)
   }
 
-  if (!apiKey) throw new Error('Please sign in to UISqueezy first.')
-
-  const endpoint = `${env.apiBaseUrl}/api/v1/figma/tokens/${projectId}`
-  const res = await fetch(endpoint, {
-    method: 'GET',
-    headers: {
-      'x-api-key':    apiKey,
-      'Content-Type': 'application/json',
-    },
-  })
-
-  return readJson<TokenResponse>(res)
+  return api.request<TokenResponse>(`/figma/tokens/${projectId}`, apiKeyRequest(apiKey))
 }
 
 async function fetchFigmaCollections(projectId: string): Promise<FigmaVariableCollectionSummary[]> {
@@ -337,7 +234,7 @@ async function fetchFigmaCollections(projectId: string): Promise<FigmaVariableCo
     throw new Error('Please sign in to UISqueezy to view Figma collections.')
   }
 
-  return authenticatedFetch<FigmaVariableCollectionSummary[]>(`/plugin/collections/${projectId}`)
+  return api.request<FigmaVariableCollectionSummary[]>(`/plugin/collections/${projectId}`)
 }
 
 async function fetchFigmaCollectionDetail(
@@ -348,7 +245,7 @@ async function fetchFigmaCollectionDetail(
     throw new Error('Please sign in to UISqueezy to view Figma collections.')
   }
 
-  return authenticatedFetch<FigmaVariableCollectionDetail>(
+  return api.request<FigmaVariableCollectionDetail>(
     `/plugin/collections/${projectId}/${collectionId}`,
   )
 }
@@ -398,7 +295,7 @@ async function init(): Promise<void> {
     try {
       await fetchProjectsAndCapabilities(storedConfig.activeProjectId || storedConfig.projectId)
     } catch (err) {
-      sendToUI({ type: 'error', message: errorMessage(err) })
+      reportError(err)
     }
   }
 
@@ -439,12 +336,15 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
     try {
       await startPluginLogin()
     } catch (err: unknown) {
-      sendToUI({ type: 'error', message: errorMessage(err) })
+      reportError(err)
     }
     return
   }
 
   if (msg.type === 'plugin-logout') {
+    loginAttempt++
+    // Ends this plugin session on the server (the web session stays) and clears the tokens.
+    await api.logout()
     await persistConfig({
       projectId: storedConfig?.projectId || '',
       apiKey: storedConfig?.apiKey || '',
@@ -483,12 +383,15 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
     })
 
     if (storedConfig?.session && msg.projectId) {
-      await fetchProjectsAndCapabilities(msg.projectId)
+      await fetchProjectsAndCapabilities(msg.projectId).catch(reportError)
     }
     return
   }
 
   if (msg.type === 'disconnect') {
+    loginAttempt++
+    if (storedConfig?.session) await api.logout()
+    await clearSession().catch(() => undefined)
     await clearConfig()
     storedConfig = null
     return
@@ -498,16 +401,23 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
     try {
       let count: number
       if (storedConfig?.session) {
-        await authenticatedFetch<PluginCapabilities>(`/plugin/projects/${msg.projectId}/capabilities`)
-        count = await pullAndPushToBackendAuthenticated(storedConfig.session.accessToken, msg.projectId, env.apiBaseUrl)
+        await api.request<PluginCapabilities>(`/plugin/projects/${msg.projectId}/capabilities`)
+        count = await pullAndSend(msg.projectId, payload => api.request<void>(
+          `/plugin/pull/${msg.projectId}`,
+          { method: 'POST', body: payload, timeoutMs: PULL_TIMEOUT_MS },
+        ))
       } else {
-        count = await pullAndPushToBackend(msg.apiKey, msg.projectId, env.apiBaseUrl)
+        const legacy = apiKeyRequest(msg.apiKey)
+        count = await pullAndSend(msg.projectId, payload => api.request<void>(
+          `/figma/pull/${msg.projectId}`,
+          { ...legacy, method: 'POST', body: payload, timeoutMs: PULL_TIMEOUT_MS },
+        ))
       }
       await fetchProjectsAndCapabilities(msg.projectId).catch(() => undefined)
       sendToUI({ type: 'pull-success', count })
       figma.notify(`${count} variables synced to UISqueezy`, { timeout: 2000 })
     } catch (err: unknown) {
-      sendToUI({ type: 'error', message: errorMessage(err) })
+      reportError(err)
     }
     return
   }
@@ -606,6 +516,6 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
     sendToUI({ type: 'success', count, tokens })
   } catch (err: unknown) {
     console.error('[UISqueezy] Sync error:', err)
-    sendToUI({ type: 'error', message: errorMessage(err) })
+    reportError(err)
   }
 }

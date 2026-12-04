@@ -48,6 +48,12 @@ export interface AuthExpiredMessage {
   message: string
 }
 
+/** The plugin session ended (expired, revoked, signed out elsewhere); tokens are already cleared. */
+export interface SessionEndedMessage {
+  type: 'session-ended'
+  message: string
+}
+
 export interface ProjectsSuccessMessage {
   type: 'projects-success'
   projects: ProjectSummary[]
@@ -119,6 +125,7 @@ export type UIMessage =
   | AuthProgressMessage
   | AuthSuccessMessage
   | AuthExpiredMessage
+  | SessionEndedMessage
   | ProjectsSuccessMessage
   | CapabilitiesSuccessMessage
   | InitMessage
