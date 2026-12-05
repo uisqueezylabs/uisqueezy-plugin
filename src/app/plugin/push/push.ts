@@ -12,6 +12,7 @@
 import type { FigmaPushAck, FigmaPushAckResult, FigmaPushManifest } from '../../../contract'
 import type { RequestOptions } from '../api/client'
 import { ApiError, NetworkError } from '../api/errors'
+import { rejectionText, unsupportedText } from '../messages'
 import { applyManifest, type ApplyResult, type PushConflict, type PushFailure } from './apply-manifest'
 import type { PushFigmaApi } from './figma-api'
 import type { PendingAckStore } from './pending-ack'
@@ -58,7 +59,18 @@ export interface PushSummary {
   charged: boolean
   /** Tokens changed in UISqueezy after the manifest was made; the next push sends them again. */
   stale: number
+  /**
+   * Entries refused with OUTDATED_ACK: another device or a pull updated the links after this
+   * manifest was made. Nothing is wrong with the file; a new sync records the current state.
+   */
+  outdated: number
+  /** Other refusals, with plugin text for the code. */
   rejected: Array<{ code: string; message: string }>
+}
+
+/** Entries of an ack result refused because the links moved on since the manifest. */
+export function outdatedCount(result: FigmaPushAckResult | undefined): number {
+  return (result?.rejected ?? []).filter(item => item.code === 'OUTDATED_ACK').length
 }
 
 export const MAX_SUMMARY_ITEMS = 25
@@ -144,14 +156,20 @@ export function summarizePush(manifest: FigmaPushManifest, applied: ApplyResult,
     failures: applied.failures.slice(0, MAX_SUMMARY_ITEMS),
     failureCount: applied.failures.length,
     warnings: applied.warnings.slice(0, MAX_SUMMARY_ITEMS),
-    unsupported: manifest.unsupported.slice(0, MAX_SUMMARY_ITEMS).map(item => ({ name: item.name, message: item.message })),
+    unsupported: manifest.unsupported
+      .slice(0, MAX_SUMMARY_ITEMS)
+      .map(item => ({ name: item.name, message: unsupportedText(item.reason, item.message) })),
     unsupportedCount: manifest.unsupported.length,
     unmapped: manifest.unmapped ?? { tokens: 0, modeValues: 0 },
     deletedInUISqueezy: Math.max(0, manifest.deletedInUISqueezy.length - applied.deleted),
     ack: outcome.state,
     charged: result?.charged === true,
     stale: result?.stale?.length ?? 0,
-    rejected: (result?.rejected ?? []).slice(0, MAX_SUMMARY_ITEMS).map(item => ({ code: item.code, message: item.message })),
+    outdated: outdatedCount(result),
+    rejected: (result?.rejected ?? [])
+      .filter(item => item.code !== 'OUTDATED_ACK')
+      .slice(0, MAX_SUMMARY_ITEMS)
+      .map(item => ({ code: item.code, message: rejectionText(item.code, item.message) })),
   }
 }
 

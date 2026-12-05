@@ -8,6 +8,8 @@
  * pull. Shapes mirror FigmaSyncReport in uisqueezy-backend/src/integrations/figma/sync/figma-sync.ts.
  */
 
+import { warningTag } from './messages'
+
 export interface PullTokenRef {
   tokenId: string
   module: string
@@ -138,7 +140,8 @@ export function summarizePullResponse(response: PullResponse | null | undefined,
       title: plural(warnings.length, 'warning', 'warnings'),
       description: 'Some values could not be applied as they are in Figma.',
       tone: 'warning',
-      items: warnings.slice(0, MAX_REPORT_ITEMS).map(warning => ({ label: warning.message, module: warning.code })),
+      // The detail (token or mode name) is in the server's English message; the tag comes from the code.
+      items: warnings.slice(0, MAX_REPORT_ITEMS).map(warning => ({ label: warning.message || warning.code, module: warningTag(warning.code) })),
     })
   }
 

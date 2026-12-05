@@ -87,6 +87,15 @@ describe('plugin permissions', () => {
     expect(canWriteToProject(caps({ role: null }, { tokenUpdate: broke }))).toBe(true)
   })
 
+  it('prefers permissions.write over the role when the server sends it', () => {
+    const editorWithoutWrite = { ...caps({ role: 'EDITOR' }), permissions: { read: true, write: false, manage: false } }
+    expect(canWriteToProject(editorWithoutWrite)).toBe(false)
+    expect(gateAction(editorWithoutWrite, 'syncToFigma').reason).toBe('read_only')
+
+    const writer = { ...caps({ role: null }, { tokenUpdate: denied }), permissions: { read: true, write: true, manage: false } }
+    expect(canWriteToProject(writer)).toBe(true)
+  })
+
   it('leaves the decision to the server when capabilities are unknown', () => {
     expect(canWriteToProject(null)).toBeNull()
     expect(gateAction(null, 'syncToFigma').allowed).toBe(true)

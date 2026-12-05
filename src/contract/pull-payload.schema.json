@@ -23,8 +23,8 @@
         {
           "type": "object",
           "properties": {
-            "fontFamilyBody": { "type": "string" },
-            "fontFamilyHeading": { "type": "string" },
+            "fontFamilyBody": { "$ref": "#/definitions/fontFamilyField" },
+            "fontFamilyHeading": { "$ref": "#/definitions/fontFamilyField" },
             "base": { "$ref": "#/definitions/variableList" },
             "fontSizeHeading": { "$ref": "#/definitions/variableList" },
             "fontSizeBody": { "$ref": "#/definitions/variableList" },
@@ -64,6 +64,22 @@
     }
   },
   "definitions": {
+    "fontFamilyField": {
+      "description": "Düz metin ya da { value, figmaVariableId?, figmaCollectionId?, valuesByMode? }. Bu alanlar token değildir; nesne biçiminde yalnızca value kullanılır.",
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "required": ["value"],
+          "properties": {
+            "value": { "type": "string" },
+            "figmaVariableId": { "type": "string" },
+            "figmaCollectionId": { "type": "string" },
+            "valuesByMode": { "type": "object" }
+          }
+        }
+      ]
+    },
     "collection": {
       "type": "object",
       "required": ["id", "name", "defaultModeId", "modes"],
@@ -71,6 +87,10 @@
         "id": { "type": "string", "minLength": 1 },
         "name": { "type": "string", "minLength": 1 },
         "defaultModeId": { "type": "string", "minLength": 1 },
+        "modesLimited": {
+          "type": "boolean",
+          "description": "Figma planı mod sayısını sınırladığı için UISqueezy modlarının bir kısmı yazılamadı (ör. Starter). true → Figma'da olmayan modlar arşivlenmez."
+        },
         "modes": {
           "type": "array",
           "minItems": 1,

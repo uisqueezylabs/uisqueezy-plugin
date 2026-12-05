@@ -31,7 +31,7 @@ import type {
   PushModeValue,
   PushVariable,
 } from '../../../contract'
-import { PLUGIN_DATA_KEYS } from '../plugin-data'
+import { MODES_LIMITED_DATA_KEY, PLUGIN_DATA_KEYS } from '../plugin-data'
 import { isVariableAlias } from '../pull-v2'
 import type { PushFigmaApi } from './figma-api'
 import { formatPullValue, samePullValue, sameFigmaValue, toFigmaValue } from './values'
@@ -39,6 +39,7 @@ import { formatPullValue, samePullValue, sameFigmaValue, toFigmaValue } from './
 export const COLLECTION_DATA_KEYS = {
   projectId: 'uisqueezy.projectId',
   collectionKey: 'uisqueezy.collectionKey',
+  modesLimited: MODES_LIMITED_DATA_KEY,
 } as const
 
 export interface ApplyOptions {
@@ -123,6 +124,7 @@ async function resolveCollections(
 
     const modeIds = new Map<string, string>()
     const taken = new Set<string>()
+    let limited = false
     const ordered = [...entry.modes].sort((a, b) => Number(b.isDefault) - Number(a.isDefault))
     for (const mode of ordered) {
       const current = collection.modes
@@ -141,6 +143,7 @@ async function resolveCollections(
           modeId = collection.addMode(mode.name)
         } catch (error) {
           warnings.push(`Mode "${mode.name}" could not be added to "${collection.name}" (${errorText(error)}). Its values were not written.`)
+          limited = true
           continue
         }
       }
@@ -148,6 +151,7 @@ async function resolveCollections(
       modeIds.set(mode.key, modeId)
     }
 
+    collection.setPluginData(COLLECTION_DATA_KEYS.modesLimited, limited ? '1' : '')
     resolved.set(entry.key, { manifest: entry, collection, modeIds })
   }
 
@@ -312,6 +316,12 @@ function writePluginData(variable: Variable, entry: PushVariable, projectId: str
   variable.setPluginData(COLLECTION_DATA_KEYS.projectId, projectId)
 }
 
+function sameScopes(current: readonly string[] | undefined, next: readonly string[]): boolean {
+  if (!current || current.length !== next.length) return false
+  const set = new Set(current)
+  return next.every(scope => set.has(scope))
+}
+
 function ackCollection(collection: VariableCollection, key?: string): FigmaPushAck['collections'][number] {
   return {
     ...(key ? { key } : {}),
@@ -327,7 +337,9 @@ export async function applyManifest(manifest: FigmaPushManifest, options: ApplyO
   const overwrite = options.overwriteTokenIds ?? new Set<string>()
   const warnings: string[] = []
   const result: ApplyResult = {
-    ack: { schemaVersion: 2, collections: [], results: [] },
+    // generatedAt lets UISqueezy refuse this ack if a newer push or a pull updated the links since
+    // (OUTDATED_ACK), e.g. when a stored ack is sent from this device after another device synced.
+    ack: { schemaVersion: 2, manifestGeneratedAt: manifest.generatedAt, collections: [], results: [] },
     created: 0,
     updated: 0,
     unchanged: 0,
@@ -418,6 +430,13 @@ export async function applyManifest(manifest: FigmaPushManifest, options: ApplyO
       if (web && variable.codeSyntax?.WEB !== web) {
         variable.setVariableCodeSyntax('WEB', web)
         if (!changed) result.codeSyntaxUpdated++
+      }
+      if (entry.scopes && !sameScopes(variable.scopes, entry.scopes)) {
+        try {
+          variable.scopes = [...entry.scopes]
+        } catch (error) {
+          warnings.push(`The scopes of "${entry.name}" could not be set (${errorText(error)}).`)
+        }
       }
       writePluginData(variable, entry, projectId)
 

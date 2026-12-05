@@ -4,6 +4,7 @@
 // -----------------------------------------------------------------
 
 import React, { useState } from 'react'
+import { OUTDATED_ACK_MESSAGE } from '../plugin/messages'
 import type { PushSummary } from '../plugin/push/push'
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
@@ -85,8 +86,11 @@ export function PushSummaryNotices({ summary }: { summary: PushSummary }) {
     notices.push({
       tone: 'error',
       text: `UISqueezy did not record ${plural(summary.rejected.length, 'variable', 'variables')}.`,
-      items: summary.rejected.map(item => `${item.code}: ${item.message}`),
+      items: summary.rejected.map(item => item.message),
     })
+  }
+  if (summary.outdated) {
+    notices.push({ tone: 'warning', text: OUTDATED_ACK_MESSAGE })
   }
   if (summary.deletedInUISqueezy) {
     notices.push({ tone: 'info', text: `${plural(summary.deletedInUISqueezy, 'variable', 'variables')} deleted in UISqueezy ${summary.deletedInUISqueezy === 1 ? 'stays' : 'stay'} in this file. You can delete ${summary.deletedInUISqueezy === 1 ? 'it' : 'them'} on the next sync.` })

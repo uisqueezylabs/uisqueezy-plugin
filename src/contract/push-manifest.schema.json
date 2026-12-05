@@ -113,6 +113,11 @@
         "manifestHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "valuesByMode": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/definitions/modeValue" } },
         "codeSyntax": { "type": "object", "properties": { "WEB": { "type": "string" } } },
+        "scopes": {
+          "type": "array",
+          "description": "Figma VariableScope listesi (variable.scopes). Yoksa plugin dokunmaz; boş dizi → hiçbir seçicide görünmez.",
+          "items": { "enum": ["ALL_FILLS", "FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR", "EFFECT_COLOR", "TEXT_CONTENT", "CORNER_RADIUS", "WIDTH_HEIGHT", "GAP", "STROKE_FLOAT", "OPACITY", "EFFECT_FLOAT", "FONT_WEIGHT", "FONT_SIZE", "LINE_HEIGHT", "LETTER_SPACING", "PARAGRAPH_SPACING", "PARAGRAPH_INDENT", "FONT_FAMILY", "FONT_STYLE"] }
+        },
         "originalValue": { "type": "string" },
         "figmaBaseline": { "type": "object" },
         "warnings": { "type": "array", "items": { "type": "string" } }

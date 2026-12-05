@@ -45,7 +45,17 @@ export interface ApiClientOptions {
   timeoutMs?: number
   /** Called once when a request finds the session gone (tokens already cleared). */
   onSessionEnded?: (error: ReauthRequiredError) => void | Promise<void>
+  /** Sent with every request, e.g. the plugin version header. */
+  headers?: Record<string, string>
+  /**
+   * The organization the user picked in the plugin; overrides the one the session was authorized
+   * for. Only `GET /plugin/projects` reads it; project endpoints resolve access from the project.
+   */
+  organizationId?: () => string | null | undefined
 }
+
+/** Lets UISqueezy count requests per plugin version (legacy endpoint retirement). */
+export const PLUGIN_VERSION_HEADER = 'X-UISqueezy-Plugin-Version'
 
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
@@ -98,7 +108,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   }
 
   async function send(path: string, request: RequestOptions, session: PluginSession | null): Promise<Response> {
-    const headers: Record<string, string> = { ...(request.headers || {}) }
+    const headers: Record<string, string> = { ...(options.headers || {}), ...(request.headers || {}) }
     let body: string | undefined
 
     if (request.body !== undefined) {
@@ -107,7 +117,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     }
     if (session) {
       headers.Authorization = `Bearer ${session.accessToken}`
-      const organizationId = session.user?.organizationId
+      const organizationId = options.organizationId?.() || session.user?.organizationId
       if (organizationId) headers['x-organization-id'] = organizationId
     }
 

@@ -9,6 +9,7 @@ import { FakeFigmaFile } from '../../../test/fake-figma'
 import manifestFixture from '../../../contract/__fixtures__/push-manifest.json'
 import type { FigmaPushManifest, PushVariable } from '../../../contract'
 import { PLUGIN_DATA_KEYS } from '../plugin-data'
+import { toPullCollection } from '../pull-v2'
 import { COLLECTION_DATA_KEYS, applyManifest, needsLinkingFirst } from './apply-manifest'
 
 const PROJECT = '0b6a3f2e-1111-4111-8111-111111111111'
@@ -137,6 +138,33 @@ describe('applyManifest', () => {
     const palette = result.ack.results.find(entry => entry.tokenId === PALETTE)!
     expect(Object.keys(palette.valuesByMode!)).toEqual([theme.defaultModeId])
     expect(validatePushAck(result.ack)).toBe(true)
+    // Later pulls send modesLimited: true for this collection
+    expect(theme.getPluginData(COLLECTION_DATA_KEYS.modesLimited)).toBe('1')
+    expect(toPullCollection(theme).modesLimited).toBe(true)
+  })
+
+  it('clears the mode limit once every mode fits again', async () => {
+    const file = linkedFile()
+    await applyManifest(manifest(), { projectId: PROJECT, api: file })
+    const theme = file.collections.find(collection => collection.name === 'Theme')!
+    theme.setPluginData(COLLECTION_DATA_KEYS.modesLimited, '1')
+
+    await applyManifest(manifest(), { projectId: PROJECT, api: file })
+
+    expect(theme.getPluginData(COLLECTION_DATA_KEYS.modesLimited)).toBe('')
+    expect(toPullCollection(theme)).not.toHaveProperty('modesLimited')
+  })
+
+  it('writes the scopes the manifest sends and leaves them alone when it sends none', async () => {
+    const file = linkedFile()
+    const m = manifest()
+    variable(m, SPACE).scopes = ['GAP', 'WIDTH_HEIGHT']
+    delete variable(m, PALETTE).scopes
+
+    await applyManifest(m, { projectId: PROJECT, api: file })
+
+    expect(file.byName('space-m')!.scopes).toEqual(['GAP', 'WIDTH_HEIGHT'])
+    expect(file.byName('palette/500')!.scopes).toEqual(['ALL_SCOPES'])
   })
 
   it('writes the resolved value when an alias target is not available', async () => {

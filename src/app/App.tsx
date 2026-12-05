@@ -219,6 +219,8 @@ export default function App() {
           session: msg.session === undefined ? prev.session : msg.session,
           availableProjects,
           capabilities: msg.capabilities === undefined ? prev.capabilities : msg.capabilities,
+          organizations: msg.organizations ?? prev.organizations,
+          organizationId: msg.organizationId ?? prev.organizationId,
         }))
         return
       }
@@ -268,6 +270,8 @@ export default function App() {
           projects: toSavedProjects(projects),
           availableProjects: projects,
           capabilities: msg.capabilities || null,
+          organizations: msg.organizations ?? prev.organizations,
+          organizationId: msg.organizationId ?? prev.organizationId,
         }))
         clearCollectionsState()
         return
@@ -586,6 +590,18 @@ export default function App() {
     }, '*')
   }
 
+  const handleSelectOrganization = (organizationId: string) => {
+    if (organizationId === config.organizationId) return
+    setPullReport(null)
+    setPushSummary(null)
+    setPushReview(null)
+    setTokens(null)
+    setModuleCache({})
+    clearCollectionsState()
+    setConfig(prev => ({ ...prev, organizationId }))
+    parent.postMessage({ pluginMessage: { type: 'select-organization', organizationId } }, '*')
+  }
+
   const handleRemoveProject = (projectId: string) => {
     const projects = config.projects.filter(project => project.projectId !== projectId)
     const nextProject = projects[0]
@@ -717,7 +733,7 @@ export default function App() {
             />
           )}
           {screen === 'settings' && (
-            <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onSelectProject={handleSelectProject} onRemoveProject={handleRemoveProject} onSignIn={handleStartPluginLogin} onLogout={handlePluginLogout} authMessage={authMessage} authError={!config.session && status === 'error' ? errorMessage : null} signInNotice={signInNotice} />
+            <SettingsScreen config={config} onSave={handleSave} onSaveAndSync={handleSaveAndSync} onSelectProject={handleSelectProject} onSelectOrganization={handleSelectOrganization} onRemoveProject={handleRemoveProject} onSignIn={handleStartPluginLogin} onLogout={handlePluginLogout} authMessage={authMessage} authError={!config.session && status === 'error' ? errorMessage : null} signInNotice={signInNotice} />
           )}
         </div>
         <HomeFooter />

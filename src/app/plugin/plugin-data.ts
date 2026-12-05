@@ -18,6 +18,14 @@ export const PLUGIN_DATA_KEYS = {
   pullFormat: 'uisqueezy.pullFormat',
 } as const
 
+/**
+ * Collection pluginData: '1' when Figma refused to add a UISqueezy mode to the collection (plan
+ * limit, e.g. Starter allows one mode). Push sets it, every later pull then sends
+ * `modesLimited: true` so UISqueezy keeps the modes the file cannot hold instead of archiving them.
+ * Push clears it once every mode fits again.
+ */
+export const MODES_LIMITED_DATA_KEY = 'uisqueezy.modesLimited'
+
 const PULL_FORMATS: readonly PushPullFormat[] = ['px', 'number', 'hex', 'string']
 
 export function readPullFormat(variable: Pick<Variable, 'getPluginData'>): PushPullFormat | undefined {

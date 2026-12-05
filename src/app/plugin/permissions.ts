@@ -8,10 +8,9 @@
  * (buttons, notices) and the main thread (checked again right before writing anything).
  *
  * Sync to Figma ends with a push ack and Pull from Figma writes tokens: both need write access
- * (OWNER, ADMIN, EDITOR). `capabilities.actions.syncToFigma` only checks read access, so it must
- * not be the gate for a write (uisqueezy-backend/docs/figma-plugin-handoff-2026-11.md §4.1, §9.3).
- * `actions.tokenUpdate` is the write capability, but it is also false when credits run out; the
- * role and its `reason` tell the two apart.
+ * (OWNER, ADMIN, EDITOR). `capabilities.permissions.write` says so without credits mixed in
+ * (figma-plugin-backend-answers-2026-12.md §3–4). Older servers have no `permissions`: there the
+ * role decides, and `actions.tokenUpdate.reason` tells a role limit from missing credits.
  */
 
 import type { PluginCapabilities } from '../types'
@@ -43,6 +42,7 @@ const ALLOWED: ActionGate = { allowed: true, reason: null, message: null, tone: 
  */
 export function canWriteToProject(caps: PluginCapabilities | null | undefined): boolean | null {
   if (!caps) return null
+  if (typeof caps.permissions?.write === 'boolean') return caps.permissions.write
   if (caps.role === 'VIEWER') return false
   if (caps.role === 'OWNER' || caps.role === 'ADMIN' || caps.role === 'EDITOR') return true
   return caps.actions.tokenUpdate.reason !== 'permission_denied'

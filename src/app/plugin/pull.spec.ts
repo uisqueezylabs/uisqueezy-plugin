@@ -6,7 +6,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { formatErrors, validatePullPayload } from '../../test/contract-validators'
 import { alias, fakeCollection, fakeSource, fakeVariable, stubFigmaGlobal } from '../../test/fake-figma'
-import { PLUGIN_DATA_KEYS } from './plugin-data'
+import { MODES_LIMITED_DATA_KEY, PLUGIN_DATA_KEYS } from './plugin-data'
 import { collectPayloadItems, pullAllCollections, pullAndSend, type PullPayload } from './pull'
 import { PULL_TOO_LARGE_MESSAGE, utf8ByteLength } from './pull-v2'
 
@@ -16,7 +16,8 @@ const halfWhite = { r: 1, g: 1, b: 1, a: 0.5 }
 
 function fixture() {
   const theme = fakeCollection('C:1', 'Theme', [['m-light', 'Light'], ['m-dark', 'Dark']])
-  const spacing = fakeCollection('C:2', 'Spacing', [['m-s', 'Value']])
+  // Spacing is marked as mode-limited by an earlier push (Figma Starter): pull sends modesLimited.
+  const spacing = fakeCollection('C:2', 'Spacing', [['m-s', 'Value']], { [MODES_LIMITED_DATA_KEY]: '1' })
   const flags = fakeCollection('C:3', 'Flags', [['m-a', 'A'], ['m-b', 'B']])
 
   const variables = [
@@ -74,7 +75,7 @@ describe('pull v2 payload', () => {
   it('lists only the collections its items live in, with their modes', () => {
     expect(payload.collections).toEqual([
       { id: 'C:1', name: 'Theme', defaultModeId: 'm-light', modes: [{ id: 'm-light', name: 'Light' }, { id: 'm-dark', name: 'Dark' }] },
-      { id: 'C:2', name: 'Spacing', defaultModeId: 'm-s', modes: [{ id: 'm-s', name: 'Value' }] },
+      { id: 'C:2', name: 'Spacing', defaultModeId: 'm-s', modes: [{ id: 'm-s', name: 'Value' }], modesLimited: true },
     ])
   })
 

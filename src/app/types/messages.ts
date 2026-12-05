@@ -3,7 +3,7 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { PluginCapabilities, PluginSession, ProjectConfig, ProjectSummary } from './config'
+import type { OrganizationSummary, PluginCapabilities, PluginSession, ProjectConfig, ProjectSummary } from './config'
 import type { FigmaVariableCollectionDetail, FigmaVariableCollectionSummary } from './collections'
 import type { TokenResponse, TokenModule, PartialTokenResponse } from './tokens'
 import type { PullReportSummary } from '../plugin/pull-report'
@@ -49,6 +49,8 @@ export interface AuthSuccessMessage {
   projects: ProjectSummary[]
   activeProjectId?: string
   capabilities?: PluginCapabilities | null
+  organizations?: OrganizationSummary[]
+  organizationId?: string
 }
 
 export interface AuthExpiredMessage {
@@ -73,6 +75,8 @@ export interface ProjectsSuccessMessage {
   projects: ProjectSummary[]
   activeProjectId?: string
   capabilities?: PluginCapabilities | null
+  organizations?: OrganizationSummary[]
+  organizationId?: string
 }
 
 export interface CapabilitiesSuccessMessage {
@@ -123,6 +127,8 @@ export interface InitMessage {
   session?: PluginSession | null
   availableProjects?: ProjectSummary[]
   capabilities?: PluginCapabilities | null
+  organizations?: OrganizationSummary[]
+  organizationId?: string
   /** One-off note for the sign in card, e.g. after a stored project API key was removed. */
   notice?: string
 }
@@ -206,6 +212,12 @@ export interface SaveConfigMessage {
   projects?: ProjectConfig[]
 }
 
+/** Loads the projects of another organization the user belongs to (no new sign in). */
+export interface SelectOrganizationMessage {
+  type: 'select-organization'
+  organizationId: string
+}
+
 export interface StartPluginLoginMessage {
   type: 'start-plugin-login'
 }
@@ -234,6 +246,7 @@ export type PluginMessage =
   | FetchCollectionsMessage
   | FetchCollectionDetailMessage
   | StartPluginLoginMessage
+  | SelectOrganizationMessage
   | PluginLogoutMessage
   | CancelMessage
   | CopyMessage

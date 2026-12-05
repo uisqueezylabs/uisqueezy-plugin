@@ -54,6 +54,30 @@ export interface PushCollection {
 	modes: PushCollectionMode[];
 }
 
+/** Figma Plugin API `VariableScope` (ALL_SCOPES hariç: alan yoksa Figma varsayılanı kalır). */
+export type FigmaVariableScope =
+	| 'ALL_FILLS'
+	| 'FRAME_FILL'
+	| 'SHAPE_FILL'
+	| 'TEXT_FILL'
+	| 'STROKE_COLOR'
+	| 'EFFECT_COLOR'
+	| 'TEXT_CONTENT'
+	| 'CORNER_RADIUS'
+	| 'WIDTH_HEIGHT'
+	| 'GAP'
+	| 'STROKE_FLOAT'
+	| 'OPACITY'
+	| 'EFFECT_FLOAT'
+	| 'FONT_WEIGHT'
+	| 'FONT_SIZE'
+	| 'LINE_HEIGHT'
+	| 'LETTER_SPACING'
+	| 'PARAGRAPH_SPACING'
+	| 'PARAGRAPH_INDENT'
+	| 'FONT_FAMILY'
+	| 'FONT_STYLE';
+
 export type PushSyncState = 'new' | 'changed' | 'unchanged';
 
 export type PushPullFormat = 'px' | 'number' | 'hex' | 'string';
@@ -86,6 +110,11 @@ export interface PushVariable {
 	valuesByMode: Record<string, PushModeValue>;
 	/** Figma'da geliştirici için kod sözdizimi (ör. WEB: "var(--acme-space-m)"). */
 	codeSyntax?: { WEB?: string };
+	/**
+	 * Figma scope'ları (modül/gruba göre; ör. spacing → GAP, radius → CORNER_RADIUS). Yoksa plugin
+	 * dokunmaz; boş dizi → değişken hiçbir özellik seçicisinde görünmez (z-index).
+	 */
+	scopes?: FigmaVariableScope[];
 	/** Orijinal UISqueezy ifadesi (ör. "1.5rem"); dönüştürülen değerlerde bilgi amaçlı. */
 	originalValue?: string;
 	/**
@@ -173,6 +202,11 @@ export interface FigmaPushAck {
 	schemaVersion: typeof FIGMA_PUSH_SCHEMA_VERSION;
 	/** Yazılan koleksiyonlar, pull v2 ile aynı biçimde; `key` manifest koleksiyon anahtarı. */
 	collections: Array<FigmaPullCollection & { key?: string }>;
+	/**
+	 * Ack'in ait olduğu manifest'in `generatedAt` değeri (isteğe bağlı, önerilir). Verilirse bu
+	 * tarihten sonra güncellenen bağlara yazılmaz: girdi `OUTDATED_ACK` ile reddedilir.
+	 */
+	manifestGeneratedAt?: string;
 	results: PushAckEntry[];
 }
 
@@ -184,7 +218,8 @@ export interface PushAckRejection {
 		| 'FIGMA_VARIABLE_TAKEN'
 		| 'DUPLICATE_IN_ACK'
 		| 'MISSING_FIELDS'
-		| 'TOKEN_NOT_DELETED';
+		| 'TOKEN_NOT_DELETED'
+		| 'OUTDATED_ACK';
 	message: string;
 }
 

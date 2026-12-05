@@ -33,6 +33,18 @@ export interface PullVariableItem extends FigmaVariableFields {
 	sourceName?: string;
 }
 
+/**
+ * Gövde/başlık font ailesi: düz metin ya da Figma değişkeni biçimi. Bu iki alan token değildir
+ * (manifest'te yok, Figma bağı tutulmaz); nesne biçiminde yalnızca `value` kullanılır.
+ */
+export type PullFontFamilyField = string | ({ value: string } & FigmaVariableFields);
+
+/** Nesne biçimindeki font ailesi alanının metni (boş → alan güncellenmez). */
+export function fontFamilyValueOf(field: PullFontFamilyField | null | undefined): string {
+	if (typeof field === 'string') return field;
+	return typeof field?.value === 'string' ? field.value : '';
+}
+
 export interface PullColorEntry extends FigmaVariableFields {
 	hex: string;
 	number: number;
@@ -47,6 +59,11 @@ export interface FigmaPullCollection {
 	name: string;
 	defaultModeId: string;
 	modes: Array<{ id: string; name: string }>;
+	/**
+	 * Figma planı koleksiyondaki mod sayısını sınırladığı için (ör. Starter: tek mod) UISqueezy'deki
+	 * bazı modlar yazılamadı. true → Figma'da olmayan modlar arşivlenmez (FIGMA_MODES_LIMITED uyarısı).
+	 */
+	modesLimited?: boolean;
 }
 
 export interface FigmaPullPayload {
@@ -60,8 +77,8 @@ export interface FigmaPullPayload {
 	errorColor: PullColorEntry[];
 	colorGroups?: Record<string, PullColorEntry[]>;
 	typography: {
-		fontFamilyBody: string;
-		fontFamilyHeading: string;
+		fontFamilyBody: PullFontFamilyField;
+		fontFamilyHeading: PullFontFamilyField;
 		base: PullVariableItem[];
 		fontSizeHeading: PullVariableItem[];
 		fontSizeBody: PullVariableItem[];

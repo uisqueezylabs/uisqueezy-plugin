@@ -57,9 +57,15 @@ export function envelope(data: unknown, status = 200): Response {
   })
 }
 
-export function errorEnvelope(status: number, code: string, message: string, headers: Record<string, string> = {}): Response {
+export function errorEnvelope(
+  status: number,
+  code: string,
+  message: string,
+  headers: Record<string, string> = {},
+  extra: Record<string, unknown> = {},
+): Response {
   return new Response(
-    JSON.stringify({ statusCode: status, success: false, message: code, data: { code, message } }),
+    JSON.stringify({ statusCode: status, success: false, message: code, data: { code, message, ...extra } }),
     { status, headers: { 'content-type': 'application/json', ...headers } },
   )
 }

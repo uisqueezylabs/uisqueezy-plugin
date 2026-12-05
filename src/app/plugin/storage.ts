@@ -33,6 +33,8 @@ function normalizeConfig(config: StoredConfig): StoredConfig {
     session: config.session || null,
     availableProjects,
     capabilities: config.capabilities || null,
+    organizationId: config.organizationId || '',
+    organizations: (config.organizations || []).map(org => ({ id: org.id, name: org.name })),
   }
 }
 

@@ -7,6 +7,10 @@
   "required": ["schemaVersion", "collections", "results"],
   "properties": {
     "schemaVersion": { "const": 2 },
+    "manifestGeneratedAt": {
+      "type": "string",
+      "description": "ISO 8601. Ack'in ait olduğu manifest'in generatedAt değeri (önerilir). Bu tarihten sonra güncellenen bağlara yazılmaz; girdi OUTDATED_ACK ile reddedilir."
+    },
     "collections": {
       "type": "array",
       "items": {

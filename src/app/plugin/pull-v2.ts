@@ -13,6 +13,7 @@
  */
 
 import type { FigmaModeValue, FigmaPullCollection, FigmaValuesByMode, FigmaVariableFields } from '../../contract'
+import { MODES_LIMITED_DATA_KEY } from './plugin-data'
 
 /** Where pull reads variables from: the Figma API in the plugin, plain objects in tests. */
 export interface VariableSource {
@@ -118,6 +119,8 @@ export function toPullCollection(collection: VariableCollection): FigmaPullColle
     name: collection.name,
     defaultModeId: collection.defaultModeId,
     modes: collection.modes.map(mode => ({ id: mode.modeId, name: mode.name })),
+    // The file could not hold every UISqueezy mode: UISqueezy must not archive the missing ones.
+    ...(collection.getPluginData(MODES_LIMITED_DATA_KEY) === '1' ? { modesLimited: true } : {}),
   }
 }
 

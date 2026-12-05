@@ -41,13 +41,19 @@ export function fakeVariable(init: FakeVariableInit): Variable {
   } as unknown as Variable
 }
 
-export function fakeCollection(id: string, name: string, modes: Array<[string, string]>): VariableCollection {
+export function fakeCollection(
+  id: string,
+  name: string,
+  modes: Array<[string, string]>,
+  pluginData: Record<string, string> = {},
+): VariableCollection {
   return {
     id,
     name,
     defaultModeId: modes[0][0],
     modes: modes.map(([modeId, modeName]) => ({ modeId, name: modeName })),
     hiddenFromPublishing: false,
+    getPluginData: (key: string) => pluginData[key] ?? '',
   } as unknown as VariableCollection
 }
 

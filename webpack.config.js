@@ -15,6 +15,13 @@ module.exports = (env, argv) => {
     return value === undefined || value === '' ? fallback : Number(value)
   }
 
+  // Yerel test: `npm run build:local` → --env api=http://localhost:5001. Yalnızca development
+  // build'de; production build her zaman production API'ye gider (verify-build.js de bunu denetler).
+  const localApiUrl = typeof env?.api === 'string' ? env.api.replace(/\/+$/, '') : ''
+  if (isProd && localApiUrl) {
+    throw new Error('--env api yalnızca development build ile kullanılabilir (npm run build:local)')
+  }
+
   const pluginMinWidth = envNumber('APP_PLUGIN_MIN_WIDTH', 720)
   const pluginMinHeight = envNumber('APP_PLUGIN_MIN_HEIGHT', 520)
   const pluginMaxWidth = envNumber('APP_PLUGIN_MAX_WIDTH', 1440)
@@ -27,6 +34,7 @@ module.exports = (env, argv) => {
     __DEV__:           JSON.stringify(!isProd),
     __API_PROD_URL__:  JSON.stringify('https://uisqueezy-api-production.up.railway.app'),
     __API_STG_URL__:   JSON.stringify('https://uisqueezy-api-staging.up.railway.app'),
+    __API_LOCAL_URL__: JSON.stringify(localApiUrl),
     __STORAGE_KEY__:   JSON.stringify(envFile.APP_STORAGE_KEY   ?? 'uisqueezy_config'),
     __PLUGIN_NAME__:   JSON.stringify(envFile.APP_PLUGIN_NAME   ?? 'UISqueezy'),
     __PLUGIN_VERSION__: JSON.stringify(packageJson.version),

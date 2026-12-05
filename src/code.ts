@@ -5,7 +5,7 @@
 
 /// <reference types="@figma/plugin-typings" />
 
-import { createApiClient } from './app/plugin/api/client'
+import { PLUGIN_VERSION_HEADER, createApiClient } from './app/plugin/api/client'
 import { SIGN_IN_REQUIRED_MESSAGE, isApiError, isReauthRequired, type ReauthRequiredError } from './app/plugin/api/errors'
 import { runDeviceLogin } from './app/plugin/auth/device-login'
 import { env } from './app/plugin/env'
@@ -21,11 +21,13 @@ import {
   saveConfig,
   saveSession,
 } from './app/plugin/storage'
+import { OUTDATED_ACK_MESSAGE } from './app/plugin/messages'
 import { figmaPushApi } from './app/plugin/push/figma-api'
 import { figmaPendingAckStore } from './app/plugin/push/pending-ack'
 import {
   completePush,
   flushPendingAck,
+  outdatedCount,
   preparePush,
   type PreparedPush,
   type PushContext,
@@ -35,6 +37,7 @@ import {
 import { reviewNeeded } from './app/plugin/push/review'
 import { sendToUI } from './app/plugin/utils'
 import type {
+  OrganizationSummary,
   PartialTokenResponse,
   FigmaVariableCollectionDetail,
   FigmaVariableCollectionSummary,
@@ -125,7 +128,26 @@ const api = createApiClient({
   baseUrl: `${env.apiBaseUrl}/api/v1`,
   store: figmaSessionStore,
   onSessionEnded: handleSessionEnded,
+  headers: { [PLUGIN_VERSION_HEADER]: env.pluginVersion },
+  organizationId: () => storedConfig?.organizationId,
 })
+
+/**
+ * Organizations the user belongs to, for the picker in Settings. Best effort: without the list the
+ * plugin stays in the organization the session was authorized for.
+ */
+async function fetchOrganizations(): Promise<OrganizationSummary[]> {
+  try {
+    const organizations = await api.request<Array<{ id?: unknown; name?: unknown }>>('/organizations')
+    return (Array.isArray(organizations) ? organizations : [])
+      .filter((org): org is { id: string; name: string } => typeof org?.id === 'string' && typeof org?.name === 'string')
+      .map(org => ({ id: org.id, name: org.name }))
+  } catch (error) {
+    if (isReauthRequired(error)) throw error
+    console.warn('[UISqueezy] Organizations not loaded:', errorMessage(error))
+    return storedConfig?.organizations || []
+  }
+}
 
 /** The API client cleared the tokens: drop the signed-in state and send the UI to sign in. */
 async function handleSessionEnded(error: ReauthRequiredError): Promise<void> {
@@ -176,6 +198,15 @@ async function explainForbidden(err: unknown, projectId: string, action: GatedAc
 }
 
 async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
+  // The backend quietly falls back to the active organization for one the user is not in, so the
+  // picked organization is kept only while it is in the user's list.
+  const organizations = await fetchOrganizations()
+  const pickedOrganization = storedConfig?.organizationId
+  if (pickedOrganization && !organizations.some(org => org.id === pickedOrganization)) {
+    storedConfig = { ...(storedConfig || emptyConfig()), organizationId: '' }
+  }
+  const organizationId = storedConfig?.organizationId || storedConfig?.session?.user?.organizationId || ''
+
   const fetchedProjects = await api.request<ProjectSummary[]>('/plugin/projects')
   const projects = filterAccessibleProjects(fetchedProjects)
   console.log('[UISqueezy] Accessible projects loaded:', {
@@ -204,6 +235,7 @@ async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
     projects: savedProjects,
     availableProjects: projects,
     capabilities,
+    organizations,
   })
 
   sendToUI({
@@ -211,9 +243,11 @@ async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
     projects,
     activeProjectId: activeProject?.id,
     capabilities,
+    organizations,
+    organizationId,
   })
 
-  return { projects, activeProject, capabilities }
+  return { projects, activeProject, capabilities, organizations, organizationId }
 }
 
 /** Bumped by every sign in, sign out and disconnect; an older sign in loop then stops. */
@@ -242,13 +276,15 @@ async function startPluginLogin(): Promise<void> {
   await saveSession(result.session)
   storedConfig = { ...(storedConfig || emptyConfig()), session: result.session }
 
-  const { projects, activeProject, capabilities } = await fetchProjectsAndCapabilities()
+  const { projects, activeProject, capabilities, organizations, organizationId } = await fetchProjectsAndCapabilities()
   sendToUI({
     type: 'auth-success',
     session: result.session,
     projects,
     activeProjectId: activeProject?.id,
     capabilities,
+    organizations,
+    organizationId,
   })
   figma.notify('UISqueezy account connected', { timeout: 1800 })
 }
@@ -267,7 +303,10 @@ async function flushPendingAckFor(projectId: string): Promise<void> {
   if (!projectId || !storedConfig?.session) return
   try {
     const outcome = await flushPendingAck(projectId, pushTransport, figmaPendingAckStore)
-    if (outcome?.state === 'recorded') {
+    // The stored ack is gone either way; the user syncs again to record the current state.
+    if (outdatedCount(outcome?.result)) {
+      figma.notify(OUTDATED_ACK_MESSAGE, { timeout: 5000 })
+    } else if (outcome?.state === 'recorded') {
       figma.notify('An earlier sync is now recorded in UISqueezy', { timeout: 2000 })
     }
   } catch (err) {
@@ -387,6 +426,8 @@ async function init(): Promise<void> {
     session: storedConfig?.session || null,
     availableProjects: storedConfig?.availableProjects || [],
     capabilities: storedConfig?.capabilities || null,
+    organizations: storedConfig?.organizations || [],
+    organizationId: storedConfig?.organizationId || storedConfig?.session?.user?.organizationId || '',
     ...(removedApiKey && !storedConfig?.session ? { notice: LEGACY_KEY_REMOVED_NOTICE } : {}),
   })
 }
@@ -444,6 +485,19 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
       availableProjects: [],
       capabilities: null,
     })
+    return
+  }
+
+  if (msg.type === 'select-organization') {
+    if (!storedConfig?.session) return
+    if (!storedConfig.organizations?.some(org => org.id === msg.organizationId)) return
+    pendingPush = null
+    await persistConfig({ ...storedConfig, organizationId: msg.organizationId })
+    try {
+      await fetchProjectsAndCapabilities()
+    } catch (err) {
+      reportError(err)
+    }
     return
   }
 

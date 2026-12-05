@@ -33,7 +33,17 @@ describe('http helpers', () => {
     expect(parseErrorBody('')).toEqual({})
   })
 
-  it('falls back to a generic credit message when the server text has no numbers', () => {
+  it('reads required and balance from a 402 body instead of the text', () => {
+    const body = JSON.stringify({
+      statusCode: 402, success: false, message: 'Insufficient credits. Required: 10, available: 3',
+      data: { code: 'INSUFFICIENT_CREDITS', message: 'Insufficient credits. Required: 10, available: 3', required: 10, balance: 3 },
+    })
+    const envelope = parseErrorBody(body)
+    expect(envelope).toMatchObject({ code: 'INSUFFICIENT_CREDITS', required: 10, balance: 3 })
+    expect(describeApiError(402, envelope)).toMatch(/^Not enough credits: this action needs 10, you have 3\./)
+  })
+
+  it('falls back to a generic credit message without required and balance', () => {
     expect(describeApiError(402, { code: 'INSUFFICIENT_CREDITS' })).toMatch(/^Not enough credits for this action/)
   })
 

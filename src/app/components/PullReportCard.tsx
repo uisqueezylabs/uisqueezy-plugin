@@ -45,7 +45,7 @@ function Section({ section, total }: { section: PullReportSection; total: number
           {section.items.map((item, index) => (
             <li key={`${item.label}-${index}`} style={{ display: 'flex', gap: 8, fontSize: 10.5, color: 'var(--ink-2)', minWidth: 0 }}>
               <span style={{ fontFamily: 'var(--font-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>{item.label}</span>
-              {section.key !== 'warnings' && <span style={{ color: 'var(--soft)', flexShrink: 0 }}>{MODULE_LABEL[item.module] ?? item.module}</span>}
+              <span style={{ color: 'var(--soft)', flexShrink: 0 }}>{section.key === 'warnings' ? item.module : MODULE_LABEL[item.module] ?? item.module}</span>
             </li>
           ))}
           {total > MAX_REPORT_ITEMS && (

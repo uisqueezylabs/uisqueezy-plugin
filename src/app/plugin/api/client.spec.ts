@@ -15,7 +15,7 @@ import {
   session,
   type RecordedCall,
 } from '../../../test/fake-api'
-import { createApiClient, type ApiClientOptions } from './client'
+import { PLUGIN_VERSION_HEADER, createApiClient, type ApiClientOptions } from './client'
 import {
   ApiError,
   NetworkError,
@@ -63,6 +63,19 @@ describe('API client: requests', () => {
     expect(call.headers['x-organization-id']).toBe('org-1')
     expect(call.headers['Content-Type']).toBeUndefined()
     expect(call.body).toBeUndefined()
+  })
+
+  it('sends the client headers and the organization picked in the plugin', async () => {
+    const { client, http } = setup(
+      { 'GET /plugin/projects': () => envelope([]) },
+      undefined,
+      { headers: { [PLUGIN_VERSION_HEADER]: '1.0.24' }, organizationId: () => 'org-2' },
+    )
+
+    await client.request('/plugin/projects')
+
+    expect(http.calls[0].headers[PLUGIN_VERSION_HEADER]).toBe('1.0.24')
+    expect(http.calls[0].headers['x-organization-id']).toBe('org-2')
   })
 
   it('sends JSON with content-type only when there is a body', async () => {
@@ -272,14 +285,14 @@ describe('API client: rate limits and errors', () => {
   })
 
   it.each([
-    [402, 'INSUFFICIENT_CREDITS', 'Yetersiz credit. Gerekli: 10, Mevcut: 3', /needs 10, you have 3/],
-    [403, 'FORBIDDEN', 'Bu projede yazma yetkiniz yok', /^Bu projede yazma yetkiniz yok$/],
-    [400, 'INVALID_ID', 'Geçersiz id', /Select the project again/],
-    [413, 'FST_ERR_CTP_BODY_TOO_LARGE', 'Request body is too large', /1 MB/],
-    [500, 'INTERNAL', 'boom', /having trouble/],
-  ])('%s %s shows a readable message', async (status, code, serverMessage, expected) => {
+    [402, 'INSUFFICIENT_CREDITS', 'Insufficient credits. Required: 10, available: 3', /needs 10, you have 3/, { required: 10, balance: 3 }],
+    [403, 'FORBIDDEN', 'You do not have write access to this project', /^You do not have write access to this project$/, {}],
+    [400, 'INVALID_ID', 'Invalid id', /Select the project again/, {}],
+    [413, 'FST_ERR_CTP_BODY_TOO_LARGE', 'Request body is too large', /1 MB/, {}],
+    [500, 'INTERNAL', 'boom', /having trouble/, {}],
+  ])('%s %s shows a readable message', async (status, code, serverMessage, expected, extra) => {
     const { client } = setup({
-      'POST /plugin/pull/p1': () => errorEnvelope(status, code, serverMessage),
+      'POST /plugin/pull/p1': () => errorEnvelope(status, code, serverMessage, {}, extra),
     })
 
     const error: any = await client.request('/plugin/pull/p1', { method: 'POST', body: {} }).catch((e: any) => e)

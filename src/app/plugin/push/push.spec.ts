@@ -142,6 +142,36 @@ describe('runPush', () => {
     })
   })
 
+  it('sends the manifest time with the ack, for the order check', async () => {
+    let sentAck: FigmaPushAck | undefined
+    const t = transport({
+      [MANIFEST_PATH]: () => clone(manifestFixture),
+      [ACK_PATH]: body => { sentAck = body as FigmaPushAck; return okResult },
+    })
+
+    await runPush({ projectId: PROJECT, transport: t, figmaApi: linkedFile(), pendingAcks: new MemoryAcks() })
+
+    expect(sentAck?.manifestGeneratedAt).toBe(manifestFixture.generatedAt)
+  })
+
+  it('reports OUTDATED_ACK apart from other refusals, with plugin text', async () => {
+    const result: FigmaPushAckResult = {
+      ...okResult,
+      rejected: [
+        { code: 'OUTDATED_ACK', tokenId: 't1', figmaVariableId: 'VariableID:2:1', message: 'The link was updated after this manifest was generated; push again' },
+        { code: 'FIGMA_VARIABLE_TAKEN', tokenId: 't2', message: 'server text' },
+      ],
+    }
+    const t = transport({ [MANIFEST_PATH]: () => clone(manifestFixture), [ACK_PATH]: () => result })
+
+    const { summary } = await runPush({ projectId: PROJECT, transport: t, figmaApi: linkedFile(), pendingAcks: new MemoryAcks() })
+
+    expect(summary.outdated).toBe(1)
+    expect(summary.rejected).toEqual([
+      { code: 'FIGMA_VARIABLE_TAKEN', message: 'This Figma variable is already linked to another token in the project.' },
+    ])
+  })
+
   it('still writes Figma without credits and keeps the ack', async () => {
     const file = linkedFile()
     const store = new MemoryAcks()
