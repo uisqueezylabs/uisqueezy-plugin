@@ -22,18 +22,18 @@
  */
 
 import type {
-  FigmaModeValue,
-  FigmaPushAck,
-  FigmaPushManifest,
+  IFigmaModeValue,
+  IFigmaPushAck,
+  IFigmaPushManifest,
   FigmaValuesByMode,
-  PushAckEntry,
-  PushCollection,
-  PushModeValue,
-  PushVariable,
+  IPushAckEntry,
+  IPushCollection,
+  IPushModeValue,
+  IPushVariable,
 } from '../../../contract'
 import { MODES_LIMITED_DATA_KEY, PLUGIN_DATA_KEYS } from '../plugin-data'
 import { isVariableAlias } from '../pull-v2'
-import type { PushFigmaApi } from './figma-api'
+import type { IPushFigmaApi } from './figma-api'
 import { formatPullValue, samePullValue, sameFigmaValue, toFigmaValue } from './values'
 
 export const COLLECTION_DATA_KEYS = {
@@ -42,9 +42,9 @@ export const COLLECTION_DATA_KEYS = {
   modesLimited: MODES_LIMITED_DATA_KEY,
 } as const
 
-export interface ApplyOptions {
+export interface IApplyOptions {
   projectId: string
-  api: PushFigmaApi
+  api: IPushFigmaApi
   /** Tokens the user chose to write even though Figma changed them since the last sync. */
   overwriteTokenIds?: ReadonlySet<string>
   /** `deletedInUISqueezy` variables the user chose to remove from the file. */
@@ -54,20 +54,20 @@ export interface ApplyOptions {
   onProgress?: (message: string) => void
 }
 
-export interface PushConflict {
+export interface IPushConflict {
   tokenId: string
   name: string
   module: string
 }
 
-export interface PushFailure {
+export interface IPushFailure {
   tokenId: string
   name: string
   error: string
 }
 
-export interface ApplyResult {
-  ack: FigmaPushAck
+export interface IApplyResult {
+  ack: IFigmaPushAck
   created: number
   updated: number
   unchanged: number
@@ -75,14 +75,14 @@ export interface ApplyResult {
   deleted: number
   /** Variables whose code syntax (WEB) changed without a value change. */
   codeSyntaxUpdated: number
-  conflicts: PushConflict[]
-  failures: PushFailure[]
+  conflicts: IPushConflict[]
+  failures: IPushFailure[]
   /** Things that did not stop the push (a mode Figma would not add, a rename it refused). */
   warnings: string[]
 }
 
-interface ResolvedCollection {
-  manifest: PushCollection
+interface IResolvedCollection {
+  manifest: IPushCollection
   collection: VariableCollection
   /** Manifest mode key → Figma mode id; a key is missing when Figma refused to add the mode. */
   modeIds: Map<string, string>
@@ -95,13 +95,13 @@ type DesiredValue =
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 async function resolveCollections(
-  manifest: FigmaPushManifest,
-  options: ApplyOptions,
+  manifest: IFigmaPushManifest,
+  options: IApplyOptions,
   warnings: string[],
-): Promise<Map<string, ResolvedCollection>> {
+): Promise<Map<string, IResolvedCollection>> {
   const { api, projectId } = options
   const locals = await api.getLocalCollections()
-  const resolved = new Map<string, ResolvedCollection>()
+  const resolved = new Map<string, IResolvedCollection>()
 
   for (const entry of manifest.collections) {
     let collection: VariableCollection | null = null
@@ -134,7 +134,6 @@ async function resolveCollections(
 
       let modeId = match?.modeId
       if (!modeId && mode.isDefault) {
-        // The default mode is the collection's first mode. Rename it only in a collection we just made.
         modeId = collection.defaultModeId
         if (created) collection.renameMode(modeId, mode.name)
       }
@@ -162,7 +161,7 @@ async function resolveCollections(
  * Mode map for a variable that lives in another collection than the manifest expects
  * (COLLECTION_MISMATCH): modes match by name, the default by default.
  */
-function modeIdsForForeignCollection(target: ResolvedCollection, collection: VariableCollection): Map<string, string> {
+function modeIdsForForeignCollection(target: IResolvedCollection, collection: VariableCollection): Map<string, string> {
   const map = new Map<string, string>()
   for (const mode of target.manifest.modes) {
     const match = collection.modes.find(item => item.name === mode.name)
@@ -173,10 +172,10 @@ function modeIdsForForeignCollection(target: ResolvedCollection, collection: Var
 }
 
 async function findVariable(
-  variable: PushVariable,
-  target: ResolvedCollection,
+  variable: IPushVariable,
+  target: IResolvedCollection,
   locals: Variable[],
-  api: PushFigmaApi,
+  api: IPushFigmaApi,
 ): Promise<Variable | null> {
   if (variable.figmaVariableId) {
     const byId = await api.getVariableById(variable.figmaVariableId)
@@ -187,7 +186,7 @@ async function findVariable(
     ?? inTarget.find(item => {
       if (item.name !== variable.name) return false
       const owner = item.getPluginData(PLUGIN_DATA_KEYS.tokenId)
-      return !owner || owner === variable.tokenId // never take over another token's variable
+      return !owner || owner === variable.tokenId
     })
     ?? null
 }
@@ -196,17 +195,16 @@ async function findVariable(
 async function currentModeValue(
   variable: Variable,
   modeId: string,
-  entry: PushVariable,
-  api: PushFigmaApi,
+  entry: IPushVariable,
+  api: IPushFigmaApi,
   resolvedHint?: VariableValue | null,
-): Promise<FigmaModeValue | null> {
+): Promise<IFigmaModeValue | null> {
   const raw = variable.valuesByMode[modeId]
   if (raw === undefined || raw === null) return null
 
   if (isVariableAlias(raw)) {
     let resolved: VariableValue | null | undefined = resolvedHint
     if (resolved === undefined || resolved === null) {
-      // Follow the chain in the target's default mode; enough for a comparison value.
       const seen = new Set<string>()
       let next: VariableValue | undefined = raw
       while (isVariableAlias(next) && !seen.has(next.id)) {
@@ -228,20 +226,20 @@ async function currentModeValue(
 
 export async function differsFromBaseline(
   variable: Variable,
-  entry: PushVariable,
-  api: PushFigmaApi,
+  entry: IPushVariable,
+  api: IPushFigmaApi,
 ): Promise<boolean> {
   const baseline = entry.figmaBaseline
   if (!baseline) return false
 
-  const modes: Array<[string, FigmaModeValue]> = baseline.valuesByMode
+  const modes: Array<[string, IFigmaModeValue]> = baseline.valuesByMode
     ? Object.entries(baseline.valuesByMode)
     : baseline.value !== undefined
     ? [[Object.keys(variable.valuesByMode)[0], { value: baseline.value }]]
     : []
 
   for (const [modeId, expected] of modes) {
-    if (!(modeId in variable.valuesByMode)) continue // the mode is gone; nothing to compare
+    if (!(modeId in variable.valuesByMode)) continue
     const raw = variable.valuesByMode[modeId]
     if (expected.alias !== undefined) {
       if (!isVariableAlias(raw) || raw.id !== expected.alias) return true
@@ -255,14 +253,14 @@ export async function differsFromBaseline(
 }
 
 async function desiredValues(
-  entry: PushVariable,
+  entry: IPushVariable,
   modeIds: Map<string, string>,
   written: Map<string, Variable>,
-  api: PushFigmaApi,
+  api: IPushFigmaApi,
 ): Promise<DesiredValue[]> {
   const desired: DesiredValue[] = []
 
-  for (const [modeKey, modeValue] of Object.entries(entry.valuesByMode) as Array<[string, PushModeValue]>) {
+  for (const [modeKey, modeValue] of Object.entries(entry.valuesByMode) as Array<[string, IPushModeValue]>) {
     const modeId = modeIds.get(modeKey)
     if (!modeId) continue
 
@@ -275,7 +273,6 @@ async function desiredValues(
         desired.push({ modeId, kind: 'alias', target, resolved })
         continue
       }
-      // The target could not be written or found: keep the value, lose the link.
       if (resolved !== null) desired.push({ modeId, kind: 'literal', value: resolved })
       continue
     }
@@ -287,14 +284,14 @@ async function desiredValues(
   return desired
 }
 
-function writeValue(variable: Variable, desired: DesiredValue, api: PushFigmaApi): VariableValue | null {
+function writeValue(variable: Variable, desired: DesiredValue, api: IPushFigmaApi): VariableValue | null {
   if (desired.kind === 'alias') {
     try {
       variable.setValueForMode(desired.modeId, api.createAlias(desired.target))
       return desired.resolved
     } catch {
       if (desired.resolved === null) throw new Error(`Could not link to "${desired.target.name}"`)
-      variable.setValueForMode(desired.modeId, desired.resolved) // e.g. an alias cycle Figma refuses
+      variable.setValueForMode(desired.modeId, desired.resolved)
       return desired.resolved
     }
   }
@@ -308,7 +305,7 @@ function isSame(variable: Variable, desired: DesiredValue): boolean {
   return !isVariableAlias(current) && sameFigmaValue(current, desired.value)
 }
 
-function writePluginData(variable: Variable, entry: PushVariable, projectId: string): void {
+function writePluginData(variable: Variable, entry: IPushVariable, projectId: string): void {
   variable.setPluginData(PLUGIN_DATA_KEYS.tokenId, entry.tokenId)
   variable.setPluginData(PLUGIN_DATA_KEYS.group, entry.group)
   variable.setPluginData(PLUGIN_DATA_KEYS.number, entry.number === undefined ? '' : String(entry.number))
@@ -322,7 +319,7 @@ function sameScopes(current: readonly string[] | undefined, next: readonly strin
   return next.every(scope => set.has(scope))
 }
 
-function ackCollection(collection: VariableCollection, key?: string): FigmaPushAck['collections'][number] {
+function ackCollection(collection: VariableCollection, key?: string): IFigmaPushAck['collections'][number] {
   return {
     ...(key ? { key } : {}),
     id: collection.id,
@@ -332,13 +329,15 @@ function ackCollection(collection: VariableCollection, key?: string): FigmaPushA
   }
 }
 
-export async function applyManifest(manifest: FigmaPushManifest, options: ApplyOptions): Promise<ApplyResult> {
+/**
+ * The ack carries the manifest's `generatedAt`, so UISqueezy can refuse it (OUTDATED_ACK) when a
+ * newer push or pull changed the links since, for example an ack stored on another device.
+ */
+export async function applyManifest(manifest: IFigmaPushManifest, options: IApplyOptions): Promise<IApplyResult> {
   const { api, projectId } = options
   const overwrite = options.overwriteTokenIds ?? new Set<string>()
   const warnings: string[] = []
-  const result: ApplyResult = {
-    // generatedAt lets UISqueezy refuse this ack if a newer push or a pull updated the links since
-    // (OUTDATED_ACK), e.g. when a stored ack is sent from this device after another device synced.
+  const result: IApplyResult = {
     ack: { schemaVersion: 2, manifestGeneratedAt: manifest.generatedAt, collections: [], results: [] },
     created: 0,
     updated: 0,
@@ -445,7 +444,7 @@ export async function applyManifest(manifest: FigmaPushManifest, options: ApplyO
         continue
       }
 
-      const status: PushAckEntry['status'] = created ? 'created' : changed ? 'updated' : 'unchanged'
+      const status: IPushAckEntry['status'] = created ? 'created' : changed ? 'updated' : 'unchanged'
       if (status === 'created') result.created++
       else if (status === 'updated') result.updated++
       else result.unchanged++
@@ -471,7 +470,7 @@ export async function applyManifest(manifest: FigmaPushManifest, options: ApplyO
 }
 
 /** After the writes, so nothing written above still points at a removed variable. */
-async function applyDeletions(manifest: FigmaPushManifest, options: ApplyOptions, result: ApplyResult): Promise<void> {
+async function applyDeletions(manifest: IFigmaPushManifest, options: IApplyOptions, result: IApplyResult): Promise<void> {
   const remove = options.deleteVariableIds ?? new Set<string>()
   const gone = options.goneVariableIds ?? new Set<string>()
 
@@ -506,7 +505,7 @@ export function isLegacySyncCollection(name: string, projectId: string): boolean
  * A file synced by the v1 plugin has UISqueezy variables that the backend has never linked. Pushing
  * v2 there would create a second set next to them; one pull links them first.
  */
-export async function needsLinkingFirst(manifest: FigmaPushManifest, api: PushFigmaApi): Promise<boolean> {
+export async function needsLinkingFirst(manifest: IFigmaPushManifest, api: IPushFigmaApi): Promise<boolean> {
   const linked = manifest.variables.some(variable => variable.figmaVariableId)
     || manifest.collections.some(collection => collection.figmaCollectionId)
   if (linked) return false

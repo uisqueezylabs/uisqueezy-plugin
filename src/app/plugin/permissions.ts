@@ -13,12 +13,12 @@
  * role decides, and `actions.tokenUpdate.reason` tells a role limit from missing credits.
  */
 
-import type { PluginCapabilities } from '../types'
+import type { IPluginCapabilities } from '../types'
 
 export type GatedAction = 'syncToFigma' | 'pullFromFigma'
 export type GateReason = 'read_only' | 'permission_denied' | 'insufficient_credits' | 'plan_limit'
 
-export interface ActionGate {
+export interface IActionGate {
   allowed: boolean
   reason: GateReason | null
   /** Shown next to the action: why it is disabled, or a note on an allowed action. */
@@ -34,13 +34,13 @@ export const SYNC_WITHOUT_CREDITS_MESSAGE =
 export const READ_ONLY_MESSAGE =
   'You have view access to this project. Ask a project owner or admin for Editor access to sync or pull.'
 
-const ALLOWED: ActionGate = { allowed: true, reason: null, message: null, tone: null }
+const ALLOWED: IActionGate = { allowed: true, reason: null, message: null, tone: null }
 
 /**
  * true/false when the capabilities say so, null when unknown (not signed in, legacy API key,
  * capabilities not loaded yet). Unknown is not a refusal: the server still decides.
  */
-export function canWriteToProject(caps: PluginCapabilities | null | undefined): boolean | null {
+export function canWriteToProject(caps: IPluginCapabilities | null | undefined): boolean | null {
   if (!caps) return null
   if (typeof caps.permissions?.write === 'boolean') return caps.permissions.write
   if (caps.role === 'VIEWER') return false
@@ -48,12 +48,16 @@ export function canWriteToProject(caps: PluginCapabilities | null | undefined): 
   return caps.actions.tokenUpdate.reason !== 'permission_denied'
 }
 
-function creditMessage(caps: PluginCapabilities, cost?: number): string {
+function creditMessage(caps: IPluginCapabilities, cost?: number): string {
   const needs = cost ? `This action needs ${cost} credits, you have ${caps.credits.balance}. ` : ''
   return `Not enough credits. ${needs}Wait for your credits to reset or upgrade your plan.`
 }
 
-export function gateAction(caps: PluginCapabilities | null | undefined, action: GatedAction): ActionGate {
+/**
+ * Sync without credits stays allowed: the Figma file is written first and only the ack costs
+ * credits, so the ack waits in the plugin until credits are back (see push/pending-ack.ts).
+ */
+export function gateAction(caps: IPluginCapabilities | null | undefined, action: GatedAction): IActionGate {
   if (!caps) return ALLOWED
 
   if (canWriteToProject(caps) === false) {
@@ -63,8 +67,6 @@ export function gateAction(caps: PluginCapabilities | null | undefined, action: 
   const capability = caps.actions[action]
   if (!capability || capability.allowed) return ALLOWED
 
-  // Sync writes the Figma file first and only the ack costs credits: without credits the ack
-  // waits in the plugin and is sent once credits are back (push/pending-ack.ts).
   if (action === 'syncToFigma' && capability.reason === 'insufficient_credits') {
     return { allowed: true, reason: 'insufficient_credits', message: SYNC_WITHOUT_CREDITS_MESSAGE, tone: 'info' }
   }
@@ -93,7 +95,7 @@ export function gateAction(caps: PluginCapabilities | null | undefined, action: 
  * The one gate worth a notice: a blocking one first (a role limit explains both actions), then a
  * note on an allowed action.
  */
-export function primaryGate(caps: PluginCapabilities | null | undefined): ActionGate | null {
+export function primaryGate(caps: IPluginCapabilities | null | undefined): IActionGate | null {
   const gates = [gateAction(caps, 'syncToFigma'), gateAction(caps, 'pullFromFigma')]
   return gates.find(gate => !gate.allowed) ?? gates.find(gate => gate.message) ?? null
 }

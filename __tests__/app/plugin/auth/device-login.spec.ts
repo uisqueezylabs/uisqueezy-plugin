@@ -4,9 +4,9 @@
 // -----------------------------------------------------------------
 
 import { describe, expect, it, vi } from 'vitest'
-import { API, envelope, errorEnvelope, scriptedFetch } from '../../../test/fake-api'
-import { ApiError, NETWORK_ERROR_MESSAGE, NetworkError } from '../api/errors'
-import { LOGIN_MESSAGES, runDeviceLogin, type DeviceLoginOptions } from './device-login'
+import { API, envelope, errorEnvelope, scriptedFetch } from '@tests/helpers/fake-api'
+import { ApiError, NETWORK_ERROR_MESSAGE, NetworkError } from '@/app/plugin/api/errors'
+import { LOGIN_MESSAGES, runDeviceLogin, type IDeviceLoginOptions } from '@/app/plugin/auth/device-login'
 
 const START = 1_800_000_000_000
 const user = { id: 'user-1', email: 'user@test.dev', organizationId: 'org-1' }
@@ -22,12 +22,12 @@ const created = (overrides: Record<string, unknown> = {}) => envelope({
 
 const poll = (status: string, extra: Record<string, unknown> = {}) => () => envelope({ status, ...extra })
 
-function setup(routes: Parameters<typeof scriptedFetch>[0], extra: Partial<DeviceLoginOptions> = {}) {
+function setup(routes: Parameters<typeof scriptedFetch>[0], extra: Partial<IDeviceLoginOptions> = {}) {
   const http = scriptedFetch(routes)
   let clock = START
   const progress: string[] = []
   const openUrl = vi.fn()
-  const options: DeviceLoginOptions = {
+  const options: IDeviceLoginOptions = {
     baseUrl: API,
     fetch: http.fetch,
     now: () => clock,

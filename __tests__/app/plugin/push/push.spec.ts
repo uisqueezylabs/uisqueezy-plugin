@@ -4,30 +4,30 @@
 // -----------------------------------------------------------------
 
 import { describe, expect, it, vi } from 'vitest'
-import type { FigmaPushAck, FigmaPushAckResult } from '../../../contract'
-import ackFixture from '../../../contract/__fixtures__/push-ack.json'
-import manifestFixture from '../../../contract/__fixtures__/push-manifest.json'
-import { clone } from '../../../test/contract-validators'
-import { FakeFigmaFile } from '../../../test/fake-figma'
-import { ApiError, NetworkError } from '../api/errors'
-import type { PendingAckStore } from './pending-ack'
-import { LINK_FIRST_MESSAGE, flushPendingAck, runPush, sendAck, type PushTransport } from './push'
+import type { IFigmaPushAck, IFigmaPushAckResult } from '@/contract'
+import ackFixture from '@/contract/__fixtures__/push-ack.json'
+import manifestFixture from '@/contract/__fixtures__/push-manifest.json'
+import { clone } from '@tests/helpers/contract-validators'
+import { FakeFigmaFile } from '@tests/helpers/fake-figma'
+import { ApiError, NetworkError } from '@/app/plugin/api/errors'
+import type { IPendingAckStore } from '@/app/plugin/push/pending-ack'
+import { LINK_FIRST_MESSAGE, flushPendingAck, runPush, sendAck, type IPushTransport } from '@/app/plugin/push/push'
 
 const PROJECT = '0b6a3f2e-1111-4111-8111-111111111111'
-const ack = () => clone(ackFixture) as FigmaPushAck
-const okResult: FigmaPushAckResult = {
+const ack = () => clone(ackFixture) as IFigmaPushAck
+const okResult: IFigmaPushAckResult = {
   applied: 2, noop: 1, failed: [], skippedConflict: [], stale: [], rejected: [], deleted: [], charged: true,
 }
 
-class MemoryAcks implements PendingAckStore {
-  stored = new Map<string, FigmaPushAck>()
+class MemoryAcks implements IPendingAckStore {
+  stored = new Map<string, IFigmaPushAck>()
   async load(projectId: string) { return this.stored.get(projectId) ?? null }
-  async save(projectId: string, value: FigmaPushAck) { this.stored.set(projectId, value) }
+  async save(projectId: string, value: IFigmaPushAck) { this.stored.set(projectId, value) }
   async clear(projectId: string) { this.stored.delete(projectId) }
 }
 
 /** Routes requests by path; a handler may throw to simulate an API error. */
-function transport(routes: Record<string, (body: unknown) => unknown>): PushTransport & { calls: string[] } {
+function transport(routes: Record<string, (body: unknown) => unknown>): IPushTransport & { calls: string[] } {
   const calls: string[] = []
   return {
     calls,
@@ -36,7 +36,7 @@ function transport(routes: Record<string, (body: unknown) => unknown>): PushTran
       const handler = routes[path]
       if (!handler) throw new Error(`Unexpected request ${path}`)
       return handler(options?.body)
-    }) as PushTransport['request'],
+    }) as IPushTransport['request'],
   }
 }
 
@@ -124,10 +124,10 @@ describe('runPush', () => {
   it('writes the file and records the ack, summarizing the manifest notes', async () => {
     const file = linkedFile()
     const store = new MemoryAcks()
-    let sentAck: FigmaPushAck | undefined
+    let sentAck: IFigmaPushAck | undefined
     const t = transport({
       [MANIFEST_PATH]: () => clone(manifestFixture),
-      [ACK_PATH]: body => { sentAck = body as FigmaPushAck; return okResult },
+      [ACK_PATH]: body => { sentAck = body as IFigmaPushAck; return okResult },
     })
 
     const { summary } = await runPush({ projectId: PROJECT, transport: t, figmaApi: file, pendingAcks: store })
@@ -143,10 +143,10 @@ describe('runPush', () => {
   })
 
   it('sends the manifest time with the ack, for the order check', async () => {
-    let sentAck: FigmaPushAck | undefined
+    let sentAck: IFigmaPushAck | undefined
     const t = transport({
       [MANIFEST_PATH]: () => clone(manifestFixture),
-      [ACK_PATH]: body => { sentAck = body as FigmaPushAck; return okResult },
+      [ACK_PATH]: body => { sentAck = body as IFigmaPushAck; return okResult },
     })
 
     await runPush({ projectId: PROJECT, transport: t, figmaApi: linkedFile(), pendingAcks: new MemoryAcks() })
@@ -155,7 +155,7 @@ describe('runPush', () => {
   })
 
   it('reports OUTDATED_ACK apart from other refusals, with plugin text', async () => {
-    const result: FigmaPushAckResult = {
+    const result: IFigmaPushAckResult = {
       ...okResult,
       rejected: [
         { code: 'OUTDATED_ACK', tokenId: 't1', figmaVariableId: 'VariableID:2:1', message: 'The link was updated after this manifest was generated; push again' },

@@ -2,11 +2,11 @@ import React, { useRef } from 'react'
 
 type ResizeCorner = 'left' | 'right'
 
-interface PluginResizeHandleProps {
+interface IPluginResizeHandleProps {
   corner: ResizeCorner
 }
 
-interface DragState {
+interface IDragState {
   startX: number
   startY: number
   startWidth: number
@@ -25,8 +25,8 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Math.round(value)))
 }
 
-export function PluginResizeHandle({ corner }: PluginResizeHandleProps) {
-  const dragRef = useRef<DragState | null>(null)
+export function PluginResizeHandle({ corner }: IPluginResizeHandleProps) {
+  const dragRef = useRef<IDragState | null>(null)
 
   const postResize = (width: number, height: number, persist = false) => {
     parent.postMessage({
@@ -41,7 +41,7 @@ export function PluginResizeHandle({ corner }: PluginResizeHandleProps) {
 
   const onMouseDown = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
-    const state: DragState = {
+    const state: IDragState = {
       startX: event.clientX,
       startY: event.clientY,
       startWidth: window.innerWidth,

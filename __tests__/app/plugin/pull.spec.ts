@@ -4,11 +4,11 @@
 // -----------------------------------------------------------------
 
 import { beforeEach, describe, expect, it } from 'vitest'
-import { formatErrors, validatePullPayload } from '../../test/contract-validators'
-import { alias, fakeCollection, fakeSource, fakeVariable, stubFigmaGlobal } from '../../test/fake-figma'
-import { MODES_LIMITED_DATA_KEY, PLUGIN_DATA_KEYS } from './plugin-data'
-import { collectPayloadItems, pullAllCollections, pullAndSend, type PullPayload } from './pull'
-import { PULL_TOO_LARGE_MESSAGE, utf8ByteLength } from './pull-v2'
+import { formatErrors, validatePullPayload } from '@tests/helpers/contract-validators'
+import { alias, fakeCollection, fakeSource, fakeVariable, stubFigmaGlobal } from '@tests/helpers/fake-figma'
+import { MODES_LIMITED_DATA_KEY, PLUGIN_DATA_KEYS } from '@/app/plugin/plugin-data'
+import { collectPayloadItems, pullAllCollections, pullAndSend, type IPullPayload } from '@/app/plugin/pull'
+import { PULL_TOO_LARGE_MESSAGE, utf8ByteLength } from '@/app/plugin/pull-v2'
 
 const PROJECT = '9c7c7e77-c1f2-4619-adf4-42c41c4c95c5'
 const blue = { r: 0.2, g: 0.4, b: 0.8, a: 1 }
@@ -57,11 +57,11 @@ function fixture() {
   return fakeSource([theme, spacing, flags], variables)
 }
 
-const findItem = (payload: PullPayload, id: string) =>
+const findItem = (payload: IPullPayload, id: string) =>
   collectPayloadItems(payload).find(item => item.figmaVariableId === id)
 
 describe('pull v2 payload', () => {
-  let payload: PullPayload
+  let payload: IPullPayload
 
   beforeEach(async () => {
     payload = await pullAllCollections(PROJECT, fixture())
@@ -122,7 +122,7 @@ describe('pullAndSend', () => {
   })
 
   it('returns the count and the server response', async () => {
-    const sent: PullPayload[] = []
+    const sent: IPullPayload[] = []
     const result = await pullAndSend(PROJECT, async payload => {
       sent.push(payload)
       return { updated: 3 }

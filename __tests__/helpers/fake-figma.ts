@@ -10,10 +10,10 @@
  * Not a Figma emulator; anything else on the objects is undefined.
  */
 
-import type { PushFigmaApi } from '../app/plugin/push/figma-api'
-import type { VariableAlias, VariableSource } from '../app/plugin/pull-v2'
+import type { IPushFigmaApi } from '@/app/plugin/push/figma-api'
+import type { VariableAlias, IVariableSource } from '@/app/plugin/pull-v2'
 
-export interface FakeVariableInit {
+export interface IFakeVariableInit {
   id: string
   name: string
   collection: string
@@ -24,7 +24,7 @@ export interface FakeVariableInit {
   remote?: boolean
 }
 
-export function fakeVariable(init: FakeVariableInit): Variable {
+export function fakeVariable(init: IFakeVariableInit): Variable {
   const pluginData = { ...(init.pluginData || {}) }
   return {
     id: init.id,
@@ -57,7 +57,7 @@ export function fakeCollection(
   } as unknown as VariableCollection
 }
 
-export function fakeSource(collections: VariableCollection[], variables: Variable[]): VariableSource {
+export function fakeSource(collections: VariableCollection[], variables: Variable[]): IVariableSource {
   const byId = new Map(variables.map(variable => [variable.id, variable]))
   return {
     collections,
@@ -79,7 +79,7 @@ export function stubFigmaGlobal(): { messages: unknown[] } {
 
 // ─── Writable file for push tests ──────────────────────────────────────────────
 
-export interface FakeFileOptions {
+export interface IFakeFileOptions {
   /** Highest number of modes a collection accepts (Figma plan limit). */
   maxModes?: number
 }
@@ -88,12 +88,12 @@ export interface FakeFileOptions {
  * An in-memory Figma file implementing the calls push makes. Collections and variables behave
  * like Figma's for what push touches: modes, values, aliases, names, code syntax, pluginData.
  */
-export class FakeFigmaFile implements PushFigmaApi {
+export class FakeFigmaFile implements IPushFigmaApi {
   collections: VariableCollection[] = []
   variables: Variable[] = []
   private nextId = 1
 
-  constructor(private readonly options: FakeFileOptions = {}) {}
+  constructor(private readonly options: IFakeFileOptions = {}) {}
 
   /** Modes as names, or [modeId, name] pairs to match manifest fixtures. */
   addCollection(name: string, modes: Array<string | [string, string]>, id = `VariableCollectionId:${this.nextId++}:0`): VariableCollection {

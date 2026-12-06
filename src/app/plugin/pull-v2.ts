@@ -12,17 +12,17 @@
  * mode axes.
  */
 
-import type { FigmaModeValue, FigmaPullCollection, FigmaValuesByMode, FigmaVariableFields } from '../../contract'
+import type { IFigmaModeValue, IFigmaPullCollection, FigmaValuesByMode, IFigmaVariableFields } from '../../contract'
 import { MODES_LIMITED_DATA_KEY } from './plugin-data'
 
 /** Where pull reads variables from: the Figma API in the plugin, plain objects in tests. */
-export interface VariableSource {
+export interface IVariableSource {
   collections: VariableCollection[]
   variables: Variable[]
   getVariableById(id: string): Promise<Variable | null>
 }
 
-export async function figmaVariableSource(): Promise<VariableSource> {
+export async function figmaVariableSource(): Promise<IVariableSource> {
   const [collections, variables] = await Promise.all([
     figma.variables.getLocalVariableCollectionsAsync(),
     figma.variables.getLocalVariablesAsync(),
@@ -43,12 +43,12 @@ export function isVariableAlias(value: unknown): value is VariableAlias {
 /** Turns a resolved Figma value into the string the payload uses for this variable (`value` / `hex`). */
 export type ValueFormatter = (raw: VariableValue) => string | null
 
-export interface ModeContext {
-  source: VariableSource
+export interface IModeContext {
+  source: IVariableSource
   collectionsById: Map<string, VariableCollection>
 }
 
-export function createModeContext(source: VariableSource): ModeContext {
+export function createModeContext(source: IVariableSource): IModeContext {
   return { source, collectionsById: new Map(source.collections.map(collection => [collection.id, collection])) }
 }
 
@@ -61,7 +61,7 @@ export async function resolveAliasInMode(
   alias: VariableAlias,
   collectionId: string,
   modeId: string,
-  context: ModeContext,
+  context: IModeContext,
   visited: Set<string> = new Set(),
 ): Promise<VariableValue | null> {
   if (visited.has(alias.id)) return null
@@ -90,8 +90,8 @@ export async function figmaFieldsFor(
   variable: Variable,
   collection: VariableCollection,
   format: ValueFormatter,
-  context: ModeContext,
-): Promise<Required<FigmaVariableFields>> {
+  context: IModeContext,
+): Promise<Required<IFigmaVariableFields>> {
   const valuesByMode: FigmaValuesByMode = {}
 
   for (const mode of collection.modes) {
@@ -102,7 +102,7 @@ export async function figmaFieldsFor(
       const resolved = await resolveAliasInMode(raw, collection.id, mode.modeId, context)
       const resolvedValue = resolved === null || isVariableAlias(resolved) ? null : format(resolved)
       if (resolvedValue === null) continue
-      valuesByMode[mode.modeId] = { alias: raw.id, resolvedValue } satisfies FigmaModeValue
+      valuesByMode[mode.modeId] = { alias: raw.id, resolvedValue } satisfies IFigmaModeValue
       continue
     }
 
@@ -113,13 +113,16 @@ export async function figmaFieldsFor(
   return { figmaVariableId: variable.id, figmaCollectionId: collection.id, valuesByMode }
 }
 
-export function toPullCollection(collection: VariableCollection): FigmaPullCollection {
+/**
+ * `modesLimited` tells UISqueezy the file could not hold every mode, so it must not archive the
+ * modes missing here.
+ */
+export function toPullCollection(collection: VariableCollection): IFigmaPullCollection {
   return {
     id: collection.id,
     name: collection.name,
     defaultModeId: collection.defaultModeId,
     modes: collection.modes.map(mode => ({ id: mode.modeId, name: mode.name })),
-    // The file could not hold every UISqueezy mode: UISqueezy must not archive the missing ones.
     ...(collection.getPluginData(MODES_LIMITED_DATA_KEY) === '1' ? { modesLimited: true } : {}),
   }
 }
@@ -132,7 +135,7 @@ export function utf8ByteLength(text: string): number {
     if (code < 0x80) bytes += 1
     else if (code < 0x800) bytes += 2
     else if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
-      bytes += 4 // surrogate pair
+      bytes += 4
       i++
     } else bytes += 3
   }

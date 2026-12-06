@@ -11,23 +11,23 @@
  * same project replaces the stored one (it describes the newer state of the same variables).
  */
 
-import type { FigmaPushAck } from '../../../contract'
+import type { IFigmaPushAck } from '../../../contract'
 import { env } from '../env'
 
-export interface PendingAckStore {
-  load(projectId: string): Promise<FigmaPushAck | null>
-  save(projectId: string, ack: FigmaPushAck): Promise<void>
+export interface IPendingAckStore {
+  load(projectId: string): Promise<IFigmaPushAck | null>
+  save(projectId: string, ack: IFigmaPushAck): Promise<void>
   clear(projectId: string): Promise<void>
 }
 
 const keyFor = (projectId: string) => `${env.storageKey}:pending-ack:${projectId}`
 
-export const figmaPendingAckStore: PendingAckStore = {
+export const figmaPendingAckStore: IPendingAckStore = {
   async load(projectId) {
     try {
       const raw = await figma.clientStorage.getAsync(keyFor(projectId))
       if (!raw) return null
-      const parsed = JSON.parse(raw as string) as FigmaPushAck
+      const parsed = JSON.parse(raw as string) as IFigmaPushAck
       return parsed?.schemaVersion === 2 && Array.isArray(parsed.results) ? parsed : null
     } catch {
       return null

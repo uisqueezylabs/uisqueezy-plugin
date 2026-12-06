@@ -1,15 +1,15 @@
 import React, { useMemo, useState } from 'react'
 import type {
-  FigmaCollectionToken,
+  IFigmaCollectionToken,
   FigmaCollectionTokenModule,
-  FigmaVariableCollectionDetail,
-  FigmaVariableCollectionSummary,
+  IFigmaVariableCollectionDetail,
+  IFigmaVariableCollectionSummary,
 } from '../types'
 
-interface CollectionsScreenProps {
-  collections: FigmaVariableCollectionSummary[]
+interface ICollectionsScreenProps {
+  collections: IFigmaVariableCollectionSummary[]
   selectedCollectionId: string | null
-  detail: FigmaVariableCollectionDetail | null
+  detail: IFigmaVariableCollectionDetail | null
   isAuthenticated: boolean
   isLoading: boolean
   error: string | null
@@ -174,11 +174,11 @@ function formatDate(value: string | null | undefined): string {
   })}`
 }
 
-function isColorValue(token: FigmaCollectionToken): boolean {
+function isColorValue(token: IFigmaCollectionToken): boolean {
   return token.module === 'color' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(String(token.value ?? ''))
 }
 
-function tokenMatchesQuery(token: FigmaCollectionToken, query: string): boolean {
+function tokenMatchesQuery(token: IFigmaCollectionToken, query: string): boolean {
   if (!query.trim()) return true
   const normalized = query.toLowerCase()
   return [
@@ -200,7 +200,7 @@ export function CollectionsScreen({
   onSignIn,
   onRefresh,
   onSelectCollection,
-}: CollectionsScreenProps) {
+}: ICollectionsScreenProps) {
   const [selectedModule, setSelectedModule] = useState<FigmaCollectionTokenModule | 'all'>('all')
   const [query, setQuery] = useState('')
 

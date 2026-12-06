@@ -13,23 +13,23 @@ import {
   refreshResponse,
   scriptedFetch,
   session,
-  type RecordedCall,
-} from '../../../test/fake-api'
-import { PLUGIN_VERSION_HEADER, createApiClient, type ApiClientOptions } from './client'
+  type IRecordedCall,
+} from '@tests/helpers/fake-api'
+import { PLUGIN_VERSION_HEADER, createApiClient, type IApiClientOptions } from '@/app/plugin/api/client'
 import {
   ApiError,
   NetworkError,
   ReauthRequiredError,
   SESSION_ENDED_MESSAGE,
   SIGN_IN_REQUIRED_MESSAGE,
-} from './errors'
+} from '@/app/plugin/api/errors'
 
 const NOW = 1_800_000_000_000
 
 function setup(
   routes: Parameters<typeof scriptedFetch>[0],
   store = new MemoryStore(session()),
-  extra: Partial<ApiClientOptions> = {},
+  extra: Partial<IApiClientOptions> = {},
 ) {
   const http = scriptedFetch(routes)
   const sleep = vi.fn(async (_ms: number) => undefined)
@@ -47,7 +47,7 @@ function setup(
 }
 
 /** Answers 401 to the given access tokens and `data` to any other. */
-const byToken = (expired: string[], data: unknown = [{ id: 'p1' }]) => (call: RecordedCall) =>
+const byToken = (expired: string[], data: unknown = [{ id: 'p1' }]) => (call: IRecordedCall) =>
   expired.includes(call.headers.Authorization?.replace('Bearer ', '') ?? '')
     ? errorEnvelope(401, 'UNAUTHORIZED', 'Invalid token')
     : envelope(data)

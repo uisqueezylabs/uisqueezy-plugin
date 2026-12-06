@@ -19,26 +19,26 @@ export function unwrapEnvelope<T>(body: unknown): T {
   return body as T
 }
 
-export interface TokenPair {
+export interface ITokenPair {
   accessToken: string
   refreshToken: string
 }
 
 /** `POST /auth/refresh` nests the tokens one level deeper: `data.data.{accessToken, refreshToken}`. */
-export function readTokenPair(body: unknown): TokenPair | null {
+export function readTokenPair(body: unknown): ITokenPair | null {
   const outer = unwrapEnvelope<unknown>(body)
   const inner = outer && typeof outer === 'object' && 'data' in outer
     ? (outer as { data: unknown }).data
     : outer
   if (!inner || typeof inner !== 'object') return null
 
-  const { accessToken, refreshToken } = inner as Partial<TokenPair>
+  const { accessToken, refreshToken } = inner as Partial<ITokenPair>
   if (typeof accessToken !== 'string' || !accessToken) return null
   if (typeof refreshToken !== 'string' || !refreshToken) return null
   return { accessToken, refreshToken }
 }
 
-interface ErrorEnvelope {
+interface IErrorEnvelope {
   code?: string
   message?: string
   /** 402 INSUFFICIENT_CREDITS: credits the action needs and the current balance (may be absent). */
@@ -58,14 +58,14 @@ function pickText(value: unknown): string | undefined {
   return undefined
 }
 
-export function parseErrorBody(text: string): ErrorEnvelope {
+export function parseErrorBody(text: string): IErrorEnvelope {
   if (!text) return {}
   try {
     const parsed = JSON.parse(text) as Record<string, unknown>
     const data = parsed?.data
     if (data && typeof data === 'object') {
       const envelope = data as Record<string, unknown>
-      const result: ErrorEnvelope = {
+      const result: IErrorEnvelope = {
         code: pickText(envelope.code),
         message: pickText(envelope.message) ?? pickText(parsed.error),
       }
@@ -75,7 +75,6 @@ export function parseErrorBody(text: string): ErrorEnvelope {
       if (balance !== undefined) result.balance = balance
       return result
     }
-    // Not our envelope (framework error, proxy): fall back to the usual fields.
     return {
       code: pickText(parsed?.code),
       message: pickText(data) ?? pickText(parsed?.message) ?? pickText(parsed?.error),
@@ -85,8 +84,7 @@ export function parseErrorBody(text: string): ErrorEnvelope {
   }
 }
 
-function creditMessage({ required, balance }: ErrorEnvelope): string {
-  // data.required / data.balance; a plan-limit 402 may come without them.
+function creditMessage({ required, balance }: IErrorEnvelope): string {
   if (required !== undefined && balance !== undefined) {
     return `Not enough credits: this action needs ${required}, you have ${balance}. ` +
       'Wait for your credits to reset or upgrade your plan in UISqueezy.'
@@ -95,7 +93,7 @@ function creditMessage({ required, balance }: ErrorEnvelope): string {
 }
 
 /** Turns status + envelope into the message the plugin shows. */
-export function describeApiError(status: number, envelope: ErrorEnvelope): string {
+export function describeApiError(status: number, envelope: IErrorEnvelope): string {
   const { code, message } = envelope
 
   if (status === 402 || code === 'INSUFFICIENT_CREDITS') return creditMessage(envelope)

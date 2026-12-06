@@ -4,24 +4,24 @@
 // -----------------------------------------------------------------
 
 import { describe, expect, it } from 'vitest'
-import { clone, formatErrors, validatePushAck, validatePushManifest } from '../test/contract-validators'
-import ack from './__fixtures__/push-ack.json'
-import manifest from './__fixtures__/push-manifest.json'
-import type { FigmaPushAck, FigmaPushManifest, PushModeValue } from './index'
+import { clone, formatErrors, validatePushAck, validatePushManifest } from '@tests/helpers/contract-validators'
+import ack from '@/contract/__fixtures__/push-ack.json'
+import manifest from '@/contract/__fixtures__/push-manifest.json'
+import type { IFigmaPushAck, IFigmaPushManifest, IPushModeValue } from '@/contract/index'
 
 describe('Figma push contract (v2)', () => {
   it('manifest fixture conforms to the schema and the shared type', () => {
-    const typed = manifest as FigmaPushManifest
+    const typed = manifest as IFigmaPushManifest
     expect(validatePushManifest(typed), formatErrors(validatePushManifest.errors)).toBe(true)
   })
 
   it('ack fixture conforms to the schema and the shared type', () => {
-    const typed = ack as FigmaPushAck
+    const typed = ack as IFigmaPushAck
     expect(validatePushAck(typed), formatErrors(validatePushAck.errors)).toBe(true)
   })
 
   it('manifest: alias targets come first and every collection mode has a value', () => {
-    const typed = manifest as FigmaPushManifest
+    const typed = manifest as IFigmaPushManifest
     const order = new Map(typed.variables.map(variable => [variable.tokenId, variable.order]))
 
     for (const variable of typed.variables) {
@@ -31,7 +31,7 @@ describe('Figma push contract (v2)', () => {
         collection!.modes.map(mode => mode.key).sort(),
       )
 
-      for (const value of Object.values(variable.valuesByMode) as PushModeValue[]) {
+      for (const value of Object.values(variable.valuesByMode) as IPushModeValue[]) {
         if (value.aliasTokenId) expect(order.get(value.aliasTokenId)!).toBeLessThan(variable.order)
       }
     }

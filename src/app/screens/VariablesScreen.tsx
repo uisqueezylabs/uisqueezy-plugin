@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react'
-import type { TokenModule, TokenResponse } from '../types'
-import { CollectionsPanel, type CollectionKey, type CollectionNavItem } from '../components/CollectionsPanel'
+import type { TokenModule, ITokenResponse } from '../types'
+import { CollectionsPanel, type CollectionKey, type ICollectionNavItem } from '../components/CollectionsPanel'
 import { VariablesContent } from '../components/VariablesContent'
 import { VariablesHeader, type ColorViewMode } from '../components/VariablesHeader'
 
-export const COLOR_GROUPS: { key: keyof TokenResponse; label: string; color: string }[] = [
+export const COLOR_GROUPS: { key: keyof ITokenResponse; label: string; color: string }[] = [
   { key: 'palette',      label: 'Primary', color: 'var(--accent)' },
   { key: 'successColor', label: 'Success', color: 'var(--moss)' },
   { key: 'warnColor',    label: 'Warning', color: 'var(--sun)' },
@@ -12,8 +12,8 @@ export const COLOR_GROUPS: { key: keyof TokenResponse; label: string; color: str
   { key: 'errorColor',   label: 'Error',   color: 'var(--accent)' },
 ]
 
-interface VariablesScreenProps {
-  tokens: TokenResponse | null
+interface IVariablesScreenProps {
+  tokens: ITokenResponse | null
   onCopy: (val: string) => void
   copiedValue: string | null
   moduleCache?: Partial<Record<TokenModule, { status: 'idle' | 'loading' | 'success' | 'error'; fetchedAt?: number; error?: string }>>
@@ -22,7 +22,7 @@ interface VariablesScreenProps {
   onSignIn?: () => void
 }
 
-function typographyCount(tokens: TokenResponse): number {
+function typographyCount(tokens: ITokenResponse): number {
   if (!tokens.typography) return 0
   return (
     (tokens.typography.base?.length || 0) +
@@ -37,7 +37,7 @@ function typographyCount(tokens: TokenResponse): number {
   )
 }
 
-function buildCollections(tokens: TokenResponse): CollectionNavItem[] {
+function buildCollections(tokens: ITokenResponse): ICollectionNavItem[] {
   const semanticColorCount = COLOR_GROUPS.reduce((acc, group) => acc + ((tokens[group.key] as unknown[])?.length || 0), 0)
   const namedGroupCount = tokens.colorGroups
     ? Object.values(tokens.colorGroups).reduce((acc, arr) => acc + arr.length, 0)
@@ -55,7 +55,7 @@ function buildCollections(tokens: TokenResponse): CollectionNavItem[] {
   ]
 }
 
-function emptyTokenResponse(): TokenResponse {
+function emptyTokenResponse(): ITokenResponse {
   return {
     palette: [],
     successColor: [],
@@ -80,7 +80,7 @@ export function VariablesScreen({
   onLoadCollection,
   isAuthenticated,
   onSignIn,
-}: VariablesScreenProps) {
+}: IVariablesScreenProps) {
   const visibleTokens = tokens || emptyTokenResponse()
   const collections = useMemo(() => buildCollections(visibleTokens), [visibleTokens])
   const [activeKey, setActiveKey] = useState<CollectionKey>('colors')

@@ -3,52 +3,49 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-export interface ColorEntry {
+export interface IColorEntry {
   hex: string
   number: number
   hsl: { h: number; s: number; l: number }
   name?: string
 }
 
-export interface VariableItem {
+export interface IVariableItem {
   name: string
   value: string
 }
 
-export interface TypographyTokens {
+export interface ITypographyTokens {
   fontFamilyBody:    string
   fontFamilyHeading: string
-  base:              VariableItem[]
-  fontSizeHeading:   VariableItem[]
-  fontSizeBody:      VariableItem[]
-  letterSpacing:     VariableItem[]
-  lineHeight:        VariableItem[]
-  fontWeight?:       VariableItem[]
-  fontFamilyList?:   VariableItem[]
-  paragraphSpacing?: VariableItem[]
+  base:              IVariableItem[]
+  fontSizeHeading:   IVariableItem[]
+  fontSizeBody:      IVariableItem[]
+  letterSpacing:     IVariableItem[]
+  lineHeight:        IVariableItem[]
+  fontWeight?:       IVariableItem[]
+  fontFamilyList?:   IVariableItem[]
+  paragraphSpacing?: IVariableItem[]
   /** Custom typography token'ları — tokenType'a göre flatten edilmiş */
-  customTokens:      VariableItem[]
+  customTokens:      IVariableItem[]
 }
 
-export interface TokenResponse {
+export interface ITokenResponse {
   projectName?: string
-  // ─── Colors ───────────────────────────────────────────────────────────────
-  palette:      ColorEntry[]
-  successColor: ColorEntry[]
-  warnColor:    ColorEntry[]
-  infoColor:    ColorEntry[]
-  errorColor:   ColorEntry[]
+  palette:      IColorEntry[]
+  successColor: IColorEntry[]
+  warnColor:    IColorEntry[]
+  infoColor:    IColorEntry[]
+  errorColor:   IColorEntry[]
   /** Kullanıcı tanımlı isimli renk grupları — magenta, lime, neutral vb. */
-  colorGroups?: Record<string, ColorEntry[]>
-  // ─── Typography ───────────────────────────────────────────────────────────
-  typography:   TypographyTokens | null
-  // ─── Dimensions ───────────────────────────────────────────────────────────
-  radii:        VariableItem[]
-  spacing:      VariableItem[]
-  shadow:       VariableItem[]
-  size:         VariableItem[]
-  breakpoint:   VariableItem[]
-  zIndices:     VariableItem[]
+  colorGroups?: Record<string, IColorEntry[]>
+  typography:   ITypographyTokens | null
+  radii:        IVariableItem[]
+  spacing:      IVariableItem[]
+  shadow:       IVariableItem[]
+  size:         IVariableItem[]
+  breakpoint:   IVariableItem[]
+  zIndices:     IVariableItem[]
 }
 
 export type TokenModule =
@@ -61,4 +58,4 @@ export type TokenModule =
   | 'breakpoint'
   | 'zIndices'
 
-export type PartialTokenResponse = Partial<TokenResponse>
+export type PartialTokenResponse = Partial<ITokenResponse>

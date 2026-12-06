@@ -1,13 +1,13 @@
 import React from 'react'
-import type { ColorEntry } from '../types'
+import type { IColorEntry } from '../types'
 
-interface ColorsGridSectionProps {
-  groups: { key: string; label: string; color: string; entries: ColorEntry[] }[]
+interface IColorsGridSectionProps {
+  groups: { key: string; label: string; color: string; entries: IColorEntry[] }[]
   copiedHex: string | null
   onCopy: (hex: string) => void
 }
 
-export function ColorsGridSection({ groups, copiedHex, onCopy }: ColorsGridSectionProps) {
+export function ColorsGridSection({ groups, copiedHex, onCopy }: IColorsGridSectionProps) {
   const totalCount = groups.reduce((acc, group) => acc + group.entries.length, 0)
   if (!totalCount) return null
 

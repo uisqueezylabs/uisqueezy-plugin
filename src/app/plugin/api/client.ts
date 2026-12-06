@@ -16,7 +16,7 @@
  * - Requests without a body send no content-type (the backend answers 400 to an empty JSON body).
  */
 
-import type { PluginSession } from '../../types'
+import type { IPluginSession } from '../../types'
 import {
   ApiError,
   NetworkError,
@@ -27,17 +27,17 @@ import {
 } from './errors'
 import { jwtExpiresAt, readTokenPair, toApiError, unwrapEnvelope } from './http'
 
-export interface SessionStore {
-  read(): Promise<PluginSession | null>
+export interface ISessionStore {
+  read(): Promise<IPluginSession | null>
   /** Must persist the whole session in one write (refresh and access token together). */
-  write(session: PluginSession): Promise<void>
+  write(session: IPluginSession): Promise<void>
   clear(): Promise<void>
 }
 
-export interface ApiClientOptions {
+export interface IApiClientOptions {
   /** API root including the version, e.g. https://api.example.com/api/v1 */
   baseUrl: string
-  store: SessionStore
+  store: ISessionStore
   fetch?: typeof fetch
   now?: () => number
   sleep?: (ms: number) => Promise<void>
@@ -57,7 +57,7 @@ export interface ApiClientOptions {
 /** Lets UISqueezy count requests per plugin version (legacy endpoint retirement). */
 export const PLUGIN_VERSION_HEADER = 'X-UISqueezy-Plugin-Version'
 
-export interface RequestOptions {
+export interface IRequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   /** Sent as JSON. Leave undefined for a body-less request (no content-type is sent then). */
   body?: unknown
@@ -69,10 +69,10 @@ export interface RequestOptions {
   retryOnRateLimit?: boolean
 }
 
-export interface ApiClient {
-  request<T>(path: string, options?: RequestOptions): Promise<T>
+export interface IApiClient {
+  request<T>(path: string, options?: IRequestOptions): Promise<T>
   /** Rotates the session now; mostly for tests and diagnostics. */
-  refresh(): Promise<PluginSession>
+  refresh(): Promise<IPluginSession>
   /** Ends the plugin session on the server (best effort) and clears the stored tokens. */
   logout(): Promise<void>
 }
@@ -87,7 +87,7 @@ const MAX_RETRY_AFTER_MS = 5_000
 
 const defaultSleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
-export function createApiClient(options: ApiClientOptions): ApiClient {
+export function createApiClient(options: IApiClientOptions): IApiClient {
   const baseUrl = options.baseUrl.replace(/\/+$/, '')
   const fetchImpl = options.fetch ?? ((input, init) => fetch(input, init))
   const now = options.now ?? (() => Date.now())
@@ -95,7 +95,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   const defaultTimeout = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
   const { store } = options
 
-  let refreshing: Promise<PluginSession> | null = null
+  let refreshing: Promise<IPluginSession> | null = null
 
   function isExpiringSoon(accessToken: string): boolean {
     const expiresAt = jwtExpiresAt(accessToken)
@@ -107,7 +107,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     throw new ReauthRequiredError(message)
   }
 
-  async function send(path: string, request: RequestOptions, session: PluginSession | null): Promise<Response> {
+  async function send(path: string, request: IRequestOptions, session: IPluginSession | null): Promise<Response> {
     const headers: Record<string, string> = { ...(options.headers || {}), ...(request.headers || {}) }
     let body: string | undefined
 
@@ -152,8 +152,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
   async function sendWithRateLimit(
     path: string,
-    request: RequestOptions,
-    session: PluginSession | null,
+    request: IRequestOptions,
+    session: IPluginSession | null,
   ): Promise<Response> {
     const retries = request.retryOnRateLimit === false ? 0 : RATE_LIMIT_RETRIES
     for (let attempt = 0; ; attempt++) {
@@ -163,11 +163,16 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     }
   }
 
-  async function doRefresh(usedAccessToken?: string): Promise<PluginSession> {
+  /**
+   * Rotates the token pair. A lost refresh may already have spent the token on the server: the
+   * backend's grace window returns a fresh pair for the same token, so one retry inside
+   * `REFRESH_RETRY_WINDOW_MS` is safe, while a later one would revoke the session.
+   * Both tokens are written in one call so a used refresh token never outlives the new one.
+   */
+  async function doRefresh(usedAccessToken?: string): Promise<IPluginSession> {
     const current = await store.read()
     if (!current?.refreshToken) return expire()
 
-    // Another window already rotated the pair: use its access token instead of spending ours.
     if (
       usedAccessToken
       && current.accessToken
@@ -188,9 +193,6 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         }, null)
         break
       } catch (error) {
-        // The refresh may have reached the server and spent the token. Inside the grace window
-        // the same token returns a fresh pair, so one retry is safe; later it would revoke the
-        // session. If both attempts fail the tokens stay: the server decides on the next try.
         if (error instanceof NetworkError && attempt === 0 && now() - startedAt < REFRESH_RETRY_WINDOW_MS) continue
         throw error
       }
@@ -202,13 +204,12 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     const pair = readTokenPair(await res.json().catch(() => null))
     if (!pair) throw new ApiError(502, 'UISqueezy sent an unexpected sign in response. Try again.')
 
-    const next: PluginSession = { ...current, accessToken: pair.accessToken, refreshToken: pair.refreshToken }
-    // One write with both tokens: the used refresh token must never outlive the new one in storage.
+    const next: IPluginSession = { ...current, accessToken: pair.accessToken, refreshToken: pair.refreshToken }
     await store.write(next)
     return next
   }
 
-  function refresh(usedAccessToken?: string): Promise<PluginSession> {
+  function refresh(usedAccessToken?: string): Promise<IPluginSession> {
     if (!refreshing) {
       refreshing = doRefresh(usedAccessToken).finally(() => {
         refreshing = null
@@ -217,7 +218,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     return refreshing
   }
 
-  async function authorizedSession(): Promise<PluginSession> {
+  async function authorizedSession(): Promise<IPluginSession> {
     const session = await store.read()
     if (!session?.accessToken || !session.refreshToken) return expire(SIGN_IN_REQUIRED_MESSAGE)
     if (!isExpiringSoon(session.accessToken)) return session
@@ -226,11 +227,11 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       return await refresh(session.accessToken)
     } catch (error) {
       if (isReauthRequired(error)) throw error
-      return session // early refresh failed (offline, 5xx): try the request with what we have
+      return session
     }
   }
 
-  async function execute(path: string, request: RequestOptions): Promise<Response> {
+  async function execute(path: string, request: IRequestOptions): Promise<Response> {
     if (request.auth === false) return sendWithRateLimit(path, request, null)
 
     let session = await authorizedSession()
@@ -243,7 +244,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     return retried
   }
 
-  async function request<T>(path: string, init: RequestOptions = {}): Promise<T> {
+  async function request<T>(path: string, init: IRequestOptions = {}): Promise<T> {
     try {
       const res = await execute(path, init)
       if (!res.ok) throw await toApiError(res)
@@ -267,7 +268,6 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     try {
       let session = await store.read()
       if (session?.accessToken) {
-        // Body-less and without content-type, as the backend expects.
         const res = await send('/auth/logout', { method: 'POST' }, session)
         if (res.status === 401) {
           session = await refresh(session.accessToken)
@@ -275,7 +275,6 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         }
       }
     } catch {
-      // Expired, revoked or offline: clearing the local tokens below is enough.
     } finally {
       await store.clear()
     }

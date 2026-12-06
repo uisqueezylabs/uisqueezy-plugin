@@ -1,15 +1,15 @@
 import React, { useState } from 'react'
-import type { ColorEntry } from '../types'
+import type { IColorEntry } from '../types'
 import { ChevronIcon } from './Icons'
 import { ColorGroup } from './ColorGroup'
 
-interface ColorsSectionProps {
-  groups: { key: string; label: string; color: string; entries: ColorEntry[] }[]
+interface IColorsSectionProps {
+  groups: { key: string; label: string; color: string; entries: IColorEntry[] }[]
   copiedHex: string | null
   onCopy: (hex: string) => void
 }
 
-export function ColorsSection({ groups, copiedHex, onCopy }: ColorsSectionProps) {
+export function ColorsSection({ groups, copiedHex, onCopy }: IColorsSectionProps) {
   const [open, setOpen] = useState(true)
 
   const totalCount = groups.reduce((acc, g) => acc + g.entries.length, 0)
@@ -17,7 +17,6 @@ export function ColorsSection({ groups, copiedHex, onCopy }: ColorsSectionProps)
 
   return (
     <div style={{ borderBottom: '1px solid var(--paper-3)' }}>
-      {/* Parent header */}
       <button
         onClick={() => setOpen(v => !v)}
         style={{
@@ -27,7 +26,6 @@ export function ColorsSection({ groups, copiedHex, onCopy }: ColorsSectionProps)
           cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit',
         }}
       >
-        {/* Color dots preview */}
         <div style={{ display: 'flex', gap: 3, flexShrink: 0 }}>
           {groups.map(g => (
             <div
@@ -43,7 +41,6 @@ export function ColorsSection({ groups, copiedHex, onCopy }: ColorsSectionProps)
         <ChevronIcon open={open} />
       </button>
 
-      {/* Child groups */}
       {open && (
         <div>
           {groups.map(g => (

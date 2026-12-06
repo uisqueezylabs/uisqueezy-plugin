@@ -1,11 +1,11 @@
 import React from 'react'
 
-interface Props {
+interface IProps {
   type: 'success' | 'error' | 'progress' | null
   message: string
 }
 
-export default function StatusMessage({ type, message }: Props) {
+export default function StatusMessage({ type, message }: IProps) {
   if (!type || !message) return null
 
   const styles: Record<string, React.CSSProperties> = {

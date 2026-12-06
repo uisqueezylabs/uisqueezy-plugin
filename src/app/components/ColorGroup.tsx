@@ -1,18 +1,18 @@
 import React from 'react'
 import { useState } from 'react'
-import type { ColorEntry } from '../types'
+import type { IColorEntry } from '../types'
 import { ChevronIcon } from './Icons'
 
-interface ColorGroupProps {
+interface IColorGroupProps {
   label: string
   color: string
-  entries: ColorEntry[]
+  entries: IColorEntry[]
   copiedHex: string | null
   onCopy: (hex: string) => void
   indent?: boolean
 }
 
-export function ColorGroup({ label, color, entries, copiedHex, onCopy, indent = false }: ColorGroupProps) {
+export function ColorGroup({ label, color, entries, copiedHex, onCopy, indent = false }: IColorGroupProps) {
   const [open, setOpen] = useState(true)
 
   return (

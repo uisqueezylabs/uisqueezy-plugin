@@ -6,7 +6,7 @@
 /// <reference types="@figma/plugin-typings" />
 
 /** The Figma variables API calls push makes; a fake implements it in tests. */
-export interface PushFigmaApi {
+export interface IPushFigmaApi {
   getLocalCollections(): Promise<VariableCollection[]>
   getLocalVariables(): Promise<Variable[]>
   getCollectionById(id: string): Promise<VariableCollection | null>
@@ -16,7 +16,7 @@ export interface PushFigmaApi {
   createAlias(target: Variable): VariableAlias
 }
 
-export function figmaPushApi(): PushFigmaApi {
+export function figmaPushApi(): IPushFigmaApi {
   return {
     getLocalCollections: () => figma.variables.getLocalVariableCollectionsAsync(),
     getLocalVariables: () => figma.variables.getLocalVariablesAsync(),

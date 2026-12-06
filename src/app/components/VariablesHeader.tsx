@@ -1,10 +1,10 @@
 import React from 'react'
-import type { CollectionNavItem } from './CollectionsPanel'
+import type { ICollectionNavItem } from './CollectionsPanel'
 
 export type ColorViewMode = 'list' | 'grid'
 
-interface VariablesHeaderProps {
-  activeCollection: CollectionNavItem
+interface IVariablesHeaderProps {
+  activeCollection: ICollectionNavItem
   query: string
   onQueryChange: (query: string) => void
   colorViewMode: ColorViewMode
@@ -69,7 +69,7 @@ export function VariablesHeader({
   lastFetchedAt,
   error,
   onRefresh,
-}: VariablesHeaderProps) {
+}: IVariablesHeaderProps) {
   const isColors = activeCollection.key === 'colors'
   const lastFetchedLabel = lastFetchedAt
     ? `Updated ${new Date(lastFetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`

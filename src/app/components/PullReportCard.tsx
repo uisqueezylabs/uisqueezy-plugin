@@ -4,10 +4,10 @@
 // -----------------------------------------------------------------
 
 import React, { useState } from 'react'
-import { MAX_REPORT_ITEMS, pullHeadline, type PullReportSection, type PullReportSummary } from '../plugin/pull-report'
+import { MAX_REPORT_ITEMS, pullHeadline, type IPullReportSection, type IPullReportSummary } from '../plugin/pull-report'
 
-interface PullReportCardProps {
-  report: PullReportSummary
+interface IPullReportCardProps {
+  report: IPullReportSummary
   onDismiss: () => void
 }
 
@@ -22,7 +22,7 @@ const MODULE_LABEL: Record<string, string> = {
   zIndex: 'Z-index',
 }
 
-function Section({ section, total }: { section: PullReportSection; total: number }) {
+function Section({ section, total }: { section: IPullReportSection; total: number }) {
   const [open, setOpen] = useState(false)
   const accent = section.tone === 'warning' ? 'var(--warning)' : 'var(--mid)'
 
@@ -58,14 +58,14 @@ function Section({ section, total }: { section: PullReportSection; total: number
 }
 
 /** What the last pull changed in UISqueezy, and what needs a look. Stays until dismissed. */
-export function PullReportCard({ report, onDismiss }: PullReportCardProps) {
+export function PullReportCard({ report, onDismiss }: IPullReportCardProps) {
   const stats = [
     { label: 'Changed', value: report.updated },
     { label: 'New tokens', value: report.counts.created },
     { label: 'Linked', value: report.counts.linked },
     ...(report.counts.modeAxes ? [{ label: 'Mode sets', value: report.counts.modeAxes }] : []),
   ]
-  const sectionTotal = (section: PullReportSection) =>
+  const sectionTotal = (section: IPullReportSection) =>
     section.key === 'warnings' ? report.counts.warnings : report.counts[section.key]
 
   return (

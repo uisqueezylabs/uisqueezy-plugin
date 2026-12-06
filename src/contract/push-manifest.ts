@@ -10,13 +10,13 @@
 
 /**
  * UISqueezy → Figma push sözleşmesi (paylaşılan tip). Push plugin üzerinden yapılır:
- *   1. GET  /plugin/tokens/:projectId?schemaVersion=2  → FigmaPushManifest
+ *   1. GET  /plugin/tokens/:projectId?schemaVersion=2  → IFigmaPushManifest
  *   2. Plugin Figma Plugin API ile yazar.
- *   3. POST /plugin/push/:projectId/ack                → FigmaPushAck / FigmaPushAckResult
+ *   3. POST /plugin/push/:projectId/ack                → IFigmaPushAck / IFigmaPushAckResult
  * Belge: docs/figma-push-contract.md · JSON şemaları: push-manifest.schema.json, push-ack.schema.json
  */
 
-import type { FigmaPullCollection, FigmaValuesByMode } from './pull-payload';
+import type { IFigmaPullCollection, FigmaValuesByMode } from './pull-payload';
 
 export const FIGMA_PUSH_SCHEMA_VERSION = 2 as const;
 
@@ -27,7 +27,7 @@ export type FigmaRgba = { r: number; g: number; b: number; a: number };
 export type FigmaNativeValue = FigmaRgba | number | string | boolean;
 
 /** Manifest'te bir moddaki değer: literal ya da başka bir token'a alias. */
-export interface PushModeValue {
+export interface IPushModeValue {
 	/** Figma'ya yazılacak değer (COLOR → RGBA 0–1, FLOAT → px/sayı, STRING → metin). */
 	value?: FigmaNativeValue;
 	/** Alias hedefinin tokenId'si (hedef bu manifest'te, `order` olarak önce gelir). */
@@ -38,7 +38,7 @@ export interface PushModeValue {
 	resolvedValue?: FigmaNativeValue;
 }
 
-export interface PushCollectionMode {
+export interface IPushCollectionMode {
 	key: string;
 	name: string;
 	isDefault: boolean;
@@ -46,12 +46,12 @@ export interface PushCollectionMode {
 }
 
 /** Figma'da hedef koleksiyon: bir mod ekseni ya da tek modlu bir modül koleksiyonu. */
-export interface PushCollection {
+export interface IPushCollection {
 	key: string;
 	name: string;
 	kind: 'axis' | 'module' | 'figma';
 	figmaCollectionId: string | null;
-	modes: PushCollectionMode[];
+	modes: IPushCollectionMode[];
 }
 
 /** Figma Plugin API `VariableScope` (ALL_SCOPES hariç: alan yoksa Figma varsayılanı kalır). */
@@ -82,7 +82,7 @@ export type PushSyncState = 'new' | 'changed' | 'unchanged';
 
 export type PushPullFormat = 'px' | 'number' | 'hex' | 'string';
 
-export interface PushVariable {
+export interface IPushVariable {
 	/** Yazma sırası: alias hedefleri her zaman alias verenlerden önce gelir (topolojik). */
 	order: number;
 	tokenId: string;
@@ -107,7 +107,7 @@ export interface PushVariable {
 	/** Ack'te aynen geri gönderilir (eşzamanlılık kontrolü). */
 	manifestHash: string;
 	/** Koleksiyonun her modu için değer (`collections[].modes[].key` → değer). */
-	valuesByMode: Record<string, PushModeValue>;
+	valuesByMode: Record<string, IPushModeValue>;
 	/** Figma'da geliştirici için kod sözdizimi (ör. WEB: "var(--acme-space-m)"). */
 	codeSyntax?: { WEB?: string };
 	/**
@@ -130,7 +130,7 @@ export interface PushVariable {
 	warnings?: string[];
 }
 
-export interface PushUnsupported {
+export interface IPushUnsupported {
 	tokenId: string;
 	module: string;
 	name: string;
@@ -138,32 +138,32 @@ export interface PushUnsupported {
 	message: string;
 }
 
-export interface PushDeleted {
+export interface IPushDeleted {
 	figmaVariableId: string;
 	figmaCollectionId: string | null;
 	tokenId: string;
 	since: string | null;
 }
 
-export interface FigmaPushManifest {
+export interface IFigmaPushManifest {
 	schemaVersion: typeof FIGMA_PUSH_SCHEMA_VERSION;
 	projectId: string;
 	generatedAt: string;
 	/** rem → px dönüşümünün tabanı (projenin font-size-base'i; yoksa 16). */
 	baseFontSize: number;
-	collections: PushCollection[];
-	variables: PushVariable[];
-	unsupported: PushUnsupported[];
+	collections: IPushCollection[];
+	variables: IPushVariable[];
+	unsupported: IPushUnsupported[];
 	/** UISqueezy'de silinmiş ama Figma'da bağlı değişkenler; silme kararı plugin kullanıcısında. */
-	deletedInUISqueezy: PushDeleted[];
+	deletedInUISqueezy: IPushDeleted[];
 	/**
 	 * Import'tan gelip UISqueezy'de yalnızca saklanan değerler (`GET /ui/tokens/:projectId/unmapped`).
 	 * Figma'ya yazılmaz; DTCG export'unda durur. Plugin kullanıcıya bilgi olarak gösterir.
 	 */
-	unmapped: PushUnmappedSummary;
+	unmapped: IPushUnmappedSummary;
 }
 
-export interface PushUnmappedSummary {
+export interface IPushUnmappedSummary {
 	/** Hiçbir modüle eşlenemeyen token'lar (manifest'te değişken olarak yok). */
 	tokens: number;
 	/**
@@ -183,7 +183,7 @@ export type PushAckStatus =
 	| 'skipped_conflict'
 	| 'deleted';
 
-export interface PushAckEntry {
+export interface IPushAckEntry {
 	status: PushAckStatus;
 	tokenId?: string;
 	/** Manifest'teki manifestHash (deleted hariç zorunlu). */
@@ -198,19 +198,19 @@ export interface PushAckEntry {
 	error?: string;
 }
 
-export interface FigmaPushAck {
+export interface IFigmaPushAck {
 	schemaVersion: typeof FIGMA_PUSH_SCHEMA_VERSION;
 	/** Yazılan koleksiyonlar, pull v2 ile aynı biçimde; `key` manifest koleksiyon anahtarı. */
-	collections: Array<FigmaPullCollection & { key?: string }>;
+	collections: Array<IFigmaPullCollection & { key?: string }>;
 	/**
 	 * Ack'in ait olduğu manifest'in `generatedAt` değeri (isteğe bağlı, önerilir). Verilirse bu
 	 * tarihten sonra güncellenen bağlara yazılmaz: girdi `OUTDATED_ACK` ile reddedilir.
 	 */
 	manifestGeneratedAt?: string;
-	results: PushAckEntry[];
+	results: IPushAckEntry[];
 }
 
-export interface PushAckRejection {
+export interface IPushAckRejection {
 	tokenId?: string;
 	figmaVariableId?: string;
 	code:
@@ -223,7 +223,7 @@ export interface PushAckRejection {
 	message: string;
 }
 
-export interface FigmaPushAckResult {
+export interface IFigmaPushAckResult {
 	/** Bağı/hash'i değişen created/updated/deleted sayısı (0 → kredi düşülmez). */
 	applied: number;
 	/** Değişiklik gerektirmeyen (tekrarlanan ack ya da unchanged) kayıtlar. */
@@ -232,7 +232,7 @@ export interface FigmaPushAckResult {
 	skippedConflict: string[];
 	/** Manifest'ten sonra UISqueezy'de değişen token'lar: bağ yazıldı, sonraki push yeniden gönderir. */
 	stale: string[];
-	rejected: PushAckRejection[];
+	rejected: IPushAckRejection[];
 	deleted: string[];
 	charged: boolean;
 }

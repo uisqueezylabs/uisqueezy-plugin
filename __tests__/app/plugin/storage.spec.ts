@@ -4,8 +4,8 @@
 // -----------------------------------------------------------------
 
 import { beforeEach, describe, expect, it } from 'vitest'
-import { session } from '../../test/fake-api'
-import { SESSION_STORAGE_KEY, clearSession, hasLegacyApiKey, loadConfig, loadSession, saveConfig } from './storage'
+import { session } from '@tests/helpers/fake-api'
+import { SESSION_STORAGE_KEY, clearSession, hasLegacyApiKey, loadConfig, loadSession, saveConfig } from '@/app/plugin/storage'
 
 const CONFIG_KEY = 'uisqueezy_config'
 let storage: Map<string, unknown>

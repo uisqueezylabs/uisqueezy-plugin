@@ -4,13 +4,13 @@
 // -----------------------------------------------------------------
 
 import { describe, expect, it } from 'vitest'
-import { clone, formatErrors, validatePushAck } from '../../../test/contract-validators'
-import { FakeFigmaFile } from '../../../test/fake-figma'
-import manifestFixture from '../../../contract/__fixtures__/push-manifest.json'
-import type { FigmaPushManifest, PushVariable } from '../../../contract'
-import { PLUGIN_DATA_KEYS } from '../plugin-data'
-import { toPullCollection } from '../pull-v2'
-import { COLLECTION_DATA_KEYS, applyManifest, needsLinkingFirst } from './apply-manifest'
+import { clone, formatErrors, validatePushAck } from '@tests/helpers/contract-validators'
+import { FakeFigmaFile } from '@tests/helpers/fake-figma'
+import manifestFixture from '@/contract/__fixtures__/push-manifest.json'
+import type { IFigmaPushManifest, IPushVariable } from '@/contract'
+import { PLUGIN_DATA_KEYS } from '@/app/plugin/plugin-data'
+import { toPullCollection } from '@/app/plugin/pull-v2'
+import { COLLECTION_DATA_KEYS, applyManifest, needsLinkingFirst } from '@/app/plugin/push/apply-manifest'
 
 const PROJECT = '0b6a3f2e-1111-4111-8111-111111111111'
 const PALETTE = '6f1c0a52-8b1e-4c63-9a7a-2b9c7d1e0f11'
@@ -18,8 +18,8 @@ const BUTTON = '7a2d1b63-9c2f-4d74-8b8b-3cad8e2f1022'
 const SPACE = '8b3e2c74-ad30-4e85-9c9c-4dbe9f302133'
 
 /** The backend fixture: a new Theme axis (Light/Dark) and an already linked Spacing collection. */
-const manifest = () => clone(manifestFixture) as FigmaPushManifest
-const variable = (m: FigmaPushManifest, tokenId: string) => m.variables.find(item => item.tokenId === tokenId) as PushVariable
+const manifest = () => clone(manifestFixture) as IFigmaPushManifest
+const variable = (m: IFigmaPushManifest, tokenId: string) => m.variables.find(item => item.tokenId === tokenId) as IPushVariable
 
 /** The file as the backend last saw it: Spacing with space-m = 16. */
 function linkedFile(options?: ConstructorParameters<typeof FakeFigmaFile>[0], spaceM = 16) {

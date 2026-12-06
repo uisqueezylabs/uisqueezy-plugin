@@ -13,13 +13,13 @@
  * (figma-push-contract.md §2.4, §2.5)
  */
 
-import type { FigmaPushManifest, PushVariable } from '../../../contract'
+import type { IFigmaPushManifest, IPushVariable } from '../../../contract'
 import { isVariableAlias } from '../pull-v2'
 import { differsFromBaseline, needsLinkingFirst } from './apply-manifest'
-import type { PushFigmaApi } from './figma-api'
+import type { IPushFigmaApi } from './figma-api'
 import { formatPullValue, toFigmaValue } from './values'
 
-export interface ConflictReviewItem {
+export interface IConflictReviewItem {
   tokenId: string
   name: string
   module: string
@@ -29,7 +29,7 @@ export interface ConflictReviewItem {
   uisqueezyValue: string | null
 }
 
-export interface DeletionReviewItem {
+export interface IDeletionReviewItem {
   figmaVariableId: string
   name: string
   collectionName: string
@@ -39,29 +39,29 @@ export interface DeletionReviewItem {
 }
 
 /** Plain data for the UI (crosses postMessage). */
-export interface PushReview {
+export interface IPushReview {
   projectId: string
-  conflicts: ConflictReviewItem[]
-  deletions: DeletionReviewItem[]
+  conflicts: IConflictReviewItem[]
+  deletions: IDeletionReviewItem[]
   needsLinking: boolean
   /** Variables in the manifest, for the summary line. */
   variableCount: number
 }
 
-export interface PushDecisions {
+export interface IPushDecisions {
   overwriteTokenIds: string[]
   deleteVariableIds: string[]
   /** Push even though unlinked v1 variables are in the file (a second set is created). */
   allowUnlinked: boolean
 }
 
-export const KEEP_EVERYTHING: PushDecisions = { overwriteTokenIds: [], deleteVariableIds: [], allowUnlinked: false }
+export const KEEP_EVERYTHING: IPushDecisions = { overwriteTokenIds: [], deleteVariableIds: [], allowUnlinked: false }
 
-export function reviewNeeded(review: PushReview): boolean {
+export function reviewNeeded(review: IPushReview): boolean {
   return review.conflicts.length > 0 || review.deletions.length > 0 || review.needsLinking
 }
 
-async function figmaDefaultValue(variable: Variable, entry: PushVariable, api: PushFigmaApi): Promise<string | null> {
+async function figmaDefaultValue(variable: Variable, entry: IPushVariable, api: IPushFigmaApi): Promise<string | null> {
   const collection = await api.getCollectionById(variable.variableCollectionId)
   const raw = collection ? variable.valuesByMode[collection.defaultModeId] : Object.values(variable.valuesByMode)[0]
   if (raw === undefined || raw === null) return null
@@ -72,7 +72,7 @@ async function figmaDefaultValue(variable: Variable, entry: PushVariable, api: P
   return formatPullValue(raw, entry.pullFormat)
 }
 
-function uisqueezyDefaultValue(entry: PushVariable, manifest: FigmaPushManifest): string | null {
+function uisqueezyDefaultValue(entry: IPushVariable, manifest: IFigmaPushManifest): string | null {
   const collection = manifest.collections.find(item => item.key === entry.collectionKey)
   const defaultKey = collection?.modes.find(mode => mode.isDefault)?.key ?? Object.keys(entry.valuesByMode)[0]
   const value = entry.valuesByMode[defaultKey]
@@ -86,10 +86,10 @@ function uisqueezyDefaultValue(entry: PushVariable, manifest: FigmaPushManifest)
 }
 
 export async function reviewPush(
-  manifest: FigmaPushManifest,
-  api: PushFigmaApi,
-): Promise<{ review: PushReview; goneVariableIds: string[] }> {
-  const conflicts: ConflictReviewItem[] = []
+  manifest: IFigmaPushManifest,
+  api: IPushFigmaApi,
+): Promise<{ review: IPushReview; goneVariableIds: string[] }> {
+  const conflicts: IConflictReviewItem[] = []
   for (const entry of manifest.variables) {
     if (!entry.figmaVariableId || !entry.figmaBaseline) continue
     const variable = await api.getVariableById(entry.figmaVariableId)
@@ -104,7 +104,7 @@ export async function reviewPush(
     })
   }
 
-  const deletions: DeletionReviewItem[] = []
+  const deletions: IDeletionReviewItem[] = []
   const goneVariableIds: string[] = []
   const locals = manifest.deletedInUISqueezy.length ? await api.getLocalVariables() : []
   for (const entry of manifest.deletedInUISqueezy) {

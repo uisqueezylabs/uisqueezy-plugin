@@ -3,234 +3,230 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { OrganizationSummary, PluginCapabilities, PluginSession, ProjectConfig, ProjectSummary } from './config'
-import type { FigmaVariableCollectionDetail, FigmaVariableCollectionSummary } from './collections'
-import type { TokenResponse, TokenModule, PartialTokenResponse } from './tokens'
-import type { PullReportSummary } from '../plugin/pull-report'
-import type { PushSummary } from '../plugin/push/push'
-import type { PushDecisions, PushReview } from '../plugin/push/review'
+import type { IOrganizationSummary, IPluginCapabilities, IPluginSession, IProjectConfig, IProjectSummary } from './config'
+import type { IFigmaVariableCollectionDetail, IFigmaVariableCollectionSummary } from './collections'
+import type { ITokenResponse, TokenModule, PartialTokenResponse } from './tokens'
+import type { IPullReportSummary } from '../plugin/pull-report'
+import type { IPushSummary } from '../plugin/push/push'
+import type { IPushDecisions, IPushReview } from '../plugin/push/review'
 
-// ─── Plugin → UI mesajları ────────────────────────────────────────────────────
-
-export interface SuccessMessage {
+export interface ISuccessMessage {
   type: 'success'
   count: number
   /** v1 token list for the Variables screen; null when it could not be loaded after the push. */
-  tokens: TokenResponse | null
+  tokens: ITokenResponse | null
   /** Push v2 outcome. */
-  push?: PushSummary
+  push?: IPushSummary
 }
 
-export interface PullSuccessMessage {
+export interface IPullSuccessMessage {
   type: 'pull-success'
   count: number
   /** Pull v2 report summary (missing when the server sent no report). */
-  report?: PullReportSummary
+  report?: IPullReportSummary
 }
 
-export interface ErrorMessage {
+export interface IErrorMessage {
   type: 'error'
   message: string
 }
 
-export interface ProgressMessage {
+export interface IProgressMessage {
   type: 'progress'
   message: string
 }
 
-export interface AuthProgressMessage {
+export interface IAuthProgressMessage {
   type: 'auth-progress'
   message: string
 }
 
-export interface AuthSuccessMessage {
+export interface IAuthSuccessMessage {
   type: 'auth-success'
-  session: PluginSession
-  projects: ProjectSummary[]
+  session: IPluginSession
+  projects: IProjectSummary[]
   activeProjectId?: string
-  capabilities?: PluginCapabilities | null
-  organizations?: OrganizationSummary[]
+  capabilities?: IPluginCapabilities | null
+  organizations?: IOrganizationSummary[]
   organizationId?: string
 }
 
-export interface AuthExpiredMessage {
+export interface IAuthExpiredMessage {
   type: 'auth-expired'
   message: string
 }
 
 /** A sync needs the user's decisions before anything is written (conflicts, deletions, linking). */
-export interface PushReviewMessage {
+export interface IPushReviewMessage {
   type: 'push-review'
-  review: PushReview
+  review: IPushReview
 }
 
 /** The plugin session ended (expired, revoked, signed out elsewhere); tokens are already cleared. */
-export interface SessionEndedMessage {
+export interface ISessionEndedMessage {
   type: 'session-ended'
   message: string
 }
 
-export interface ProjectsSuccessMessage {
+export interface IProjectsSuccessMessage {
   type: 'projects-success'
-  projects: ProjectSummary[]
+  projects: IProjectSummary[]
   activeProjectId?: string
-  capabilities?: PluginCapabilities | null
-  organizations?: OrganizationSummary[]
+  capabilities?: IPluginCapabilities | null
+  organizations?: IOrganizationSummary[]
   organizationId?: string
 }
 
-export interface CapabilitiesSuccessMessage {
+export interface ICapabilitiesSuccessMessage {
   type: 'capabilities-success'
-  capabilities: PluginCapabilities
+  capabilities: IPluginCapabilities
 }
 
-export interface ModuleSuccessMessage {
+export interface IModuleSuccessMessage {
   type: 'module-success'
   module: TokenModule
   projectId: string
   tokens: PartialTokenResponse
 }
 
-export interface ModuleErrorMessage {
+export interface IModuleErrorMessage {
   type: 'module-error'
   module: TokenModule
   projectId: string
   message: string
 }
 
-export interface CollectionsSuccessMessage {
+export interface ICollectionsSuccessMessage {
   type: 'collections-success'
   projectId: string
-  collections: FigmaVariableCollectionSummary[]
+  collections: IFigmaVariableCollectionSummary[]
 }
 
-export interface CollectionDetailSuccessMessage {
+export interface ICollectionDetailSuccessMessage {
   type: 'collection-detail-success'
   projectId: string
   collectionId: string
-  collection: FigmaVariableCollectionDetail
+  collection: IFigmaVariableCollectionDetail
 }
 
-export interface CollectionsErrorMessage {
+export interface ICollectionsErrorMessage {
   type: 'collections-error'
   projectId: string
   collectionId?: string
   message: string
 }
 
-export interface InitMessage {
+export interface IInitMessage {
   type: 'init'
   projectId:    string
   projectName?: string
   activeProjectId?: string
-  projects?: ProjectConfig[]
-  session?: PluginSession | null
-  availableProjects?: ProjectSummary[]
-  capabilities?: PluginCapabilities | null
-  organizations?: OrganizationSummary[]
+  projects?: IProjectConfig[]
+  session?: IPluginSession | null
+  availableProjects?: IProjectSummary[]
+  capabilities?: IPluginCapabilities | null
+  organizations?: IOrganizationSummary[]
   organizationId?: string
   /** One-off note for the sign in card, e.g. after a stored project API key was removed. */
   notice?: string
 }
 
 export type UIMessage =
-  | SuccessMessage
-  | PullSuccessMessage
-  | ModuleSuccessMessage
-  | ModuleErrorMessage
-  | CollectionsSuccessMessage
-  | CollectionDetailSuccessMessage
-  | CollectionsErrorMessage
-  | ErrorMessage
-  | ProgressMessage
-  | AuthProgressMessage
-  | AuthSuccessMessage
-  | AuthExpiredMessage
-  | SessionEndedMessage
-  | PushReviewMessage
-  | ProjectsSuccessMessage
-  | CapabilitiesSuccessMessage
-  | InitMessage
+  | ISuccessMessage
+  | IPullSuccessMessage
+  | IModuleSuccessMessage
+  | IModuleErrorMessage
+  | ICollectionsSuccessMessage
+  | ICollectionDetailSuccessMessage
+  | ICollectionsErrorMessage
+  | IErrorMessage
+  | IProgressMessage
+  | IAuthProgressMessage
+  | IAuthSuccessMessage
+  | IAuthExpiredMessage
+  | ISessionEndedMessage
+  | IPushReviewMessage
+  | IProjectsSuccessMessage
+  | ICapabilitiesSuccessMessage
+  | IInitMessage
 
-// ─── UI → Plugin mesajları ────────────────────────────────────────────────────
-
-export interface SyncMessage {
+export interface ISyncMessage {
   type:      'sync'
   projectId: string
   projectName?: string
   activeProjectId?: string
-  projects?: ProjectConfig[]
+  projects?: IProjectConfig[]
 }
 
 /** Applies the reviewed push with the user's choices. */
-export interface PushApplyMessage {
+export interface IPushApplyMessage {
   type: 'push-apply'
   projectId: string
-  decisions: PushDecisions
+  decisions: IPushDecisions
 }
 
-export interface PushCancelMessage {
+export interface IPushCancelMessage {
   type: 'push-cancel'
 }
 
-export interface PullMessage {
+export interface IPullMessage {
   type:      'pull'
   projectId: string
 }
 
-export interface FetchModuleMessage {
+export interface IFetchModuleMessage {
   type: 'fetch-module'
   projectId: string
   module: TokenModule
 }
 
-export interface FetchCollectionsMessage {
+export interface IFetchCollectionsMessage {
   type: 'fetch-collections'
   projectId: string
 }
 
-export interface FetchCollectionDetailMessage {
+export interface IFetchCollectionDetailMessage {
   type: 'fetch-collection-detail'
   projectId: string
   collectionId: string
 }
 
-export interface CancelMessage {
+export interface ICancelMessage {
   type: 'cancel'
 }
 
-export interface CopyMessage {
+export interface ICopyMessage {
   type: 'copy'
   text: string
 }
 
-export interface SaveConfigMessage {
+export interface ISaveConfigMessage {
   type: 'save-config'
   projectId: string
   projectName?: string
   activeProjectId?: string
-  projects?: ProjectConfig[]
+  projects?: IProjectConfig[]
 }
 
 /** Loads the projects of another organization the user belongs to (no new sign in). */
-export interface SelectOrganizationMessage {
+export interface ISelectOrganizationMessage {
   type: 'select-organization'
   organizationId: string
 }
 
-export interface StartPluginLoginMessage {
+export interface IStartPluginLoginMessage {
   type: 'start-plugin-login'
 }
 
-export interface PluginLogoutMessage {
+export interface IPluginLogoutMessage {
   type: 'plugin-logout'
 }
 
-export interface DisconnectMessage {
+export interface IDisconnectMessage {
   type: 'disconnect'
 }
 
-export interface ResizeUIMessage {
+export interface IResizeUIMessage {
   type: 'resize-ui'
   width: number
   height: number
@@ -238,18 +234,18 @@ export interface ResizeUIMessage {
 }
 
 export type PluginMessage =
-  | SyncMessage
-  | PushApplyMessage
-  | PushCancelMessage
-  | PullMessage
-  | FetchModuleMessage
-  | FetchCollectionsMessage
-  | FetchCollectionDetailMessage
-  | StartPluginLoginMessage
-  | SelectOrganizationMessage
-  | PluginLogoutMessage
-  | CancelMessage
-  | CopyMessage
-  | SaveConfigMessage
-  | DisconnectMessage
-  | ResizeUIMessage
+  | ISyncMessage
+  | IPushApplyMessage
+  | IPushCancelMessage
+  | IPullMessage
+  | IFetchModuleMessage
+  | IFetchCollectionsMessage
+  | IFetchCollectionDetailMessage
+  | IStartPluginLoginMessage
+  | ISelectOrganizationMessage
+  | IPluginLogoutMessage
+  | ICancelMessage
+  | ICopyMessage
+  | ISaveConfigMessage
+  | IDisconnectMessage
+  | IResizeUIMessage

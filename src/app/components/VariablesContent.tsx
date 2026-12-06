@@ -1,26 +1,24 @@
 import React from 'react'
-import type { ColorEntry, TokenResponse, VariableItem } from '../types'
+import type { IColorEntry, ITokenResponse, IVariableItem } from '../types'
 import { ColorsGridSection } from './ColorsGridSection'
 import { ColorsSection } from './ColorsSection'
 import { TypographySection } from './TypographySection'
 import { VariableGroup } from './VariableGroup'
-import type { CollectionNavItem } from './CollectionsPanel'
+import type { ICollectionNavItem } from './CollectionsPanel'
 import type { ColorViewMode } from './VariablesHeader'
 
-interface VariablesContentProps {
-  activeCollection: CollectionNavItem
-  tokens: TokenResponse
+interface IVariablesContentProps {
+  activeCollection: ICollectionNavItem
+  tokens: ITokenResponse
   copiedValue: string | null
   onCopy: (val: string) => void
-  colorGroups: { key: keyof TokenResponse; label: string; color: string }[]
+  colorGroups: { key: keyof ITokenResponse; label: string; color: string }[]
   query: string
   colorViewMode: ColorViewMode
   isAuthenticated: boolean
   onSignIn?: () => void
   cacheStatus?: string
 }
-
-// ─── Empty states ─────────────────────────────────────────────────────────────
 
 function EmptyStateUnauthenticated({ onSignIn }: { onSignIn?: () => void }) {
   return (
@@ -86,8 +84,6 @@ function EmptyStateNoTokens() {
   )
 }
 
-// ─── Filters ──────────────────────────────────────────────────────────────────
-
 function matchesQuery(...values: Array<string | number | undefined>): boolean {
   const query = values[0]
   if (typeof query !== 'string' || !query) return true
@@ -95,17 +91,17 @@ function matchesQuery(...values: Array<string | number | undefined>): boolean {
   return values.slice(1).some(value => String(value || '').toLowerCase().includes(normalized))
 }
 
-function filterVariables(items: VariableItem[] | undefined, query: string): VariableItem[] {
+function filterVariables(items: IVariableItem[] | undefined, query: string): IVariableItem[] {
   if (!query.trim()) return items || []
   return (items || []).filter(item => matchesQuery(query, item.name, item.value))
 }
 
-function filterColors(entries: ColorEntry[] | undefined, query: string, label: string): ColorEntry[] {
+function filterColors(entries: IColorEntry[] | undefined, query: string, label: string): IColorEntry[] {
   if (!query.trim()) return entries || []
   return (entries || []).filter(entry => matchesQuery(query, label, entry.name, entry.number, entry.hex))
 }
 
-function filterTypography(tokens: TokenResponse, query: string): TokenResponse['typography'] {
+function filterTypography(tokens: ITokenResponse, query: string): ITokenResponse['typography'] {
   if (!tokens.typography) return null
   if (!query.trim()) return tokens.typography
 
@@ -130,8 +126,6 @@ function filterTypography(tokens: TokenResponse, query: string): TokenResponse['
   }
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
 export function VariablesContent({
   activeCollection,
   tokens,
@@ -143,7 +137,7 @@ export function VariablesContent({
   isAuthenticated,
   onSignIn,
   cacheStatus,
-}: VariablesContentProps) {
+}: IVariablesContentProps) {
   const renderContent = () => {
     if (!isAuthenticated) {
       return <EmptyStateUnauthenticated onSignIn={onSignIn} />
@@ -158,9 +152,8 @@ export function VariablesContent({
         key: String(group.key),
         label: group.label,
         color: group.color,
-        entries: filterColors(tokens[group.key] as ColorEntry[], query, group.label),
+        entries: filterColors(tokens[group.key] as IColorEntry[], query, group.label),
       }))
-      // Kullanıcı tanımlı isimli renk grupları (magenta, lime, neutral, blue vb.)
       const namedGroups = tokens.colorGroups
         ? Object.entries(tokens.colorGroups).map(([groupName, entries]) => ({
             key: `colorGroup-${groupName}`,

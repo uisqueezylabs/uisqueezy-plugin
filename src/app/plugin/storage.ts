@@ -1,7 +1,7 @@
 /// <reference types="@figma/plugin-typings" />
 
-import type { PluginSession, StoredConfig } from '../types'
-import type { SessionStore } from './api/client'
+import type { IPluginSession, IStoredConfig } from '../types'
+import type { ISessionStore } from './api/client'
 import { env } from './env'
 
 /**
@@ -11,7 +11,7 @@ import { env } from './env'
  */
 export const SESSION_STORAGE_KEY = `${env.storageKey}:session`
 
-function normalizeConfig(config: StoredConfig): StoredConfig {
+function normalizeConfig(config: IStoredConfig): IStoredConfig {
   const availableProjects = (config.availableProjects || [])
     .filter(project => project.deleted !== true && project.isActive !== false)
   const availableProjectIds = new Set(availableProjects.map(project => project.id))
@@ -19,7 +19,6 @@ function normalizeConfig(config: StoredConfig): StoredConfig {
     ? config.projects?.filter(project => availableProjectIds.has(project.projectId))
     : config.projects
 
-  // Only id and name per project: a project API key from 1.0.22 and earlier is not carried over.
   const projects = (storedProjects || []).map(project => ({ projectId: project.projectId, projectName: project.projectName }))
 
   const activeProjectId = config.activeProjectId || config.projectId || projects[0]?.projectId || ''
@@ -38,24 +37,25 @@ function normalizeConfig(config: StoredConfig): StoredConfig {
   }
 }
 
-function isSession(value: unknown): value is PluginSession {
+function isSession(value: unknown): value is IPluginSession {
   if (!value || typeof value !== 'object') return false
-  const session = value as Partial<PluginSession>
+  const session = value as Partial<IPluginSession>
   return typeof session.accessToken === 'string'
     && typeof session.refreshToken === 'string'
     && Boolean(session.user)
 }
 
-async function readRawConfig(): Promise<StoredConfig | null> {
+async function readRawConfig(): Promise<IStoredConfig | null> {
   try {
     const raw = await figma.clientStorage.getAsync(env.storageKey)
-    return raw ? (JSON.parse(raw as string) as StoredConfig) : null
+    return raw ? (JSON.parse(raw as string) as IStoredConfig) : null
   } catch {
     return null
   }
 }
 
-export async function loadSession(): Promise<PluginSession | null> {
+/** Reads the session; a session kept inside the config by v1.0.22 and earlier is moved once. */
+export async function loadSession(): Promise<IPluginSession | null> {
   try {
     const raw = await figma.clientStorage.getAsync(SESSION_STORAGE_KEY)
     if (raw) {
@@ -66,34 +66,33 @@ export async function loadSession(): Promise<PluginSession | null> {
     return null
   }
 
-  // v1.0.22 and earlier kept the session inside the config: move it once.
   const legacy = (await readRawConfig())?.session
   if (!isSession(legacy)) return null
   await saveSession(legacy)
   return legacy
 }
 
-export async function saveSession(session: PluginSession): Promise<void> {
+export async function saveSession(session: IPluginSession): Promise<void> {
   await figma.clientStorage.setAsync(SESSION_STORAGE_KEY, JSON.stringify(session))
 }
 
+/** Clears the legacy copy in the config too, or {@link loadSession} would migrate it back. */
 export async function clearSession(): Promise<void> {
   await figma.clientStorage.deleteAsync(SESSION_STORAGE_KEY)
-  // Drop a legacy copy too, or loadSession would migrate it back.
   const raw = await readRawConfig()
   if (raw?.session) {
     await figma.clientStorage.setAsync(env.storageKey, JSON.stringify({ ...raw, session: null }))
   }
 }
 
-export const figmaSessionStore: SessionStore = {
+export const figmaSessionStore: ISessionStore = {
   read: loadSession,
   write: saveSession,
   clear: clearSession,
 }
 
 /** Saves the project config. The session is not part of it: see saveSession. */
-export async function saveConfig(config: StoredConfig): Promise<void> {
+export async function saveConfig(config: IStoredConfig): Promise<void> {
   const normalized = normalizeConfig(config)
   await figma.clientStorage.setAsync(env.storageKey, JSON.stringify({ ...normalized, session: null }))
 }
@@ -109,7 +108,7 @@ export async function hasLegacyApiKey(): Promise<boolean> {
 }
 
 /** Config with the current session attached (session from its own key). */
-export async function loadConfig(): Promise<StoredConfig | null> {
+export async function loadConfig(): Promise<IStoredConfig | null> {
   const session = await loadSession()
   const raw = await readRawConfig()
   if (!raw) return session ? normalizeConfig({ projectId: '', projects: [], session }) : null

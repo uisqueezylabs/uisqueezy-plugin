@@ -15,8 +15,10 @@
     "skipLibCheck": true,
     "rootDir": "./src",
     "outDir": "./dist",
-    "ignoreDeprecations": "5.0"
+    "ignoreDeprecations": "5.0",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx"],
-  "exclude": ["src/**/*.spec.ts", "src/test/**"]
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

@@ -5,8 +5,8 @@
 
 /** Test doubles for the API client: an in-memory session store and a scripted fetch. */
 
-import type { SessionStore } from '../app/plugin/api/client'
-import type { PluginSession } from '../app/types'
+import type { ISessionStore } from '@/app/plugin/api/client'
+import type { IPluginSession } from '@/app/types'
 
 export const API = 'https://api.test/api/v1'
 
@@ -20,7 +20,7 @@ export function accessToken(id: string, now: number, inMs = 15 * 60 * 1000): str
   return jwt({ sub: 'user-1', jti: id, typ: 'access', exp: Math.floor((now + inMs) / 1000) })
 }
 
-export function session(overrides: Partial<PluginSession> = {}): PluginSession {
+export function session(overrides: Partial<IPluginSession> = {}): IPluginSession {
   return {
     accessToken: 'access-1',
     refreshToken: 'refresh-1',
@@ -29,17 +29,17 @@ export function session(overrides: Partial<PluginSession> = {}): PluginSession {
   }
 }
 
-export class MemoryStore implements SessionStore {
-  writes: PluginSession[] = []
+export class MemoryStore implements ISessionStore {
+  writes: IPluginSession[] = []
   cleared = 0
 
-  constructor(public value: PluginSession | null = null) {}
+  constructor(public value: IPluginSession | null = null) {}
 
   async read() {
     return this.value ? { ...this.value } : null
   }
 
-  async write(next: PluginSession) {
+  async write(next: IPluginSession) {
     this.writes.push(next)
     this.value = { ...next }
   }
@@ -75,7 +75,7 @@ export function refreshResponse(access: string, refresh: string): Response {
   return envelope({ data: { accessToken: access, refreshToken: refresh, idToken: 'id-token' } }, 201)
 }
 
-export interface RecordedCall {
+export interface IRecordedCall {
   url: string
   path: string
   method: string
@@ -83,11 +83,11 @@ export interface RecordedCall {
   body?: string
 }
 
-type Handler = (call: RecordedCall) => Response | Promise<Response>
+type Handler = (call: IRecordedCall) => Response | Promise<Response>
 
 /** fetch double: routes by "METHOD /path" and records every call. */
 export function scriptedFetch(routes: Record<string, Handler | Handler[]>) {
-  const calls: RecordedCall[] = []
+  const calls: IRecordedCall[] = []
   const queues = new Map<string, Handler[]>()
   for (const [key, value] of Object.entries(routes)) {
     queues.set(key, Array.isArray(value) ? [...value] : [value])
@@ -96,7 +96,7 @@ export function scriptedFetch(routes: Record<string, Handler | Handler[]>) {
   const fetchImpl = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const url = String(input)
     const path = url.startsWith(API) ? url.slice(API.length) : url
-    const call: RecordedCall = {
+    const call: IRecordedCall = {
       url,
       path,
       method: init.method || 'GET',

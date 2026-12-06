@@ -4,11 +4,11 @@
 // -----------------------------------------------------------------
 
 import React, { useMemo, useState } from 'react'
-import type { ConflictReviewItem, DeletionReviewItem, PushDecisions, PushReview } from '../plugin/push/review'
+import type { IConflictReviewItem, IDeletionReviewItem, IPushDecisions, IPushReview } from '../plugin/push/review'
 
-interface PushReviewPanelProps {
-  review: PushReview
-  onApply: (decisions: PushDecisions) => void
+interface IPushReviewPanelProps {
+  review: IPushReview
+  onApply: (decisions: IPushDecisions) => void
   onCancel: () => void
   onPullFirst: () => void
   canPull: boolean
@@ -43,7 +43,7 @@ function formatSince(since: string | null): string {
   return Number.isNaN(date.getTime()) ? '' : `deleted ${date.toLocaleDateString()}`
 }
 
-function ConflictRow({ item, checked, onToggle }: { item: ConflictReviewItem; checked: boolean; onToggle: () => void }) {
+function ConflictRow({ item, checked, onToggle }: { item: IConflictReviewItem; checked: boolean; onToggle: () => void }) {
   return (
     <label style={rowStyle}>
       <input type="checkbox" checked={checked} onChange={onToggle} style={{ marginTop: 2 }} aria-label={`Use the UISqueezy value for ${item.name}`} />
@@ -60,7 +60,7 @@ function ConflictRow({ item, checked, onToggle }: { item: ConflictReviewItem; ch
   )
 }
 
-function DeletionRow({ item, checked, onToggle }: { item: DeletionReviewItem; checked: boolean; onToggle: () => void }) {
+function DeletionRow({ item, checked, onToggle }: { item: IDeletionReviewItem; checked: boolean; onToggle: () => void }) {
   const details = [item.collectionName, formatSince(item.since)].filter(Boolean).join(' · ')
   return (
     <label style={rowStyle}>
@@ -82,7 +82,7 @@ function DeletionRow({ item, checked, onToggle }: { item: DeletionReviewItem; ch
  * Decisions a sync needs before it writes anything. Defaults keep the file as it is: Figma's
  * own changes stay, variables deleted in UISqueezy stay.
  */
-export function PushReviewPanel({ review, onApply, onCancel, onPullFirst, canPull }: PushReviewPanelProps) {
+export function PushReviewPanel({ review, onApply, onCancel, onPullFirst, canPull }: IPushReviewPanelProps) {
   const [overwrite, setOverwrite] = useState<Set<string>>(new Set())
   const [remove, setRemove] = useState<Set<string>>(new Set())
   const [allowUnlinked, setAllowUnlinked] = useState(false)

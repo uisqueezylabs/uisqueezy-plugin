@@ -3,12 +3,12 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-export interface ProjectConfig {
+export interface IProjectConfig {
   projectId:    string
   projectName?: string
 }
 
-export interface PluginSessionUser {
+export interface IPluginSessionUser {
   id: string
   email: string
   name?: string
@@ -16,10 +16,10 @@ export interface PluginSessionUser {
   organizationId?: string | null
 }
 
-export interface PluginSession {
+export interface IPluginSession {
   accessToken: string
   refreshToken: string
-  user: PluginSessionUser
+  user: IPluginSessionUser
 }
 
 export type Permission = 'tokens:read' | 'tokens:edit'
@@ -27,12 +27,12 @@ export type CreditAction = 'FIGMA_PLUGIN'
 export type PluginGateReason = null | 'permission_denied' | 'plan_limit' | 'insufficient_credits'
 
 /** `GET /organizations`: the organizations the user is a member of. */
-export interface OrganizationSummary {
+export interface IOrganizationSummary {
   id: string
   name: string
 }
 
-export interface ProjectSummary {
+export interface IProjectSummary {
   id: string
   name: string
   organizationId?: string | null
@@ -40,13 +40,13 @@ export interface ProjectSummary {
   deleted?: boolean
 }
 
-export interface PluginActionCapability {
+export interface IPluginActionCapability {
   allowed: boolean
   reason: PluginGateReason
   cost?: number
 }
 
-export interface PluginCapabilities {
+export interface IPluginCapabilities {
   projectId: string
   role: 'OWNER' | 'ADMIN' | 'EDITOR' | 'VIEWER' | null
   planType: 'FREE' | 'PRO' | 'TEAM'
@@ -65,36 +65,36 @@ export interface PluginCapabilities {
     manage: boolean
   }
   actions: {
-    readTokens: PluginActionCapability
-    syncToFigma: PluginActionCapability
-    pullFromFigma: PluginActionCapability
-    tokenCreate: PluginActionCapability
-    tokenUpdate: PluginActionCapability
-    tokenDelete: PluginActionCapability
+    readTokens: IPluginActionCapability
+    syncToFigma: IPluginActionCapability
+    pullFromFigma: IPluginActionCapability
+    tokenCreate: IPluginActionCapability
+    tokenUpdate: IPluginActionCapability
+    tokenDelete: IPluginActionCapability
   }
 }
 
-export interface StoredConfig {
+export interface IStoredConfig {
   projectId:    string
   projectName?: string
   activeProjectId?: string
-  projects?: ProjectConfig[]
-  session?: PluginSession | null
-  availableProjects?: ProjectSummary[]
-  capabilities?: PluginCapabilities | null
+  projects?: IProjectConfig[]
+  session?: IPluginSession | null
+  availableProjects?: IProjectSummary[]
+  capabilities?: IPluginCapabilities | null
   /** Organization picked in the plugin; empty → the one the session was authorized for. */
   organizationId?: string
-  organizations?: OrganizationSummary[]
+  organizations?: IOrganizationSummary[]
 }
 
-export interface Config {
+export interface IConfig {
   projectId:    string
   projectName?: string
   activeProjectId?: string
-  projects: ProjectConfig[]
-  session?: PluginSession | null
-  availableProjects: ProjectSummary[]
-  capabilities?: PluginCapabilities | null
+  projects: IProjectConfig[]
+  session?: IPluginSession | null
+  availableProjects: IProjectSummary[]
+  capabilities?: IPluginCapabilities | null
   organizationId?: string
-  organizations?: OrganizationSummary[]
+  organizations?: IOrganizationSummary[]
 }

@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react'
 import type {
-  FigmaVariableCollectionDetail,
-  FigmaVariableCollectionSummary,
+  IFigmaVariableCollectionDetail,
+  IFigmaVariableCollectionSummary,
   PartialTokenResponse,
-  ProjectConfig,
-  SyncMessage,
+  IProjectConfig,
+  ISyncMessage,
   TokenModule,
-  TokenResponse,
+  ITokenResponse,
   UIMessage,
 } from './types'
-import type { Screen, StatusType, Config } from './types/index'
+import type { Screen, StatusType, IConfig } from './types/index'
 
 import { Logo, HomeIcon, VariablesIcon, CollectionsIcon, SettingsIcon } from './components/Icons'
 import { NavItem } from './components/NavItem'
@@ -21,9 +21,9 @@ import { formatSyncTime } from './utils/date'
 import { PluginResizeHandle } from './components/PluginResizeHandle'
 import { HomeFooter } from './components/HomeFooter'
 import { gateAction } from './plugin/permissions'
-import type { PullReportSummary } from './plugin/pull-report'
-import type { PushSummary } from './plugin/push/push'
-import type { PushDecisions, PushReview } from './plugin/push/review'
+import type { IPullReportSummary } from './plugin/pull-report'
+import type { IPushSummary } from './plugin/push/push'
+import type { IPushDecisions, IPushReview } from './plugin/push/review'
 
 const TOKEN_MODULES: TokenModule[] = [
   'colors',
@@ -40,15 +40,15 @@ const MODULE_CACHE_TTL_MS = 2 * 60 * 1000
 
 export type ModuleCacheStatus = 'idle' | 'loading' | 'success' | 'error'
 
-export interface ModuleCacheEntry {
+export interface IModuleCacheEntry {
   status: ModuleCacheStatus
   fetchedAt?: number
   error?: string
 }
 
-type ModuleCache = Partial<Record<TokenModule, ModuleCacheEntry>>
+type ModuleCache = Partial<Record<TokenModule, IModuleCacheEntry>>
 
-function emptyTokenResponse(projectName = ''): TokenResponse {
+function emptyTokenResponse(projectName = ''): ITokenResponse {
   return {
     projectName,
     palette: [],
@@ -66,7 +66,7 @@ function emptyTokenResponse(projectName = ''): TokenResponse {
   }
 }
 
-function mergeTokens(base: TokenResponse | null, partial: PartialTokenResponse): TokenResponse {
+function mergeTokens(base: ITokenResponse | null, partial: PartialTokenResponse): ITokenResponse {
   return {
     ...(base || emptyTokenResponse(partial.projectName || '')),
     ...partial,
@@ -74,27 +74,27 @@ function mergeTokens(base: TokenResponse | null, partial: PartialTokenResponse):
   }
 }
 
-function isFresh(entry: ModuleCacheEntry | undefined): boolean {
+function isFresh(entry: IModuleCacheEntry | undefined): boolean {
   if (!entry?.fetchedAt || entry.status !== 'success') return false
   return Date.now() - entry.fetchedAt < MODULE_CACHE_TTL_MS
 }
 
-function upsertProject(projects: ProjectConfig[], project: ProjectConfig): ProjectConfig[] {
+function upsertProject(projects: IProjectConfig[], project: IProjectConfig): IProjectConfig[] {
   return [
     ...projects.filter(item => item.projectId !== project.projectId),
     project,
   ]
 }
 
-function filterAccessibleProjects(projects: Config['availableProjects']): Config['availableProjects'] {
+function filterAccessibleProjects(projects: IConfig['availableProjects']): IConfig['availableProjects'] {
   return projects.filter(project => project.deleted !== true && project.isActive !== false)
 }
 
-function toSavedProjects(projects: Config['availableProjects']): ProjectConfig[] {
+function toSavedProjects(projects: IConfig['availableProjects']): IProjectConfig[] {
   return projects.map(project => ({ projectId: project.id, projectName: project.name }))
 }
 
-function activeProjectFromConfig(config: Config): ProjectConfig {
+function activeProjectFromConfig(config: IConfig): IProjectConfig {
   return {
     projectId: config.projectId,
     projectName: config.projectName,
@@ -105,25 +105,25 @@ export default function App() {
   const [screen, setScreen]           = useState<Screen>('home')
   const [status, setStatus]           = useState<StatusType>('idle')
   /** Report of the last pull; stays on Overview until dismissed or the next sync/pull. */
-  const [pullReport, setPullReport]   = useState<PullReportSummary | null>(null)
+  const [pullReport, setPullReport]   = useState<IPullReportSummary | null>(null)
   /** Outcome of the last sync to Figma; stays on Overview until the next sync/pull. */
-  const [pushSummary, setPushSummary] = useState<PushSummary | null>(null)
+  const [pushSummary, setPushSummary] = useState<IPushSummary | null>(null)
   /** A sync waiting for the user's decisions (conflicts, deletions, linking). */
-  const [pushReview, setPushReview]   = useState<PushReview | null>(null)
-  const [tokens, setTokens]           = useState<TokenResponse | null>(null)
+  const [pushReview, setPushReview]   = useState<IPushReview | null>(null)
+  const [tokens, setTokens]           = useState<ITokenResponse | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [lastSynced, setLastSynced]   = useState<string | null>(null)
   const [copiedValue, setCopiedValue] = useState<string | null>(null)
   const [moduleCache, setModuleCache] = useState<ModuleCache>({})
-  const [figmaCollections, setFigmaCollections] = useState<FigmaVariableCollectionSummary[]>([])
+  const [figmaCollections, setFigmaCollections] = useState<IFigmaVariableCollectionSummary[]>([])
   const [selectedFigmaCollectionId, setSelectedFigmaCollectionId] = useState<string | null>(null)
-  const [figmaCollectionDetail, setFigmaCollectionDetail] = useState<FigmaVariableCollectionDetail | null>(null)
+  const [figmaCollectionDetail, setFigmaCollectionDetail] = useState<IFigmaVariableCollectionDetail | null>(null)
   const [collectionsLoading, setCollectionsLoading] = useState(false)
   const [collectionsError, setCollectionsError] = useState<string | null>(null)
   const [authMessage, setAuthMessage] = useState<string | null>(null)
   /** Shown once on the sign in card (e.g. the stored project API key was removed). */
   const [signInNotice, setSignInNotice] = useState<string | null>(null)
-  const [config, setConfig]           = useState<Config>({
+  const [config, setConfig]           = useState<IConfig>({
     projectId: '', projectName: '', activeProjectId: '', projects: [], session: null, availableProjects: [], capabilities: null,
   })
   const activeProjectIdRef = useRef(config.projectId)
@@ -239,7 +239,6 @@ export default function App() {
         setPushReview(null)
         setPullReport(null)
         setPushSummary(null)
-        // Tokens are gone on the plugin side: back to the sign in cards, with the reason.
         setConfig(prev => ({ ...prev, session: null, availableProjects: [], capabilities: null }))
         setTokens(null)
         setModuleCache({})
@@ -375,7 +374,6 @@ export default function App() {
         setErrorMessage(null)
         setPushSummary(msg.push ?? null)
         if (!msg.tokens) {
-          // The push is done but the token list did not load: let the screens fetch it again.
           setModuleCache({})
           setLastSynced(formatSyncTime(new Date()))
           return
@@ -424,7 +422,7 @@ export default function App() {
     setPushReview(null)
     setErrorMessage(null)
     const projects = upsertProject(config.projects, activeProjectFromConfig(config))
-    const msg: SyncMessage = {
+    const msg: ISyncMessage = {
       type:      'sync',
       projectId: config.projectId,
       projectName: config.projectName,
@@ -435,7 +433,7 @@ export default function App() {
     parent.postMessage({ pluginMessage: msg }, '*')
   }
 
-  const handleApplyPush = (decisions: PushDecisions) => {
+  const handleApplyPush = (decisions: IPushDecisions) => {
     if (!pushReview) return
     setStatus('syncing')
     setErrorMessage(null)
@@ -517,7 +515,7 @@ export default function App() {
     requestCollections()
   }
 
-  const handleSaveAndSync = (newConfig: Config) => {
+  const handleSaveAndSync = (newConfig: IConfig) => {
     const projects = upsertProject(newConfig.projects, activeProjectFromConfig(newConfig))
     const nextConfig = { ...newConfig, projects, activeProjectId: newConfig.projectId }
     setConfig(nextConfig)
@@ -528,7 +526,7 @@ export default function App() {
     setPushSummary(null)
     setPushReview(null)
     setErrorMessage(null)
-    const msg: SyncMessage = {
+    const msg: ISyncMessage = {
       type:      'sync',
       projectId: nextConfig.projectId,
       projectName: nextConfig.projectName,
@@ -538,7 +536,7 @@ export default function App() {
     parent.postMessage({ pluginMessage: msg }, '*')
   }
 
-  const handleSave = (newConfig: Config) => {
+  const handleSave = (newConfig: IConfig) => {
     const projects = upsertProject(newConfig.projects, activeProjectFromConfig(newConfig))
     const nextConfig = { ...newConfig, projects, activeProjectId: newConfig.projectId }
     setConfig(nextConfig)
@@ -605,7 +603,7 @@ export default function App() {
   const handleRemoveProject = (projectId: string) => {
     const projects = config.projects.filter(project => project.projectId !== projectId)
     const nextProject = projects[0]
-    const nextConfig: Config = {
+    const nextConfig: IConfig = {
       projectId: nextProject?.projectId || '',
       projectName: nextProject?.projectName || '',
       activeProjectId: nextProject?.projectId || '',
@@ -667,7 +665,6 @@ export default function App() {
   return (
     <div style={{ position: 'relative', display: 'flex', height: '100vh', minWidth: 720, minHeight: 520, fontFamily: 'var(--font)', background: 'var(--bg)', color: 'var(--ink)', WebkitFontSmoothing: 'antialiased' }}>
 
-      {/* Sidebar */}
       <div style={{ width: 60, flexShrink: 0, borderRight: '1px solid var(--line)', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 12, background: 'var(--bg-muted)' }}>
         <div style={{ marginBottom: 14, padding: '4px 0' }}>
           <Logo />
@@ -682,7 +679,6 @@ export default function App() {
         <div style={{ height: 8 }} />
       </div>
 
-      {/* Main */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <div style={{ height: 44, padding: '0 16px', borderBottom: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexShrink: 0 }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, fontSize: 12, color: 'var(--mid)' }}>

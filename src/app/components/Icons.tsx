@@ -1,8 +1,4 @@
 import React from "react";
-/**
- * UISqueezy logosu (Studio'daki logo.vue ve favicon ile aynı işaret): yuvarlatılmış kutu ve "UI".
- * Renkler temadan gelir: açık temada siyah kutu ve beyaz harfler, Figma koyu temasında tersi.
- */
 export const Logo = ({ size = 22 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 45 45" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UISqueezy">
     <rect width="45" height="45" rx="8" fill="var(--primary)" />

@@ -4,8 +4,8 @@
 // -----------------------------------------------------------------
 
 import { describe, expect, it } from 'vitest'
-import { jwt } from '../../../test/fake-api'
-import { describeApiError, jwtExpiresAt, parseErrorBody, readTokenPair, unwrapEnvelope } from './http'
+import { jwt } from '@tests/helpers/fake-api'
+import { describeApiError, jwtExpiresAt, parseErrorBody, readTokenPair, unwrapEnvelope } from '@/app/plugin/api/http'
 
 describe('http helpers', () => {
   it('unwraps the success envelope', () => {

@@ -4,17 +4,17 @@
 // -----------------------------------------------------------------
 
 import { describe, expect, it } from 'vitest'
-import { clone, formatErrors, validatePullPayload } from '../test/contract-validators'
-import v1 from './__fixtures__/pull-v1.json'
-import v2 from './__fixtures__/pull-v2.json'
-import { type FigmaPullPayload, isV2Payload } from './index'
+import { clone, formatErrors, validatePullPayload } from '@tests/helpers/contract-validators'
+import v1 from '@/contract/__fixtures__/pull-v1.json'
+import v2 from '@/contract/__fixtures__/pull-v2.json'
+import { type IFigmaPullPayload, isV2Payload } from '@/contract/index'
 
 describe('Figma pull payload contract', () => {
   it.each([
     ['v1', v1],
     ['v2', v2],
   ])('%s fixture conforms to the schema and the shared type', (_name, fixture) => {
-    const payload = fixture as FigmaPullPayload
+    const payload = fixture as IFigmaPullPayload
     expect(validatePullPayload(payload), formatErrors(validatePullPayload.errors)).toBe(true)
   })
 
@@ -35,7 +35,7 @@ describe('Figma pull payload contract', () => {
   })
 
   it('v1 payloads stay valid without any Figma fields', () => {
-    expect(isV2Payload(v1 as FigmaPullPayload)).toBe(false)
-    expect(isV2Payload(v2 as FigmaPullPayload)).toBe(true)
+    expect(isV2Payload(v1 as IFigmaPullPayload)).toBe(false)
+    expect(isV2Payload(v2 as IFigmaPullPayload)).toBe(true)
   })
 })

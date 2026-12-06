@@ -9,19 +9,19 @@
  * something; without credits the Figma file is still written and the ack waits (pending-ack.ts).
  */
 
-import type { FigmaPushAck, FigmaPushAckResult, FigmaPushManifest } from '../../../contract'
-import type { RequestOptions } from '../api/client'
+import type { IFigmaPushAck, IFigmaPushAckResult, IFigmaPushManifest } from '../../../contract'
+import type { IRequestOptions } from '../api/client'
 import { ApiError, NetworkError } from '../api/errors'
 import { rejectionText, unsupportedText } from '../messages'
-import { applyManifest, type ApplyResult, type PushConflict, type PushFailure } from './apply-manifest'
-import type { PushFigmaApi } from './figma-api'
-import type { PendingAckStore } from './pending-ack'
-import { KEEP_EVERYTHING, reviewPush, type PushDecisions, type PushReview } from './review'
+import { applyManifest, type IApplyResult, type IPushConflict, type IPushFailure } from './apply-manifest'
+import type { IPushFigmaApi } from './figma-api'
+import type { IPendingAckStore } from './pending-ack'
+import { KEEP_EVERYTHING, reviewPush, type IPushDecisions, type IPushReview } from './review'
 
-export type RequestFn = <T>(path: string, options?: RequestOptions) => Promise<T>
+export type RequestFn = <T>(path: string, options?: IRequestOptions) => Promise<T>
 
 /** How push talks to UISqueezy: the plugin session's API client. */
-export interface PushTransport {
+export interface IPushTransport {
   request: RequestFn
 }
 
@@ -32,22 +32,22 @@ export const LINK_FIRST_MESSAGE =
 /** `recorded`: UISqueezy has the ack. `pending_*`: Figma is written, the ack is sent again later. */
 export type AckState = 'recorded' | 'pending_credits' | 'pending_retry'
 
-export interface AckOutcome {
+export interface IAckOutcome {
   state: AckState
-  result?: FigmaPushAckResult
+  result?: IFigmaPushAckResult
 }
 
 /** Plain data for the UI (crosses postMessage). Lists are capped; counts are exact. */
-export interface PushSummary {
+export interface IPushSummary {
   created: number
   updated: number
   unchanged: number
   /** Variables removed from the file because they were deleted in UISqueezy. */
   deleted: number
   codeSyntaxUpdated: number
-  conflicts: PushConflict[]
+  conflicts: IPushConflict[]
   conflictCount: number
-  failures: PushFailure[]
+  failures: IPushFailure[]
   failureCount: number
   warnings: string[]
   unsupported: Array<{ name: string; message: string }>
@@ -69,7 +69,7 @@ export interface PushSummary {
 }
 
 /** Entries of an ack result refused because the links moved on since the manifest. */
-export function outdatedCount(result: FigmaPushAckResult | undefined): number {
+export function outdatedCount(result: IFigmaPushAckResult | undefined): number {
   return (result?.rejected ?? []).filter(item => item.code === 'OUTDATED_ACK').length
 }
 
@@ -79,26 +79,28 @@ function paths(projectId: string) {
   return { manifest: `/plugin/tokens/${projectId}?schemaVersion=2`, ack: `/plugin/push/${projectId}/ack` }
 }
 
-export async function fetchManifest(projectId: string, transport: PushTransport): Promise<FigmaPushManifest> {
-  const manifest = await transport.request<FigmaPushManifest>(paths(projectId).manifest)
+export async function fetchManifest(projectId: string, transport: IPushTransport): Promise<IFigmaPushManifest> {
+  const manifest = await transport.request<IFigmaPushManifest>(paths(projectId).manifest)
   if (manifest?.schemaVersion !== 2 || !Array.isArray(manifest.variables)) {
     throw new ApiError(502, 'UISqueezy sent an unexpected token list. Update the plugin and try again.')
   }
   return manifest
 }
 
-/** Sends an ack; keeps it for later when the backend cannot take it now. */
+/**
+ * Sends an ack; keeps it for later when the backend cannot take it now (402, 429, offline).
+ * A refusal that signing in again cannot fix drops it: the next push writes a fresh ack.
+ */
 export async function sendAck(
   projectId: string,
-  ack: FigmaPushAck,
-  transport: PushTransport,
-  store: PendingAckStore,
-): Promise<AckOutcome> {
+  ack: IFigmaPushAck,
+  transport: IPushTransport,
+  store: IPendingAckStore,
+): Promise<IAckOutcome> {
   try {
-    const result = await transport.request<FigmaPushAckResult>(paths(projectId).ack, {
+    const result = await transport.request<IFigmaPushAckResult>(paths(projectId).ack, {
       method: 'POST',
       body: ack,
-      // A 429 is retried later from storage rather than holding the user here.
       retryOnRateLimit: false,
     })
     await store.clear(projectId)
@@ -112,7 +114,6 @@ export async function sendAck(
       await store.save(projectId, ack)
       return { state: 'pending_retry' }
     }
-    // Session gone, 403, 422 …: the ack cannot be sent as is. Keep it only if signing in again may help.
     if (!(error instanceof ApiError)) await store.save(projectId, ack)
     throw error
   }
@@ -124,16 +125,14 @@ export async function sendAck(
  */
 export async function flushPendingAck(
   projectId: string,
-  transport: PushTransport,
-  store: PendingAckStore,
-): Promise<AckOutcome | null> {
+  transport: IPushTransport,
+  store: IPendingAckStore,
+): Promise<IAckOutcome | null> {
   const ack = await store.load(projectId)
   if (!ack) return null
   try {
     return await sendAck(projectId, ack, transport, store)
   } catch (error) {
-    // Refused for good (role changed, invalid after a backend change): drop it, the next push
-    // writes a fresh one.
     if (error instanceof ApiError) {
       await store.clear(projectId)
       console.warn('[UISqueezy] Dropped a stored push ack:', error.status, error.serverMessage)
@@ -143,7 +142,7 @@ export async function flushPendingAck(
   }
 }
 
-export function summarizePush(manifest: FigmaPushManifest, applied: ApplyResult, outcome: AckOutcome): PushSummary {
+export function summarizePush(manifest: IFigmaPushManifest, applied: IApplyResult, outcome: IAckOutcome): IPushSummary {
   const result = outcome.result
   return {
     created: applied.created,
@@ -173,26 +172,28 @@ export function summarizePush(manifest: FigmaPushManifest, applied: ApplyResult,
   }
 }
 
-export interface PushContext {
+export interface IPushContext {
   projectId: string
-  transport: PushTransport
-  figmaApi: PushFigmaApi
-  pendingAcks: PendingAckStore
+  transport: IPushTransport
+  figmaApi: IPushFigmaApi
+  pendingAcks: IPendingAckStore
   onProgress?: (message: string) => void
 }
 
 /** A manifest checked against the file, waiting for the user's decisions (or none needed). */
-export interface PreparedPush {
-  manifest: FigmaPushManifest
-  review: PushReview
+export interface IPreparedPush {
+  manifest: IFigmaPushManifest
+  review: IPushReview
   goneVariableIds: string[]
 }
 
-/** Step 1: manifest and review, nothing written yet. */
-export async function preparePush(context: PushContext): Promise<PreparedPush> {
+/**
+ * Step 1: manifest and review, nothing written yet. A waiting ack is sent first so the manifest
+ * already links what the earlier push created.
+ */
+export async function preparePush(context: IPushContext): Promise<IPreparedPush> {
   const { projectId, transport, figmaApi, pendingAcks } = context
 
-  // An earlier ack first: the manifest then already links what that push created.
   await flushPendingAck(projectId, transport, pendingAcks).catch(() => null)
 
   context.onProgress?.('Fetching tokens...')
@@ -202,16 +203,18 @@ export async function preparePush(context: PushContext): Promise<PreparedPush> {
   return { manifest, review, goneVariableIds }
 }
 
-/** Step 2: write the file with the user's decisions and send the ack. */
+/**
+ * Step 2: write the file with the user's decisions and send the ack. Only ids the review offered
+ * are applied, so a decision cannot reach outside this manifest.
+ */
 export async function completePush(
-  context: PushContext,
-  prepared: PreparedPush,
-  decisions: PushDecisions = KEEP_EVERYTHING,
-): Promise<PushSummary> {
+  context: IPushContext,
+  prepared: IPreparedPush,
+  decisions: IPushDecisions = KEEP_EVERYTHING,
+): Promise<IPushSummary> {
   const { projectId, transport, figmaApi, pendingAcks } = context
   if (prepared.review.needsLinking && !decisions.allowUnlinked) throw new Error(LINK_FIRST_MESSAGE)
 
-  // Only ids the review offered: a decision cannot reach outside this manifest.
   const offeredConflicts = new Set(prepared.review.conflicts.map(item => item.tokenId))
   const offeredDeletions = new Set(prepared.review.deletions.map(item => item.figmaVariableId))
 
@@ -230,7 +233,7 @@ export async function completePush(
 }
 
 /** Both steps with the defaults: keep Figma's changes, keep deleted variables. */
-export async function runPush(context: PushContext): Promise<{ manifest: FigmaPushManifest; summary: PushSummary }> {
+export async function runPush(context: IPushContext): Promise<{ manifest: IFigmaPushManifest; summary: IPushSummary }> {
   const prepared = await preparePush(context)
   const summary = await completePush(context, prepared)
   return { manifest: prepared.manifest, summary }

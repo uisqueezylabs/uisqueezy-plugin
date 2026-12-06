@@ -1,5 +1,5 @@
 import React from 'react'
-import type { TokenResponse } from '../types'
+import type { ITokenResponse } from '../types'
 
 export type CollectionKey =
   | 'colors'
@@ -11,7 +11,7 @@ export type CollectionKey =
   | 'breakpoint'
   | 'zIndices'
 
-export interface CollectionNavItem {
+export interface ICollectionNavItem {
   key: CollectionKey
   label: string
   shortLabel?: string
@@ -19,11 +19,11 @@ export interface CollectionNavItem {
   color: string
 }
 
-interface CollectionsPanelProps {
-  collections: CollectionNavItem[]
+interface ICollectionsPanelProps {
+  collections: ICollectionNavItem[]
   activeKey: CollectionKey
   onSelect: (key: CollectionKey) => void
-  colorGroups: { key: keyof TokenResponse; label: string; color: string }[]
+  colorGroups: { key: keyof ITokenResponse; label: string; color: string }[]
 }
 
 function CollectionIcon({
@@ -31,9 +31,9 @@ function CollectionIcon({
   active,
   colorGroups,
 }: {
-  item: CollectionNavItem
+  item: ICollectionNavItem
   active: boolean
-  colorGroups: { key: keyof TokenResponse; label: string; color: string }[]
+  colorGroups: { key: keyof ITokenResponse; label: string; color: string }[]
 }) {
   if (item.key === 'colors') {
     return (
@@ -63,7 +63,7 @@ function CollectionIcon({
   )
 }
 
-export function CollectionsPanel({ collections, activeKey, onSelect, colorGroups }: CollectionsPanelProps) {
+export function CollectionsPanel({ collections, activeKey, onSelect, colorGroups }: ICollectionsPanelProps) {
   return (
     <aside style={{ borderRight: '1px solid var(--line)', background: 'var(--bg)', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
       <div style={{ height: 48, flexShrink: 0, padding: '0 14px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid var(--paper-3)' }}>

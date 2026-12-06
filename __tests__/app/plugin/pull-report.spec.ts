@@ -4,11 +4,11 @@
 // -----------------------------------------------------------------
 
 import { describe, expect, it } from 'vitest'
-import { MAX_REPORT_ITEMS, pullHeadline, summarizePullResponse, type PullResponse } from './pull-report'
+import { MAX_REPORT_ITEMS, pullHeadline, summarizePullResponse, type IPullResponse } from '@/app/plugin/pull-report'
 
 const ref = (label: string, module = 'spacing') => ({ tokenId: `t-${label}`, module, label, figmaVariableId: `V:${label}` })
 
-const response: PullResponse = {
+const response: IPullResponse = {
   updated: 12,
   snapshotId: 'snap-1',
   report: {

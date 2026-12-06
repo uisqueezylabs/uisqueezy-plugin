@@ -9,9 +9,9 @@
  */
 
 import Ajv, { type ErrorObject } from 'ajv'
-import pullPayloadSchema from '../contract/pull-payload.schema.json'
-import pushAckSchema from '../contract/push-ack.schema.json'
-import pushManifestSchema from '../contract/push-manifest.schema.json'
+import pullPayloadSchema from '@/contract/pull-payload.schema.json'
+import pushAckSchema from '@/contract/push-ack.schema.json'
+import pushManifestSchema from '@/contract/push-manifest.schema.json'
 
 const ajv = new Ajv({ allErrors: true })
 

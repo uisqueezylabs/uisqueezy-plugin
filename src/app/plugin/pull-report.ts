@@ -10,22 +10,22 @@
 
 import { warningTag } from './messages'
 
-export interface PullTokenRef {
+export interface IPullTokenRef {
   tokenId: string
   module: string
   label: string
   figmaVariableId?: string
 }
 
-export interface PullReport {
+export interface IPullReport {
   schemaVersion: 1 | 2
-  created: PullTokenRef[]
-  linked: PullTokenRef[]
-  linkedWithDifference: PullTokenRef[]
-  updatedFromFigma: PullTokenRef[]
-  keptLocal: PullTokenRef[]
-  conflicts: Array<PullTokenRef & { resolution: 'figma' | 'local' }>
-  missingInFigma: Array<PullTokenRef & { since: string }>
+  created: IPullTokenRef[]
+  linked: IPullTokenRef[]
+  linkedWithDifference: IPullTokenRef[]
+  updatedFromFigma: IPullTokenRef[]
+  keptLocal: IPullTokenRef[]
+  conflicts: Array<IPullTokenRef & { resolution: 'figma' | 'local' }>
+  missingInFigma: Array<IPullTokenRef & { since: string }>
   axes: {
     created: Array<{ axisKey: string; figmaCollectionId: string; modes: string[] }>
     merged: Array<{ axisKey: string; figmaCollectionId: string; collectionName: string }>
@@ -35,27 +35,27 @@ export interface PullReport {
   warnings: Array<{ code: string; message: string; tokenId?: string; figmaVariableId?: string }>
 }
 
-export interface PullResponse {
+export interface IPullResponse {
   updated?: number
   snapshotId?: string
-  report?: Partial<PullReport>
+  report?: Partial<IPullReport>
 }
 
-export interface PullReportItem {
+export interface IPullReportItem {
   label: string
   module: string
 }
 
-export interface PullReportSection {
+export interface IPullReportSection {
   key: 'conflicts' | 'linkedWithDifference' | 'missingInFigma' | 'keptLocal' | 'warnings'
   title: string
   description: string
   tone: 'warning' | 'info'
-  items: PullReportItem[]
+  items: IPullReportItem[]
 }
 
 /** Sent to the UI with `pull-success`. Plain data: it crosses postMessage. */
-export interface PullReportSummary {
+export interface IPullReportSummary {
   /** Variables the plugin sent. */
   sent: number
   /** Tokens UISqueezy changed (backend `updated`). */
@@ -73,7 +73,7 @@ export interface PullReportSummary {
     modeAxes: number
   }
   /** Things the user should look at; empty when the pull was uneventful. */
-  sections: PullReportSection[]
+  sections: IPullReportSection[]
   /** True when a section suggests checking the result (and maybe undoing it). */
   needsReview: boolean
 }
@@ -83,12 +83,12 @@ export const MAX_REPORT_ITEMS = 25
 
 const list = <T>(value: T[] | undefined): T[] => (Array.isArray(value) ? value : [])
 
-const toItems = (refs: PullTokenRef[]): PullReportItem[] =>
+const toItems = (refs: IPullTokenRef[]): IPullReportItem[] =>
   refs.slice(0, MAX_REPORT_ITEMS).map(ref => ({ label: ref.label || ref.tokenId, module: ref.module }))
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-export function summarizePullResponse(response: PullResponse | null | undefined, sent: number): PullReportSummary {
+export function summarizePullResponse(response: IPullResponse | null | undefined, sent: number): IPullReportSummary {
   const report = response?.report ?? {}
   const conflicts = list(report.conflicts)
   const linkedWithDifference = list(report.linkedWithDifference)
@@ -97,7 +97,7 @@ export function summarizePullResponse(response: PullResponse | null | undefined,
   const warnings = list(report.warnings)
   const axes = report.axes
 
-  const sections: PullReportSection[] = []
+  const sections: IPullReportSection[] = []
   if (conflicts.length) {
     sections.push({
       key: 'conflicts',
@@ -140,7 +140,6 @@ export function summarizePullResponse(response: PullResponse | null | undefined,
       title: plural(warnings.length, 'warning', 'warnings'),
       description: 'Some values could not be applied as they are in Figma.',
       tone: 'warning',
-      // The detail (token or mode name) is in the server's English message; the tag comes from the code.
       items: warnings.slice(0, MAX_REPORT_ITEMS).map(warning => ({ label: warning.message || warning.code, module: warningTag(warning.code) })),
     })
   }
@@ -166,7 +165,7 @@ export function summarizePullResponse(response: PullResponse | null | undefined,
 }
 
 /** One line for figma.notify and the success notice. */
-export function pullHeadline(summary: PullReportSummary): string {
+export function pullHeadline(summary: IPullReportSummary): string {
   if (summary.updated === 0 && !summary.counts.created) return 'UISqueezy is already up to date with this file.'
   return `UISqueezy updated from Figma: ${plural(summary.updated, 'token', 'tokens')} changed.`
 }

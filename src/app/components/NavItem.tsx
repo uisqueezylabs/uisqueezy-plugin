@@ -1,6 +1,6 @@
 import React from 'react'
 
-interface NavItemProps {
+interface INavItemProps {
   icon: React.ReactNode
   label: string
   active: boolean
@@ -8,8 +8,7 @@ interface NavItemProps {
   badge?: number
 }
 
-/** Kenar menüsü öğesi: Studio'daki gibi tek renkli; etkin öğe gri zeminli kutu ve koyu yazı. */
-export function NavItem({ icon, label, active, onClick, badge }: NavItemProps) {
+export function NavItem({ icon, label, active, onClick, badge }: INavItemProps) {
   return (
     <button
       onClick={onClick}

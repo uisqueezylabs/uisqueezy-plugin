@@ -2,9 +2,14 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
+    "rootDir": ".",
     "resolveJsonModule": true,
-    "lib": ["es2020", "DOM"]
+    "lib": ["es2020", "DOM"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@tests/*": ["./__tests__/*"]
+    }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "__tests__/**/*.ts"],
   "exclude": []
 }

@@ -13,7 +13,7 @@ export type FigmaCollectionTokenModule =
   | 'breakpoint'
   | 'zIndex'
 
-export interface FigmaVariableCollectionSummary {
+export interface IFigmaVariableCollectionSummary {
   id: string
   figmaCollectionId: string
   name: string
@@ -25,7 +25,7 @@ export interface FigmaVariableCollectionSummary {
   metadata: Record<string, unknown>
 }
 
-export interface FigmaCollectionToken {
+export interface IFigmaCollectionToken {
   id: string
   figmaVariableId: string | null
   module: FigmaCollectionTokenModule
@@ -46,8 +46,8 @@ export interface FigmaCollectionToken {
   updatedAt?: string
 }
 
-export interface FigmaVariableCollectionDetail extends FigmaVariableCollectionSummary {
-  customTokens: FigmaCollectionToken[]
+export interface IFigmaVariableCollectionDetail extends IFigmaVariableCollectionSummary {
+  customTokens: IFigmaCollectionToken[]
   items?: unknown[]
   tree?: unknown[]
   meta?: Record<string, unknown>

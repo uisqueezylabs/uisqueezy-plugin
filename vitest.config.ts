@@ -3,9 +3,17 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  // Same aliases as tsconfig.test.json "paths"
+  resolve: {
+    alias: {
+      '@/': fileURLToPath(new URL('./src/', import.meta.url)),
+      '@tests/': fileURLToPath(new URL('./__tests__/', import.meta.url)),
+    },
+  },
   // Build-time constants webpack's DefinePlugin injects (src/app/plugin/env.ts); test values here.
   define: {
     __DEV__: 'true',
@@ -25,7 +33,7 @@ export default defineConfig({
   test: {
     // Contract and plugin logic tests; the Figma sandbox and UI iframe are not simulated.
     environment: 'node',
-    include: ['src/**/*.spec.ts'],
+    include: ['__tests__/**/*.spec.ts'],
     exclude: ['node_modules/**', 'dist/**', 'figma-test-variables/**'],
     // Fail instead of silently passing when a pattern matches no tests.
     passWithNoTests: false,

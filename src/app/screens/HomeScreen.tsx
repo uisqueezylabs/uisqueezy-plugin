@@ -1,13 +1,13 @@
 import React from 'react'
-import type { Config, StatusType } from '../types'
+import type { IConfig, StatusType } from '../types'
 import { Logo, SyncIcon } from '../components/Icons'
 import { gateAction, primaryGate } from '../plugin/permissions'
-import type { PullReportSummary } from '../plugin/pull-report'
+import type { IPullReportSummary } from '../plugin/pull-report'
 import { PullReportCard } from '../components/PullReportCard'
 import { PushSummaryNotices, pushSuccessText } from '../components/PushSummaryNotices'
 import { PushReviewPanel } from '../components/PushReviewPanel'
-import type { PushDecisions, PushReview } from '../plugin/push/review'
-import type { PushSummary } from '../plugin/push/push'
+import type { IPushDecisions, IPushReview } from '../plugin/push/review'
+import type { IPushSummary } from '../plugin/push/push'
 
 const PullIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -39,8 +39,8 @@ const Spinner = () => (
   </svg>
 )
 
-interface HomeScreenProps {
-  config: Config
+interface IHomeScreenProps {
+  config: IConfig
   status: StatusType
   errorMessage: string | null
   lastSynced: string | null
@@ -53,22 +53,18 @@ interface HomeScreenProps {
   onGoSettings: () => void
   onSignIn: () => void
   authMessage: string | null
-  pullReport: PullReportSummary | null
+  pullReport: IPullReportSummary | null
   onDismissPullReport: () => void
   signInNotice: string | null
-  pushSummary: PushSummary | null
-  pushReview: PushReview | null
-  onApplyPush: (decisions: PushDecisions) => void
+  pushSummary: IPushSummary | null
+  pushReview: IPushReview | null
+  onApplyPush: (decisions: IPushDecisions) => void
   onCancelPush: () => void
 }
 
 const PLAN_LABEL: Record<string, string> = { FREE: 'Free plan', PRO: 'Pro plan', TEAM: 'Team plan' }
 
-/**
- * Genel bakış: Studio'daki çerçeveli düzen. Üstte bağlı proje kartı ve gerçek sayılar, altında
- * durum bildirimleri; aksiyonlar alt çubukta (çizgili Pull, siyah Sync). Oturum yoksa tek CTA.
- */
-export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCount, collectionsCount, onSync, onPull, onGoVariables, onGoSettings, onSignIn, authMessage, pullReport, onDismissPullReport, signInNotice, pushSummary, pushReview, onApplyPush, onCancelPush }: HomeScreenProps) {
+export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCount, collectionsCount, onSync, onPull, onGoVariables, onGoSettings, onSignIn, authMessage, pullReport, onDismissPullReport, signInNotice, pushSummary, pushReview, onApplyPush, onCancelPush }: IHomeScreenProps) {
   const isSyncing = status === 'syncing'
   const isPulling = status === 'pulling'
   const isBusy = isSyncing || isPulling
@@ -82,7 +78,6 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
   const disablePull = isBusy || !isConfigured || !pullGate.allowed
   const projectName = config.projectName || (config.projectId ? config.projectId.slice(0, 8) : '')
 
-  // ─── Oturum yok: tek ekran, tek aksiyon ────────────────────────────────────
   if (!isSignedIn && !isConfigured) {
     return (
       <div className="uq-dots" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, background: 'var(--bg-muted)' }}>
@@ -129,7 +124,6 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {/* Bağlı proje */}
         <section style={{ border: '1px solid var(--line)', borderRadius: 12, overflow: 'hidden' }}>
           <div className="uq-dots" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14, background: 'var(--bg-muted)', borderBottom: '1px solid var(--line)' }}>
             <span style={{ width: 36, height: 36, borderRadius: 9, flexShrink: 0, background: 'var(--primary)', color: 'var(--on-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 700 }}>
@@ -166,7 +160,6 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
           )}
         </section>
 
-        {/* Durum */}
         {status === 'success' && (
           <div className="uq-notice uq-notice-success">
             <CheckIcon />
@@ -198,7 +191,6 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
           </div>
         )}
 
-        {/* Ne yapar */}
         {isConfigured && status === 'idle' && !lastSynced && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             {[
@@ -215,7 +207,6 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
         )}
       </div>
 
-      {/* Aksiyonlar */}
       {isConfigured && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, padding: '10px 16px', borderTop: '1px solid var(--line)', flexShrink: 0 }}>
           <button className="uq-btn uq-btn-outline" onClick={onPull} disabled={disablePull} title={pullGate.message ?? undefined}>

@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
-import type { TokenResponse, ColorEntry } from '../types'
+import type { ITokenResponse, IColorEntry } from '../types'
 
-interface Props { tokens: TokenResponse }
+interface IProps { tokens: ITokenResponse }
 
-const GROUPS: { key: keyof TokenResponse; label: string; color: string; bg: string }[] = [
+const GROUPS: { key: keyof ITokenResponse; label: string; color: string; bg: string }[] = [
   { key: 'palette',      label: 'Primary', color: 'var(--accent)', bg: 'var(--accent-2)' },
   { key: 'successColor', label: 'Success', color: 'var(--moss)', bg: 'var(--moss-soft)' },
   { key: 'warnColor',    label: 'Warning', color: 'var(--sun)', bg: 'var(--accent-2)' },
@@ -11,7 +11,7 @@ const GROUPS: { key: keyof TokenResponse; label: string; color: string; bg: stri
   { key: 'errorColor',   label: 'Error',   color: 'var(--accent)', bg: 'var(--accent-2)' },
 ]
 
-function ColorRow({ entry, label }: { entry: ColorEntry; label: string }) {
+function ColorRow({ entry, label }: { entry: IColorEntry; label: string }) {
   const [copied, setCopied] = useState(false)
 
   const handleCopy = () => {
@@ -62,17 +62,16 @@ function ColorRow({ entry, label }: { entry: ColorEntry; label: string }) {
   )
 }
 
-export default function TokensView({ tokens }: Props) {
-  const [activeKey, setActiveKey] = useState<keyof TokenResponse>('palette')
+export default function TokensView({ tokens }: IProps) {
+  const [activeKey, setActiveKey] = useState<keyof ITokenResponse>('palette')
 
   const activeGroup = GROUPS.find(g => g.key === activeKey)!
-  const activeEntries = tokens[activeKey] as ColorEntry[]
+  const activeEntries = tokens[activeKey] as IColorEntry[]
 
-  const total = GROUPS.reduce((acc, g) => acc + (tokens[g.key] as ColorEntry[]).length, 0)
+  const total = GROUPS.reduce((acc, g) => acc + (tokens[g.key] as IColorEntry[]).length, 0)
 
   return (
     <div>
-      {/* Özet */}
       <div style={{
         display: 'flex',
         justifyContent: 'space-between',
@@ -87,10 +86,9 @@ export default function TokensView({ tokens }: Props) {
         <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.02em' }}>{total}</span>
       </div>
 
-      {/* Grup sekmeleri */}
       <div style={{ display: 'flex', gap: 5, marginBottom: 10, flexWrap: 'wrap' }}>
         {GROUPS.map(group => {
-          const entries = tokens[group.key] as ColorEntry[]
+          const entries = tokens[group.key] as IColorEntry[]
           const isActive = activeKey === group.key
           return (
             <button
@@ -125,7 +123,6 @@ export default function TokensView({ tokens }: Props) {
         })}
       </div>
 
-      {/* Liste */}
       <div style={{
         border: '1px solid var(--paper-3)',
         borderRadius: 10,

@@ -4,7 +4,7 @@
 // -----------------------------------------------------------------
 
 import { describe, expect, it } from 'vitest'
-import { formatPullValue, hexToRgba, rgbaToHex, sameFigmaValue, samePullValue, toFigmaValue } from './values'
+import { formatPullValue, hexToRgba, rgbaToHex, sameFigmaValue, samePullValue, toFigmaValue } from '@/app/plugin/push/values'
 
 describe('push values', () => {
   it('formats Figma values in the pull format', () => {

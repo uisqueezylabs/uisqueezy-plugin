@@ -27,3 +27,5 @@ yarn-debug.log*
 yarn-error.log*
 
 figma-test-variables/
+# Release artifacts (local only)
+release/

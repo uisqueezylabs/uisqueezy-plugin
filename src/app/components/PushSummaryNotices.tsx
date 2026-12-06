@@ -5,13 +5,13 @@
 
 import React, { useState } from 'react'
 import { OUTDATED_ACK_MESSAGE } from '../plugin/messages'
-import type { PushSummary } from '../plugin/push/push'
+import type { IPushSummary } from '../plugin/push/push'
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 type Tone = 'info' | 'warning' | 'error'
 
-interface NoticeProps {
+interface INoticeProps {
   tone: Tone
   text: string
   items?: string[]
@@ -24,7 +24,7 @@ const TONE_STYLE: Record<Tone, React.CSSProperties> = {
   error: { borderColor: 'var(--error-border)', background: 'var(--error-bg)', color: 'var(--error)' },
 }
 
-function Notice({ tone, text, items = [], total = items.length }: NoticeProps) {
+function Notice({ tone, text, items = [], total = items.length }: INoticeProps) {
   const [open, setOpen] = useState(false)
   return (
     <div className="uq-notice" style={{ ...TONE_STYLE[tone], flexDirection: 'column', alignItems: 'stretch', gap: 4 }}>
@@ -46,7 +46,7 @@ function Notice({ tone, text, items = [], total = items.length }: NoticeProps) {
   )
 }
 
-export function pushSuccessText(summary: PushSummary): string {
+export function pushSuccessText(summary: IPushSummary): string {
   const parts = [
     summary.created ? `${summary.created} new` : '',
     summary.updated ? `${summary.updated} updated` : '',
@@ -57,8 +57,8 @@ export function pushSuccessText(summary: PushSummary): string {
 }
 
 /** What a sync to Figma left behind: a waiting ack, skipped or failed variables, notes. */
-export function PushSummaryNotices({ summary }: { summary: PushSummary }) {
-  const notices: NoticeProps[] = []
+export function PushSummaryNotices({ summary }: { summary: IPushSummary }) {
+  const notices: INoticeProps[] = []
 
   if (summary.ack === 'pending_credits') {
     notices.push({ tone: 'info', text: 'Figma is updated. UISqueezy records this sync once credits are available again; the plugin sends it automatically.' })

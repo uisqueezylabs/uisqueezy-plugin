@@ -4,18 +4,18 @@
 // -----------------------------------------------------------------
 
 import { describe, expect, it } from 'vitest'
-import type { FigmaPushAck, FigmaPushAckResult, FigmaPushManifest } from '../../../contract'
-import manifestFixture from '../../../contract/__fixtures__/push-manifest.json'
-import { clone, formatErrors, validatePushAck } from '../../../test/contract-validators'
-import { FakeFigmaFile, alias } from '../../../test/fake-figma'
-import type { PendingAckStore } from './pending-ack'
-import { LINK_FIRST_MESSAGE, completePush, preparePush, type PushContext } from './push'
-import { reviewNeeded, reviewPush } from './review'
+import type { IFigmaPushAck, IFigmaPushAckResult, IFigmaPushManifest } from '@/contract'
+import manifestFixture from '@/contract/__fixtures__/push-manifest.json'
+import { clone, formatErrors, validatePushAck } from '@tests/helpers/contract-validators'
+import { FakeFigmaFile, alias } from '@tests/helpers/fake-figma'
+import type { IPendingAckStore } from '@/app/plugin/push/pending-ack'
+import { LINK_FIRST_MESSAGE, completePush, preparePush, type IPushContext } from '@/app/plugin/push/push'
+import { reviewNeeded, reviewPush } from '@/app/plugin/push/review'
 
 const PROJECT = '0b6a3f2e-1111-4111-8111-111111111111'
 const SPACE = '8b3e2c74-ad30-4e85-9c9c-4dbe9f302133'
 const DELETED = 'VariableID:2:9'
-const manifest = () => clone(manifestFixture) as FigmaPushManifest
+const manifest = () => clone(manifestFixture) as IFigmaPushManifest
 
 /** Spacing as last synced, plus the variable UISqueezy has deleted since and one aliasing it. */
 function file(spaceM = 16, withDeleted = true) {
@@ -29,14 +29,14 @@ function file(spaceM = 16, withDeleted = true) {
   return f
 }
 
-class MemoryAcks implements PendingAckStore {
+class MemoryAcks implements IPendingAckStore {
   async load() { return null }
   async save() {}
   async clear() {}
 }
 
-function context(f: FakeFigmaFile, sent: FigmaPushAck[] = []): PushContext {
-  const result: FigmaPushAckResult = { applied: 1, noop: 0, failed: [], skippedConflict: [], stale: [], rejected: [], deleted: [], charged: false }
+function context(f: FakeFigmaFile, sent: IFigmaPushAck[] = []): IPushContext {
+  const result: IFigmaPushAckResult = { applied: 1, noop: 0, failed: [], skippedConflict: [], stale: [], rejected: [], deleted: [], charged: false }
   return {
     projectId: PROJECT,
     figmaApi: f,
@@ -44,11 +44,11 @@ function context(f: FakeFigmaFile, sent: FigmaPushAck[] = []): PushContext {
     transport: {
       request: (async (path: string, options?: { body?: unknown }) => {
         if (path.includes('/ack')) {
-          sent.push(options?.body as FigmaPushAck)
+          sent.push(options?.body as IFigmaPushAck)
           return result
         }
         return manifest()
-      }) as PushContext['transport']['request'],
+      }) as IPushContext['transport']['request'],
     },
   }
 }
@@ -82,7 +82,7 @@ describe('push review', () => {
 describe('completePush with decisions', () => {
   it('by default keeps Figma changes and deleted variables', async () => {
     const f = file(20)
-    const sent: FigmaPushAck[] = []
+    const sent: IFigmaPushAck[] = []
     const ctx = context(f, sent)
 
     const summary = await completePush(ctx, await preparePush(ctx))
@@ -95,7 +95,7 @@ describe('completePush with decisions', () => {
 
   it('overwrites and deletes what the user ticked, and acks the deletion', async () => {
     const f = file(20)
-    const sent: FigmaPushAck[] = []
+    const sent: IFigmaPushAck[] = []
     const ctx = context(f, sent)
     const prepared = await preparePush(ctx)
 
@@ -127,7 +127,7 @@ describe('completePush with decisions', () => {
   })
 
   it('reports a variable already gone from the file as deleted, without asking', async () => {
-    const sent: FigmaPushAck[] = []
+    const sent: IFigmaPushAck[] = []
     const ctx = context(file(16, false), sent)
 
     const prepared = await preparePush(ctx)
@@ -145,7 +145,7 @@ describe('completePush with decisions', () => {
     unlinked.variables.forEach(item => { item.figmaVariableId = null; delete item.figmaBaseline })
     unlinked.deletedInUISqueezy = []
     const ctx = context(f)
-    ctx.transport.request = (async (path: string) => (path.includes('/ack') ? { applied: 0, noop: 0, failed: [], skippedConflict: [], stale: [], rejected: [], deleted: [], charged: false } : unlinked)) as PushContext['transport']['request']
+    ctx.transport.request = (async (path: string) => (path.includes('/ack') ? { applied: 0, noop: 0, failed: [], skippedConflict: [], stale: [], rejected: [], deleted: [], charged: false } : unlinked)) as IPushContext['transport']['request']
 
     const prepared = await preparePush(ctx)
     expect(prepared.review.needsLinking).toBe(true)

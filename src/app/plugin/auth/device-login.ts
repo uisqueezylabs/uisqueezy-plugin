@@ -12,7 +12,7 @@
  * `consumed`. Polls therefore run strictly one after another, never in parallel.
  */
 
-import type { PluginSession, PluginSessionUser } from '../../types'
+import type { IPluginSession, IPluginSessionUser } from '../../types'
 import { ApiError, NetworkError } from '../api/errors'
 import { toApiError, unwrapEnvelope } from '../api/http'
 
@@ -28,7 +28,7 @@ export const LOGIN_MESSAGES = {
   consumed: 'This sign in was already used. Please sign in again.',
 } as const
 
-interface CreatedSession {
+interface ICreatedSession {
   sessionId: string
   userCode?: string
   verificationUrl: string
@@ -36,19 +36,19 @@ interface CreatedSession {
   pollInterval?: number
 }
 
-interface PollResponse {
+interface IPollResponse {
   status: 'pending' | 'authorized' | 'consumed' | 'expired' | string
   accessToken?: string
   refreshToken?: string
-  user?: PluginSessionUser
+  user?: IPluginSessionUser
 }
 
 export type DeviceLoginResult =
-  | { status: 'authorized'; session: PluginSession }
+  | { status: 'authorized'; session: IPluginSession }
   | { status: 'expired' | 'consumed'; message: string }
   | { status: 'cancelled' }
 
-export interface DeviceLoginOptions {
+export interface IDeviceLoginOptions {
   /** API root including the version, e.g. https://api.example.com/api/v1 */
   baseUrl: string
   openUrl: (url: string) => void
@@ -78,7 +78,8 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   }
 }
 
-export async function runDeviceLogin(options: DeviceLoginOptions): Promise<DeviceLoginResult> {
+/** Creates the sign in session with no body and no content-type: an empty JSON body gets a 400. */
+export async function runDeviceLogin(options: IDeviceLoginOptions): Promise<DeviceLoginResult> {
   const baseUrl = options.baseUrl.replace(/\/+$/, '')
   const fetchImpl = options.fetch ?? ((input, init) => fetch(input, init))
   const now = options.now ?? (() => Date.now())
@@ -87,13 +88,12 @@ export async function runDeviceLogin(options: DeviceLoginOptions): Promise<Devic
 
   options.onProgress(LOGIN_MESSAGES.opening)
 
-  // No body and no content-type: an empty JSON body is rejected with 400.
   const createRes = await withTimeout(
     fetchImpl(`${baseUrl}/plugin/auth/sessions`, { method: 'POST' }),
     CREATE_SESSION_TIMEOUT_MS,
   )
   if (!createRes.ok) throw await toApiError(createRes)
-  const created = unwrapEnvelope<CreatedSession>(await createRes.json())
+  const created = unwrapEnvelope<ICreatedSession>(await createRes.json())
   if (!created?.sessionId || !created.verificationUrl) {
     throw new ApiError(502, 'UISqueezy sent an unexpected sign in response. Try again.')
   }
@@ -118,7 +118,6 @@ export async function runDeviceLogin(options: DeviceLoginOptions): Promise<Devic
         POLL_TIMEOUT_MS,
       )
     } catch {
-      // Offline for a moment: keep waiting until the session itself expires.
       if (!lostConnection) options.onProgress(LOGIN_MESSAGES.reconnecting)
       lostConnection = true
       continue
@@ -134,7 +133,7 @@ export async function runDeviceLogin(options: DeviceLoginOptions): Promise<Devic
       options.onProgress(LOGIN_MESSAGES.waiting)
     }
 
-    const poll = unwrapEnvelope<PollResponse>(await res.json())
+    const poll = unwrapEnvelope<IPollResponse>(await res.json())
     if (poll?.status === 'pending') continue
     if (poll?.status === 'expired') return { status: 'expired', message: LOGIN_MESSAGES.expired }
     if (poll?.status === 'consumed') return { status: 'consumed', message: LOGIN_MESSAGES.consumed }

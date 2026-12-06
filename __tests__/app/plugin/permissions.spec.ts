@@ -4,14 +4,14 @@
 // -----------------------------------------------------------------
 
 import { describe, expect, it } from 'vitest'
-import type { PluginActionCapability, PluginCapabilities } from '../types'
-import { READ_ONLY_MESSAGE, SYNC_WITHOUT_CREDITS_MESSAGE, canWriteToProject, gateAction, primaryGate } from './permissions'
+import type { IPluginActionCapability, IPluginCapabilities } from '@/app/types'
+import { READ_ONLY_MESSAGE, SYNC_WITHOUT_CREDITS_MESSAGE, canWriteToProject, gateAction, primaryGate } from '@/app/plugin/permissions'
 
-const allowed: PluginActionCapability = { allowed: true, reason: null, cost: 10 }
-const denied: PluginActionCapability = { allowed: false, reason: 'permission_denied', cost: 10 }
-const broke: PluginActionCapability = { allowed: false, reason: 'insufficient_credits', cost: 10 }
+const allowed: IPluginActionCapability = { allowed: true, reason: null, cost: 10 }
+const denied: IPluginActionCapability = { allowed: false, reason: 'permission_denied', cost: 10 }
+const broke: IPluginActionCapability = { allowed: false, reason: 'insufficient_credits', cost: 10 }
 
-function caps(overrides: Partial<PluginCapabilities> = {}, actions: Partial<PluginCapabilities['actions']> = {}): PluginCapabilities {
+function caps(overrides: Partial<IPluginCapabilities> = {}, actions: Partial<IPluginCapabilities['actions']> = {}): IPluginCapabilities {
   return {
     projectId: 'p1',
     role: 'EDITOR',

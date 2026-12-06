@@ -1,6 +1,6 @@
 /// <reference types="@figma/plugin-typings" />
 
-import type { FigmaPullCollection, FigmaVariableFields } from '../../contract'
+import type { IFigmaPullCollection, IFigmaVariableFields } from '../../contract'
 import { readPullFormat } from './plugin-data'
 import {
   MAX_PULL_BODY_BYTES,
@@ -12,13 +12,11 @@ import {
   resolveAliasInMode,
   toPullCollection,
   utf8ByteLength,
-  type ModeContext,
+  type IModeContext,
   type ValueFormatter,
-  type VariableSource,
+  type IVariableSource,
 } from './pull-v2'
 import { sendToUI } from './utils'
-
-// ─── Figma COLOR değerinden ColorEntry üret ───────────────────────────────────
 
 function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number } {
   const max = Math.max(r, g, b), min = Math.min(r, g, b)
@@ -33,12 +31,10 @@ function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: n
   return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) }
 }
 
-function figmaColorToEntry(color: RGB | RGBA, number: number): ColorEntry {
+function figmaColorToEntry(color: RGB | RGBA, number: number): IColorEntry {
   const r = (color as RGB).r
   const g = (color as RGB).g
   const b = (color as RGB).b
-  // VariableValue tipi RGB | RGBA içerir — alpha kanalı varsa 8 haneli hex (#RRGGBBAA) üret.
-  // Alpha kanalı yoksa veya 1 ise standart 6 haneli hex kullan.
   const a = 'a' in color ? (color as RGBA).a : 1
   const toHex = (v: number) => Math.round(v * 255).toString(16).padStart(2, '0')
   const hex = a < 1
@@ -63,15 +59,11 @@ function readSourceNumber(variable: Variable): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
-// ─── Variable adından collection prefix'ini temizle ──────────────────────────
-
 function stripCollectionPrefix(name: string): string {
   const slashIndex = name.indexOf('/')
   if (slashIndex === -1) return name
   return name.slice(slashIndex + 1)
 }
-
-// ─── Figma float değerini CSS string'e çevir ─────────────────────────────────
 
 function floatToCssValue(cleanName: string, value: number): string {
   const rounded = parseFloat(value.toFixed(4))
@@ -98,8 +90,6 @@ function formatFloatValue(variable: Variable, cleanName: string, group: string, 
   if (group === 'zIndices') return String(Math.round(value))
   return floatToCssValue(cleanName, value)
 }
-
-// ─── UISqueezy collection prefix'ini temizle ─────────────────────────────────
 
 function stripProjectCollectionPrefix(collectionName: string, projectId: string): string | null {
   const shortIdSuffix = `(${projectId.slice(0, 8)})`
@@ -128,8 +118,6 @@ function stripProjectCollectionPrefix(collectionName: string, projectId: string)
   return null
 }
 
-// ─── UISqueezy collection adından token grubunu belirle ───────────────────────
-
 function collectionToGroup(collectionName: string, projectId: string): string {
   const scopedName = stripProjectCollectionPrefix(collectionName, projectId)
   if (!scopedName) return 'unknown'
@@ -147,15 +135,8 @@ function collectionToGroup(collectionName: string, projectId: string): string {
   if (lower === 'size')          return 'size'
   if (lower === 'breakpoint')    return 'breakpoint'
   if (lower === 'z-indices')     return 'zIndices'
-  // Bilinmeyen UISqueezy collection'ları → isimli renk grubu (magenta, lime, vb.)
   return `colorGroup:${lower}`
 }
-
-// ─── Kullanıcı collection'ları için scope-based modül tespiti ────────────────
-//
-// Figma her variable'a "scopes" atar — bu alan variable'ın ne için
-// tasarlandığını (köşe yarıçapı, boşluk, renk vb.) tanımlar.
-// İsim veya adlandırma kuralına güvenmek yerine scopes önceliklidir.
 
 type TokenGroup =
   | 'palette' | 'successColor' | 'warnColor' | 'infoColor' | 'errorColor'
@@ -167,23 +148,19 @@ const COLOR_FILL_SCOPES: VariableScope[] = [
   'ALL_FILLS', 'FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL', 'STROKE_COLOR', 'EFFECT_COLOR',
 ]
 
+/**
+ * Routes a user collection variable by its Figma scopes before its name. GAP is checked before
+ * WIDTH_HEIGHT because spacing tokens often carry both. `hiddenFromPublishing` is not filtered:
+ * it only affects library publishing, not Plugin API access.
+ */
 function classifyVariableByScope(
   variable: Variable,
   collectionName: string,
 ): ResolvedTokenGroup | null {
-  // Remote (başka dosyadan) → işleme
-  // hiddenFromPublishing yalnızca Figma kütüphane yayınlamasını etkiler,
-  // Plugin API erişimini ENGELLEMEZ — bu filtre kaldırıldı.
   if (variable.remote) return null
-  // Boolean variable'lar hiçbir modüle eşlenemez
   if (variable.resolvedType === 'BOOLEAN') return null
-  // VariableAlias (başka variable'a referans) — değeri yoktur → işleme
   const scopes = variable.scopes
 
-  // ── Spesifik scope varsa doğrudan modüle yönlendir ───────────────────────
-  // NOT: GAP, WIDTH_HEIGHT'tan ÖNCE kontrol edilir.
-  // Üretim Figma dosyalarında spacing token'ları ['WIDTH_HEIGHT', 'GAP'] içerebilir;
-  // GAP önceliği spacing'in 'size'a yanlış yönlendirilmesini önler.
   if (scopes.includes('CORNER_RADIUS'))    return 'radii'
   if (scopes.includes('GAP'))              return 'spacing'
   if (scopes.includes('WIDTH_HEIGHT'))     return 'size'
@@ -200,20 +177,15 @@ function classifyVariableByScope(
   }
   if (scopes.includes('EFFECT_FLOAT'))   return 'shadow'
 
-  // ── ALL_SCOPES veya scope yoksa → isim bazlı fallback ────────────────────
   if (scopes.includes('ALL_SCOPES') || scopes.length === 0) {
-    // COLOR tipi her zaman renk modülüne gider
     if (variable.resolvedType === 'COLOR') {
       return detectColorGroup(variable.name, collectionName)
     }
     return classifyByName(variable.name, collectionName, variable.resolvedType)
   }
 
-  // OPACITY, TEXT_CONTENT, STROKE_FLOAT → eşlenemez
   return null
 }
-
-// ─── İsim bazlı fallback tespiti ─────────────────────────────────────────────
 
 function classifyByName(
   variableName: string,
@@ -242,8 +214,6 @@ function classifyByName(
   return null
 }
 
-// ─── Renk alt grubu tespiti (palette / success / warn / info / error) ─────────
-
 function detectColorGroup(
   variableName: string,
   collectionName: string,
@@ -269,9 +239,7 @@ function detectColorGroup(
   return 'palette'
 }
 
-// ─── Pull payload tipi (backend'e gönderilecek) ───────────────────────────────
-
-export interface ColorEntry extends FigmaVariableFields {
+export interface IColorEntry extends IFigmaVariableFields {
   hex: string
   number: number
   hsl: { h: number; s: number; l: number }
@@ -280,7 +248,7 @@ export interface ColorEntry extends FigmaVariableFields {
   sourceName?: string
 }
 
-interface PullVariableItem extends FigmaVariableFields {
+interface IPullVariableItem extends IFigmaVariableFields {
   name: string
   value: string
   sourceName?: string
@@ -296,7 +264,7 @@ type FigmaCollectionTokenModule =
   | 'breakpoint'
   | 'zIndex'
 
-interface FigmaCollectionVariablePayload {
+interface IFigmaCollectionVariablePayload {
   id: string
   figmaVariableId: string
   name: string
@@ -310,49 +278,49 @@ interface FigmaCollectionVariablePayload {
   metadata?: Record<string, unknown> | null
 }
 
-interface FigmaCollectionPayload {
+interface IFigmaCollectionPayload {
   id: string
   figmaCollectionId: string
   name: string
   defaultModeId: string
   modes: Array<{ id: string; name: string }>
-  variables: FigmaCollectionVariablePayload[]
+  variables: IFigmaCollectionVariablePayload[]
   metadata?: Record<string, unknown> | null
 }
 
-export interface PullPayload {
+export interface IPullPayload {
   /** Pull v2: Figma ids and per-mode values on every item (figma-pull-contract.md). */
   schemaVersion: 2
   /** Collections and modes of the items in this payload. */
-  collections: FigmaPullCollection[]
-  figmaCollections: FigmaCollectionPayload[]
-  palette:      ColorEntry[]
-  successColor: ColorEntry[]
-  warnColor:    ColorEntry[]
-  infoColor:    ColorEntry[]
-  errorColor:   ColorEntry[]
+  collections: IFigmaPullCollection[]
+  figmaCollections: IFigmaCollectionPayload[]
+  palette:      IColorEntry[]
+  successColor: IColorEntry[]
+  warnColor:    IColorEntry[]
+  infoColor:    IColorEntry[]
+  errorColor:   IColorEntry[]
   /** Kullanıcı tanımlı isimli renk grupları — magenta, lime, neutral vb.
    *  Her anahtar Figma variable yolundan çıkarılan aile adıdır. */
-  colorGroups:  Record<string, ColorEntry[]>
+  colorGroups:  Record<string, IColorEntry[]>
   typography: {
     fontFamilyBody:    string
     fontFamilyHeading: string
-    base:              PullVariableItem[]
-    fontSizeHeading:   PullVariableItem[]
-    fontSizeBody:      PullVariableItem[]
-    letterSpacing:     PullVariableItem[]
-    lineHeight:        PullVariableItem[]
-    fontWeight:        PullVariableItem[]
-    fontFamilyList:    PullVariableItem[]
-    paragraphSpacing:  PullVariableItem[]
-    customTokens:      PullVariableItem[]
+    base:              IPullVariableItem[]
+    fontSizeHeading:   IPullVariableItem[]
+    fontSizeBody:      IPullVariableItem[]
+    letterSpacing:     IPullVariableItem[]
+    lineHeight:        IPullVariableItem[]
+    fontWeight:        IPullVariableItem[]
+    fontFamilyList:    IPullVariableItem[]
+    paragraphSpacing:  IPullVariableItem[]
+    customTokens:      IPullVariableItem[]
   } | null
-  radii:      PullVariableItem[]
-  spacing:    PullVariableItem[]
-  shadow:     PullVariableItem[]
-  size:       PullVariableItem[]
-  breakpoint: PullVariableItem[]
-  zIndices:   PullVariableItem[]
+  radii:      IPullVariableItem[]
+  spacing:    IPullVariableItem[]
+  shadow:     IPullVariableItem[]
+  size:       IPullVariableItem[]
+  breakpoint: IPullVariableItem[]
+  zIndices:   IPullVariableItem[]
 }
 
 function tokenGroupToCollectionModule(group: string): FigmaCollectionTokenModule | null {
@@ -403,16 +371,16 @@ async function buildFigmaCollectionSnapshots(
   projectId: string,
   collections: VariableCollection[],
   allVariables: Variable[],
-  modeContext: ModeContext,
-): Promise<FigmaCollectionPayload[]> {
-  const snapshots: FigmaCollectionPayload[] = []
+  modeContext: IModeContext,
+): Promise<IFigmaCollectionPayload[]> {
+  const snapshots: IFigmaCollectionPayload[] = []
 
   for (const collection of collections) {
     const modeId = collection.defaultModeId
     const scopedCollectionName = stripProjectCollectionPrefix(collection.name, projectId)
     const isUISqueezy = scopedCollectionName !== null
     const variables = allVariables.filter(v => v.variableCollectionId === collection.id)
-    const snapshotVariables: FigmaCollectionVariablePayload[] = []
+    const snapshotVariables: IFigmaCollectionVariablePayload[] = []
 
     for (const variable of variables) {
       let rawValue = variable.valuesByMode[modeId] as VariableValue
@@ -484,15 +452,18 @@ async function buildFigmaCollectionSnapshots(
   return snapshots
 }
 
-// ─── Ana pull fonksiyonu — UISqueezy + kullanıcı collection'larını birleşik işler
-
-export async function pullAllCollections(projectId: string, source?: VariableSource): Promise<PullPayload> {
+/**
+ * Builds the pull payload from UISqueezy and user collections. Aliases are resolved to their
+ * values, the default mode is read via `defaultModeId`, and colors are deduplicated by shade
+ * number because the same color can appear under a UISqueezy name and a user path.
+ */
+export async function pullAllCollections(projectId: string, source?: IVariableSource): Promise<IPullPayload> {
   const variableSource = source ?? await figmaVariableSource()
   const collections = variableSource.collections
   const allVariables = variableSource.variables
   const modeContext = createModeContext(variableSource)
 
-  const payload: PullPayload = {
+  const payload: IPullPayload = {
     schemaVersion: 2,
     collections:  [],
     figmaCollections: [],
@@ -514,21 +485,18 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
   const typo = {
     fontFamilyBody:    '',
     fontFamilyHeading: '',
-    base:              [] as PullVariableItem[],
-    fontSizeHeading:   [] as PullVariableItem[],
-    fontSizeBody:      [] as PullVariableItem[],
-    letterSpacing:     [] as PullVariableItem[],
-    lineHeight:        [] as PullVariableItem[],
-    fontWeight:        [] as PullVariableItem[],
-    fontFamilyList:    [] as PullVariableItem[],
-    paragraphSpacing:  [] as PullVariableItem[],
-    customTokens:      [] as PullVariableItem[],
+    base:              [] as IPullVariableItem[],
+    fontSizeHeading:   [] as IPullVariableItem[],
+    fontSizeBody:      [] as IPullVariableItem[],
+    letterSpacing:     [] as IPullVariableItem[],
+    lineHeight:        [] as IPullVariableItem[],
+    fontWeight:        [] as IPullVariableItem[],
+    fontFamilyList:    [] as IPullVariableItem[],
+    paragraphSpacing:  [] as IPullVariableItem[],
+    customTokens:      [] as IPullVariableItem[],
   }
   let hasTypography = false
 
-  // Kullanıcı collection'larındaki renk variable'ları için sıra numarası sayaçları.
-  // UISqueezy variable'ları adında sayı taşır (örn. primary/500).
-  // Kullanıcı variable'larında sayı olmayabilir → 100'er artarak atanır.
   const colorCounters: Record<string, number> = {
     palette: 0, successColor: 0, warnColor: 0, infoColor: 0, errorColor: 0,
   }
@@ -541,7 +509,6 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
   )
 
   for (const collection of collections) {
-    // modes[0] yerine defaultModeId — Figma API resmi önerisi
     const modeId = collection.defaultModeId
     const scopedCollectionName = stripProjectCollectionPrefix(collection.name, projectId)
     const isUISqueezy = scopedCollectionName !== null
@@ -552,21 +519,17 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
       let rawValue = variable.valuesByMode[modeId] as VariableValue
       if (rawValue === undefined || rawValue === null) continue
 
-      // VariableAlias (başka variable'a referans) → zinciri takip et
-      // Önceki yaklaşım bu değerleri sessizce atlıyordu; artık gerçek değer çözümlenir.
       if (isVariableAlias(rawValue)) {
         const resolved = await resolveAliasInMode(rawValue, collection.id, modeId, modeContext)
-        if (resolved === null) continue  // çözümlenemedi (remote/döngüsel)
+        if (resolved === null) continue
         rawValue = resolved
       }
 
       let group: string
 
       if (isUISqueezy && scopedCollectionName) {
-        // UISqueezy collection'ları → mevcut adlandırma bazlı eşleştirme
         group = collectionToGroup(collection.name, projectId)
       } else {
-        // Kullanıcı collection'ları → scope-first detection
         const detected = classifyVariableByScope(variable, collection.name)
         group = detected ?? 'unknown'
       }
@@ -574,11 +537,9 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
       if (group === 'unknown') continue
 
       const cleanName = variable.name
-      // sourceName/sourceNumber yalnızca UISqueezy managed variable'larda anlamlıdır
       const sourceName = isUISqueezy ? readSourceName(variable) : undefined
       const identityName = sourceName || cleanName
 
-      // Pull v2: Figma identity and the value in every mode, in the same format as `value`.
       const formatValue: ValueFormatter = variable.resolvedType === 'COLOR'
         ? raw => (isFigmaColor(raw) ? figmaColorToEntry(raw, 0).hex : null)
         : variable.resolvedType === 'FLOAT'
@@ -586,16 +547,11 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
         : raw => (typeof raw === 'string' ? raw : null)
       const fields = await figmaFieldsFor(variable, collection, formatValue, modeContext)
 
-      // ─── COLOR ────────────────────────────────────────────────────────────
       if (variable.resolvedType === 'COLOR') {
         let colorNumber: number
-        // Kullanıcı collection'larındaki palette renkleri için aile adı:
-        // "color/core/magenta/10" → "magenta", "color/core/neutral/80" → "neutral"
         let colorFamilyName: string | null = null
 
         if (isUISqueezy) {
-          // UISqueezy convention: adın son parçası sayıdır (örn. "primary/500" veya "10")
-          // colorGroup:* → isimli renk grubu (Magenta, Lime vb.)
           if (group.startsWith('colorGroup:')) {
             colorFamilyName = group.slice('colorGroup:'.length)
           }
@@ -609,21 +565,15 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
           const parsed = parseInt(lastPart)
 
           if (group === 'palette') {
-            // Semantik olmayan kullanıcı rengi → aile adını yoldan çıkar
-            // Yolun son sayısal olmayan kısmı renk ailesini belirtir.
             colorFamilyName = parts.length >= 2 ? parts[parts.length - 2] : 'palette'
             if (!isNaN(parsed)) {
               colorNumber = parsed
             } else {
-              // İsimsel ton (örn. "base/white") → aile bazlı sayaç
               colorCounters[colorFamilyName] = (colorCounters[colorFamilyName] ?? 0) + 100
               colorNumber = colorCounters[colorFamilyName]!
             }
           } else {
-            // "color/core/<aile>/<ton>" yolu isimli bir renk grubu verir (detectColorGroup);
-            // aile adı atanmazsa öğe hiçbir diziye girmeden düşüyordu.
             if (group.startsWith('colorGroup:')) colorFamilyName = group.slice('colorGroup:'.length)
-            // Semantik grup (successColor, errorColor, …) — eski davranış korunur
             if (!isNaN(parsed)) {
               colorNumber = parsed
             } else {
@@ -642,7 +592,6 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
         }
 
         if (colorFamilyName !== null) {
-          // Kullanıcı tanımlı isimli renk grubu
           if (!payload.colorGroups[colorFamilyName]) payload.colorGroups[colorFamilyName] = []
           payload.colorGroups[colorFamilyName].push(entry)
         } else if (group === 'palette')           payload.palette.push(entry)
@@ -652,7 +601,6 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
         else if (group === 'errorColor')   payload.errorColor.push(entry)
       }
 
-      // ─── FLOAT ────────────────────────────────────────────────────────────
       else if (variable.resolvedType === 'FLOAT') {
         const value = formatFloatValue(variable, cleanName, group, rawValue as number)
         const item = { name: cleanName, value, sourceName, ...fields }
@@ -662,7 +610,6 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
         else if (group === 'size')       payload.size.push(item)
         else if (group === 'breakpoint') payload.breakpoint.push(item)
         else if (group === 'zIndices') {
-          // zIndices FLOAT olabilir — CSS number string olarak saklanır
           payload.zIndices.push(item)
         }
         else if (group === 'typography') {
@@ -670,9 +617,6 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
           const lower = identityName.toLowerCase()
           const scopes = variable.scopes
 
-          // Scope-first routing — isim kalıplarına güvenmek yerine Figma scope'u önceliklidir.
-          // FONT_SIZE scope'lu variable'lar heading/title kelimesi içermedikçe fontSizeBody'ye gider.
-          // LETTER_SPACING ve LINE_HEIGHT scope check'i isim bazlı fallback'e ek güvenlik sağlar.
           if (scopes.includes('FONT_SIZE')) {
             if (lower.includes('heading') || lower.includes('display') || lower.includes('title'))
               typo.fontSizeHeading.push(item)
@@ -694,7 +638,6 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
         }
       }
 
-      // ─── STRING ───────────────────────────────────────────────────────────
       else if (variable.resolvedType === 'STRING') {
         const value = rawValue as string
         const item = { name: cleanName, value, sourceName, ...fields }
@@ -705,12 +648,10 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
           hasTypography = true
           const lower = identityName.toLowerCase()
           const scopes = variable.scopes
-          // body/heading önceliği — FONT_FAMILY scalar alanlarını doldurur
           if (lower.includes('body'))
             typo.fontFamilyBody = value
           else if (lower.includes('heading'))
             typo.fontFamilyHeading = value
-          // Scope-first: font ağırlıkları ve font ailelerini ayrı dizilere yönlendir
           else if (scopes.includes('FONT_WEIGHT') || scopes.includes('FONT_STYLE'))
             typo.fontWeight.push(item)
           else if (scopes.includes('FONT_FAMILY'))
@@ -726,11 +667,7 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
     payload.typography = typo
   }
 
-  // ─── Deduplicate — UISqueezy + kullanıcı collection'larının aynı variable'ları
-  // çift işlemesini önler (örn. UISqueezy Typography + kullanıcı font collection'ı
-  // aynı LINE_HEIGHT/LETTER_SPACING token'larını iki kez gönderir).
-
-  const dedupByName = (items: PullVariableItem[]): PullVariableItem[] => {
+  const dedupByName = (items: IPullVariableItem[]): IPullVariableItem[] => {
     const seen = new Set<string>()
     return items.filter(item => {
       if (seen.has(item.name)) return false
@@ -739,11 +676,7 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
     })
   }
 
-  const dedupColors = (items: ColorEntry[]): ColorEntry[] => {
-    // Shade numarası bazlı dedup — UISqueezy + kullanıcı collection çakışmasını önler.
-    // Örn: "UISqueezy - pepsi - Magenta/10" ve "color/core/magenta/10" aynı shade → tek kayıt.
-    // İsim bazlı dedup kullanıcı adı ("core/magenta/10") ile UISqueezy adı ("10")
-    // farklı göründüğü için ikisini de geçirirdi.
+  const dedupColors = (items: IColorEntry[]): IColorEntry[] => {
     const seen = new Set<number>()
     return items.filter(item => {
       if (seen.has(item.number)) return false
@@ -779,7 +712,6 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
     payload.typography.paragraphSpacing = dedupByName(payload.typography.paragraphSpacing)
   }
 
-  // Renk gruplarını shade numarasına göre sırala
   const colorKeys = ['palette', 'successColor', 'warnColor', 'infoColor', 'errorColor'] as const
   for (const key of colorKeys) {
     payload[key].sort((a, b) => a.number - b.number)
@@ -788,8 +720,6 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
     payload.colorGroups[groupName].sort((a, b) => a.number - b.number)
   }
 
-  // Only the collections the remaining items live in: an unrelated multi-mode collection would
-  // otherwise become a mode axis in UISqueezy.
   const usedCollectionIds = new Set(collectPayloadItems(payload).map(item => item.figmaCollectionId))
   payload.collections = collections
     .filter(collection => usedCollectionIds.has(collection.id))
@@ -799,7 +729,7 @@ export async function pullAllCollections(projectId: string, source?: VariableSou
 }
 
 /** Every item of the payload (colors, module variables, typography), for counting and checks. */
-export function collectPayloadItems(payload: PullPayload): FigmaVariableFields[] {
+export function collectPayloadItems(payload: IPullPayload): IFigmaVariableFields[] {
   const typography = payload.typography
   return [
     ...payload.palette,
@@ -830,11 +760,10 @@ export function collectPayloadItems(payload: PullPayload): FigmaVariableFields[]
   ]
 }
 
-// Geriye dönük uyumluluk — eski çağrılar için alias
-/** @deprecated pullAllCollections kullan */
+/** @deprecated Use {@link pullAllCollections}. */
 export const pullFromFigma = pullAllCollections
 
-function countPayloadVariables(payload: PullPayload): number {
+function countPayloadVariables(payload: IPullPayload): number {
   const colorGroupsCount = Object.values(payload.colorGroups).reduce((s, a) => s + a.length, 0)
   const collectionSnapshotCount = payload.figmaCollections.reduce((sum, collection) => {
     return sum + Math.max(collection.variables.length, collection.variables.length === 0 ? 1 : 0)
@@ -865,8 +794,8 @@ function countPayloadVariables(payload: PullPayload): number {
  */
 export async function pullAndSend<T>(
   projectId: string,
-  send: (payload: PullPayload) => Promise<T>,
-  source?: VariableSource,
+  send: (payload: IPullPayload) => Promise<T>,
+  source?: IVariableSource,
 ): Promise<{ count: number; response: T }> {
   sendToUI({ type: 'progress', message: 'Reading Figma variables...' })
 
@@ -877,7 +806,6 @@ export async function pullAndSend<T>(
     throw new Error('No variables found in this Figma file. Add some variables or run "Sync to Figma" first.')
   }
 
-  // Checked here so the user gets a clear message instead of a 413 after the upload.
   if (utf8ByteLength(JSON.stringify(payload)) > MAX_PULL_BODY_BYTES) {
     throw new Error(PULL_TOO_LARGE_MESSAGE)
   }

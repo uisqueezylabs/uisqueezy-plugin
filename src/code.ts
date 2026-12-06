@@ -11,7 +11,7 @@ import { runDeviceLogin } from './app/plugin/auth/device-login'
 import { env } from './app/plugin/env'
 import { gateAction, type GatedAction } from './app/plugin/permissions'
 import { pullAndSend } from './app/plugin/pull'
-import { pullHeadline, summarizePullResponse, type PullResponse } from './app/plugin/pull-report'
+import { pullHeadline, summarizePullResponse, type IPullResponse } from './app/plugin/pull-report'
 import {
   clearConfig,
   clearSession,
@@ -29,36 +29,36 @@ import {
   flushPendingAck,
   outdatedCount,
   preparePush,
-  type PreparedPush,
-  type PushContext,
-  type PushSummary,
-  type PushTransport,
+  type IPreparedPush,
+  type IPushContext,
+  type IPushSummary,
+  type IPushTransport,
 } from './app/plugin/push/push'
 import { reviewNeeded } from './app/plugin/push/review'
 import { sendToUI } from './app/plugin/utils'
 import type {
-  OrganizationSummary,
+  IOrganizationSummary,
   PartialTokenResponse,
-  FigmaVariableCollectionDetail,
-  FigmaVariableCollectionSummary,
+  IFigmaVariableCollectionDetail,
+  IFigmaVariableCollectionSummary,
   PluginMessage,
-  PluginCapabilities,
-  SyncMessage,
-  ProjectConfig,
-  ProjectSummary,
-  StoredConfig,
+  IPluginCapabilities,
+  ISyncMessage,
+  IProjectConfig,
+  IProjectSummary,
+  IStoredConfig,
   TokenModule,
-  TokenResponse,
+  ITokenResponse,
 } from './app/types'
 
-let storedConfig: StoredConfig | null = null
+let storedConfig: IStoredConfig | null = null
 const LEGACY_KEY_REMOVED_NOTICE =
   'The plugin now connects with your UISqueezy account instead of a project API key. Sign in to continue.'
 /** A pull is processed in one transaction on the server; give it longer than a normal request. */
 const PULL_TIMEOUT_MS = 120_000
 const uiSizeStorageKey = `${env.storageKey}:ui-size`
 
-interface UISize {
+interface IUISize {
   width: number
   height: number
 }
@@ -67,34 +67,34 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Math.round(value)))
 }
 
-function normalizeUISize(size: Partial<UISize> | null | undefined): UISize {
+function normalizeUISize(size: Partial<IUISize> | null | undefined): IUISize {
   return {
     width: clamp(size?.width || env.pluginWidth, env.pluginMinWidth, env.pluginMaxWidth),
     height: clamp(size?.height || env.pluginHeight, env.pluginMinHeight, env.pluginMaxHeight),
   }
 }
 
-async function loadUISize(): Promise<UISize> {
+async function loadUISize(): Promise<IUISize> {
   const size = await figma.clientStorage.getAsync(uiSizeStorageKey).catch(() => null)
   return normalizeUISize(size)
 }
 
-async function saveUISize(size: UISize): Promise<void> {
+async function saveUISize(size: IUISize): Promise<void> {
   await figma.clientStorage.setAsync(uiSizeStorageKey, normalizeUISize(size)).catch(() => undefined)
 }
 
-function upsertProject(projects: ProjectConfig[] | undefined, project: ProjectConfig): ProjectConfig[] {
+function upsertProject(projects: IProjectConfig[] | undefined, project: IProjectConfig): IProjectConfig[] {
   return [
     ...(projects || []).filter(item => item.projectId !== project.projectId),
     project,
   ]
 }
 
-function filterAccessibleProjects(projects: ProjectSummary[]): ProjectSummary[] {
+function filterAccessibleProjects(projects: IProjectSummary[]): IProjectSummary[] {
   return projects.filter(project => project.deleted !== true && project.isActive !== false)
 }
 
-function toSavedProjects(projects: ProjectSummary[]): ProjectConfig[] {
+function toSavedProjects(projects: IProjectSummary[]): IProjectConfig[] {
   return projects.map(project => ({
     projectId: project.id,
     projectName: project.name,
@@ -116,13 +116,13 @@ function errorMessage(err: unknown): string {
   }
 }
 
-async function persistConfig(config: StoredConfig): Promise<StoredConfig> {
+async function persistConfig(config: IStoredConfig): Promise<IStoredConfig> {
   storedConfig = config
   await saveConfig(config)
   return config
 }
 
-const emptyConfig = (): StoredConfig => ({ projectId: '', projects: [] })
+const emptyConfig = (): IStoredConfig => ({ projectId: '', projects: [] })
 
 const api = createApiClient({
   baseUrl: `${env.apiBaseUrl}/api/v1`,
@@ -136,7 +136,7 @@ const api = createApiClient({
  * Organizations the user belongs to, for the picker in Settings. Best effort: without the list the
  * plugin stays in the organization the session was authorized for.
  */
-async function fetchOrganizations(): Promise<OrganizationSummary[]> {
+async function fetchOrganizations(): Promise<IOrganizationSummary[]> {
   try {
     const organizations = await api.request<Array<{ id?: unknown; name?: unknown }>>('/organizations')
     return (Array.isArray(organizations) ? organizations : [])
@@ -164,10 +164,9 @@ function reportError(err: unknown): void {
   sendToUI({ type: 'error', message: errorMessage(err) })
 }
 
-
 /** Fresh capabilities of a project; the UI gets them too so its buttons follow role changes. */
-async function refreshCapabilities(projectId: string): Promise<PluginCapabilities> {
-  const capabilities = await api.request<PluginCapabilities>(`/plugin/projects/${projectId}/capabilities`)
+async function refreshCapabilities(projectId: string): Promise<IPluginCapabilities> {
+  const capabilities = await api.request<IPluginCapabilities>(`/plugin/projects/${projectId}/capabilities`)
   if (storedConfig && (storedConfig.activeProjectId || storedConfig.projectId) === projectId) {
     await persistConfig({ ...storedConfig, capabilities })
   }
@@ -192,14 +191,15 @@ async function explainForbidden(err: unknown, projectId: string, action: GatedAc
     const gate = gateAction(await refreshCapabilities(projectId), action)
     if (!gate.allowed && gate.message) return new Error(gate.message)
   } catch {
-    // Keep the original 403 message.
   }
   return err
 }
 
+/**
+ * The backend silently falls back to the active organization for one the user is not in, so the
+ * picked organization is kept only while it is in the user's list.
+ */
 async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
-  // The backend quietly falls back to the active organization for one the user is not in, so the
-  // picked organization is kept only while it is in the user's list.
   const organizations = await fetchOrganizations()
   const pickedOrganization = storedConfig?.organizationId
   if (pickedOrganization && !organizations.some(org => org.id === pickedOrganization)) {
@@ -207,7 +207,7 @@ async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
   }
   const organizationId = storedConfig?.organizationId || storedConfig?.session?.user?.organizationId || ''
 
-  const fetchedProjects = await api.request<ProjectSummary[]>('/plugin/projects')
+  const fetchedProjects = await api.request<IProjectSummary[]>('/plugin/projects')
   const projects = filterAccessibleProjects(fetchedProjects)
   console.log('[UISqueezy] Accessible projects loaded:', {
     fetched: fetchedProjects.length,
@@ -220,9 +220,9 @@ async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
     || projects.find(project => project.id === legacyProjectId)
     || projects[0]
 
-  let capabilities: PluginCapabilities | null = null
+  let capabilities: IPluginCapabilities | null = null
   if (activeProject?.id) {
-    capabilities = await api.request<PluginCapabilities>(`/plugin/projects/${activeProject.id}/capabilities`)
+    capabilities = await api.request<IPluginCapabilities>(`/plugin/projects/${activeProject.id}/capabilities`)
   }
 
   const savedProjects = toSavedProjects(projects)
@@ -253,6 +253,7 @@ async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
 /** Bumped by every sign in, sign out and disconnect; an older sign in loop then stops. */
 let loginAttempt = 0
 
+/** The tokens are handed out only once, so they are stored before anything else can fail. */
 async function startPluginLogin(): Promise<void> {
   const attempt = ++loginAttempt
   const isCurrent = () => attempt === loginAttempt
@@ -272,7 +273,6 @@ async function startPluginLogin(): Promise<void> {
     return
   }
 
-  // The tokens are handed out only once: store them before anything else can fail.
   await saveSession(result.session)
   storedConfig = { ...(storedConfig || emptyConfig()), session: result.session }
 
@@ -293,7 +293,7 @@ async function fetchTokenModule(projectId: string, module: TokenModule): Promise
   return api.request<PartialTokenResponse>(`/plugin/tokens/${projectId}/${module}`)
 }
 
-const pushTransport: PushTransport = { request: (path, options) => api.request(path, options) }
+const pushTransport: IPushTransport = { request: (path, options) => api.request(path, options) }
 
 /**
  * Sends a push ack that waited for credits or a connection. Best effort: called on start and
@@ -303,7 +303,6 @@ async function flushPendingAckFor(projectId: string): Promise<void> {
   if (!projectId || !storedConfig?.session) return
   try {
     const outcome = await flushPendingAck(projectId, pushTransport, figmaPendingAckStore)
-    // The stored ack is gone either way; the user syncs again to record the current state.
     if (outdatedCount(outcome?.result)) {
       figma.notify(OUTDATED_ACK_MESSAGE, { timeout: 5000 })
     } else if (outcome?.state === 'recorded') {
@@ -315,13 +314,12 @@ async function flushPendingAckFor(projectId: string): Promise<void> {
 }
 
 /** A push waiting for the user's decisions in the review panel. */
-let pendingPush: { context: PushContext; prepared: PreparedPush; request: SyncMessage; preparedAt: number } | null = null
+let pendingPush: { context: IPushContext; prepared: IPreparedPush; request: ISyncMessage; preparedAt: number } | null = null
 /** After this the file or UISqueezy may have moved on; the user syncs again for a fresh review. */
 const REVIEW_TTL_MS = 10 * 60 * 1000
 
 /** After a push: refresh the token list, project and capabilities, then tell the UI. */
-async function finishSync(request: SyncMessage, summary: PushSummary): Promise<void> {
-  // The token list the Variables screen shows (free; the push itself is done).
+async function finishSync(request: ISyncMessage, summary: IPushSummary): Promise<void> {
   const tokens = await fetchAllTokens(request.projectId).catch(() => null)
   const projectName = tokens?.projectName || request.projectName || ''
   await persistConfig({
@@ -342,7 +340,7 @@ async function finishSync(request: SyncMessage, summary: PushSummary): Promise<v
   figma.notify(pushNotice(summary), { timeout: 2500 })
 }
 
-function pushNotice(summary: PushSummary): string {
+function pushNotice(summary: IPushSummary): string {
   const written = summary.created + summary.updated
   if (summary.ack === 'pending_credits') return 'Figma updated. UISqueezy records the sync once credits are available.'
   if (summary.ack === 'pending_retry') return 'Figma updated. Recording the sync in UISqueezy will be retried.'
@@ -350,27 +348,27 @@ function pushNotice(summary: PushSummary): string {
   return `${written} Figma variable${written === 1 ? '' : 's'} updated`
 }
 
-async function fetchAllTokens(projectId: string): Promise<TokenResponse> {
-  return api.request<TokenResponse>(`/plugin/tokens/${projectId}`)
+async function fetchAllTokens(projectId: string): Promise<ITokenResponse> {
+  return api.request<ITokenResponse>(`/plugin/tokens/${projectId}`)
 }
 
-async function fetchFigmaCollections(projectId: string): Promise<FigmaVariableCollectionSummary[]> {
+async function fetchFigmaCollections(projectId: string): Promise<IFigmaVariableCollectionSummary[]> {
   if (!storedConfig?.session) {
     throw new Error('Please sign in to UISqueezy to view Figma collections.')
   }
 
-  return api.request<FigmaVariableCollectionSummary[]>(`/plugin/collections/${projectId}`)
+  return api.request<IFigmaVariableCollectionSummary[]>(`/plugin/collections/${projectId}`)
 }
 
 async function fetchFigmaCollectionDetail(
   projectId: string,
   collectionId: string,
-): Promise<FigmaVariableCollectionDetail> {
+): Promise<IFigmaVariableCollectionDetail> {
   if (!storedConfig?.session) {
     throw new Error('Please sign in to UISqueezy to view Figma collections.')
   }
 
-  return api.request<FigmaVariableCollectionDetail>(
+  return api.request<IFigmaVariableCollectionDetail>(
     `/plugin/collections/${projectId}/${collectionId}`,
   )
 }
@@ -381,16 +379,13 @@ async function init(): Promise<void> {
     width:  uiSize.width,
     height: uiSize.height,
     title:  env.pluginName,
-    // Figma'nın açık/koyu temasını izle: html.figma-dark sınıfı ui.css'teki koyu rolleri açar
     themeColors: true,
   })
 
-  // Versions up to 1.0.22 could use a project API key; the plugin now signs in only.
   const removedApiKey = await hasLegacyApiKey()
   storedConfig = await loadConfig()
-  if (removedApiKey) await persistConfig(storedConfig || emptyConfig()) // saving drops the key
+  if (removedApiKey) await persistConfig(storedConfig || emptyConfig())
 
-  // "Open in Figma" from the web app passes the project to select: {"projectId": "…"}.
   if (figma.command) {
     try {
       const data = JSON.parse(figma.command) as { projectId?: string; projectName?: string }
@@ -404,7 +399,6 @@ async function init(): Promise<void> {
         })
       }
     } catch {
-      // Ignore invalid command payloads.
     }
   }
 
@@ -464,7 +458,6 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
   if (msg.type === 'plugin-logout') {
     loginAttempt++
     pendingPush = null
-    // Ends this plugin session on the server (the web session stays) and clears the tokens.
     await api.logout()
     await persistConfig({
       projectId: storedConfig?.projectId || '',
@@ -532,11 +525,10 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
 
   if (msg.type === 'pull') {
     try {
-      let result: { count: number; response: PullResponse | undefined }
-      // A waiting push ack first, so the backend knows the variables that push created.
+      let result: { count: number; response: IPullResponse | undefined }
       await flushPendingAckFor(msg.projectId)
       await assertActionAllowed(msg.projectId, 'pullFromFigma')
-      result = await pullAndSend(msg.projectId, payload => api.request<PullResponse | undefined>(
+      result = await pullAndSend(msg.projectId, payload => api.request<IPullResponse | undefined>(
         `/plugin/pull/${msg.projectId}`,
         { method: 'POST', body: payload, timeoutMs: PULL_TIMEOUT_MS },
       ))
@@ -620,7 +612,6 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
       return
     }
     try {
-      // The role may have changed while the review was open.
       await assertActionAllowed(msg.projectId, 'syncToFigma')
       const summary = await completePush(prepared.context, prepared.prepared, msg.decisions)
       await finishSync(prepared.request, summary)
@@ -635,7 +626,6 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
 
   try {
     pendingPush = null
-    // Before touching the Figma file: viewers cannot finish a push (the ack needs write access).
     await assertActionAllowed(msg.projectId, 'syncToFigma')
 
     await persistConfig({
@@ -646,7 +636,7 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
       projects: msg.projects || storedConfig?.projects || [],
     })
 
-    const context: PushContext = {
+    const context: IPushContext = {
       projectId: msg.projectId,
       transport: pushTransport,
       figmaApi: figmaPushApi(),
@@ -656,7 +646,6 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
     const prepared = await preparePush(context)
 
     if (reviewNeeded(prepared.review)) {
-      // Conflicts, deletions or unlinked variables: the user decides, nothing is written yet.
       pendingPush = { context, prepared, request: msg, preparedAt: Date.now() }
       sendToUI({ type: 'push-review', review: prepared.review })
       return

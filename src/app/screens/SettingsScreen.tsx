@@ -1,12 +1,12 @@
 import React from 'react'
-import type { Config } from '../types'
+import type { IConfig } from '../types'
 import { Logo } from '../components/Icons'
 import { gateAction } from '../plugin/permissions'
 
-interface SettingsScreenProps {
-  config: Config
-  onSave: (c: Config) => void
-  onSaveAndSync: (c: Config) => void
+interface ISettingsScreenProps {
+  config: IConfig
+  onSave: (c: IConfig) => void
+  onSaveAndSync: (c: IConfig) => void
   onSelectProject: (projectId: string) => void
   onSelectOrganization: (organizationId: string) => void
   onRemoveProject: (projectId: string) => void
@@ -29,17 +29,15 @@ export function SettingsScreen({
   authMessage,
   authError,
   signInNotice,
-}: SettingsScreenProps) {
+}: ISettingsScreenProps) {
   const isSignedIn = !!config.session
   const activeProject = config.availableProjects.find(project => project.id === config.projectId)
   const caps = config.capabilities
   const showCredits = caps?.planType === 'FREE' && !caps.isTrialActive
   const syncGate = gateAction(caps, 'syncToFigma')
-  // Viewers can still switch projects; the footer button then only saves.
   const canSync = !!config.projectId && syncGate.allowed
   const saveOnly = syncGate.reason === 'read_only'
   const user = config.session?.user
-  // A picker only when there is a choice; the list comes from GET /organizations.
   const organizations = config.organizations ?? []
   const organizationId = config.organizationId || user?.organizationId || ''
 
@@ -87,7 +85,6 @@ export function SettingsScreen({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-        {/* Hesap */}
         <div style={{ ...sectionLabel, borderTop: 'none' }}>Account</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
           <span style={{ width: 32, height: 32, borderRadius: 999, flexShrink: 0, background: 'var(--primary)', color: 'var(--on-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>
@@ -100,7 +97,6 @@ export function SettingsScreen({
           <button className="uq-btn uq-btn-outline" style={{ height: 30 }} onClick={onLogout}>Sign out</button>
         </div>
 
-        {/* Organizasyon: yalnızca birden fazla üyelik varsa */}
         {organizations.length > 1 && (
           <>
             <div style={sectionLabel}>Organization</div>
@@ -124,7 +120,6 @@ export function SettingsScreen({
           </>
         )}
 
-        {/* Projeler */}
         <div style={sectionLabel}>Project</div>
         {config.availableProjects.length === 0 ? (
           <div style={{ padding: '12px 16px' }}>
@@ -170,7 +165,6 @@ export function SettingsScreen({
           </div>
         )}
 
-        {/* Erişim */}
         {activeProject && caps && (
           <>
             <div style={sectionLabel}>Access</div>

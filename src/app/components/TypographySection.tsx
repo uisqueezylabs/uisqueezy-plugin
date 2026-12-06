@@ -1,24 +1,22 @@
 import React, { useState } from 'react'
-import type { VariableItem, TypographyTokens } from '../types'
+import type { IVariableItem, ITypographyTokens } from '../types'
 import { ChevronIcon } from './Icons'
 import { VariableGroup } from './VariableGroup'
 
-interface TypographySectionProps {
-  typography: TypographyTokens
+interface ITypographySectionProps {
+  typography: ITypographyTokens
   copiedValue: string | null
   onCopy: (val: string) => void
 }
 
-// ─── Alt gruplar tanımı ───────────────────────────────────────────────────────
-
-interface TypoSubGroup {
+interface ITypoSubGroup {
   key: string
   label: string
   color: string
-  items: VariableItem[]
+  items: IVariableItem[]
 }
 
-function buildSubGroups(typography: TypographyTokens): TypoSubGroup[] {
+function buildSubGroups(typography: ITypographyTokens): ITypoSubGroup[] {
   return [
     {
       key: 'font-family',
@@ -75,9 +73,7 @@ function buildSubGroups(typography: TypographyTokens): TypoSubGroup[] {
   ].filter(g => g.items.length > 0)
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
-export function TypographySection({ typography, copiedValue, onCopy }: TypographySectionProps) {
+export function TypographySection({ typography, copiedValue, onCopy }: ITypographySectionProps) {
   const [open, setOpen] = useState(true)
 
   const subGroups = buildSubGroups(typography)
@@ -86,7 +82,6 @@ export function TypographySection({ typography, copiedValue, onCopy }: Typograph
 
   return (
     <div style={{ borderBottom: '1px solid var(--paper-3)' }}>
-      {/* Parent header */}
       <button
         onClick={() => setOpen(v => !v)}
         style={{
@@ -96,7 +91,6 @@ export function TypographySection({ typography, copiedValue, onCopy }: Typograph
           cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit',
         }}
       >
-        {/* Purple shade dots preview */}
         <div style={{ display: 'flex', gap: 3, flexShrink: 0 }}>
           {subGroups.slice(0, 4).map(g => (
             <div key={g.key} style={{ width: 7, height: 7, borderRadius: 2, background: g.color }} />
@@ -109,7 +103,6 @@ export function TypographySection({ typography, copiedValue, onCopy }: Typograph
         <ChevronIcon open={open} />
       </button>
 
-      {/* Child groups */}
       {open && (
         <div>
           {subGroups.map(g => (

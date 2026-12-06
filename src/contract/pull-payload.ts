@@ -9,25 +9,25 @@
  */
 
 
-import type { FigmaCollectionPayload } from './figma-collections';
+import type { IFigmaCollectionPayload } from './figma-collections';
 
 export const FIGMA_PULL_SCHEMA_VERSION = 2 as const;
 
-export interface FigmaModeValue {
+export interface IFigmaModeValue {
 	value?: string | number;
 	alias?: string;
 	resolvedValue?: string | number;
 }
 
-export type FigmaValuesByMode = Record<string, FigmaModeValue>;
+export type FigmaValuesByMode = Record<string, IFigmaModeValue>;
 
-export interface FigmaVariableFields {
+export interface IFigmaVariableFields {
 	figmaVariableId?: string;
 	figmaCollectionId?: string;
 	valuesByMode?: FigmaValuesByMode;
 }
 
-export interface PullVariableItem extends FigmaVariableFields {
+export interface IPullVariableItem extends IFigmaVariableFields {
 	name: string;
 	value: string;
 	sourceName?: string;
@@ -37,7 +37,7 @@ export interface PullVariableItem extends FigmaVariableFields {
  * Gövde/başlık font ailesi: düz metin ya da Figma değişkeni biçimi. Bu iki alan token değildir
  * (manifest'te yok, Figma bağı tutulmaz); nesne biçiminde yalnızca `value` kullanılır.
  */
-export type PullFontFamilyField = string | ({ value: string } & FigmaVariableFields);
+export type PullFontFamilyField = string | ({ value: string } & IFigmaVariableFields);
 
 /** Nesne biçimindeki font ailesi alanının metni (boş → alan güncellenmez). */
 export function fontFamilyValueOf(field: PullFontFamilyField | null | undefined): string {
@@ -45,7 +45,7 @@ export function fontFamilyValueOf(field: PullFontFamilyField | null | undefined)
 	return typeof field?.value === 'string' ? field.value : '';
 }
 
-export interface PullColorEntry extends FigmaVariableFields {
+export interface IPullColorEntry extends IFigmaVariableFields {
 	hex: string;
 	number: number;
 	sourceNumber?: number;
@@ -54,7 +54,7 @@ export interface PullColorEntry extends FigmaVariableFields {
 	hsl: { h: number; s: number; l: number };
 }
 
-export interface FigmaPullCollection {
+export interface IFigmaPullCollection {
 	id: string;
 	name: string;
 	defaultModeId: string;
@@ -66,36 +66,36 @@ export interface FigmaPullCollection {
 	modesLimited?: boolean;
 }
 
-export interface FigmaPullPayload {
+export interface IFigmaPullPayload {
 	schemaVersion?: 1 | typeof FIGMA_PULL_SCHEMA_VERSION;
-	collections?: FigmaPullCollection[];
-	figmaCollections?: FigmaCollectionPayload[];
-	palette: PullColorEntry[];
-	successColor: PullColorEntry[];
-	warnColor: PullColorEntry[];
-	infoColor: PullColorEntry[];
-	errorColor: PullColorEntry[];
-	colorGroups?: Record<string, PullColorEntry[]>;
+	collections?: IFigmaPullCollection[];
+	figmaCollections?: IFigmaCollectionPayload[];
+	palette: IPullColorEntry[];
+	successColor: IPullColorEntry[];
+	warnColor: IPullColorEntry[];
+	infoColor: IPullColorEntry[];
+	errorColor: IPullColorEntry[];
+	colorGroups?: Record<string, IPullColorEntry[]>;
 	typography: {
 		fontFamilyBody: PullFontFamilyField;
 		fontFamilyHeading: PullFontFamilyField;
-		base: PullVariableItem[];
-		fontSizeHeading: PullVariableItem[];
-		fontSizeBody: PullVariableItem[];
-		letterSpacing: PullVariableItem[];
-		lineHeight: PullVariableItem[];
-		fontWeight: PullVariableItem[];
-		fontFamilyList: PullVariableItem[];
-		paragraphSpacing: PullVariableItem[];
-		customTokens: PullVariableItem[];
+		base: IPullVariableItem[];
+		fontSizeHeading: IPullVariableItem[];
+		fontSizeBody: IPullVariableItem[];
+		letterSpacing: IPullVariableItem[];
+		lineHeight: IPullVariableItem[];
+		fontWeight: IPullVariableItem[];
+		fontFamilyList: IPullVariableItem[];
+		paragraphSpacing: IPullVariableItem[];
+		customTokens: IPullVariableItem[];
 	} | null;
-	radii: PullVariableItem[];
-	spacing: PullVariableItem[];
-	shadow: PullVariableItem[];
-	size: PullVariableItem[];
-	breakpoint: PullVariableItem[];
-	zIndices: PullVariableItem[];
+	radii: IPullVariableItem[];
+	spacing: IPullVariableItem[];
+	shadow: IPullVariableItem[];
+	size: IPullVariableItem[];
+	breakpoint: IPullVariableItem[];
+	zIndices: IPullVariableItem[];
 }
 
-export const isV2Payload = (payload: FigmaPullPayload): boolean =>
+export const isV2Payload = (payload: IFigmaPullPayload): boolean =>
 	payload.schemaVersion === FIGMA_PULL_SCHEMA_VERSION;

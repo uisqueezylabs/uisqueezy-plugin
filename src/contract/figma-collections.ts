@@ -19,7 +19,7 @@ export type FigmaCollectionTokenModule =
   | 'breakpoint'
   | 'zIndex'
 
-export interface FigmaCollectionVariablePayload {
+export interface IFigmaCollectionVariablePayload {
   id?: string
   figmaVariableId?: string
   name: string
@@ -33,12 +33,12 @@ export interface FigmaCollectionVariablePayload {
   metadata?: Record<string, unknown> | null
 }
 
-export interface FigmaCollectionPayload {
+export interface IFigmaCollectionPayload {
   id?: string
   figmaCollectionId?: string
   name: string
   defaultModeId?: string | null
   modes?: Array<{ id?: string; modeId?: string; name: string }>
-  variables?: FigmaCollectionVariablePayload[]
+  variables?: IFigmaCollectionVariablePayload[]
   metadata?: Record<string, unknown> | null
 }

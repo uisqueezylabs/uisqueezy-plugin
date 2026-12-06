@@ -1,9 +1,7 @@
 import React from 'react'
 import { useState } from 'react'
-import type { VariableItem } from '../types'
+import type { IVariableItem } from '../types'
 import { ChevronIcon } from './Icons'
-
-// ─── Token tiplerine göre görsel önizleme ─────────────────────────────────────
 
 type VariableGroupKind =
   | 'typography'
@@ -15,7 +13,7 @@ type VariableGroupKind =
   | 'zIndices'
   | 'generic'
 
-function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableItem }) {
+function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: IVariableItem }) {
   const numVal = parseFloat(item.value)
 
   if (kind === 'typography') {
@@ -107,31 +105,27 @@ function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: VariableI
     )
   }
 
-  // generic fallback
   return (
     <div style={{
       width: 28, height: 28, borderRadius: 5, background: 'var(--paper-3)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       flexShrink: 0, fontSize: 10, color: 'var(--soft)', fontFamily: 'var(--font-mono)',
     }}>
-      {}
     </div>
   )
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
-interface VariableGroupProps {
+interface IVariableGroupProps {
   label: string
   color: string
   kind: VariableGroupKind
-  items: VariableItem[]
+  items: IVariableItem[]
   copiedValue: string | null
   onCopy: (val: string) => void
   indent?: boolean
 }
 
-export function VariableGroup({ label, color, kind, items, copiedValue, onCopy, indent = false }: VariableGroupProps) {
+export function VariableGroup({ label, color, kind, items, copiedValue, onCopy, indent = false }: IVariableGroupProps) {
   const [open, setOpen] = useState(true)
   if (!items || !items.length) return null
 
