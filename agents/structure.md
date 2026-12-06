@@ -35,7 +35,6 @@ src/
 - `app/components/` holds only reusable, screen-independent components (a button, an icon, a nav item). Do not put screen-specific components there.
 - `app/hooks/` holds only global hooks: app state, sandbox messaging and generic helpers (`useLatest`, `useCopyToClipboard`). A hook that serves one screen goes in that screen's `hooks/`.
 - Move code up from a screen folder to `app/components/`, `app/hooks/` or `app/utils/` only when a second screen needs it. Never import from another screen's folder.
-- `settings-screen.tsx` is still flat in `screens/`; it moves into its own folder when it is next refactored, together with the components in `app/components/` that only it uses.
 - The app shell (frame, sidebar, header, screen switch) lives in `layouts/`, not in `components/`. Layouts arrange screens; they do not hold state.
 - State and side effects go in hooks. Logic that can be written without React goes in a `utils/` folder so it can be unit-tested.
 - `app/plugin/` runs in the Figma sandbox. UI code may import its types and pure helpers (`gateAction`), but never its Figma or network code.
@@ -49,6 +48,7 @@ src/
 - Every `components/` folder and every group folder has an `index.ts` barrel. It re-exports, with relative paths, only what is used outside that folder (`export { ColorsSection } from './colors-section'`). Components used only inside the folder stay out of the barrel.
 - Import a folder through its barrel from outside it: the screen imports `@/app/screens/variables/components`, `variables-content.tsx` imports `@/app/screens/variables/components/color`.
 - Inside a folder, import siblings by their file path (`@/app/screens/variables/components/color/color-group`), never through the folder's own barrel or a parent barrel, so no import cycles appear.
+- A group that uses a shared component at the `components/` root (`section-label.tsx`) imports it by its file path, not through the root barrel.
 - Constants shared by a group's components (`TOKEN_GRID_COLUMNS`) go in a kebab-case `.ts` file in that group folder.
 
 ## Global or screen utils

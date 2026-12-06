@@ -16,3 +16,8 @@ export function plural(count: number, one: string, many: string): string {
 export function initial(value: string | null | undefined): string {
   return (value || '?').charAt(0).toUpperCase()
 }
+
+/** `EDITOR` → `Editor`. */
+export function sentenceCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
+}
