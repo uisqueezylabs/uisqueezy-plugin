@@ -51,6 +51,14 @@ src/
 - A group that uses a shared component at the `components/` root (`section-label.tsx`) imports it by its file path, not through the root barrel.
 - Constants shared by a group's components (`TOKEN_GRID_COLUMNS`) go in a kebab-case `.ts` file in that group folder.
 
+## Hook, utils and types barrels
+
+- Every `hooks/`, `utils/` and `types/` folder, in `app/` and in each screen, has an `index.ts` barrel. Unlike a component barrel it re-exports the whole public API of every file in the folder (`export { useSyncState } from './useSyncState'`, `export type { ModuleCache } from './module-cache'`).
+- When you add a hook, a utils file or an exported function to one of these folders, add it to the folder's `index.ts` in the same change.
+- Code outside the folder imports through the barrel: `import { matchesQuery, plural } from '@/app/utils'`, `import { useVariablesScreen } from '@/app/screens/variables/hooks'`. Merge imports from one barrel into one statement (plus one `import type` if needed).
+- Files inside the folder import each other by file path (`usePluginController` imports `@/app/hooks/useSyncState`), never through their own barrel.
+- Specs import the file they test by its file path, so each spec mirrors one source file.
+
 ## Global or screen utils
 
 - Before adding a function to `screens/<screen>/utils/`, check `app/utils/`. Use the global function if one exists; do not copy it.

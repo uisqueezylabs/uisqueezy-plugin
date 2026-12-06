@@ -4,7 +4,7 @@
 // -----------------------------------------------------------------
 
 import React from 'react'
-import { usePluginController } from '@/app/hooks/usePluginController'
+import { usePluginController } from '@/app/hooks'
 import { AppShell } from '@/app/layouts/app-shell'
 import { AppSidebar } from '@/app/layouts/app-sidebar'
 import { AppHeader } from '@/app/layouts/app-header'

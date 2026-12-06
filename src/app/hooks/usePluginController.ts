@@ -14,17 +14,17 @@ import { useLatest } from '@/app/hooks/useLatest'
 import { usePluginMessage } from '@/app/hooks/usePluginMessage'
 import { useSyncState } from '@/app/hooks/useSyncState'
 import { useTokenModules } from '@/app/hooks/useTokenModules'
-import { postToPlugin } from '@/app/utils/plugin-bridge'
 import {
   EMPTY_CONFIG,
   applyInitMessage,
   applyProjectsMessage,
   endSession,
+  postToPlugin,
   removeProject,
   renameActiveProject,
   selectProject,
   withActiveProject,
-} from '@/app/utils/project-config'
+} from '@/app/utils'
 
 const PULL_SUCCESS_STATUS_MS = 3000
 

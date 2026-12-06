@@ -4,7 +4,7 @@
 // -----------------------------------------------------------------
 
 import React from 'react'
-import { initial } from '@/app/utils/string'
+import { initial } from '@/app/utils'
 
 interface IAvatarProps {
   /** The first letter is shown; `?` when empty. */

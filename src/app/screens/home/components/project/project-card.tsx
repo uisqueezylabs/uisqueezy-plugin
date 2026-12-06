@@ -7,7 +7,7 @@ import React from 'react'
 import type { IPluginCapabilities, IStatItem } from '@/app/types'
 import { Avatar } from '@/app/components/avatar'
 import { ProjectStats } from '@/app/screens/home/components/project/project-stats'
-import { planLabel } from '@/app/screens/home/utils/home-state'
+import { planLabel } from '@/app/screens/home/utils'
 
 interface IProjectCardProps {
   projectName: string

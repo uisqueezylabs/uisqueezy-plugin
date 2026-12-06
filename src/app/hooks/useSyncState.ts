@@ -8,7 +8,7 @@ import type { StatusType } from '@/app/types'
 import type { IPullReportSummary } from '@/app/plugin/pull-report'
 import type { IPushSummary } from '@/app/plugin/push/push'
 import type { IPushReview } from '@/app/plugin/push/review'
-import { formatSyncTime } from '@/app/utils/date'
+import { formatSyncTime } from '@/app/utils'
 
 /**
  * State of sync (UISqueezy → Figma) and pull (Figma → UISqueezy) runs shown on the Overview screen.

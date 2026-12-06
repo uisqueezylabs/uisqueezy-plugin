@@ -1,6 +1,6 @@
 import React from 'react'
 import type { CollectionKey, ICollectionNavItem } from '@/app/screens/variables/types'
-import { COLOR_GROUPS } from '@/app/screens/variables/utils/variable-collections'
+import { COLOR_GROUPS } from '@/app/screens/variables/utils'
 
 interface ICollectionsPanelProps {
   collections: ICollectionNavItem[]

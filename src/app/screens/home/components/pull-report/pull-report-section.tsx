@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react'
 import { MAX_REPORT_ITEMS, type IPullReportSection } from '@/app/plugin/pull-report'
-import { pullItemModuleLabel } from '@/app/screens/home/utils/pull-report'
+import { pullItemModuleLabel } from '@/app/screens/home/utils'
 
 interface IPullReportSectionProps {
   section: IPullReportSection

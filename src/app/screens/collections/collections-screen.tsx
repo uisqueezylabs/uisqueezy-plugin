@@ -5,7 +5,7 @@
 
 import React from 'react'
 import type { IFigmaVariableCollectionDetail, IFigmaVariableCollectionSummary } from '@/app/types'
-import { useCollectionsScreen } from '@/app/screens/collections/hooks/useCollectionsScreen'
+import { useCollectionsScreen } from '@/app/screens/collections/hooks'
 import { CollectionsContent, CollectionsEmptyState, CollectionsSidebar, CollectionsToolbar } from '@/app/screens/collections/components'
 
 interface ICollectionsScreenProps {

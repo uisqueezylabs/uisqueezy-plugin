@@ -5,8 +5,8 @@
 
 import React from 'react'
 import type { ITokenResponse } from '@/app/types'
-import type { ModuleCache } from '@/app/utils/module-cache'
-import { useVariablesScreen, type IUseVariablesScreenOptions } from '@/app/screens/variables/hooks/useVariablesScreen'
+import type { ModuleCache } from '@/app/utils'
+import { useVariablesScreen, type IUseVariablesScreenOptions } from '@/app/screens/variables/hooks'
 import { CollectionsPanel, VariablesContent, VariablesHeader } from '@/app/screens/variables/components'
 
 interface IVariablesScreenProps {

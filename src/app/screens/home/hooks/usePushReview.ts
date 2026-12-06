@@ -5,7 +5,7 @@
 
 import { useMemo, useState } from 'react'
 import type { IPushDecisions, IPushReview } from '@/app/plugin/push/review'
-import { reviewSummaryText, toggleId } from '@/app/screens/home/utils/push-review'
+import { reviewSummaryText, toggleId } from '@/app/screens/home/utils'
 
 /** Choices in the sync review. Defaults keep the file as it is: nothing is overwritten or deleted. */
 export function usePushReview(review: IPushReview, onApply: (decisions: IPushDecisions) => void) {

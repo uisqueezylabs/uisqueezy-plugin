@@ -6,7 +6,7 @@
 import React from 'react'
 import { pullHeadline, type IPullReportSummary } from '@/app/plugin/pull-report'
 import { PullReportSection } from '@/app/screens/home/components/pull-report/pull-report-section'
-import { pullReportStats, pullSectionTotal } from '@/app/screens/home/utils/pull-report'
+import { pullReportStats, pullSectionTotal } from '@/app/screens/home/utils'
 
 interface IPullReportCardProps {
   report: IPullReportSummary

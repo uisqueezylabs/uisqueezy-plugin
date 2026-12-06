@@ -6,10 +6,10 @@
 import { useMemo, useState } from 'react'
 import type { ITokenResponse } from '@/app/types'
 import type { CollectionKey, ColorViewMode } from '@/app/screens/variables/types'
-import type { ILoadModuleOptions } from '@/app/hooks/useTokenModules'
-import type { ModuleCache } from '@/app/utils/module-cache'
-import { emptyTokenResponse } from '@/app/utils/tokens'
-import { buildCollections } from '@/app/screens/variables/utils/variable-collections'
+import type { ILoadModuleOptions } from '@/app/hooks'
+import type { ModuleCache } from '@/app/utils'
+import { emptyTokenResponse } from '@/app/utils'
+import { buildCollections } from '@/app/screens/variables/utils'
 
 export interface IUseVariablesScreenOptions {
   tokens: ITokenResponse | null

@@ -4,7 +4,7 @@
 // -----------------------------------------------------------------
 
 import type { IColorEntry, ITypographyTokens, IVariableItem } from '@/app/types'
-import { matchesQuery } from '@/app/utils/search'
+import { matchesQuery } from '@/app/utils'
 
 export function filterVariables(items: IVariableItem[] | undefined, query: string): IVariableItem[] {
   if (!query.trim()) return items || []

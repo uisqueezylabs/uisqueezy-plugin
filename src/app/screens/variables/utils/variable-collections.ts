@@ -6,8 +6,7 @@
 import type { IColorEntry, ITokenResponse, ITypographyTokens } from '@/app/types'
 import type { IColorGroupDefinition, IColorGroupView, ICollectionNavItem, IScaleCollection, ITypographySubGroup, ScaleCollectionKey } from '@/app/screens/variables/types'
 import { filterColors } from '@/app/screens/variables/utils/token-filters'
-import { capitalize } from '@/app/utils/string'
-import { typographyCount } from '@/app/utils/tokens'
+import { capitalize, typographyCount } from '@/app/utils'
 
 export const COLOR_GROUPS: IColorGroupDefinition[] = [
   { key: 'palette',      label: 'Primary', color: 'var(--accent)' },

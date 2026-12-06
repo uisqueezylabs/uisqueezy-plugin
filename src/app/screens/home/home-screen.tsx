@@ -9,7 +9,7 @@ import type { IPullReportSummary } from '@/app/plugin/pull-report'
 import type { IPushSummary } from '@/app/plugin/push/push'
 import type { IPushDecisions, IPushReview } from '@/app/plugin/push/review'
 import { GettingStarted, HomeActions, HomeNotices, ProjectCard, PushReviewPanel, SignInCard } from '@/app/screens/home/components'
-import { buildProjectStats, getHomeState } from '@/app/screens/home/utils/home-state'
+import { buildProjectStats, getHomeState } from '@/app/screens/home/utils'
 
 interface IHomeScreenProps {
   config: IConfig

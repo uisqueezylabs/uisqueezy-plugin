@@ -4,7 +4,7 @@
 // -----------------------------------------------------------------
 
 import React from 'react'
-import type { PluginController } from '@/app/hooks/usePluginController'
+import type { PluginController } from '@/app/hooks'
 import { HomeScreen } from '@/app/screens/home/home-screen'
 import { VariablesScreen } from '@/app/screens/variables/variables-screen'
 import { CollectionsScreen } from '@/app/screens/collections/collections-screen'

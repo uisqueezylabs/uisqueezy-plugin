@@ -4,7 +4,7 @@
 // -----------------------------------------------------------------
 
 import { useEffect, useRef, useState } from 'react'
-import { postToPlugin } from '@/app/utils/plugin-bridge'
+import { postToPlugin } from '@/app/utils'
 
 /** Asks the plugin sandbox to copy `text` and exposes it as `copiedValue` for `resetAfterMs`. */
 export function useCopyToClipboard(resetAfterMs = 1500) {

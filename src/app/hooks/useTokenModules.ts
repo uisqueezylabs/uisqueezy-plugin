@@ -5,9 +5,7 @@
 
 import { useMemo, useState } from 'react'
 import type { IConfig, ITokenResponse, PartialTokenResponse, TokenModule } from '@/app/types'
-import { countTokens, mergeTokens } from '@/app/utils/tokens'
-import { fullyFreshCache, moduleSkipReason, type ModuleCache } from '@/app/utils/module-cache'
-import { postToPlugin } from '@/app/utils/plugin-bridge'
+import { countTokens, fullyFreshCache, mergeTokens, type ModuleCache, moduleSkipReason, postToPlugin } from '@/app/utils'
 
 export interface ILoadModuleOptions {
   force?: boolean

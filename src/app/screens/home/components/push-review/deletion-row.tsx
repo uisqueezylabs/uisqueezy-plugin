@@ -6,8 +6,8 @@
 import React from 'react'
 import type { IDeletionReviewItem } from '@/app/plugin/push/review'
 import { mono, rowStyle } from '@/app/screens/home/components/push-review/review-styles'
-import { formatDeletedSince } from '@/app/screens/home/utils/push-review'
-import { plural } from '@/app/utils/string'
+import { formatDeletedSince } from '@/app/screens/home/utils'
+import { plural } from '@/app/utils'
 
 interface IDeletionRowProps {
   item: IDeletionReviewItem

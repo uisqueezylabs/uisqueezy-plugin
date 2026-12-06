@@ -11,7 +11,7 @@ import type { IPushSummary } from '@/app/plugin/push/push'
 import { AlertIcon, CheckIcon, InfoIcon, Spinner } from '@/app/components/icons'
 import { PushSummaryNotices } from '@/app/screens/home/components/notices/push-summary-notices'
 import { PullReportCard } from '@/app/screens/home/components/pull-report'
-import { pushSuccessText } from '@/app/screens/home/utils/push-notices'
+import { pushSuccessText } from '@/app/screens/home/utils'
 
 interface IHomeNoticesProps {
   status: StatusType

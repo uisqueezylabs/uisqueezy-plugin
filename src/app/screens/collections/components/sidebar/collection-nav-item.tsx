@@ -8,7 +8,7 @@ import type { FigmaCollectionTokenModule, IFigmaVariableCollectionSummary } from
 import type { ModuleCounts, ModuleFilter } from '@/app/screens/collections/types'
 import { DatabaseIcon } from '@/app/screens/collections/components/sidebar/collections-icons'
 import { ModuleNavButton } from '@/app/screens/collections/components/sidebar/module-nav-button'
-import { MODULE_LABELS, formatPulledAt } from '@/app/screens/collections/utils/collection-tokens'
+import { MODULE_LABELS, formatPulledAt } from '@/app/screens/collections/utils'
 
 interface ICollectionNavItemProps {
   collection: IFigmaVariableCollectionSummary

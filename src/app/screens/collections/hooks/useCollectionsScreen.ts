@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react'
 import type { IFigmaCollectionToken, IFigmaVariableCollectionDetail } from '@/app/types'
 import type { ModuleFilter } from '@/app/screens/collections/types'
-import { countByModule, filterCollectionTokens, visibleModules } from '@/app/screens/collections/utils/collection-tokens'
+import { countByModule, filterCollectionTokens, visibleModules } from '@/app/screens/collections/utils'
 
 export interface IUseCollectionsScreenOptions {
   detail: IFigmaVariableCollectionDetail | null

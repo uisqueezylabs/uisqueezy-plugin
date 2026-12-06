@@ -6,7 +6,7 @@
 import { OUTDATED_ACK_MESSAGE } from '@/app/plugin/messages'
 import type { IPushSummary } from '@/app/plugin/push/push'
 import type { IPushNotice } from '@/app/screens/home/types'
-import { plural } from '@/app/utils/string'
+import { plural } from '@/app/utils'
 
 export function pushSuccessText(summary: IPushSummary): string {
   const parts = [

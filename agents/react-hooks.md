@@ -16,7 +16,7 @@ How state, side effects and plugin messages are handled in the UI (`src/app/`).
 ## Writing a hook
 
 - Name it `use<Thing>`, one exported hook per file, the file named exactly like the hook (`use<Thing>.ts`).
-- Put it in `app/hooks/` only if it is global (used across screens or by `usePluginController`). A hook for one screen goes in `screens/<screen>/hooks/` (agents/structure.md).
+- Put it in `app/hooks/` only if it is global (used across screens or by `usePluginController`). A hook for one screen goes in `screens/<screen>/hooks/` (agents/structure.md). Export it from that folder's `index.ts` and import it from the barrel outside the folder (agents/structure.md, "Hook, utils and types barrels").
 - Return an object with named fields, not a tuple (except for trivial two-value hooks).
 - Expose intent-level functions (`reset`, `select`, `applyCollections`), not raw setters, when callers would otherwise repeat the same sequence of updates.
 - Keep the hook thin. Pure calculations (state transitions, counts, cache rules) go in `utils/` and are unit-tested there. A hook calls them.

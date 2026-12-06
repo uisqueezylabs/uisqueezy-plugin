@@ -5,9 +5,7 @@
 
 import type { FigmaCollectionTokenModule, IFigmaCollectionToken } from '@/app/types'
 import type { ModuleCounts, ModuleFilter } from '@/app/screens/collections/types'
-import { isHexColor } from '@/app/utils/color'
-import { formatShortDateTime } from '@/app/utils/date'
-import { matchesQuery } from '@/app/utils/search'
+import { formatShortDateTime, isHexColor, matchesQuery } from '@/app/utils'
 
 export const MODULE_LABELS: Record<FigmaCollectionTokenModule, string> = {
   color: 'Color',

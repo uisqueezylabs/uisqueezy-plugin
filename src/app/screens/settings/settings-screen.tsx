@@ -6,7 +6,7 @@
 import React from 'react'
 import type { IConfig } from '@/app/types'
 import { AccessSection, AccountSection, OrganizationSection, ProjectSection, SettingsActions, SettingsSignIn } from '@/app/screens/settings/components'
-import { buildAccessItems, getSettingsState, withSelectedProject } from '@/app/screens/settings/utils/settings-state'
+import { buildAccessItems, getSettingsState, withSelectedProject } from '@/app/screens/settings/utils'
 
 interface ISettingsScreenProps {
   config: IConfig

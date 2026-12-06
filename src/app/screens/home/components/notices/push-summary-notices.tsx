@@ -6,7 +6,7 @@
 import React from 'react'
 import type { IPushSummary } from '@/app/plugin/push/push'
 import { Notice } from '@/app/screens/home/components/notices/notice'
-import { buildPushNotices } from '@/app/screens/home/utils/push-notices'
+import { buildPushNotices } from '@/app/screens/home/utils'
 
 interface IPushSummaryNoticesProps {
   summary: IPushSummary

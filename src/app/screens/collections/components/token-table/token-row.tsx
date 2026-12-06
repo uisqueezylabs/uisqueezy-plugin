@@ -5,7 +5,7 @@
 
 import React from 'react'
 import type { IFigmaCollectionToken } from '@/app/types'
-import { MODULE_LABELS, isColorValue } from '@/app/screens/collections/utils/collection-tokens'
+import { MODULE_LABELS, isColorValue } from '@/app/screens/collections/utils'
 import { TOKEN_GRID_COLUMNS } from '@/app/screens/collections/components/token-table/token-grid'
 
 interface ITokenRowProps {

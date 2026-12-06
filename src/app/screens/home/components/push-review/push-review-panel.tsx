@@ -9,8 +9,8 @@ import { ConflictRow } from '@/app/screens/home/components/push-review/conflict-
 import { DeletionRow } from '@/app/screens/home/components/push-review/deletion-row'
 import { headStyle, sectionStyle } from '@/app/screens/home/components/push-review/review-styles'
 import { SelectAllButton } from '@/app/screens/home/components/push-review/select-all-button'
-import { usePushReview } from '@/app/screens/home/hooks/usePushReview'
-import { plural } from '@/app/utils/string'
+import { usePushReview } from '@/app/screens/home/hooks'
+import { plural } from '@/app/utils'
 
 interface IPushReviewPanelProps {
   review: IPushReview

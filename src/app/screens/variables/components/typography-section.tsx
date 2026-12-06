@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import type { ITypographyTokens } from '@/app/types'
-import { buildTypographySubGroups } from '@/app/screens/variables/utils/variable-collections'
+import { buildTypographySubGroups } from '@/app/screens/variables/utils'
 import { ChevronIcon } from '@/app/components/icons'
 import { VariableGroup } from '@/app/screens/variables/components/variable-group'
 

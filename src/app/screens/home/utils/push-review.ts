@@ -4,7 +4,7 @@
 // -----------------------------------------------------------------
 
 import type { IPushReview } from '@/app/plugin/push/review'
-import { plural } from '@/app/utils/string'
+import { plural } from '@/app/utils'
 
 /** A copy of `set` with `id` added, or removed if it was there. */
 export function toggleId(set: Set<string>, id: string): Set<string> {

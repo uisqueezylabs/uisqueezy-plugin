@@ -13,8 +13,7 @@ import type {
   IFigmaVariableCollectionSummary,
 } from '@/app/types'
 import { useLatest } from '@/app/hooks/useLatest'
-import { pickSelectedCollection } from '@/app/utils/figma-collections'
-import { postToPlugin } from '@/app/utils/plugin-bridge'
+import { pickSelectedCollection, postToPlugin } from '@/app/utils'
 
 /**
  * Figma variable collections of the active project and the selected collection's detail.

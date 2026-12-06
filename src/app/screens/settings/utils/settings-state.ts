@@ -6,7 +6,7 @@
 import type { IConfig, IPluginCapabilities, IStatItem } from '@/app/types'
 import { gateAction } from '@/app/plugin/permissions'
 import type { ISettingsState } from '@/app/screens/settings/types'
-import { sentenceCase } from '@/app/utils/string'
+import { sentenceCase } from '@/app/utils'
 
 export function getSettingsState(config: IConfig): ISettingsState {
   const user = config.session?.user
