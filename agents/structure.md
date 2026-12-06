@@ -33,7 +33,7 @@ src/
 - `app/components/` holds only reusable, screen-independent components (a button, an icon, a nav item). Do not put screen-specific components there.
 - `app/hooks/` holds only global hooks: app state, sandbox messaging and generic helpers (`useLatest`, `useCopyToClipboard`). A hook that serves one screen goes in that screen's `hooks/`.
 - Move code up from a screen folder to `app/components/`, `app/hooks/` or `app/utils/` only when a second screen needs it. Never import from another screen's folder.
-- Screens still flat in `screens/` (`home-screen.tsx`, `collections-screen.tsx`, `settings-screen.tsx`) move into their own folders when they are next refactored, together with the components in `app/components/` that only they use.
+- Screens still flat in `screens/` (`home-screen.tsx`, `settings-screen.tsx`) move into their own folders when they are next refactored, together with the components in `app/components/` that only they use.
 - The app shell (frame, sidebar, header, screen switch) lives in `layouts/`, not in `components/`. Layouts arrange screens; they do not hold state.
 - State and side effects go in hooks. Logic that can be written without React goes in a `utils/` folder so it can be unit-tested.
 - `app/plugin/` runs in the Figma sandbox. UI code may import its types and pure helpers (`gateAction`), but never its Figma or network code.
