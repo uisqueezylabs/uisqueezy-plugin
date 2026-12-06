@@ -3,9 +3,9 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IPushDecisions, IPushReview } from '@plugin/push/review'
 import { useMemo, useState } from 'react'
 import { reviewSummaryText, toggleId } from '@/screens/home/utils'
+import type { IPushDecisions, IPushReview } from '@/shared'
 
 /** Choices in the sync review. Defaults keep the file as it is: nothing is overwritten or deleted. */
 export function usePushReview(review: IPushReview, onApply: (decisions: IPushDecisions) => void) {

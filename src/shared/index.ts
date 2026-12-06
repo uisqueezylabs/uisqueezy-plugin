@@ -1,0 +1,45 @@
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+/**
+ * UI-safe sync surface: types and pure helpers only.
+ * Must not import sandbox (`figma`, storage, network) or `@/api`.
+ */
+
+export {
+  OUTDATED_ACK_MESSAGE,
+  rejectionText,
+  SyncResultText,
+  unsupportedText,
+  warningTag,
+} from './messages'
+
+export { ActionGate, type GatedAction, type GateReason, type IActionGate } from './permissions'
+
+export {
+  type IPullReport,
+  type IPullReportItem,
+  type IPullReportSection,
+  type IPullReportSummary,
+  type IPullResponse,
+  type IPullTokenRef,
+  PullReport,
+} from './pull'
+
+export {
+  type AckState,
+  type IAckOutcome,
+  type IConflictReviewItem,
+  type IDeletionReviewItem,
+  type IPushConflict,
+  type IPushDecisions,
+  type IPushFailure,
+  type IPushReview,
+  type IPushSummary,
+  KEEP_EVERYTHING,
+  LINK_FIRST_MESSAGE,
+  MAX_SUMMARY_ITEMS,
+  PushDefaults,
+} from './push'

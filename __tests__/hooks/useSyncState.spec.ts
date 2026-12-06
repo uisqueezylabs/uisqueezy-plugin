@@ -5,12 +5,10 @@
 
 /** @vitest-environment happy-dom */
 
-import type { IPullReportSummary } from '@plugin/pull-report'
-import type { IPushSummary } from '@plugin/push/push'
-import type { IPushReview } from '@plugin/push/review'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSyncState } from '@/hooks/useSyncState'
+import type { IPullReportSummary, IPushReview, IPushSummary } from '@/shared'
 
 describe('useSyncState', () => {
   beforeEach(() => vi.useFakeTimers())

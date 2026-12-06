@@ -1,0 +1,103 @@
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+import type {
+  IFigmaVariableCollectionDetail,
+  IFigmaVariableCollectionSummary,
+  ITokenResponse,
+  PartialTokenResponse,
+  TokenModule,
+} from '@/types'
+import { uiMessenger } from '../messengers'
+import { HostErrorReporter } from '../errors/host-error.reporter'
+import type { HostContext } from '../host.context'
+
+/**
+ * Loads token modules and Figma collection summaries/details from UISqueezy.
+ */
+export class TokenService {
+  constructor(private readonly ctx: HostContext) {}
+
+  async fetchTokenModule(projectId: string, module: TokenModule): Promise<PartialTokenResponse> {
+    return this.ctx.api.request<PartialTokenResponse>(`/plugin/tokens/${projectId}/${module}`)
+  }
+
+  async fetchAllTokens(projectId: string): Promise<ITokenResponse> {
+    return this.ctx.api.request<ITokenResponse>(`/plugin/tokens/${projectId}`)
+  }
+
+  async fetchFigmaCollections(projectId: string): Promise<IFigmaVariableCollectionSummary[]> {
+    if (!this.ctx.storedConfig?.session) {
+      throw new Error('Please sign in to UISqueezy to view Figma collections.')
+    }
+    return this.ctx.api.request<IFigmaVariableCollectionSummary[]>(`/plugin/collections/${projectId}`)
+  }
+
+  async fetchFigmaCollectionDetail(projectId: string, collectionId: string): Promise<IFigmaVariableCollectionDetail> {
+    if (!this.ctx.storedConfig?.session) {
+      throw new Error('Please sign in to UISqueezy to view Figma collections.')
+    }
+    return this.ctx.api.request<IFigmaVariableCollectionDetail>(`/plugin/collections/${projectId}/${collectionId}`)
+  }
+
+  async handleFetchModule(projectId: string, module: TokenModule): Promise<void> {
+    try {
+      const tokens = await this.fetchTokenModule(projectId, module)
+      if (tokens.projectName) {
+        const projects = this.ctx.upsertProject(this.ctx.storedConfig?.projects, {
+          projectId,
+          projectName: tokens.projectName,
+        })
+        await this.ctx.persistConfig({
+          ...(this.ctx.storedConfig || this.ctx.emptyConfig()),
+          projectId,
+          projectName: tokens.projectName,
+          activeProjectId: this.ctx.storedConfig?.activeProjectId || projectId,
+          projects,
+        })
+      }
+      uiMessenger.send({ type: 'module-success', module, projectId, tokens })
+    } catch (err: unknown) {
+      uiMessenger.send({
+        type: 'module-error',
+        module,
+        projectId,
+        message: HostErrorReporter.message(err),
+      })
+    }
+  }
+
+  async handleFetchCollections(projectId: string): Promise<void> {
+    try {
+      const collections = await this.fetchFigmaCollections(projectId)
+      uiMessenger.send({ type: 'collections-success', projectId, collections })
+    } catch (err: unknown) {
+      uiMessenger.send({
+        type: 'collections-error',
+        projectId,
+        message: HostErrorReporter.message(err),
+      })
+    }
+  }
+
+  async handleFetchCollectionDetail(projectId: string, collectionId: string): Promise<void> {
+    try {
+      const collection = await this.fetchFigmaCollectionDetail(projectId, collectionId)
+      uiMessenger.send({
+        type: 'collection-detail-success',
+        projectId,
+        collectionId,
+        collection,
+      })
+    } catch (err: unknown) {
+      uiMessenger.send({
+        type: 'collections-error',
+        projectId,
+        collectionId,
+        message: HostErrorReporter.message(err),
+      })
+    }
+  }
+}

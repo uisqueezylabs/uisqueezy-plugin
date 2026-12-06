@@ -1,10 +1,11 @@
-// -----------------------------------------------------------------
+﻿// -----------------------------------------------------------------
+
 // Copyright © 2026 Anystation Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IConflictReviewItem } from '@plugin/push/review'
 import { mono, rowStyle } from '@/screens/home/components/push-review/review-styles'
+import type { IConflictReviewItem } from '@/shared'
 
 interface IConflictRowProps {
   item: IConflictReviewItem

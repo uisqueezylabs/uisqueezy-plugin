@@ -3,8 +3,6 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { gateAction } from '@plugin/permissions'
-import type { IPushDecisions } from '@plugin/push/review'
 import { useState } from 'react'
 import { useAuthState } from '@/hooks/useAuthState'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
@@ -13,6 +11,8 @@ import { useLatest } from '@/hooks/useLatest'
 import { usePluginMessage } from '@/hooks/usePluginMessage'
 import { useSyncState } from '@/hooks/useSyncState'
 import { useTokenModules } from '@/hooks/useTokenModules'
+import type { IPushDecisions } from '@/shared'
+import { ActionGate } from '@/shared'
 import type { IConfig, ISaveConfigMessage, ISyncMessage, Screen, UIMessage } from '@/types'
 import {
   applyInitMessage,
@@ -172,14 +172,16 @@ export function usePluginController() {
   }
 
   const syncToFigma = () => {
-    if (!config.session || !config.projectId || !gateAction(config.capabilities, 'syncToFigma').allowed) return
+    if (!config.session || !config.projectId || !ActionGate.forAction(config.capabilities, 'syncToFigma').allowed)
+      return
     const nextConfig = withActiveProject(config)
     setConfig((prev) => ({ ...prev, projects: nextConfig.projects, activeProjectId: nextConfig.activeProjectId }))
     startSync(nextConfig)
   }
 
   const pullFromFigma = () => {
-    if (!config.session || !config.projectId || !gateAction(config.capabilities, 'pullFromFigma').allowed) return
+    if (!config.session || !config.projectId || !ActionGate.forAction(config.capabilities, 'pullFromFigma').allowed)
+      return
     if (sync.pushReview) postToPlugin({ type: 'push-cancel' })
     sync.setStatus('pulling')
     sync.clearOutcome()

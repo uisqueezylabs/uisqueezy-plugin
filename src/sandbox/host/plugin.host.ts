@@ -1,0 +1,111 @@
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+/// <reference types="@figma/plugin-typings" />
+
+import type { PluginMessage } from '@/types'
+import { env } from '../env'
+import { uiMessenger } from './messengers'
+import { configStore } from '../storage'
+import { HostErrorReporter } from './errors/host-error.reporter'
+import { HostContext } from './host.context'
+import { PluginMessageRouter } from './routers/plugin-message.router'
+import { AuthService } from './services/auth.service'
+import { ProjectService } from './services/project.service'
+import { PullCoordinator } from './services/pull.coordinator'
+import { PushCoordinator } from './services/push.coordinator'
+import { TokenService } from './services/token.service'
+import { uiSizeStore } from './stores/ui-size.store'
+
+declare const __html__: string
+
+/**
+ * Figma sandbox host: boots the UI and wires message routing to domain services.
+ */
+export class PluginHost {
+  private static readonly LEGACY_KEY_REMOVED_NOTICE =
+    'The plugin now connects with your UISqueezy account instead of a project API key. Sign in to continue.'
+
+  private readonly ctx: HostContext
+  private readonly projects: ProjectService
+  private readonly auth: AuthService
+  private readonly tokens: TokenService
+  private readonly push: PushCoordinator
+  private readonly pull: PullCoordinator
+  private readonly router: PluginMessageRouter
+
+  constructor() {
+    this.ctx = new HostContext((error) => void this.auth.handleSessionEnded(error))
+    this.projects = new ProjectService(this.ctx)
+    this.auth = new AuthService(this.ctx, this.projects)
+    this.tokens = new TokenService(this.ctx)
+    this.push = new PushCoordinator(this.ctx, this.projects, this.tokens)
+    this.pull = new PullCoordinator(this.ctx, this.projects, this.push)
+    this.router = new PluginMessageRouter(this.ctx, this.auth, this.projects, this.tokens, this.pull, this.push)
+  }
+
+  /** Shows the UI, loads config, and wires `figma.ui.onmessage`. */
+  async start(): Promise<void> {
+    await this.init()
+    figma.ui.onmessage = (msg: PluginMessage) => {
+      void this.router.handle(msg)
+    }
+  }
+
+  private async init(): Promise<void> {
+    const uiSize = await uiSizeStore.load()
+    figma.showUI(__html__, {
+      width: uiSize.width,
+      height: uiSize.height,
+      title: env.pluginName,
+      themeColors: true,
+    })
+
+    const removedApiKey = await configStore.hasLegacyApiKey()
+    this.ctx.storedConfig = await configStore.loadConfig()
+    if (removedApiKey) await this.ctx.persistConfig(this.ctx.storedConfig || this.ctx.emptyConfig())
+
+    if (figma.command) {
+      try {
+        const data = JSON.parse(figma.command) as { projectId?: string; projectName?: string }
+        if (data.projectId) {
+          const projectName = data.projectName || this.ctx.storedConfig?.projectName || ''
+          await this.ctx.persistConfig({
+            ...(this.ctx.storedConfig || this.ctx.emptyConfig()),
+            projectId: data.projectId,
+            projectName,
+            activeProjectId: data.projectId,
+          })
+        }
+      } catch {}
+    }
+
+    if (this.ctx.storedConfig?.session) {
+      try {
+        await this.projects.fetchProjectsAndCapabilities(
+          this.ctx.storedConfig.activeProjectId || this.ctx.storedConfig.projectId,
+        )
+      } catch (err) {
+        HostErrorReporter.report(err)
+      }
+    }
+    void this.push.flushPendingAckFor(this.ctx.storedConfig?.activeProjectId || this.ctx.storedConfig?.projectId || '')
+
+    uiMessenger.send({
+      type: 'init',
+      projectId: this.ctx.storedConfig?.projectId || '',
+      projectName: this.ctx.storedConfig?.projectName || '',
+      activeProjectId: this.ctx.storedConfig?.activeProjectId || this.ctx.storedConfig?.projectId || '',
+      projects: this.ctx.storedConfig?.projects || [],
+      session: this.ctx.storedConfig?.session || null,
+      availableProjects: this.ctx.storedConfig?.availableProjects || [],
+      capabilities: this.ctx.storedConfig?.capabilities || null,
+      organizations: this.ctx.storedConfig?.organizations || [],
+      organizationId:
+        this.ctx.storedConfig?.organizationId || this.ctx.storedConfig?.session?.user?.organizationId || '',
+      ...(removedApiKey && !this.ctx.storedConfig?.session ? { notice: PluginHost.LEGACY_KEY_REMOVED_NOTICE } : {}),
+    })
+  }
+}

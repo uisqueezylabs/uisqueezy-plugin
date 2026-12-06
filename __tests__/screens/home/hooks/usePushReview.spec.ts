@@ -5,11 +5,11 @@
 
 /** @vitest-environment happy-dom */
 
-import type { IPushReview } from '@plugin/push/review'
 import { act, renderHook } from '@testing-library/react'
 import { pushReview } from '@tests/helpers/push'
 import { describe, expect, it, vi } from 'vitest'
 import { usePushReview } from '@/screens/home/hooks/usePushReview'
+import type { IPushReview } from '@/shared'
 
 function setup(review: IPushReview = pushReview()) {
   const onApply = vi.fn()

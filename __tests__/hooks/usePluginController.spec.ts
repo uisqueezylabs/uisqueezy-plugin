@@ -5,12 +5,12 @@
 
 /** @vitest-environment happy-dom */
 
-import type { IPushDecisions, IPushReview } from '@plugin/push/review'
 import { act, renderHook } from '@testing-library/react'
 import { session } from '@tests/helpers/fake-api'
 import { capabilities, sendToUI, stubPluginBridge } from '@tests/helpers/fake-plugin-ui'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { usePluginController } from '@/hooks/usePluginController'
+import type { IPushDecisions, IPushReview } from '@/shared'
 
 const color = { hex: '#fff', number: 50, hsl: { h: 0, s: 0, l: 100 } }
 

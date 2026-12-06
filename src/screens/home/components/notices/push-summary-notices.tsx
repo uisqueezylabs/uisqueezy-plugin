@@ -3,9 +3,9 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IPushSummary } from '@plugin/push/push'
 import { Notice } from '@/screens/home/components/notices/notice'
 import { buildPushNotices } from '@/screens/home/utils'
+import type { IPushSummary } from '@/shared'
 
 interface IPushSummaryNoticesProps {
   summary: IPushSummary

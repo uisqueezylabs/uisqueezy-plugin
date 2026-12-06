@@ -3,8 +3,8 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { gateAction, primaryGate } from '@plugin/permissions'
 import type { IHomeState } from '@/screens/home/types'
+import { ActionGate } from '@/shared'
 import type { IConfig, IPluginCapabilities, IStatItem, StatusType } from '@/types'
 
 export const PLAN_LABEL: Record<string, string> = { FREE: 'Free plan', PRO: 'Pro plan', TEAM: 'Team plan' }
@@ -16,8 +16,8 @@ export function getHomeState(config: IConfig, status: StatusType): IHomeState {
   const isBusy = isSyncing || isPulling
   const isConfigured = !!config.session && !!config.projectId
   const caps = config.capabilities
-  const syncGate = gateAction(caps, 'syncToFigma')
-  const pullGate = gateAction(caps, 'pullFromFigma')
+  const syncGate = ActionGate.forAction(caps, 'syncToFigma')
+  const pullGate = ActionGate.forAction(caps, 'pullFromFigma')
 
   return {
     isSyncing,
@@ -27,7 +27,7 @@ export function getHomeState(config: IConfig, status: StatusType): IHomeState {
     isConfigured,
     syncGate,
     pullGate,
-    gate: primaryGate(caps),
+    gate: ActionGate.primary(caps),
     disableSync: isBusy || !isConfigured || !syncGate.allowed,
     disablePull: isBusy || !isConfigured || !pullGate.allowed,
     projectName: config.projectName || (config.projectId ? config.projectId.slice(0, 8) : ''),

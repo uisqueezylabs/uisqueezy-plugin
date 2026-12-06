@@ -52,7 +52,7 @@ module.exports = (env, argv) => {
 
     entry: {
       ui: './src/ui.tsx',
-      code: './plugin/code.ts',
+      code: './src/code.ts',
     },
 
     module: {
@@ -68,7 +68,7 @@ module.exports = (env, argv) => {
     resolve: {
       extensions: ['.ts', '.tsx', '.js'],
       alias: {
-        '@plugin': path.resolve(__dirname, 'plugin'),
+        '@sandbox': path.resolve(__dirname, 'src/sandbox'),
         '@contract': path.resolve(__dirname, 'contract'),
         '@': path.resolve(__dirname, 'src'),
       },

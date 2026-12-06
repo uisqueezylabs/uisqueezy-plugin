@@ -1,13 +1,14 @@
 // -----------------------------------------------------------------
-// Copyright (c) 2026 Anystation Inc. All rights reserved.
+// Copyright © 2026 Anystation Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 
-export type { IApiClient, IApiClientOptions, IRequestOptions, ISessionStore } from './client'
+/** Compatibility barrel: prefer domain `interfaces/` for new code. */
 export type {
   DeviceLoginResult,
   ICreatedLoginSession,
   IDeviceLoginOptions,
   ILoginPollResponse,
-} from './device-login'
-export type { HttpMethod, IErrorEnvelope, IHttpTransportOptions, ISendOptions, ITokenPair } from './http'
+} from '../auth/interfaces'
+export type { IApiClient, IApiClientOptions, IRequestOptions, ISessionStore } from '../client/interfaces'
+export type { HttpMethod, IErrorEnvelope, IHttpTransportOptions, ISendOptions, ITokenPair } from '../http/interfaces'

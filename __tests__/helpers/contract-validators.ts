@@ -8,9 +8,9 @@
  * end up in the plugin bundle, so nothing under src/ or plugin/ may import this file.
  */
 
-import pullPayloadSchema from '@contract/pull-payload.schema.json'
-import pushAckSchema from '@contract/push-ack.schema.json'
-import pushManifestSchema from '@contract/push-manifest.schema.json'
+import pullPayloadSchema from '@contract/pull/pull-payload.schema.json'
+import pushAckSchema from '@contract/push/push-ack.schema.json'
+import pushManifestSchema from '@contract/push/push-manifest.schema.json'
 import Ajv, { type ErrorObject } from 'ajv'
 
 const ajv = new Ajv({ allErrors: true })

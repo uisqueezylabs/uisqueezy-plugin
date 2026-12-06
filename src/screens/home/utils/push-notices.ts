@@ -3,9 +3,9 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { OUTDATED_ACK_MESSAGE } from '@plugin/messages'
-import type { IPushSummary } from '@plugin/push/push'
 import type { IPushNotice } from '@/screens/home/types'
+import type { IPushSummary } from '@/shared'
+import { OUTDATED_ACK_MESSAGE } from '@/shared'
 import { plural } from '@/utils'
 
 export function pushSuccessText(summary: IPushSummary): string {

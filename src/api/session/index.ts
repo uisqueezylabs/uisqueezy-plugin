@@ -1,6 +1,12 @@
 // -----------------------------------------------------------------
-// Copyright (c) 2026 Anystation Inc. All rights reserved.
+// Copyright © 2026 Anystation Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 
-export { SessionManager } from './session-manager'
+import { SessionManager } from './session.manager'
+
+export { SessionManager }
+export type { ISessionStore } from './interfaces'
+
+export const REFRESH_LEEWAY_MS = SessionManager.REFRESH_LEEWAY_MS
+export const REFRESH_RETRY_WINDOW_MS = SessionManager.RETRY_WINDOW_MS

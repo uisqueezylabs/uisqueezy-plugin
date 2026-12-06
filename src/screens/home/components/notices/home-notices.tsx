@@ -1,16 +1,15 @@
-// -----------------------------------------------------------------
+﻿// -----------------------------------------------------------------
+
 // Copyright © 2026 Anystation Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IActionGate } from '@plugin/permissions'
-import type { IPullReportSummary } from '@plugin/pull-report'
-import type { IPushSummary } from '@plugin/push/push'
 import type React from 'react'
 import { AlertIcon, CheckIcon, InfoIcon, Spinner } from '@/components/icons'
 import { PushSummaryNotices } from '@/screens/home/components/notices/push-summary-notices'
 import { PullReportCard } from '@/screens/home/components/pull-report'
 import { pushSuccessText } from '@/screens/home/utils'
+import type { IActionGate, IPullReportSummary, IPushSummary } from '@/shared'
 import type { StatusType } from '@/types'
 
 interface IHomeNoticesProps {

@@ -3,7 +3,7 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IPushReview } from '@plugin/push/review'
+import type { IPushReview } from '@/shared'
 import { plural } from '@/utils'
 
 /** A copy of `set` with `id` added, or removed if it was there. */

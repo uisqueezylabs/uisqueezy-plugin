@@ -1,0 +1,29 @@
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+import type { IPluginLogoutMessage, ISelectOrganizationMessage, IStartPluginLoginMessage } from './auth'
+import type { IFetchCollectionDetailMessage, IFetchCollectionsMessage } from './collections'
+import type { ISaveConfigMessage } from './config'
+import type { IPullMessage } from './pull'
+import type { ICancelMessage, ICopyMessage, IDisconnectMessage, IResizeUIMessage } from './shell'
+import type { IPushApplyMessage, IPushCancelMessage, ISyncMessage } from './sync'
+import type { IFetchModuleMessage } from './tokens'
+
+export type PluginMessage =
+  | ISyncMessage
+  | IPushApplyMessage
+  | IPushCancelMessage
+  | IPullMessage
+  | IFetchModuleMessage
+  | IFetchCollectionsMessage
+  | IFetchCollectionDetailMessage
+  | IStartPluginLoginMessage
+  | ISelectOrganizationMessage
+  | IPluginLogoutMessage
+  | ICancelMessage
+  | ICopyMessage
+  | ISaveConfigMessage
+  | IDisconnectMessage
+  | IResizeUIMessage

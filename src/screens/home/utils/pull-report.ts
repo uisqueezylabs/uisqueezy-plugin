@@ -3,7 +3,7 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IPullReportItem, IPullReportSection, IPullReportSummary } from '@plugin/pull-report'
+import type { IPullReportItem, IPullReportSection, IPullReportSummary } from '@/shared'
 import type { IStatItem } from '@/types'
 
 export const PULL_MODULE_LABELS: Record<string, string> = {

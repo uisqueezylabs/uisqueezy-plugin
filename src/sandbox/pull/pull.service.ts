@@ -1,0 +1,101 @@
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+import { PullCollector } from './collector'
+import type { IPullPayload, IVariableSource } from './interfaces'
+
+/**
+ * Collects Figma variables into a pull payload and posts them to UISqueezy.
+ */
+export class PullService {
+  static collect = PullCollector.collect
+
+  /**
+   * Shown when the collected JSON exceeds the backend body limit (Fastify default 1 MiB → 413).
+   */
+  static readonly TOO_LARGE_MESSAGE =
+    'This Figma file has more variables than UISqueezy accepts in one pull (1 MB). ' +
+    'Remove unused collections or split them into another file and try again.'
+
+  /** The backend rejects bodies over 1 MiB with 413 (Fastify default). */
+  private static readonly MAX_BODY_BYTES = 1024 * 1024
+
+  /**
+   * Reads the Figma variables and hands the payload to `send`, which posts it to UISqueezy
+   * (plugin session or legacy API key; see code.ts). Returns the number of variables sent and
+   * whatever `send` returned (the pull response).
+   */
+  static async pullAndSend<T>(
+    projectId: string,
+    send: (payload: IPullPayload) => Promise<T>,
+    options?: { source?: IVariableSource; onProgress?: (message: string) => void },
+  ): Promise<{ count: number; response: T }> {
+    options?.onProgress?.('Reading Figma variables...')
+
+    const payload = await PullCollector.collect(projectId, options?.source)
+    const totalCount = PullService.countPayloadVariables(payload)
+
+    if (totalCount === 0) {
+      throw new Error('No variables found in this Figma file. Add some variables or run "Sync to Figma" first.')
+    }
+
+    if (PullService.utf8ByteLength(JSON.stringify(payload)) > PullService.MAX_BODY_BYTES) {
+      throw new Error(PullService.TOO_LARGE_MESSAGE)
+    }
+
+    options?.onProgress?.(`Sending ${totalCount} variables to UISqueezy...`)
+    const response = await send(payload)
+
+    return { count: totalCount, response }
+  }
+
+  private static countPayloadVariables(payload: IPullPayload): number {
+    const colorGroupsCount = Object.values(payload.colorGroups).reduce((s, a) => s + a.length, 0)
+    const collectionSnapshotCount = payload.figmaCollections.reduce((sum, collection) => {
+      return sum + Math.max(collection.variables.length, collection.variables.length === 0 ? 1 : 0)
+    }, 0)
+    const legacyCount =
+      payload.palette.length +
+      payload.successColor.length +
+      payload.warnColor.length +
+      payload.infoColor.length +
+      payload.errorColor.length +
+      colorGroupsCount +
+      payload.radii.length +
+      payload.spacing.length +
+      payload.shadow.length +
+      payload.size.length +
+      payload.breakpoint.length +
+      payload.zIndices.length +
+      (payload.typography
+        ? (payload.typography.fontFamilyBody ? 1 : 0) +
+          (payload.typography.fontFamilyHeading ? 1 : 0) +
+          payload.typography.base.length +
+          payload.typography.fontSizeHeading.length +
+          payload.typography.fontSizeBody.length +
+          payload.typography.letterSpacing.length +
+          payload.typography.lineHeight.length +
+          payload.typography.fontWeight.length +
+          payload.typography.fontFamilyList.length +
+          payload.typography.paragraphSpacing.length
+        : 0)
+    return Math.max(legacyCount, collectionSnapshotCount)
+  }
+
+  /** UTF-8 byte length without TextEncoder (not guaranteed on the Figma main thread). */
+  private static utf8ByteLength(text: string): number {
+    let bytes = 0
+    for (let i = 0; i < text.length; i++) {
+      const code = text.charCodeAt(i)
+      if (code < 0x80) bytes += 1
+      else if (code < 0x800) bytes += 2
+      else if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
+        bytes += 4
+        i++
+      } else bytes += 3
+    }
+    return bytes
+  }
+}

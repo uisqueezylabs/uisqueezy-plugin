@@ -1,11 +1,11 @@
-// -----------------------------------------------------------------
+﻿// -----------------------------------------------------------------
 // Copyright © 2026 Anystation Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { type IPullReportSection, MAX_REPORT_ITEMS } from '@plugin/pull-report'
 import { useState } from 'react'
 import { pullItemModuleLabel } from '@/screens/home/utils'
+import { type IPullReportSection, PullReport } from '@/shared'
 
 interface IPullReportSectionProps {
   section: IPullReportSection
@@ -75,8 +75,8 @@ export function PullReportSection({ section, total }: IPullReportSectionProps) {
               <span style={{ color: 'var(--soft)', flexShrink: 0 }}>{pullItemModuleLabel(section, item)}</span>
             </li>
           ))}
-          {total > MAX_REPORT_ITEMS && (
-            <li style={{ fontSize: 10.5, color: 'var(--soft)' }}>and {total - MAX_REPORT_ITEMS} more</li>
+          {total > PullReport.MAX_ITEMS && (
+            <li style={{ fontSize: 10.5, color: 'var(--soft)' }}>and {total - PullReport.MAX_ITEMS} more</li>
           )}
         </ul>
       )}

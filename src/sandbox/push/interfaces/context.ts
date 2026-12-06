@@ -1,0 +1,25 @@
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+import type { IFigmaPushManifest } from '@contract'
+import type { IPushReview } from '@/shared/push'
+import type { IPushFigmaApi } from './figma-api'
+import type { IPendingAckStore } from './pending-ack'
+import type { IPushTransport } from './transport'
+
+export interface IPushContext {
+  projectId: string
+  transport: IPushTransport
+  figmaApi: IPushFigmaApi
+  pendingAcks: IPendingAckStore
+  onProgress?: (message: string) => void
+}
+
+/** A manifest checked against the file, waiting for the user's decisions (or none needed). */
+export interface IPreparedPush {
+  manifest: IFigmaPushManifest
+  review: IPushReview
+  goneVariableIds: string[]
+}

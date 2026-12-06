@@ -4,12 +4,15 @@ Rules for where tests live and how they are written in this plugin. Follow them 
 
 ## Location
 
-- All tests live under the root `__tests__/` folder. Never put a `*.spec.ts` file or a test helper inside `src/`, `plugin/` or `contract/`.
-- `__tests__/` mirrors the source trees. A test for `src/<path>/<name>.ts` goes in `__tests__/<path>/<name>.spec.ts`; `plugin/` and `contract/` keep their folder name:
+- All tests live under the root `__tests__/` folder. Never put a `*.spec.ts` file or a test helper inside `src/`, `sandbox/` or `contract/`.
+- `__tests__/` mirrors the source trees. A test for `src/<path>/<name>.ts` goes in `__tests__/<path>/<name>.spec.ts`; `sandbox/` and `contract/` keep their folder name:
   - `src/hooks/useSyncState.ts` → `__tests__/hooks/useSyncState.spec.ts`
   - `src/api/client/api-client.ts` → `__tests__/api/client/api-client.spec.ts`
-  - `plugin/push/review.ts` → `__tests__/plugin/push/review.spec.ts`
-  - `contract/push-manifest.ts` → `__tests__/contract/push-manifest.spec.ts`
+  - `src/sandbox/push/push-reviewer.ts` → `__tests__/sandbox/push/review.spec.ts`
+  - `src/shared/permissions/action-gate.ts` → `__tests__/sandbox/permissions.spec.ts` (or `__tests__/shared/…` when split)
+  - `contract/push/push-manifest.ts` → `__tests__/contract/push/push-manifest.spec.ts`
+  - `contract/pull/pull-payload.ts` → `__tests__/contract/pull/pull-payload.spec.ts`
+
 - When a source file is moved or renamed, move or rename its spec to match.
 - One spec file per source module. When a spec grows too large, split it by behaviour with a suffix that stays next to the original, such as `push.ack.spec.ts`.
 
@@ -22,7 +25,8 @@ Rules for where tests live and how they are written in this plugin. Follow them 
 
 ## Imports
 
-- Import the code under test with its alias: `@/` for `src/` (`@/utils/search`), `@plugin/` for `plugin/` (`import { loadConfig } from '@plugin/storage'`), `@contract` for `contract/`.
+- Import the code under test with its alias: `@/` for `src/` (`@/utils/search`, `@/shared`), `@sandbox/` for sandbox (`import { configStore } from '@sandbox/storage'`), `@contract` for `contract/`.
+
 - Import helpers with the `@tests/` alias, which points to `__tests__/`: `import { session } from '@tests/helpers/fake-api'`.
 - Do not use long relative paths such as `../../../src/...`.
 - Never import from one spec file into another.
@@ -37,7 +41,8 @@ Rules for where tests live and how they are written in this plugin. Follow them 
 ## Config
 
 - `vitest.config.ts`: `environment: 'node'`, `include: ['__tests__/**/*.spec.ts']`.
-- `tsconfig.json` covers `src/`, `plugin/` and `contract/` (`rootDir: "."`) and defines the `@/*`, `@plugin/*`, `@contract` and `@contract/*` aliases. `tsconfig.test.json` adds `__tests__/` and `@tests/*`.
+- `tsconfig.json` covers `src/` and `contract/` (`rootDir: "."`) and defines the `@/*`, `@sandbox/*`, `@contract` and `@contract/*` aliases. `tsconfig.test.json` adds `__tests__/` and `@tests/*`.
+
 - `__tests__/tsconfig.json` only extends `tsconfig.test.json`, so editors resolve `@/` and `@tests/` in spec files.
 - Aliases are defined in three places and must stay in sync: `tsconfig*.json` `paths`, `vitest.config.ts` `resolve.alias`, and `webpack.config.js` `resolve.alias` (all but `@tests/`).
 - If you add a new top-level test area, check that both configs still cover it.

@@ -1,11 +1,11 @@
 // -----------------------------------------------------------------
-// Copyright (c) 2026 Anystation Inc. All rights reserved.
+// Copyright © 2026 Anystation Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 
-const BASE64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
-
 export class Jwt {
+  private static readonly BASE64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+
   /**
    * `exp` of a JWT in milliseconds, or null when it cannot be read. Used only to refresh a little
    * early; the server stays the authority (a 401 still triggers a refresh).
@@ -28,7 +28,7 @@ export class Jwt {
     let buffer = 0
     let output = ''
     for (const char of clean) {
-      const index = BASE64_ALPHABET.indexOf(char)
+      const index = Jwt.BASE64_ALPHABET.indexOf(char)
       if (index === -1) throw new Error('Invalid base64')
       buffer = (buffer << 6) | index
       bits += 6

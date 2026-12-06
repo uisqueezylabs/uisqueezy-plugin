@@ -3,7 +3,7 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IActionGate } from '@plugin/permissions'
+import type { IActionGate } from '@/shared'
 
 export interface IHomeState {
   isSyncing: boolean

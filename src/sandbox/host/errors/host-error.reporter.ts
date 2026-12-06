@@ -1,0 +1,33 @@
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+import { ReauthRequiredError } from '@/api'
+import { uiMessenger } from '../messengers'
+
+/**
+ * Formats host errors and posts them to the UI (skipping session-ended, already reported).
+ */
+export class HostErrorReporter {
+  static message(err: unknown): string {
+    if (err instanceof Error) return err.message
+    if (typeof err === 'string') return err
+    if (err && typeof err === 'object' && 'message' in err) {
+      const message = (err as { message?: unknown }).message
+      if (typeof message === 'string') return message
+    }
+
+    try {
+      return JSON.stringify(err)
+    } catch {
+      return 'Unexpected error'
+    }
+  }
+
+  /** Generic error to the UI; a lost session was already reported as `session-ended`. */
+  static report(err: unknown): void {
+    if (ReauthRequiredError.is(err)) return
+    uiMessenger.send({ type: 'error', message: HostErrorReporter.message(err) })
+  }
+}

@@ -7,7 +7,7 @@ import { act } from '@testing-library/react'
 import { session } from '@tests/helpers/fake-api'
 import { vi } from 'vitest'
 import type { IConfig, IPluginCapabilities, PluginMessage, UIMessage } from '@/types'
-import { EMPTY_CONFIG } from '@/utils/project-config'
+import { EMPTY_CONFIG } from '@/utils/config'
 
 /** Replaces `parent` so messages from the UI are recorded instead of dispatched back to the test window. */
 export function stubPluginBridge(): PluginMessage[] {

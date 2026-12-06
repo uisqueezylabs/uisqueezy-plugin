@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // -----------------------------------------------------------------
-// Copyright (c) 2026 Anystation Inc. All rights reserved.
+// Copyright © 2026 Anystation Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 
@@ -12,9 +12,14 @@
  *   npm run contract:check          # exit 1 if contract/ differs from the backend
  *
  * Backend location: UISQ_BACKEND_DIR, otherwise ../uisqueezy-backend next to this repo.
+ *
+ * Plugin layout (domains under contract/):
+ *   push-manifest.*  → contract/push/
+ *   pull-payload.*   → contract/pull/
+ *   __fixtures__/*   → contract/__fixtures__/ (unchanged)
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -24,16 +29,17 @@ const sourceDir = join(backendDir, 'src', 'integrations', 'figma', 'contract')
 const targetDir = join(root, 'contract')
 const checkOnly = process.argv.includes('--check')
 
+/** Backend relative path → plugin relative path under contract/. */
 const FILES = [
-  'push-manifest.ts',
-  'pull-payload.ts',
-  'push-manifest.schema.json',
-  'push-ack.schema.json',
-  'pull-payload.schema.json',
-  '__fixtures__/push-manifest.json',
-  '__fixtures__/push-ack.json',
-  '__fixtures__/pull-v1.json',
-  '__fixtures__/pull-v2.json',
+  { source: 'push-manifest.ts', target: 'push/push-manifest.ts' },
+  { source: 'pull-payload.ts', target: 'pull/pull-payload.ts' },
+  { source: 'push-manifest.schema.json', target: 'push/push-manifest.schema.json' },
+  { source: 'push-ack.schema.json', target: 'push/push-ack.schema.json' },
+  { source: 'pull-payload.schema.json', target: 'pull/pull-payload.schema.json' },
+  { source: '__fixtures__/push-manifest.json', target: '__fixtures__/push-manifest.json' },
+  { source: '__fixtures__/push-ack.json', target: '__fixtures__/push-ack.json' },
+  { source: '__fixtures__/pull-v1.json', target: '__fixtures__/pull-v1.json' },
+  { source: '__fixtures__/pull-v2.json', target: '__fixtures__/pull-v2.json' },
 ]
 
 const BANNER =
@@ -46,20 +52,29 @@ function interfaceNames(content) {
     .filter((name) => !/^I[A-Z]/.test(name))
 }
 
+function walkTsFiles(dir, out = []) {
+  if (!existsSync(dir)) return out
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) walkTsFiles(path, out)
+    else if (entry.isFile() && entry.name.endsWith('.ts')) out.push(path)
+  }
+  return out
+}
+
 /**
  * The plugin names interfaces with an `I` prefix (agents/naming.md). The backend keeps its own
- * names, so every interface of the contract, and of the plugin's figma-collections.ts copy, is
- * renamed on the way in. Types only: the JSON on the wire does not change.
+ * names, so every interface of the contract, and of the plugin's collections copy, is renamed on
+ * the way in. Types only: the JSON on the wire does not change.
  */
 function contractInterfaceNames() {
   const names = new Set()
-  for (const file of FILES.filter((name) => name.endsWith('.ts'))) {
-    const source = join(sourceDir, file)
-    if (existsSync(source)) for (const name of interfaceNames(readFileSync(source, 'utf8'))) names.add(name)
+  for (const { source } of FILES.filter((file) => file.source.endsWith('.ts'))) {
+    const path = join(sourceDir, source)
+    if (existsSync(path)) for (const name of interfaceNames(readFileSync(path, 'utf8'))) names.add(name)
   }
-  const collections = join(targetDir, 'figma-collections.ts')
-  if (existsSync(collections)) {
-    for (const match of readFileSync(collections, 'utf8').matchAll(/\binterface\s+I([A-Z]\w*)/g)) names.add(match[1])
+  for (const path of walkTsFiles(join(targetDir, 'collections'))) {
+    for (const match of readFileSync(path, 'utf8').matchAll(/\binterface\s+I([A-Z]\w*)/g)) names.add(match[1])
   }
   return names
 }
@@ -70,14 +85,21 @@ function prefixInterfaces(content, names) {
   return content.replace(pattern, 'I$1')
 }
 
-function transform(file, content, names) {
+function transform(sourceFile, content, names) {
   const normalized = content.replace(/\r\n/g, '\n')
-  if (!file.endsWith('.ts')) return normalized
+  if (!sourceFile.endsWith('.ts')) return normalized
+
   // The backend imports the collection snapshot type from its service; the plugin keeps a copy.
-  const rewritten = normalized.replace(
+  let rewritten = normalized.replace(
     /from '\.\.\/collections\/figma-collections\.service'/g,
-    "from './figma-collections'",
+    "from '../collections'",
   )
+
+  // Backend keeps push + pull types as siblings; the plugin splits them into domain folders.
+  if (sourceFile === 'push-manifest.ts') {
+    rewritten = rewritten.replace(/from '\.\/pull-payload'/g, "from '../pull/pull-payload'")
+  }
+
   return BANNER + prefixInterfaces(rewritten, names)
 }
 
@@ -89,18 +111,18 @@ if (!existsSync(sourceDir)) {
 
 const drifted = []
 const names = contractInterfaceNames()
-for (const file of FILES) {
-  const source = join(sourceDir, file)
-  if (!existsSync(source)) {
-    console.error(`[contract] Missing in backend: ${file}`)
+for (const { source, target: relativeTarget } of FILES) {
+  const sourcePath = join(sourceDir, source)
+  if (!existsSync(sourcePath)) {
+    console.error(`[contract] Missing in backend: ${source}`)
     process.exit(1)
   }
-  const next = transform(file, readFileSync(source, 'utf8'), names)
-  const target = join(targetDir, file)
+  const next = transform(source, readFileSync(sourcePath, 'utf8'), names)
+  const target = join(targetDir, relativeTarget)
   const current = existsSync(target) ? readFileSync(target, 'utf8').replace(/\r\n/g, '\n') : null
 
   if (current === next) continue
-  drifted.push(file)
+  drifted.push(relativeTarget)
   if (!checkOnly) {
     mkdirSync(dirname(target), { recursive: true })
     writeFileSync(target, next)

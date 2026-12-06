@@ -6,7 +6,7 @@
 import { capabilities, signedInConfig } from '@tests/helpers/fake-plugin-ui'
 import { describe, expect, it } from 'vitest'
 import { buildAccessItems, getSettingsState, withSelectedProject } from '@/screens/settings/utils/settings-state'
-import { EMPTY_CONFIG } from '@/utils/project-config'
+import { EMPTY_CONFIG } from '@/utils/config'
 
 const organizations = [
   { id: 'o1', name: 'One' },

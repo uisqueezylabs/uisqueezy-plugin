@@ -7,12 +7,12 @@
     "lib": ["es2020", "DOM"],
     "paths": {
       "@/*": ["./src/*"],
-      "@plugin/*": ["./plugin/*"],
+      "@sandbox/*": ["./src/sandbox/*"],
       "@contract": ["./contract/index.ts"],
       "@contract/*": ["./contract/*"],
       "@tests/*": ["./__tests__/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "plugin/**/*.ts", "contract/**/*.ts", "__tests__/**/*.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "contract/**/*.ts", "__tests__/**/*.ts"],
   "exclude": []
 }

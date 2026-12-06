@@ -6,7 +6,7 @@
 import { capabilities, signedInConfig } from '@tests/helpers/fake-plugin-ui'
 import { describe, expect, it } from 'vitest'
 import { buildProjectStats, getHomeState, planLabel } from '@/screens/home/utils/home-state'
-import { EMPTY_CONFIG } from '@/utils/project-config'
+import { EMPTY_CONFIG } from '@/utils/config'
 
 describe('getHomeState', () => {
   it('is signed out and not configured for an empty config', () => {

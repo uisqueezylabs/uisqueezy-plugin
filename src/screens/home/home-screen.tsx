@@ -1,11 +1,9 @@
-// -----------------------------------------------------------------
+﻿// -----------------------------------------------------------------
+
 // Copyright © 2026 Anystation Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IPullReportSummary } from '@plugin/pull-report'
-import type { IPushSummary } from '@plugin/push/push'
-import type { IPushDecisions, IPushReview } from '@plugin/push/review'
 import { useMemo } from 'react'
 import {
   GettingStarted,
@@ -16,6 +14,7 @@ import {
   SignInCard,
 } from '@/screens/home/components'
 import { buildProjectStats, getHomeState } from '@/screens/home/utils'
+import type { IPullReportSummary, IPushDecisions, IPushReview, IPushSummary } from '@/shared'
 import type { IConfig, StatusType } from '@/types'
 
 interface IHomeScreenProps {

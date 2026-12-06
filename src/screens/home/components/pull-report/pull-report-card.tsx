@@ -1,11 +1,12 @@
-// -----------------------------------------------------------------
+﻿// -----------------------------------------------------------------
+
 // Copyright (c) 2026 Anystation Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { type IPullReportSummary, pullHeadline } from '@plugin/pull-report'
 import { PullReportSection } from '@/screens/home/components/pull-report/pull-report-section'
 import { pullReportStats, pullSectionTotal } from '@/screens/home/utils'
+import { type IPullReportSummary, PullReport } from '@/shared'
 
 interface IPullReportCardProps {
   report: IPullReportSummary
@@ -29,7 +30,9 @@ export function PullReportCard({ report, onDismiss }: IPullReportCardProps) {
       >
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 10.5, color: 'var(--mid)' }}>Last pull from Figma</div>
-          <div style={{ marginTop: 2, fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>{pullHeadline(report)}</div>
+          <div style={{ marginTop: 2, fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>
+            {PullReport.headline(report)}
+          </div>
         </div>
         <button
           type="button"

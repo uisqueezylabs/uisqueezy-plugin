@@ -1,6 +1,11 @@
 // -----------------------------------------------------------------
-// Copyright (c) 2026 Anystation Inc. All rights reserved.
+// Copyright © 2026 Anystation Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 
-export { ApiClient } from './api-client'
+import { ApiClient } from './api.client'
+
+export { ApiClient }
+export type { IApiClient, IApiClientOptions, IRequestOptions, ISessionStore } from './interfaces'
+
+export const PLUGIN_VERSION_HEADER = ApiClient.VERSION_HEADER

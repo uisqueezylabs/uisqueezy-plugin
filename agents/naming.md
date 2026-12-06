@@ -10,9 +10,10 @@
 
 ## Contract files
 
-- `contract/` uses the `I` prefix too. Interfaces are compile-time only, so the JSON sent to and from the backend does not change.
-- `pull-payload.ts` and `push-manifest.ts` are generated, so do not rename anything in them by hand. `scripts/sync-contract.mjs` adds the `I` prefix while copying from the backend, which keeps its original names. `pnpm contract:sync` and `pnpm contract:check` both apply this step.
-- `figma-collections.ts` is edited by hand. Its interfaces need the `I` prefix as well, because the generated files import them by those names.
+- `contract/` uses the `I` prefix too. Interfaces are compile-time only, so the JSON sent to and from the backend does not change. Do **not** wrap contract DTOs in classes.
+- Generated files live under domain folders: `contract/pull/pull-payload.ts`, `contract/push/push-manifest.ts` (plus matching `*.schema.json`). Do not rename symbols in them by hand. `scripts/sync-contract.mjs` copies from the backend into those paths and adds the `I` prefix. `pnpm contract:sync` and `pnpm contract:check` both apply this step.
+- `contract/collections/` is edited by hand (`interfaces/` subjects). Its interfaces need the `I` prefix, because the generated pull payload imports them by those names.
+- Fixtures stay in `contract/__fixtures__/` (written by sync; do not move).
 
 ## Before you finish
 

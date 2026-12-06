@@ -9,7 +9,7 @@ import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { type IUseVariablesScreenOptions, useVariablesScreen } from '@/screens/variables/hooks/useVariablesScreen'
 import type { ITokenResponse } from '@/types'
-import type { ModuleCache } from '@/utils/module-cache'
+import type { ModuleCache } from '@/utils/tokens'
 import { emptyTokenResponse } from '@/utils/tokens'
 
 function setup(options: Partial<IUseVariablesScreenOptions> = {}) {

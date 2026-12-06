@@ -37,6 +37,67 @@
       "preset": "recommended"
     }
   },
+  "overrides": [
+    {
+      "includes": [
+        "src/screens/**",
+        "src/hooks/**",
+        "src/layouts/**",
+        "src/components/**",
+        "src/utils/**",
+        "src/types/**",
+        "src/app.tsx",
+        "src/ui.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@sandbox": "UI must not import the Figma sandbox. Use @/shared for types and pure helpers.",
+                  "@/api": "UI must not import the API layer. Ask the sandbox via postToPlugin.",
+                  "@/sandbox": "UI must not import the Figma sandbox. Use @/shared for types and pure helpers."
+                },
+                "patterns": [
+                  {
+                    "group": ["@sandbox/*", "@/sandbox/*", "@/api/*", "**/sandbox/**", "**/api/**"],
+                    "message": "UI must not import sandbox or api modules. Use @/shared instead."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/shared/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@sandbox": "shared must stay pure: no sandbox imports.",
+                  "@/api": "shared must stay pure: no api imports.",
+                  "@/sandbox": "shared must stay pure: no sandbox imports."
+                },
+                "patterns": [
+                  {
+                    "group": ["@sandbox/*", "@/sandbox/*", "@/api/*", "**/sandbox/**", "../sandbox/**", "**/api/**"],
+                    "message": "shared must not import sandbox or api."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "assist": {
     "actions": {
       "source": {

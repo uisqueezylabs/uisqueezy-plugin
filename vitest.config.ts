@@ -12,7 +12,7 @@ const fromRoot = (dir: string) => fileURLToPath(new URL(dir, import.meta.url)).r
 const resolve = {
   alias: [
     { find: /^@tests\//, replacement: fromRoot('./__tests__/') },
-    { find: /^@plugin\//, replacement: fromRoot('./plugin/') },
+    { find: /^@sandbox\//, replacement: fromRoot('./src/sandbox/') },
     { find: /^@contract$/, replacement: fromRoot('./contract/index.ts') },
     { find: /^@contract\//, replacement: fromRoot('./contract/') },
     { find: /^@\//, replacement: fromRoot('./src/') },
@@ -21,7 +21,7 @@ const resolve = {
 
 export default defineConfig({
   resolve,
-  // Build-time constants webpack's DefinePlugin injects (plugin/env.ts); test values here.
+  // Build-time constants webpack's DefinePlugin injects (src/sandbox/env); test values here.
   define: {
     __DEV__: 'true',
     __API_PROD_URL__: JSON.stringify('https://api.test'),

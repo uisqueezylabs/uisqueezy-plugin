@@ -3,10 +3,10 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { OUTDATED_ACK_MESSAGE } from '@plugin/messages'
 import { pushSummary } from '@tests/helpers/push'
 import { describe, expect, it } from 'vitest'
 import { buildPushNotices, pushSuccessText } from '@/screens/home/utils/push-notices'
+import { OUTDATED_ACK_MESSAGE } from '@/shared'
 
 describe('pushSuccessText', () => {
   it('lists the non-zero counts', () => {

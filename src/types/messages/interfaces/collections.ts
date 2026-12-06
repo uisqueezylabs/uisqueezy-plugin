@@ -1,0 +1,37 @@
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+import type { IFigmaVariableCollectionDetail, IFigmaVariableCollectionSummary } from '../../collections'
+
+export interface ICollectionsSuccessMessage {
+  type: 'collections-success'
+  projectId: string
+  collections: IFigmaVariableCollectionSummary[]
+}
+
+export interface ICollectionDetailSuccessMessage {
+  type: 'collection-detail-success'
+  projectId: string
+  collectionId: string
+  collection: IFigmaVariableCollectionDetail
+}
+
+export interface ICollectionsErrorMessage {
+  type: 'collections-error'
+  projectId: string
+  collectionId?: string
+  message: string
+}
+
+export interface IFetchCollectionsMessage {
+  type: 'fetch-collections'
+  projectId: string
+}
+
+export interface IFetchCollectionDetailMessage {
+  type: 'fetch-collection-detail'
+  projectId: string
+  collectionId: string
+}

@@ -3,10 +3,10 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IPullReportSection } from '@plugin/pull-report'
 import { pullReport } from '@tests/helpers/push'
 import { describe, expect, it } from 'vitest'
 import { pullItemModuleLabel, pullReportStats, pullSectionTotal } from '@/screens/home/utils/pull-report'
+import type { IPullReportSection } from '@/shared'
 
 const section = (key: IPullReportSection['key']): IPullReportSection => ({
   key,

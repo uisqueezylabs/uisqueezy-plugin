@@ -3,9 +3,7 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IPullReportSummary } from '@plugin/pull-report'
-import type { IPushSummary } from '@plugin/push/push'
-import type { IPushReview } from '@plugin/push/review'
+import type { IPullReportSummary, IPushReview, IPushSummary } from '@/shared'
 
 export function pushSummary(overrides: Partial<IPushSummary> = {}): IPushSummary {
   return {

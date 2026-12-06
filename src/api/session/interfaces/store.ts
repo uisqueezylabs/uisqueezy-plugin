@@ -1,0 +1,13 @@
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+import type { IPluginSession } from '@/types'
+
+export interface ISessionStore {
+  read(): Promise<IPluginSession | null>
+  /** Must persist the whole session in one write (refresh and access token together). */
+  write(session: IPluginSession): Promise<void>
+  clear(): Promise<void>
+}

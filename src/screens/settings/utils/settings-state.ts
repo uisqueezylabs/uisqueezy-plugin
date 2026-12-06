@@ -3,8 +3,8 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { gateAction } from '@plugin/permissions'
 import type { ISettingsState } from '@/screens/settings/types'
+import { ActionGate } from '@/shared'
 import type { IConfig, IPluginCapabilities, IStatItem } from '@/types'
 import { sentenceCase } from '@/utils'
 
@@ -12,7 +12,7 @@ export function getSettingsState(config: IConfig): ISettingsState {
   const user = config.session?.user
   const organizations = config.organizations ?? []
   const preferredOrganization = config.organizationId || user?.organizationId || ''
-  const syncGate = gateAction(config.capabilities, 'syncToFigma')
+  const syncGate = ActionGate.forAction(config.capabilities, 'syncToFigma')
 
   return {
     isSignedIn: !!config.session,

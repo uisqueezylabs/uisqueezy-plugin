@@ -38,7 +38,7 @@ How state, side effects and plugin messages are handled in the UI (`src/`).
 
 ## Talking to the sandbox
 
-- Send with `postToPlugin(message)` from `utils/plugin-bridge.ts`. The message must be a `PluginMessage`; add a new message type to `types/messages.ts` before you send it.
+- Send with `postToPlugin(message)` from `utils/messaging/` (`PluginBridge`). The message must be a `PluginMessage`; add a new message type under `types/messages/interfaces/` (and the `to-ui` / `to-plugin` unions) before you send it.
 - Handle a new `UIMessage` type in the `switch` in `usePluginController`, and delegate the work to the matching domain hook.
 
 ## Tests

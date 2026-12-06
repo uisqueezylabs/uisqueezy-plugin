@@ -16,10 +16,10 @@
     "ignoreDeprecations": "5.0",
     "paths": {
       "@/*": ["./src/*"],
-      "@plugin/*": ["./plugin/*"],
+      "@sandbox/*": ["./src/sandbox/*"],
       "@contract": ["./contract/index.ts"],
       "@contract/*": ["./contract/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "plugin/**/*.ts", "contract/**/*.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "contract/**/*.ts"]
 }

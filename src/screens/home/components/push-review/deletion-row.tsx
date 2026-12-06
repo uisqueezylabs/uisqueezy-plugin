@@ -1,11 +1,12 @@
-// -----------------------------------------------------------------
+﻿// -----------------------------------------------------------------
+
 // Copyright © 2026 Anystation Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IDeletionReviewItem } from '@plugin/push/review'
 import { mono, rowStyle } from '@/screens/home/components/push-review/review-styles'
 import { formatDeletedSince } from '@/screens/home/utils'
+import type { IDeletionReviewItem } from '@/shared'
 import { plural } from '@/utils'
 
 interface IDeletionRowProps {

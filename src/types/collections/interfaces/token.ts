@@ -1,0 +1,27 @@
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+import type { FigmaCollectionTokenModule } from './module'
+
+export interface IFigmaCollectionToken {
+  id: string
+  figmaVariableId: string | null
+  module: FigmaCollectionTokenModule
+  name: string
+  tokenName: string
+  value: string | null
+  resolvedType: string | null
+  scopes: string[]
+  figmaVariableName: string | null
+  sourceModeId: string | null
+  alias: Record<string, unknown>
+  linkedToken: Record<string, unknown>
+  metadata: Record<string, unknown>
+  group: string
+  unit: string
+  description: string
+  createdAt?: string
+  updatedAt?: string
+}

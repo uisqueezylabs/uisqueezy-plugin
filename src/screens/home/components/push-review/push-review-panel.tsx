@@ -3,12 +3,12 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IPushDecisions, IPushReview } from '@plugin/push/review'
 import { ConflictRow } from '@/screens/home/components/push-review/conflict-row'
 import { DeletionRow } from '@/screens/home/components/push-review/deletion-row'
 import { headStyle, sectionStyle } from '@/screens/home/components/push-review/review-styles'
 import { SelectAllButton } from '@/screens/home/components/push-review/select-all-button'
 import { usePushReview } from '@/screens/home/hooks'
+import type { IPushDecisions, IPushReview } from '@/shared'
 import { plural } from '@/utils'
 
 interface IPushReviewPanelProps {
