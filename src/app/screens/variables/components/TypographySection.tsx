@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
 import type { ITypographyTokens } from '@/app/types'
-import { buildTypographySubGroups } from '@/app/utils/variable-collections'
+import { buildTypographySubGroups } from '@/app/screens/variables/utils/variable-collections'
 import { ChevronIcon } from '@/app/components/Icons'
-import { VariableGroup } from '@/app/components/variables/VariableGroup'
+import { VariableGroup } from '@/app/screens/variables/components/VariableGroup'
 
 interface ITypographySectionProps {
   typography: ITypographyTokens

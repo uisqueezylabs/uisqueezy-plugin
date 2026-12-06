@@ -12,7 +12,7 @@ import {
   buildColorGroups,
   buildTypographySubGroups,
   isScaleCollection,
-} from '@/app/utils/variable-collections'
+} from '@/app/screens/variables/utils/variable-collections'
 
 const color = (hex: string) => ({ hex, number: 500, hsl: { h: 0, s: 0, l: 0 } })
 const item = (name: string, value = '1') => ({ name, value })

@@ -6,10 +6,10 @@
 import React from 'react'
 import type { ITokenResponse } from '@/app/types'
 import type { ModuleCache } from '@/app/utils/module-cache'
-import { useVariablesScreen, type IUseVariablesScreenOptions } from '@/app/hooks/useVariablesScreen'
-import { CollectionsPanel } from '@/app/components/variables/CollectionsPanel'
-import { VariablesContent } from '@/app/components/variables/VariablesContent'
-import { VariablesHeader } from '@/app/components/variables/VariablesHeader'
+import { useVariablesScreen, type IUseVariablesScreenOptions } from '@/app/screens/variables/hooks/useVariablesScreen'
+import { CollectionsPanel } from '@/app/screens/variables/components/CollectionsPanel'
+import { VariablesContent } from '@/app/screens/variables/components/VariablesContent'
+import { VariablesHeader } from '@/app/screens/variables/components/VariablesHeader'
 
 interface IVariablesScreenProps {
   tokens: ITokenResponse | null

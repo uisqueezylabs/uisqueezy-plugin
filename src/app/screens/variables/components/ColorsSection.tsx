@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
-import type { IColorGroupView } from '@/app/types'
+import type { IColorGroupView } from '@/app/screens/variables/types'
 import { ChevronIcon } from '@/app/components/Icons'
-import { ColorGroup } from '@/app/components/variables/ColorGroup'
+import { ColorGroup } from '@/app/screens/variables/components/ColorGroup'
 
 interface IColorsSectionProps {
   groups: IColorGroupView[]

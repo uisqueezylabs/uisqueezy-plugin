@@ -1,5 +1,5 @@
 import React from 'react'
-import type { IColorGroupView } from '@/app/types'
+import type { IColorGroupView } from '@/app/screens/variables/types'
 
 interface IColorsGridSectionProps {
   groups: IColorGroupView[]

@@ -15,7 +15,8 @@ How state, side effects and plugin messages are handled in the UI (`src/app/`).
 
 ## Writing a hook
 
-- Name it `use<Thing>`, one exported hook per file, in `hooks/use<Thing>.ts`, the file named exactly like the hook.
+- Name it `use<Thing>`, one exported hook per file, the file named exactly like the hook (`use<Thing>.ts`).
+- Put it in `app/hooks/` only if it is global (used across screens or by `usePluginController`). A hook for one screen goes in `screens/<screen>/hooks/` (agents/structure.md).
 - Return an object with named fields, not a tuple (except for trivial two-value hooks).
 - Expose intent-level functions (`reset`, `select`, `applyCollections`), not raw setters, when callers would otherwise repeat the same sequence of updates.
 - Keep the hook thin. Pure calculations (state transitions, counts, cache rules) go in `utils/` and are unit-tested there. A hook calls them.
@@ -42,7 +43,7 @@ How state, side effects and plugin messages are handled in the UI (`src/app/`).
 
 ## Tests
 
-- Every hook has a spec in `__tests__/app/hooks/<hookName>.spec.ts` (same file name as the hook).
+- Every hook has a spec at the mirrored path: `src/app/hooks/useSyncState.ts` → `__tests__/app/hooks/useSyncState.spec.ts`, `src/app/screens/variables/hooks/useVariablesScreen.ts` → `__tests__/app/screens/variables/hooks/useVariablesScreen.spec.ts`.
 - Hook specs run in `happy-dom`: put `/** @vitest-environment happy-dom */` right after the copyright header. Other specs run in Node. Use `renderHook` and `act` from `@testing-library/react`.
 - Use `__tests__/helpers/fake-plugin-ui.ts`: `stubPluginBridge()` records what the UI posts to the sandbox, `sendToUI()` delivers a sandbox message, `signedInConfig()` and `capabilities()` build fixtures. Call `vi.unstubAllGlobals()` in `afterEach`.
 - Use fake timers (`vi.useFakeTimers()`) for hooks with timeouts.

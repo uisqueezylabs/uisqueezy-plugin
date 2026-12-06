@@ -1,5 +1,5 @@
 import React from 'react'
-import type { ColorViewMode, ICollectionNavItem } from '@/app/types'
+import type { ColorViewMode, ICollectionNavItem } from '@/app/screens/variables/types'
 
 interface IVariablesHeaderProps {
   activeCollection: ICollectionNavItem

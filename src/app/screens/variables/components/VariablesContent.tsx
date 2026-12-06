@@ -4,15 +4,16 @@
 // -----------------------------------------------------------------
 
 import React from 'react'
-import type { ColorViewMode, ICollectionNavItem, ITokenResponse } from '@/app/types'
+import type { ITokenResponse } from '@/app/types'
+import type { ColorViewMode, ICollectionNavItem } from '@/app/screens/variables/types'
 import type { ModuleCacheStatus } from '@/app/utils/module-cache'
-import { filterTypography, filterVariables } from '@/app/utils/token-filters'
-import { SCALE_COLLECTIONS, buildColorGroups, isScaleCollection } from '@/app/utils/variable-collections'
-import { ColorsGridSection } from '@/app/components/variables/ColorsGridSection'
-import { ColorsSection } from '@/app/components/variables/ColorsSection'
-import { TypographySection } from '@/app/components/variables/TypographySection'
-import { VariableGroup } from '@/app/components/variables/VariableGroup'
-import { VariablesLoadingState, VariablesNoTokensState, VariablesSignInState } from '@/app/components/variables/VariablesEmptyState'
+import { filterTypography, filterVariables } from '@/app/screens/variables/utils/token-filters'
+import { SCALE_COLLECTIONS, buildColorGroups, isScaleCollection } from '@/app/screens/variables/utils/variable-collections'
+import { ColorsGridSection } from '@/app/screens/variables/components/ColorsGridSection'
+import { ColorsSection } from '@/app/screens/variables/components/ColorsSection'
+import { TypographySection } from '@/app/screens/variables/components/TypographySection'
+import { VariableGroup } from '@/app/screens/variables/components/VariableGroup'
+import { VariablesLoadingState, VariablesNoTokensState, VariablesSignInState } from '@/app/screens/variables/components/VariablesEmptyState'
 
 interface IVariablesContentProps {
   activeCollection: ICollectionNavItem

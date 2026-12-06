@@ -3,18 +3,9 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type {
-  IColorEntry,
-  IColorGroupDefinition,
-  IColorGroupView,
-  ICollectionNavItem,
-  IScaleCollection,
-  ITokenResponse,
-  ITypographySubGroup,
-  ITypographyTokens,
-  ScaleCollectionKey,
-} from '@/app/types'
-import { filterColors } from '@/app/utils/token-filters'
+import type { IColorEntry, ITokenResponse, ITypographyTokens } from '@/app/types'
+import type { IColorGroupDefinition, IColorGroupView, ICollectionNavItem, IScaleCollection, ITypographySubGroup, ScaleCollectionKey } from '@/app/screens/variables/types'
+import { filterColors } from '@/app/screens/variables/utils/token-filters'
 import { typographyCount } from '@/app/utils/tokens'
 
 export const COLOR_GROUPS: IColorGroupDefinition[] = [

@@ -30,7 +30,7 @@ Rules for where tests live and how they are written in this plugin. Follow them 
 - File names match the source file (kebab-case for modules, camelCase for hooks such as `useSyncState.spec.ts`) and end in `.spec.ts`. `vitest.config.ts` only picks up `__tests__/**/*.spec.ts`, so any other suffix is silently skipped.
 - Start each file with the repository's copyright header.
 - Use `describe` with the module or function name, and `it` with the expected behaviour in plain words.
-- Tests run in a Node environment. Hook specs under `__tests__/app/hooks/` opt into `happy-dom` with a `/** @vitest-environment happy-dom */` docblock after the header (see agents/react-hooks.md). The Figma sandbox is not simulated, so use the fakes in `helpers/` instead of real globals.
+- Tests run in a Node environment. Hook specs (under `__tests__/app/hooks/` and `__tests__/app/screens/<screen>/hooks/`) opt into `happy-dom` with a `/** @vitest-environment happy-dom */` docblock after the header (see agents/react-hooks.md). The Figma sandbox is not simulated, so use the fakes in `helpers/` instead of real globals.
 
 ## Config
 

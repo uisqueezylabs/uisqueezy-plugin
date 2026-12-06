@@ -3,7 +3,7 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IColorEntry, ITokenResponse, IVariableItem, TokenModule } from './tokens'
+import type { IColorEntry, ITokenResponse, IVariableItem, TokenModule } from '@/app/types'
 
 /** A token module as listed on the Tokens screen. */
 export type CollectionKey = TokenModule

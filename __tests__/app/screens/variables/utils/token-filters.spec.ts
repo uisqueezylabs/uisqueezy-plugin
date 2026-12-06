@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 import type { ITypographyTokens } from '@/app/types'
-import { filterColors, filterTypography, filterVariables, matchesQuery } from '@/app/utils/token-filters'
+import { filterColors, filterTypography, filterVariables, matchesQuery } from '@/app/screens/variables/utils/token-filters'
 
 const color = (hex: string, name?: string) => ({ hex, name, number: 500, hsl: { h: 0, s: 0, l: 0 } })
 
