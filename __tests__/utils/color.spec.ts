@@ -12,6 +12,7 @@ describe('isHexColor', () => {
   })
 
   it('rejects other strings, other lengths and empty values', () => {
-    for (const value of ['fff', '#ffff', '#ggg', 'rgb(0,0,0)', '', null, undefined]) expect(isHexColor(value)).toBe(false)
+    for (const value of ['fff', '#ffff', '#ggg', 'rgb(0,0,0)', '', null, undefined])
+      expect(isHexColor(value)).toBe(false)
   })
 })

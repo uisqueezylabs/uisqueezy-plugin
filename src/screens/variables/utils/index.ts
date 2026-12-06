@@ -4,4 +4,11 @@
 // -----------------------------------------------------------------
 
 export { filterColors, filterTypography, filterVariables } from './token-filters'
-export { COLOR_GROUPS, SCALE_COLLECTIONS, buildCollections, buildColorGroups, buildTypographySubGroups, isScaleCollection } from './variable-collections'
+export {
+  buildCollections,
+  buildColorGroups,
+  buildTypographySubGroups,
+  COLOR_GROUPS,
+  isScaleCollection,
+  SCALE_COLLECTIONS,
+} from './variable-collections'

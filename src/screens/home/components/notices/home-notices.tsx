@@ -3,15 +3,15 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
-import type { StatusType } from '@/types'
 import type { IActionGate } from '@plugin/permissions'
 import type { IPullReportSummary } from '@plugin/pull-report'
 import type { IPushSummary } from '@plugin/push/push'
+import type React from 'react'
 import { AlertIcon, CheckIcon, InfoIcon, Spinner } from '@/components/icons'
 import { PushSummaryNotices } from '@/screens/home/components/notices/push-summary-notices'
 import { PullReportCard } from '@/screens/home/components/pull-report'
 import { pushSuccessText } from '@/screens/home/utils'
+import type { StatusType } from '@/types'
 
 interface IHomeNoticesProps {
   status: StatusType
@@ -27,7 +27,16 @@ interface IHomeNoticesProps {
   onSignIn: () => void
 }
 
-const linkButtonStyle: React.CSSProperties = { marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--ink)', fontSize: 11, fontWeight: 700, cursor: 'pointer', padding: 0 }
+const linkButtonStyle: React.CSSProperties = {
+  marginLeft: 'auto',
+  background: 'none',
+  border: 'none',
+  color: 'var(--ink)',
+  fontSize: 11,
+  fontWeight: 700,
+  cursor: 'pointer',
+  padding: 0,
+}
 
 /** Status, outcome and permission notices of the Home screen, in display order. */
 export function HomeNotices({
@@ -49,30 +58,62 @@ export function HomeNotices({
         <div className="uq-notice uq-notice-success">
           <CheckIcon />
           <span>{pushSummary ? pushSuccessText(pushSummary) : 'Tokens synced to Figma Variables.'}</span>
-          <button onClick={onGoVariables} style={linkButtonStyle}>View tokens →</button>
+          <button type="button" onClick={onGoVariables} style={linkButtonStyle}>
+            View tokens →
+          </button>
         </div>
       )}
       {status === 'pull-success' && !pullReport && (
-        <div className="uq-notice uq-notice-success"><CheckIcon /><span>UISqueezy updated from Figma.</span></div>
+        <div className="uq-notice uq-notice-success">
+          <CheckIcon />
+          <span>UISqueezy updated from Figma.</span>
+        </div>
       )}
       {pullReport && isConfigured && <PullReportCard report={pullReport} onDismiss={onDismissPullReport} />}
       {pushSummary && isConfigured && <PushSummaryNotices summary={pushSummary} />}
-      {status === 'syncing' && <div className="uq-notice"><Spinner /><span>Syncing tokens to Figma…</span></div>}
-      {status === 'pulling' && <div className="uq-notice"><Spinner /><span>Reading Figma variables…</span></div>}
+      {status === 'syncing' && (
+        <div className="uq-notice">
+          <Spinner />
+          <span>Syncing tokens to Figma…</span>
+        </div>
+      )}
+      {status === 'pulling' && (
+        <div className="uq-notice">
+          <Spinner />
+          <span>Reading Figma variables…</span>
+        </div>
+      )}
       {status === 'error' && errorMessage !== gate?.message && (
-        <div className="uq-notice uq-notice-error"><AlertIcon /><span>{errorMessage || 'Sync failed. Check your connection in Settings.'}</span></div>
+        <div className="uq-notice uq-notice-error">
+          <AlertIcon />
+          <span>{errorMessage || 'Sync failed. Check your connection in Settings.'}</span>
+        </div>
       )}
-      {gate?.message && (
-        gate.tone === 'info'
-          ? <div className="uq-notice"><InfoIcon /><span>{gate.message}</span></div>
-          : <div className="uq-notice uq-notice-error"><AlertIcon /><span>{gate.message}</span></div>
+      {gate?.message &&
+        (gate.tone === 'info' ? (
+          <div className="uq-notice">
+            <InfoIcon />
+            <span>{gate.message}</span>
+          </div>
+        ) : (
+          <div className="uq-notice uq-notice-error">
+            <AlertIcon />
+            <span>{gate.message}</span>
+          </div>
+        ))}
+      {authMessage && (
+        <div className="uq-notice">
+          <Spinner />
+          <span>{authMessage}</span>
+        </div>
       )}
-      {authMessage && <div className="uq-notice"><Spinner /><span>{authMessage}</span></div>}
       {!isSignedIn && isConfigured && (
         <div className="uq-notice">
           <InfoIcon />
           <span>Sign in to UISqueezy to see your projects, plan and credits.</span>
-          <button onClick={onSignIn} style={{ ...linkButtonStyle, whiteSpace: 'nowrap' }}>Sign in →</button>
+          <button type="button" onClick={onSignIn} style={{ ...linkButtonStyle, whiteSpace: 'nowrap' }}>
+            Sign in →
+          </button>
         </div>
       )}
     </>

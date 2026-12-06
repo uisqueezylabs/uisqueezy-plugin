@@ -3,10 +3,15 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
+import { type IPullResponse, MAX_REPORT_ITEMS, pullHeadline, summarizePullResponse } from '@plugin/pull-report'
 import { describe, expect, it } from 'vitest'
-import { MAX_REPORT_ITEMS, pullHeadline, summarizePullResponse, type IPullResponse } from '@plugin/pull-report'
 
-const ref = (label: string, module = 'spacing') => ({ tokenId: `t-${label}`, module, label, figmaVariableId: `V:${label}` })
+const ref = (label: string, module = 'spacing') => ({
+  tokenId: `t-${label}`,
+  module,
+  label,
+  figmaVariableId: `V:${label}`,
+})
 
 const response: IPullResponse = {
   updated: 12,
@@ -20,7 +25,12 @@ const response: IPullResponse = {
     keptLocal: [],
     conflicts: [{ ...ref('space-m'), resolution: 'figma' }],
     missingInFigma: [{ ...ref('space-xs'), since: '2026-11-24T18:12:00.000Z' }],
-    axes: { created: [{ axisKey: 'theme', figmaCollectionId: 'C:1', modes: ['default', 'dark'] }], merged: [], archivedModes: [], restoredModes: [] },
+    axes: {
+      created: [{ axisKey: 'theme', figmaCollectionId: 'C:1', modes: ['default', 'dark'] }],
+      merged: [],
+      archivedModes: [],
+      restoredModes: [],
+    },
     warnings: [{ code: 'FIGMA_ALIAS_UNLINKED', message: 'Alias target is not linked' }],
   },
 }
@@ -34,9 +44,23 @@ describe('pull report summary', () => {
       updated: 12,
       snapshotId: 'snap-1',
       needsReview: true,
-      counts: { created: 1, linked: 2, updatedFromFigma: 1, conflicts: 1, linkedWithDifference: 1, missingInFigma: 1, warnings: 1, modeAxes: 1 },
+      counts: {
+        created: 1,
+        linked: 2,
+        updatedFromFigma: 1,
+        conflicts: 1,
+        linkedWithDifference: 1,
+        missingInFigma: 1,
+        warnings: 1,
+        modeAxes: 1,
+      },
     })
-    expect(summary.sections.map(section => section.key)).toEqual(['conflicts', 'linkedWithDifference', 'missingInFigma', 'warnings'])
+    expect(summary.sections.map((section) => section.key)).toEqual([
+      'conflicts',
+      'linkedWithDifference',
+      'missingInFigma',
+      'warnings',
+    ])
     expect(summary.sections[0]).toMatchObject({ title: '1 conflict', items: [{ label: 'space-m', module: 'spacing' }] })
   })
 
@@ -57,14 +81,16 @@ describe('pull report summary', () => {
   })
 
   it('writes a headline with the number of changed tokens', () => {
-    expect(pullHeadline(summarizePullResponse({ updated: 1 }, 1))).toBe('UISqueezy updated from Figma: 1 token changed.')
+    expect(pullHeadline(summarizePullResponse({ updated: 1 }, 1))).toBe(
+      'UISqueezy updated from Figma: 1 token changed.',
+    )
     expect(pullHeadline(summarizePullResponse(response, 40))).toBe('UISqueezy updated from Figma: 12 tokens changed.')
   })
 
   it('keptLocal is information, not something to review', () => {
     const summary = summarizePullResponse({ updated: 0, report: { keptLocal: [ref('space-m')] } }, 3)
 
-    expect(summary.sections.map(section => section.key)).toEqual(['keptLocal'])
+    expect(summary.sections.map((section) => section.key)).toEqual(['keptLocal'])
     expect(summary.needsReview).toBe(false)
   })
 })

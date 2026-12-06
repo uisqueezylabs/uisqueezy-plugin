@@ -3,12 +3,18 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IOrganizationSummary, IPluginCapabilities, IPluginSession, IProjectConfig, IProjectSummary } from './config'
-import type { IFigmaVariableCollectionDetail, IFigmaVariableCollectionSummary } from './collections'
-import type { ITokenResponse, TokenModule, PartialTokenResponse } from './tokens'
 import type { IPullReportSummary } from '@plugin/pull-report'
 import type { IPushSummary } from '@plugin/push/push'
 import type { IPushDecisions, IPushReview } from '@plugin/push/review'
+import type { IFigmaVariableCollectionDetail, IFigmaVariableCollectionSummary } from './collections'
+import type {
+  IOrganizationSummary,
+  IPluginCapabilities,
+  IPluginSession,
+  IProjectConfig,
+  IProjectSummary,
+} from './config'
+import type { ITokenResponse, PartialTokenResponse, TokenModule } from './tokens'
 
 export interface ISuccessMessage {
   type: 'success'
@@ -118,7 +124,7 @@ export interface ICollectionsErrorMessage {
 
 export interface IInitMessage {
   type: 'init'
-  projectId:    string
+  projectId: string
   projectName?: string
   activeProjectId?: string
   projects?: IProjectConfig[]
@@ -151,7 +157,7 @@ export type UIMessage =
   | IInitMessage
 
 export interface ISyncMessage {
-  type:      'sync'
+  type: 'sync'
   projectId: string
   projectName?: string
   activeProjectId?: string
@@ -170,7 +176,7 @@ export interface IPushCancelMessage {
 }
 
 export interface IPullMessage {
-  type:      'pull'
+  type: 'pull'
   projectId: string
 }
 

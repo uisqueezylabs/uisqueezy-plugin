@@ -3,12 +3,11 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
 import type { PluginController } from '@/hooks'
-import { HomeScreen } from '@/screens/home/home-screen'
-import { VariablesScreen } from '@/screens/variables/variables-screen'
 import { CollectionsScreen } from '@/screens/collections/collections-screen'
+import { HomeScreen } from '@/screens/home/home-screen'
 import { SettingsScreen } from '@/screens/settings/settings-screen'
+import { VariablesScreen } from '@/screens/variables/variables-screen'
 
 interface IActiveScreenProps {
   app: PluginController

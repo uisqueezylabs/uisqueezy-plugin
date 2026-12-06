@@ -36,7 +36,8 @@ const WARNING_TAG: Record<string, string> = {
 }
 
 /** Shown when a stored or fresh ack was refused because the links moved on (OUTDATED_ACK). */
-export const OUTDATED_ACK_MESSAGE = 'This project changed since your last sync. Sync to Figma again to record the latest state.'
+export const OUTDATED_ACK_MESSAGE =
+  'This project changed since your last sync. Sync to Figma again to record the latest state.'
 
 const pick = (table: Record<string, string>, code: string | undefined, fallback: string | undefined, generic: string) =>
   (code && table[code]) || fallback?.trim() || generic

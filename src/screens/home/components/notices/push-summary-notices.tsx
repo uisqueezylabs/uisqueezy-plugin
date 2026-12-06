@@ -3,7 +3,6 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
 import type { IPushSummary } from '@plugin/push/push'
 import { Notice } from '@/screens/home/components/notices/notice'
 import { buildPushNotices } from '@/screens/home/utils'
@@ -15,5 +14,11 @@ interface IPushSummaryNoticesProps {
 export function PushSummaryNotices({ summary }: IPushSummaryNoticesProps) {
   const notices = buildPushNotices(summary)
   if (!notices.length) return null
-  return <>{notices.map((notice, index) => <Notice key={index} {...notice} />)}</>
+  return (
+    <>
+      {notices.map((notice) => (
+        <Notice key={`${notice.tone}:${notice.text}`} {...notice} />
+      ))}
+    </>
+  )
 }

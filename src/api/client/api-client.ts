@@ -3,7 +3,6 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IPluginSession } from '@/types'
 import { ApiError } from '@/api/errors/api-error'
 import { ReauthRequiredError } from '@/api/errors/reauth-required-error'
 import { ApiErrorFactory } from '@/api/http/api-error-factory'
@@ -11,6 +10,7 @@ import { HttpTransport } from '@/api/http/http-transport'
 import { ResponseEnvelope } from '@/api/http/response-envelope'
 import { SessionManager } from '@/api/session/session-manager'
 import type { IApiClient, IApiClientOptions, IRequestOptions } from '@/api/types/client'
+import type { IPluginSession } from '@/types'
 
 /**
  * The only place the plugin talks to the UISqueezy API. Runs on the main thread (plugin/code.ts),

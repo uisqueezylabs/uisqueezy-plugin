@@ -22,10 +22,10 @@
  */
 
 import type {
+  FigmaValuesByMode,
   IFigmaModeValue,
   IFigmaPushAck,
   IFigmaPushManifest,
-  FigmaValuesByMode,
   IPushAckEntry,
   IPushCollection,
   IPushModeValue,
@@ -34,7 +34,7 @@ import type {
 import { MODES_LIMITED_DATA_KEY, PLUGIN_DATA_KEYS } from '../plugin-data'
 import { isVariableAlias } from '../pull-v2'
 import type { IPushFigmaApi } from './figma-api'
-import { formatPullValue, samePullValue, sameFigmaValue, toFigmaValue } from './values'
+import { formatPullValue, sameFigmaValue, samePullValue, toFigmaValue } from './values'
 
 export const COLLECTION_DATA_KEYS = {
   projectId: 'uisqueezy.projectId',
@@ -109,10 +109,12 @@ async function resolveCollections(
       const byId = await api.getCollectionById(entry.figmaCollectionId)
       if (byId && !byId.remote) collection = byId
     }
-    collection ??= locals.find(item =>
-      item.getPluginData(COLLECTION_DATA_KEYS.projectId) === projectId
-      && item.getPluginData(COLLECTION_DATA_KEYS.collectionKey) === entry.key,
-    ) ?? null
+    collection ??=
+      locals.find(
+        (item) =>
+          item.getPluginData(COLLECTION_DATA_KEYS.projectId) === projectId &&
+          item.getPluginData(COLLECTION_DATA_KEYS.collectionKey) === entry.key,
+      ) ?? null
 
     const created = !collection
     if (!collection) {
@@ -129,8 +131,9 @@ async function resolveCollections(
     for (const mode of ordered) {
       const current = collection.modes
       const match =
-        (mode.figmaModeId ? current.find(item => item.modeId === mode.figmaModeId && !taken.has(item.modeId)) : undefined)
-        ?? current.find(item => item.name === mode.name && !taken.has(item.modeId))
+        (mode.figmaModeId
+          ? current.find((item) => item.modeId === mode.figmaModeId && !taken.has(item.modeId))
+          : undefined) ?? current.find((item) => item.name === mode.name && !taken.has(item.modeId))
 
       let modeId = match?.modeId
       if (!modeId && mode.isDefault) {
@@ -141,7 +144,9 @@ async function resolveCollections(
         try {
           modeId = collection.addMode(mode.name)
         } catch (error) {
-          warnings.push(`Mode "${mode.name}" could not be added to "${collection.name}" (${errorText(error)}). Its values were not written.`)
+          warnings.push(
+            `Mode "${mode.name}" could not be added to "${collection.name}" (${errorText(error)}). Its values were not written.`,
+          )
           limited = true
           continue
         }
@@ -164,7 +169,7 @@ async function resolveCollections(
 function modeIdsForForeignCollection(target: IResolvedCollection, collection: VariableCollection): Map<string, string> {
   const map = new Map<string, string>()
   for (const mode of target.manifest.modes) {
-    const match = collection.modes.find(item => item.name === mode.name)
+    const match = collection.modes.find((item) => item.name === mode.name)
     if (match) map.set(mode.key, match.modeId)
     else if (mode.isDefault) map.set(mode.key, collection.defaultModeId)
   }
@@ -181,14 +186,16 @@ async function findVariable(
     const byId = await api.getVariableById(variable.figmaVariableId)
     if (byId && !byId.remote) return byId
   }
-  const inTarget = locals.filter(item => item.variableCollectionId === target.collection.id)
-  return inTarget.find(item => item.getPluginData(PLUGIN_DATA_KEYS.tokenId) === variable.tokenId)
-    ?? inTarget.find(item => {
+  const inTarget = locals.filter((item) => item.variableCollectionId === target.collection.id)
+  return (
+    inTarget.find((item) => item.getPluginData(PLUGIN_DATA_KEYS.tokenId) === variable.tokenId) ??
+    inTarget.find((item) => {
       if (item.name !== variable.name) return false
       const owner = item.getPluginData(PLUGIN_DATA_KEYS.tokenId)
       return !owner || owner === variable.tokenId
-    })
-    ?? null
+    }) ??
+    null
+  )
 }
 
 /** Current Figma value of one mode in pull v2 form, for the baseline check and the ack. */
@@ -214,7 +221,7 @@ async function currentModeValue(
         const values: VariableValue[] = Object.values(target.valuesByMode)
         next = values[0]
       }
-      resolved = isVariableAlias(next) ? null : next ?? null
+      resolved = isVariableAlias(next) ? null : (next ?? null)
     }
     const resolvedValue = resolved === null ? null : formatPullValue(resolved, entry.pullFormat)
     return resolvedValue === null ? null : { alias: raw.id, resolvedValue }
@@ -235,8 +242,8 @@ export async function differsFromBaseline(
   const modes: Array<[string, IFigmaModeValue]> = baseline.valuesByMode
     ? Object.entries(baseline.valuesByMode)
     : baseline.value !== undefined
-    ? [[Object.keys(variable.valuesByMode)[0], { value: baseline.value }]]
-    : []
+      ? [[Object.keys(variable.valuesByMode)[0], { value: baseline.value }]]
+      : []
 
   for (const [modeId, expected] of modes) {
     if (!(modeId in variable.valuesByMode)) continue
@@ -267,8 +274,8 @@ async function desiredValues(
     const resolved = toFigmaValue(modeValue.resolvedValue, entry.resolvedType)
     if (modeValue.aliasTokenId || modeValue.alias) {
       const target =
-        (modeValue.aliasTokenId ? written.get(modeValue.aliasTokenId) : undefined)
-        ?? (modeValue.alias ? await api.getVariableById(modeValue.alias) : null)
+        (modeValue.aliasTokenId ? written.get(modeValue.aliasTokenId) : undefined) ??
+        (modeValue.alias ? await api.getVariableById(modeValue.alias) : null)
       if (target && target.resolvedType === entry.resolvedType) {
         desired.push({ modeId, kind: 'alias', target, resolved })
         continue
@@ -316,7 +323,7 @@ function writePluginData(variable: Variable, entry: IPushVariable, projectId: st
 function sameScopes(current: readonly string[] | undefined, next: readonly string[]): boolean {
   if (!current || current.length !== next.length) return false
   const set = new Set(current)
-  return next.every(scope => set.has(scope))
+  return next.every((scope) => set.has(scope))
 }
 
 function ackCollection(collection: VariableCollection, key?: string): IFigmaPushAck['collections'][number] {
@@ -325,7 +332,7 @@ function ackCollection(collection: VariableCollection, key?: string): IFigmaPush
     id: collection.id,
     name: collection.name,
     defaultModeId: collection.defaultModeId,
-    modes: collection.modes.map(mode => ({ id: mode.modeId, name: mode.name })),
+    modes: collection.modes.map((mode) => ({ id: mode.modeId, name: mode.name })),
   }
 }
 
@@ -378,21 +385,21 @@ export async function applyManifest(manifest: IFigmaPushManifest, options: IAppl
         locals.push(variable)
       }
       if (variable.resolvedType !== entry.resolvedType) {
-        fail(`"${variable.name}" is a ${variable.resolvedType} variable in Figma, UISqueezy sends ${entry.resolvedType}`)
+        fail(
+          `"${variable.name}" is a ${variable.resolvedType} variable in Figma, UISqueezy sends ${entry.resolvedType}`,
+        )
         continue
       }
       written.set(entry.tokenId, variable)
 
-      if (!created && !overwrite.has(entry.tokenId) && await differsFromBaseline(variable, entry, api)) {
+      if (!created && !overwrite.has(entry.tokenId) && (await differsFromBaseline(variable, entry, api))) {
         result.conflicts.push({ tokenId: entry.tokenId, name: entry.name, module: entry.module })
         result.ack.results.push({ status: 'skipped_conflict', tokenId: entry.tokenId })
         continue
       }
 
       const inTarget = variable.variableCollectionId === target.collection.id
-      const owner = inTarget
-        ? target.collection
-        : await api.getCollectionById(variable.variableCollectionId)
+      const owner = inTarget ? target.collection : await api.getCollectionById(variable.variableCollectionId)
       if (!owner) {
         fail(`The collection of "${variable.name}" is not in this file`)
         continue
@@ -470,7 +477,11 @@ export async function applyManifest(manifest: IFigmaPushManifest, options: IAppl
 }
 
 /** After the writes, so nothing written above still points at a removed variable. */
-async function applyDeletions(manifest: IFigmaPushManifest, options: IApplyOptions, result: IApplyResult): Promise<void> {
+async function applyDeletions(
+  manifest: IFigmaPushManifest,
+  options: IApplyOptions,
+  result: IApplyResult,
+): Promise<void> {
   const remove = options.deleteVariableIds ?? new Set<string>()
   const gone = options.goneVariableIds ?? new Set<string>()
 
@@ -497,8 +508,7 @@ async function applyDeletions(manifest: IFigmaPushManifest, options: IApplyOptio
 /** Collection names the v1 sync created for this project ("UISqueezy - Name (1a2b3c4d)"). */
 export function isLegacySyncCollection(name: string, projectId: string): boolean {
   const shortId = `(${projectId.slice(0, 8)})`
-  return name.startsWith(`UISqueezy/${projectId}/`)
-    || (name.startsWith('UISqueezy - ') && name.includes(shortId))
+  return name.startsWith(`UISqueezy/${projectId}/`) || (name.startsWith('UISqueezy - ') && name.includes(shortId))
 }
 
 /**
@@ -506,9 +516,10 @@ export function isLegacySyncCollection(name: string, projectId: string): boolean
  * v2 there would create a second set next to them; one pull links them first.
  */
 export async function needsLinkingFirst(manifest: IFigmaPushManifest, api: IPushFigmaApi): Promise<boolean> {
-  const linked = manifest.variables.some(variable => variable.figmaVariableId)
-    || manifest.collections.some(collection => collection.figmaCollectionId)
+  const linked =
+    manifest.variables.some((variable) => variable.figmaVariableId) ||
+    manifest.collections.some((collection) => collection.figmaCollectionId)
   if (linked) return false
   const collections = await api.getLocalCollections()
-  return collections.some(collection => isLegacySyncCollection(collection.name, manifest.projectId))
+  return collections.some((collection) => isLegacySyncCollection(collection.name, manifest.projectId))
 }

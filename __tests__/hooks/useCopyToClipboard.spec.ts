@@ -6,9 +6,9 @@
 /** @vitest-environment happy-dom */
 
 import { act, renderHook } from '@testing-library/react'
+import { stubPluginBridge } from '@tests/helpers/fake-plugin-ui'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
-import { stubPluginBridge } from '@tests/helpers/fake-plugin-ui'
 
 describe('useCopyToClipboard', () => {
   beforeEach(() => vi.useFakeTimers())

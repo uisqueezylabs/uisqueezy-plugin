@@ -1,4 +1,5 @@
-import React, { useRef } from 'react'
+import type React from 'react'
+import { useRef } from 'react'
 
 type ResizeCorner = 'left' | 'right'
 
@@ -29,14 +30,17 @@ export function PluginResizeHandle({ corner }: IPluginResizeHandleProps) {
   const dragRef = useRef<IDragState | null>(null)
 
   const postResize = (width: number, height: number, persist = false) => {
-    parent.postMessage({
-      pluginMessage: {
-        type: 'resize-ui',
-        width,
-        height,
-        persist,
+    parent.postMessage(
+      {
+        pluginMessage: {
+          type: 'resize-ui',
+          width,
+          height,
+          persist,
+        },
       },
-    }, '*')
+      '*',
+    )
   }
 
   const onMouseDown = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -86,6 +90,7 @@ export function PluginResizeHandle({ corner }: IPluginResizeHandleProps) {
 
   return (
     <button
+      type="button"
       aria-label={`Resize plugin from bottom ${corner}`}
       title="Resize plugin"
       onMouseDown={onMouseDown}

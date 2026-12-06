@@ -4,8 +4,8 @@
 // -----------------------------------------------------------------
 
 import { useEffect } from 'react'
-import type { UIMessage } from '@/types'
 import { useLatest } from '@/hooks/useLatest'
+import type { UIMessage } from '@/types'
 
 /** Subscribes once to messages from the plugin sandbox and always calls the latest `onMessage`. */
 export function usePluginMessage(onMessage: (message: UIMessage) => void): void {

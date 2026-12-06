@@ -3,13 +3,7 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IPluginSession } from '@/types'
-import {
-  CREATE_SESSION_TIMEOUT_MS,
-  DEFAULT_LOGIN_LIFETIME_MS,
-  LOGIN_MESSAGES,
-  POLL_TIMEOUT_MS,
-} from '@/api/constants'
+import { CREATE_SESSION_TIMEOUT_MS, DEFAULT_LOGIN_LIFETIME_MS, LOGIN_MESSAGES, POLL_TIMEOUT_MS } from '@/api/constants'
 import { ApiError } from '@/api/errors/api-error'
 import { ApiErrorFactory } from '@/api/http/api-error-factory'
 import { HttpTransport } from '@/api/http/http-transport'
@@ -20,8 +14,9 @@ import type {
   IDeviceLoginOptions,
   ILoginPollResponse,
 } from '@/api/types/device-login'
+import type { IPluginSession } from '@/types'
 
-const defaultSleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
+const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 /**
  * Device-flow sign in (uisqueezy-backend/docs/figma-plugin-handoff-2026-11.md §2.1):
@@ -64,10 +59,9 @@ export class DeviceLoginFlow {
 
       let res: Response
       try {
-        res = await this.transport.send(
-          `/plugin/auth/sessions/${encodeURIComponent(created.sessionId)}`,
-          { timeoutMs: POLL_TIMEOUT_MS },
-        )
+        res = await this.transport.send(`/plugin/auth/sessions/${encodeURIComponent(created.sessionId)}`, {
+          timeoutMs: POLL_TIMEOUT_MS,
+        })
       } catch {
         if (!lostConnection) options.onProgress(LOGIN_MESSAGES.reconnecting)
         lostConnection = true

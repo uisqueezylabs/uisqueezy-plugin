@@ -3,9 +3,9 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IConfig, IPluginCapabilities, IStatItem, StatusType } from '@/types'
 import { gateAction, primaryGate } from '@plugin/permissions'
 import type { IHomeState } from '@/screens/home/types'
+import type { IConfig, IPluginCapabilities, IStatItem, StatusType } from '@/types'
 
 export const PLAN_LABEL: Record<string, string> = { FREE: 'Free plan', PRO: 'Pro plan', TEAM: 'Team plan' }
 
@@ -35,7 +35,7 @@ export function getHomeState(config: IConfig, status: StatusType): IHomeState {
 }
 
 export function planLabel(caps: IPluginCapabilities): string {
-  return caps.isTrialActive ? 'Trial' : PLAN_LABEL[caps.planType] ?? caps.planType
+  return caps.isTrialActive ? 'Trial' : (PLAN_LABEL[caps.planType] ?? caps.planType)
 }
 
 export interface IProjectStatsInput {
@@ -46,11 +46,18 @@ export interface IProjectStatsInput {
 }
 
 /** Collections show once known; credits only on a free plan without a trial. */
-export function buildProjectStats({ tokenCount, collectionsCount, capabilities, lastSynced }: IProjectStatsInput): IStatItem[] {
+export function buildProjectStats({
+  tokenCount,
+  collectionsCount,
+  capabilities,
+  lastSynced,
+}: IProjectStatsInput): IStatItem[] {
   return [
     { label: 'Variables', value: tokenCount > 0 ? tokenCount : null, emptyText: 'Not synced' },
     ...(collectionsCount ? [{ label: 'Collections', value: collectionsCount }] : []),
-    ...(capabilities?.planType === 'FREE' && !capabilities.isTrialActive ? [{ label: 'Credits left', value: capabilities.credits.balance }] : []),
+    ...(capabilities?.planType === 'FREE' && !capabilities.isTrialActive
+      ? [{ label: 'Credits left', value: capabilities.credits.balance }]
+      : []),
     { label: 'Last sync', value: lastSynced, emptyText: 'Not yet' },
   ]
 }

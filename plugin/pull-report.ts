@@ -84,7 +84,7 @@ export const MAX_REPORT_ITEMS = 25
 const list = <T>(value: T[] | undefined): T[] => (Array.isArray(value) ? value : [])
 
 const toItems = (refs: IPullTokenRef[]): IPullReportItem[] =>
-  refs.slice(0, MAX_REPORT_ITEMS).map(ref => ({ label: ref.label || ref.tokenId, module: ref.module }))
+  refs.slice(0, MAX_REPORT_ITEMS).map((ref) => ({ label: ref.label || ref.tokenId, module: ref.module }))
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -111,7 +111,8 @@ export function summarizePullResponse(response: IPullResponse | null | undefined
     sections.push({
       key: 'linkedWithDifference',
       title: plural(linkedWithDifference.length, 'reference kept', 'references kept'),
-      description: 'These tokens reference another token in UISqueezy, while Figma has a fixed value. The reference was kept.',
+      description:
+        'These tokens reference another token in UISqueezy, while Figma has a fixed value. The reference was kept.',
       tone: 'info',
       items: toItems(linkedWithDifference),
     })
@@ -129,7 +130,8 @@ export function summarizePullResponse(response: IPullResponse | null | undefined
     sections.push({
       key: 'keptLocal',
       title: plural(keptLocal.length, 'local change kept', 'local changes kept'),
-      description: 'Changed only in UISqueezy since the last sync. The UISqueezy value was kept; sync to Figma to update the file.',
+      description:
+        'Changed only in UISqueezy since the last sync. The UISqueezy value was kept; sync to Figma to update the file.',
       tone: 'info',
       items: toItems(keptLocal),
     })
@@ -140,7 +142,9 @@ export function summarizePullResponse(response: IPullResponse | null | undefined
       title: plural(warnings.length, 'warning', 'warnings'),
       description: 'Some values could not be applied as they are in Figma.',
       tone: 'warning',
-      items: warnings.slice(0, MAX_REPORT_ITEMS).map(warning => ({ label: warning.message || warning.code, module: warningTag(warning.code) })),
+      items: warnings
+        .slice(0, MAX_REPORT_ITEMS)
+        .map((warning) => ({ label: warning.message || warning.code, module: warningTag(warning.code) })),
     })
   }
 

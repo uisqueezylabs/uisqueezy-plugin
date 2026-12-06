@@ -3,8 +3,8 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { FigmaCollectionTokenModule, IFigmaCollectionToken } from '@/types'
 import type { ModuleCounts, ModuleFilter } from '@/screens/collections/types'
+import type { FigmaCollectionTokenModule, IFigmaCollectionToken } from '@/types'
 import { formatShortDateTime, isHexColor, matchesQuery } from '@/utils'
 
 export const MODULE_LABELS: Record<FigmaCollectionTokenModule, string> = {
@@ -50,9 +50,13 @@ export function countByModule(tokens: IFigmaCollectionToken[]): ModuleCounts {
 
 /** Modules present in `counts`, in display order. */
 export function visibleModules(counts: ModuleCounts): FigmaCollectionTokenModule[] {
-  return MODULE_ORDER.filter(module => counts.has(module))
+  return MODULE_ORDER.filter((module) => counts.has(module))
 }
 
-export function filterCollectionTokens(tokens: IFigmaCollectionToken[], module: ModuleFilter, query: string): IFigmaCollectionToken[] {
-  return tokens.filter(token => (module === 'all' || token.module === module) && tokenMatchesQuery(token, query))
+export function filterCollectionTokens(
+  tokens: IFigmaCollectionToken[],
+  module: ModuleFilter,
+  query: string,
+): IFigmaCollectionToken[] {
+  return tokens.filter((token) => (module === 'all' || token.module === module) && tokenMatchesQuery(token, query))
 }

@@ -3,8 +3,8 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { describe, expect, it } from 'vitest'
 import { jwt } from '@tests/helpers/fake-api'
+import { describe, expect, it } from 'vitest'
 import { Jwt } from '@/api/http/jwt'
 
 describe('Jwt', () => {

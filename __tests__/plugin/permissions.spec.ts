@@ -3,15 +3,24 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
+import {
+  canWriteToProject,
+  gateAction,
+  primaryGate,
+  READ_ONLY_MESSAGE,
+  SYNC_WITHOUT_CREDITS_MESSAGE,
+} from '@plugin/permissions'
 import { describe, expect, it } from 'vitest'
 import type { IPluginActionCapability, IPluginCapabilities } from '@/types'
-import { READ_ONLY_MESSAGE, SYNC_WITHOUT_CREDITS_MESSAGE, canWriteToProject, gateAction, primaryGate } from '@plugin/permissions'
 
 const allowed: IPluginActionCapability = { allowed: true, reason: null, cost: 10 }
 const denied: IPluginActionCapability = { allowed: false, reason: 'permission_denied', cost: 10 }
 const broke: IPluginActionCapability = { allowed: false, reason: 'insufficient_credits', cost: 10 }
 
-function caps(overrides: Partial<IPluginCapabilities> = {}, actions: Partial<IPluginCapabilities['actions']> = {}): IPluginCapabilities {
+function caps(
+  overrides: Partial<IPluginCapabilities> = {},
+  actions: Partial<IPluginCapabilities['actions']> = {},
+): IPluginCapabilities {
   return {
     projectId: 'p1',
     role: 'EDITOR',
@@ -54,11 +63,14 @@ describe('plugin permissions', () => {
   })
 
   it('does not mistake running out of credits for a read-only role', () => {
-    const editor = caps({ credits: { balance: 3, resetAt: null } }, {
-      syncToFigma: broke,
-      pullFromFigma: broke,
-      tokenUpdate: broke,
-    })
+    const editor = caps(
+      { credits: { balance: 3, resetAt: null } },
+      {
+        syncToFigma: broke,
+        pullFromFigma: broke,
+        tokenUpdate: broke,
+      },
+    )
 
     expect(canWriteToProject(editor)).toBe(true)
     const gate = gateAction(editor, 'pullFromFigma')
@@ -68,11 +80,14 @@ describe('plugin permissions', () => {
   })
 
   it('lets an editor without credits sync, with a note, but not pull', () => {
-    const editor = caps({ credits: { balance: 0, resetAt: null } }, {
-      syncToFigma: broke,
-      pullFromFigma: broke,
-      tokenUpdate: broke,
-    })
+    const editor = caps(
+      { credits: { balance: 0, resetAt: null } },
+      {
+        syncToFigma: broke,
+        pullFromFigma: broke,
+        tokenUpdate: broke,
+      },
+    )
 
     const sync = gateAction(editor, 'syncToFigma')
     expect(sync).toMatchObject({ allowed: true, reason: 'insufficient_credits', tone: 'info' })
@@ -92,7 +107,10 @@ describe('plugin permissions', () => {
     expect(canWriteToProject(editorWithoutWrite)).toBe(false)
     expect(gateAction(editorWithoutWrite, 'syncToFigma').reason).toBe('read_only')
 
-    const writer = { ...caps({ role: null }, { tokenUpdate: denied }), permissions: { read: true, write: true, manage: false } }
+    const writer = {
+      ...caps({ role: null }, { tokenUpdate: denied }),
+      permissions: { read: true, write: true, manage: false },
+    }
     expect(canWriteToProject(writer)).toBe(true)
   })
 

@@ -4,7 +4,7 @@
 // -----------------------------------------------------------------
 
 import { describe, expect, it } from 'vitest'
-import { MODULE_CACHE_TTL_MS, fullyFreshCache, isFresh, moduleSkipReason } from '@/utils/module-cache'
+import { fullyFreshCache, isFresh, MODULE_CACHE_TTL_MS, moduleSkipReason } from '@/utils/module-cache'
 import { TOKEN_MODULES } from '@/utils/tokens'
 
 const NOW = 1_000_000
@@ -50,6 +50,6 @@ describe('fullyFreshCache', () => {
     const cache = fullyFreshCache(NOW)
 
     expect(Object.keys(cache)).toEqual(TOKEN_MODULES)
-    expect(Object.values(cache).every(entry => entry?.status === 'success' && entry.fetchedAt === NOW)).toBe(true)
+    expect(Object.values(cache).every((entry) => entry?.status === 'success' && entry.fetchedAt === NOW)).toBe(true)
   })
 })

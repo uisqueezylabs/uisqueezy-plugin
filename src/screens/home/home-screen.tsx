@@ -3,13 +3,20 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React, { useMemo } from 'react'
-import type { IConfig, StatusType } from '@/types'
 import type { IPullReportSummary } from '@plugin/pull-report'
 import type { IPushSummary } from '@plugin/push/push'
 import type { IPushDecisions, IPushReview } from '@plugin/push/review'
-import { GettingStarted, HomeActions, HomeNotices, ProjectCard, PushReviewPanel, SignInCard } from '@/screens/home/components'
+import { useMemo } from 'react'
+import {
+  GettingStarted,
+  HomeActions,
+  HomeNotices,
+  ProjectCard,
+  PushReviewPanel,
+  SignInCard,
+} from '@/screens/home/components'
 import { buildProjectStats, getHomeState } from '@/screens/home/utils'
+import type { IConfig, StatusType } from '@/types'
 
 interface IHomeScreenProps {
   config: IConfig
@@ -34,11 +41,39 @@ interface IHomeScreenProps {
   onCancelPush: () => void
 }
 
-export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCount, collectionsCount, onSync, onPull, onGoVariables, onGoSettings, onSignIn, authMessage, pullReport, onDismissPullReport, signInNotice, pushSummary, pushReview, onApplyPush, onCancelPush }: IHomeScreenProps) {
+export function HomeScreen({
+  config,
+  status,
+  errorMessage,
+  lastSynced,
+  tokenCount,
+  collectionsCount,
+  onSync,
+  onPull,
+  onGoVariables,
+  onGoSettings,
+  onSignIn,
+  authMessage,
+  pullReport,
+  onDismissPullReport,
+  signInNotice,
+  pushSummary,
+  pushReview,
+  onApplyPush,
+  onCancelPush,
+}: IHomeScreenProps) {
   const state = useMemo(() => getHomeState(config, status), [config, status])
 
   if (!state.isSignedIn && !state.isConfigured) {
-    return <SignInCard status={status} errorMessage={errorMessage} authMessage={authMessage} signInNotice={signInNotice} onSignIn={onSignIn} />
+    return (
+      <SignInCard
+        status={status}
+        errorMessage={errorMessage}
+        authMessage={authMessage}
+        signInNotice={signInNotice}
+        onSignIn={onSignIn}
+      />
+    )
   }
 
   if (pushReview && state.isConfigured) {
@@ -57,7 +92,17 @@ export function HomeScreen({ config, status, errorMessage, lastSynced, tokenCoun
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          padding: 16,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
+        }}
+      >
         <ProjectCard
           projectName={state.projectName}
           email={config.session?.user.email}

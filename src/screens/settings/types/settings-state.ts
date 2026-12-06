@@ -3,8 +3,8 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IOrganizationSummary, IPluginSessionUser, IProjectSummary } from '@/types'
 import type { IActionGate } from '@plugin/permissions'
+import type { IOrganizationSummary, IPluginSessionUser, IProjectSummary } from '@/types'
 
 export interface ISettingsState {
   isSignedIn: boolean

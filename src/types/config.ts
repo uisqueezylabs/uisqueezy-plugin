@@ -4,7 +4,7 @@
 // -----------------------------------------------------------------
 
 export interface IProjectConfig {
-  projectId:    string
+  projectId: string
   projectName?: string
 }
 
@@ -75,7 +75,7 @@ export interface IPluginCapabilities {
 }
 
 export interface IStoredConfig {
-  projectId:    string
+  projectId: string
   projectName?: string
   activeProjectId?: string
   projects?: IProjectConfig[]
@@ -88,7 +88,7 @@ export interface IStoredConfig {
 }
 
 export interface IConfig {
-  projectId:    string
+  projectId: string
   projectName?: string
   activeProjectId?: string
   projects: IProjectConfig[]

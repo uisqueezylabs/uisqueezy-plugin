@@ -3,8 +3,8 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { useMemo, useState } from 'react'
 import type { IPushDecisions, IPushReview } from '@plugin/push/review'
+import { useMemo, useState } from 'react'
 import { reviewSummaryText, toggleId } from '@/screens/home/utils'
 
 /** Choices in the sync review. Defaults keep the file as it is: nothing is overwritten or deleted. */
@@ -13,8 +13,8 @@ export function usePushReview(review: IPushReview, onApply: (decisions: IPushDec
   const [remove, setRemove] = useState<Set<string>>(() => new Set())
   const [allowUnlinked, setAllowUnlinked] = useState(false)
 
-  const conflictIds = useMemo(() => review.conflicts.map(item => item.tokenId), [review])
-  const deletionIds = useMemo(() => review.deletions.map(item => item.figmaVariableId), [review])
+  const conflictIds = useMemo(() => review.conflicts.map((item) => item.tokenId), [review])
+  const deletionIds = useMemo(() => review.deletions.map((item) => item.figmaVariableId), [review])
 
   return {
     overwrite,
@@ -22,11 +22,11 @@ export function usePushReview(review: IPushReview, onApply: (decisions: IPushDec
     allowUnlinked,
     blocked: review.needsLinking && !allowUnlinked,
     summary: reviewSummaryText(review, overwrite.size, remove.size),
-    toggleOverwrite: (tokenId: string) => setOverwrite(prev => toggleId(prev, tokenId)),
-    toggleRemove: (variableId: string) => setRemove(prev => toggleId(prev, variableId)),
+    toggleOverwrite: (tokenId: string) => setOverwrite((prev) => toggleId(prev, tokenId)),
+    toggleRemove: (variableId: string) => setRemove((prev) => toggleId(prev, variableId)),
     setAllOverwrite: (all: boolean) => setOverwrite(all ? new Set(conflictIds) : new Set()),
     setAllRemove: (all: boolean) => setRemove(all ? new Set(deletionIds) : new Set()),
-    toggleAllowUnlinked: () => setAllowUnlinked(value => !value),
+    toggleAllowUnlinked: () => setAllowUnlinked((value) => !value),
     apply: () => onApply({ overwriteTokenIds: [...overwrite], deleteVariableIds: [...remove], allowUnlinked }),
   }
 }

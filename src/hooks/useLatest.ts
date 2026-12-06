@@ -3,8 +3,8 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { useRef } from 'react'
 import type { MutableRefObject } from 'react'
+import { useRef } from 'react'
 
 /**
  * Keeps a ref pointing at the latest rendered value, for event handlers that must not re-subscribe on every render.

@@ -5,11 +5,11 @@
 
 /** @vitest-environment happy-dom */
 
-import { act, renderHook } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { IPullReportSummary } from '@plugin/pull-report'
 import type { IPushSummary } from '@plugin/push/push'
 import type { IPushReview } from '@plugin/push/review'
+import { act, renderHook } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSyncState } from '@/hooks/useSyncState'
 
 describe('useSyncState', () => {

@@ -5,7 +5,7 @@
 
 import { useMemo, useState } from 'react'
 import type { IConfig, ITokenResponse, PartialTokenResponse, TokenModule } from '@/types'
-import { countTokens, fullyFreshCache, mergeTokens, type ModuleCache, moduleSkipReason, postToPlugin } from '@/utils'
+import { countTokens, fullyFreshCache, type ModuleCache, mergeTokens, moduleSkipReason, postToPlugin } from '@/utils'
 
 export interface ILoadModuleOptions {
   force?: boolean
@@ -25,7 +25,7 @@ export function useTokenModules(config: IConfig) {
   const loadModule = (module: TokenModule, options: ILoadModuleOptions = {}) => {
     if (!config.session || !config.projectId) return
     if (config.capabilities?.actions.readTokens.allowed === false) {
-      setModuleCache(prev => ({
+      setModuleCache((prev) => ({
         ...prev,
         [module]: {
           status: 'error',
@@ -37,12 +37,15 @@ export function useTokenModules(config: IConfig) {
 
     const skipReason = moduleSkipReason(moduleCache[module], options.force)
     if (skipReason) {
-      console.log(`[UISqueezy UI] Fetch module skipped: ${skipReason === 'loading' ? 'already loading' : 'cache hit'}`, module)
+      console.log(
+        `[UISqueezy UI] Fetch module skipped: ${skipReason === 'loading' ? 'already loading' : 'cache hit'}`,
+        module,
+      )
       return
     }
 
     console.log('[UISqueezy UI] Fetch module requested:', module)
-    setModuleCache(prev => ({
+    setModuleCache((prev) => ({
       ...prev,
       [module]: {
         ...prev[module],
@@ -54,15 +57,15 @@ export function useTokenModules(config: IConfig) {
   }
 
   const applyModuleSuccess = (module: TokenModule, partial: PartialTokenResponse) => {
-    setTokens(prev => mergeTokens(prev, partial))
-    setModuleCache(prev => ({
+    setTokens((prev) => mergeTokens(prev, partial))
+    setModuleCache((prev) => ({
       ...prev,
       [module]: { status: 'success', fetchedAt: Date.now() },
     }))
   }
 
   const applyModuleError = (module: TokenModule, message: string) => {
-    setModuleCache(prev => ({
+    setModuleCache((prev) => ({
       ...prev,
       [module]: { ...prev[module], status: 'error', error: message },
     }))

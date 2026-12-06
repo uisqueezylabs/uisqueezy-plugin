@@ -3,8 +3,8 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IStatItem } from '@/types'
 import type { IPullReportItem, IPullReportSection, IPullReportSummary } from '@plugin/pull-report'
+import type { IStatItem } from '@/types'
 
 export const PULL_MODULE_LABELS: Record<string, string> = {
   color: 'Color',
@@ -19,7 +19,7 @@ export const PULL_MODULE_LABELS: Record<string, string> = {
 
 /** Warnings carry their own text in `module`; other sections show the module label. */
 export function pullItemModuleLabel(section: IPullReportSection, item: IPullReportItem): string {
-  return section.key === 'warnings' ? item.module : PULL_MODULE_LABELS[item.module] ?? item.module
+  return section.key === 'warnings' ? item.module : (PULL_MODULE_LABELS[item.module] ?? item.module)
 }
 
 export function pullReportStats(report: IPullReportSummary): IStatItem[] {

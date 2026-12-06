@@ -3,8 +3,8 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IPluginSession } from '@/types'
 import type { ReauthRequiredError } from '@/api/errors/reauth-required-error'
+import type { IPluginSession } from '@/types'
 import type { ISendOptions } from './http'
 
 export interface ISessionStore {

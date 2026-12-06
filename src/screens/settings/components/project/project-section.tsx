@@ -3,10 +3,9 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
-import type { IProjectSummary } from '@/types'
 import { ProjectOption } from '@/screens/settings/components/project/project-option'
 import { SectionLabel } from '@/screens/settings/components/section-label'
+import type { IProjectSummary } from '@/types'
 
 interface IProjectSectionProps {
   projects: IProjectSummary[]
@@ -24,8 +23,12 @@ export function ProjectSection({ projects, selectedProjectId, onSelect, onRemove
           <div className="uq-notice">No project you can access was found for this account.</div>
         </div>
       ) : (
-        <div role="radiogroup" aria-label="Project" style={{ padding: '10px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {projects.map(project => (
+        <div
+          role="radiogroup"
+          aria-label="Project"
+          style={{ padding: '10px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}
+        >
+          {projects.map((project) => (
             <ProjectOption
               key={project.id}
               project={project}

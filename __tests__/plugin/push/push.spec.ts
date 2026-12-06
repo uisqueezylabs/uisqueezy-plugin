@@ -3,27 +3,40 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { describe, expect, it, vi } from 'vitest'
 import type { IFigmaPushAck, IFigmaPushAckResult } from '@contract'
 import ackFixture from '@contract/__fixtures__/push-ack.json'
 import manifestFixture from '@contract/__fixtures__/push-manifest.json'
+import type { IPendingAckStore } from '@plugin/push/pending-ack'
+import { flushPendingAck, type IPushTransport, LINK_FIRST_MESSAGE, runPush, sendAck } from '@plugin/push/push'
 import { clone } from '@tests/helpers/contract-validators'
 import { FakeFigmaFile } from '@tests/helpers/fake-figma'
+import { describe, expect, it, vi } from 'vitest'
 import { ApiError, NetworkError } from '@/api/errors'
-import type { IPendingAckStore } from '@plugin/push/pending-ack'
-import { LINK_FIRST_MESSAGE, flushPendingAck, runPush, sendAck, type IPushTransport } from '@plugin/push/push'
 
 const PROJECT = '0b6a3f2e-1111-4111-8111-111111111111'
 const ack = () => clone(ackFixture) as IFigmaPushAck
 const okResult: IFigmaPushAckResult = {
-  applied: 2, noop: 1, failed: [], skippedConflict: [], stale: [], rejected: [], deleted: [], charged: true,
+  applied: 2,
+  noop: 1,
+  failed: [],
+  skippedConflict: [],
+  stale: [],
+  rejected: [],
+  deleted: [],
+  charged: true,
 }
 
 class MemoryAcks implements IPendingAckStore {
   stored = new Map<string, IFigmaPushAck>()
-  async load(projectId: string) { return this.stored.get(projectId) ?? null }
-  async save(projectId: string, value: IFigmaPushAck) { this.stored.set(projectId, value) }
-  async clear(projectId: string) { this.stored.delete(projectId) }
+  async load(projectId: string) {
+    return this.stored.get(projectId) ?? null
+  }
+  async save(projectId: string, value: IFigmaPushAck) {
+    this.stored.set(projectId, value)
+  }
+  async clear(projectId: string) {
+    this.stored.delete(projectId)
+  }
 }
 
 /** Routes requests by path; a handler may throw to simulate an API error. */
@@ -42,7 +55,9 @@ function transport(routes: Record<string, (body: unknown) => unknown>): IPushTra
 
 const ACK_PATH = `/plugin/push/${PROJECT}/ack`
 const MANIFEST_PATH = `/plugin/tokens/${PROJECT}?schemaVersion=2`
-const credits402 = () => { throw new ApiError(402, 'Not enough credits', 'INSUFFICIENT_CREDITS') }
+const credits402 = () => {
+  throw new ApiError(402, 'Not enough credits', 'INSUFFICIENT_CREDITS')
+}
 
 describe('sendAck', () => {
   it('records the ack and clears any stored copy', async () => {
@@ -65,19 +80,38 @@ describe('sendAck', () => {
   })
 
   it.each([
-    ['offline', () => { throw new NetworkError() }],
-    ['rate limited', () => { throw new ApiError(429, 'Too many', 'RATE_LIMITED') }],
-    ['server error', () => { throw new ApiError(503, 'Down') }],
+    [
+      'offline',
+      () => {
+        throw new NetworkError()
+      },
+    ],
+    [
+      'rate limited',
+      () => {
+        throw new ApiError(429, 'Too many', 'RATE_LIMITED')
+      },
+    ],
+    [
+      'server error',
+      () => {
+        throw new ApiError(503, 'Down')
+      },
+    ],
   ])('keeps the ack when %s', async (_name, fail) => {
     const store = new MemoryAcks()
 
-    await expect(sendAck(PROJECT, ack(), transport({ [ACK_PATH]: fail }), store)).resolves.toEqual({ state: 'pending_retry' })
+    await expect(sendAck(PROJECT, ack(), transport({ [ACK_PATH]: fail }), store)).resolves.toEqual({
+      state: 'pending_retry',
+    })
     expect(store.stored.has(PROJECT)).toBe(true)
   })
 
   it('does not keep an ack the backend refused (403 viewer)', async () => {
     const store = new MemoryAcks()
-    const refuse = () => { throw new ApiError(403, 'Access denied') }
+    const refuse = () => {
+      throw new ApiError(403, 'Access denied')
+    }
 
     await expect(sendAck(PROJECT, ack(), transport({ [ACK_PATH]: refuse }), store)).rejects.toBeInstanceOf(ApiError)
     expect(store.stored.size).toBe(0)
@@ -95,7 +129,16 @@ describe('flushPendingAck', () => {
     const store = new MemoryAcks()
     store.stored.set(PROJECT, ack())
     let body: unknown
-    const outcome = await flushPendingAck(PROJECT, transport({ [ACK_PATH]: sent => { body = sent; return okResult } }), store)
+    const outcome = await flushPendingAck(
+      PROJECT,
+      transport({
+        [ACK_PATH]: (sent) => {
+          body = sent
+          return okResult
+        },
+      }),
+      store,
+    )
 
     expect(outcome?.state).toBe('recorded')
     expect(body).toEqual(ack())
@@ -105,7 +148,9 @@ describe('flushPendingAck', () => {
   it('drops a stored ack the backend refuses for good', async () => {
     const store = new MemoryAcks()
     store.stored.set(PROJECT, ack())
-    const invalid = () => { throw new ApiError(422, 'Invalid ack', 'INVALID_ACK') }
+    const invalid = () => {
+      throw new ApiError(422, 'Invalid ack', 'INVALID_ACK')
+    }
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
 
     await expect(flushPendingAck(PROJECT, transport({ [ACK_PATH]: invalid }), store)).resolves.toBeNull()
@@ -127,7 +172,10 @@ describe('runPush', () => {
     let sentAck: IFigmaPushAck | undefined
     const t = transport({
       [MANIFEST_PATH]: () => clone(manifestFixture),
-      [ACK_PATH]: body => { sentAck = body as IFigmaPushAck; return okResult },
+      [ACK_PATH]: (body) => {
+        sentAck = body as IFigmaPushAck
+        return okResult
+      },
     })
 
     const { summary } = await runPush({ projectId: PROJECT, transport: t, figmaApi: file, pendingAcks: store })
@@ -137,8 +185,15 @@ describe('runPush', () => {
     expect(sentAck?.results).toHaveLength(4)
     expect(sentAck?.results).toContainEqual({ status: 'deleted', figmaVariableId: 'VariableID:2:9' })
     expect(summary).toMatchObject({
-      created: 2, updated: 1, unchanged: 0, deleted: 1, ack: 'recorded', charged: true,
-      unsupportedCount: 1, deletedInUISqueezy: 0, unmapped: { tokens: 1, modeValues: 0 },
+      created: 2,
+      updated: 1,
+      unchanged: 0,
+      deleted: 1,
+      ack: 'recorded',
+      charged: true,
+      unsupportedCount: 1,
+      deletedInUISqueezy: 0,
+      unmapped: { tokens: 1, modeValues: 0 },
     })
   })
 
@@ -146,7 +201,10 @@ describe('runPush', () => {
     let sentAck: IFigmaPushAck | undefined
     const t = transport({
       [MANIFEST_PATH]: () => clone(manifestFixture),
-      [ACK_PATH]: body => { sentAck = body as IFigmaPushAck; return okResult },
+      [ACK_PATH]: (body) => {
+        sentAck = body as IFigmaPushAck
+        return okResult
+      },
     })
 
     await runPush({ projectId: PROJECT, transport: t, figmaApi: linkedFile(), pendingAcks: new MemoryAcks() })
@@ -158,17 +216,30 @@ describe('runPush', () => {
     const result: IFigmaPushAckResult = {
       ...okResult,
       rejected: [
-        { code: 'OUTDATED_ACK', tokenId: 't1', figmaVariableId: 'VariableID:2:1', message: 'The link was updated after this manifest was generated; push again' },
+        {
+          code: 'OUTDATED_ACK',
+          tokenId: 't1',
+          figmaVariableId: 'VariableID:2:1',
+          message: 'The link was updated after this manifest was generated; push again',
+        },
         { code: 'FIGMA_VARIABLE_TAKEN', tokenId: 't2', message: 'server text' },
       ],
     }
     const t = transport({ [MANIFEST_PATH]: () => clone(manifestFixture), [ACK_PATH]: () => result })
 
-    const { summary } = await runPush({ projectId: PROJECT, transport: t, figmaApi: linkedFile(), pendingAcks: new MemoryAcks() })
+    const { summary } = await runPush({
+      projectId: PROJECT,
+      transport: t,
+      figmaApi: linkedFile(),
+      pendingAcks: new MemoryAcks(),
+    })
 
     expect(summary.outdated).toBe(1)
     expect(summary.rejected).toEqual([
-      { code: 'FIGMA_VARIABLE_TAKEN', message: 'This Figma variable is already linked to another token in the project.' },
+      {
+        code: 'FIGMA_VARIABLE_TAKEN',
+        message: 'This Figma variable is already linked to another token in the project.',
+      },
     ])
   })
 
@@ -180,7 +251,7 @@ describe('runPush', () => {
     const { summary } = await runPush({ projectId: PROJECT, transport: t, figmaApi: file, pendingAcks: store })
 
     expect(summary.ack).toBe('pending_credits')
-    expect(file.byName('space-m')!.valuesByMode['2:0']).toBe(24)
+    expect(file.byName('space-m')?.valuesByMode['2:0']).toBe(24)
     expect(store.stored.has(PROJECT)).toBe(true)
   })
 
@@ -198,12 +269,17 @@ describe('runPush', () => {
     const file = new FakeFigmaFile()
     file.addCollection('UISqueezy - Acme (0b6a3f2e)', ['Mode 1'])
     const unlinked = clone(manifestFixture) as typeof manifestFixture
-    unlinked.collections.forEach(collection => { (collection as { figmaCollectionId: string | null }).figmaCollectionId = null })
-    unlinked.variables.forEach(item => { (item as { figmaVariableId: string | null }).figmaVariableId = null })
+    unlinked.collections.forEach((collection) => {
+      ;(collection as { figmaCollectionId: string | null }).figmaCollectionId = null
+    })
+    unlinked.variables.forEach((item) => {
+      ;(item as { figmaVariableId: string | null }).figmaVariableId = null
+    })
     const t = transport({ [MANIFEST_PATH]: () => unlinked })
 
-    await expect(runPush({ projectId: PROJECT, transport: t, figmaApi: file, pendingAcks: new MemoryAcks() }))
-      .rejects.toThrow(LINK_FIRST_MESSAGE)
+    await expect(
+      runPush({ projectId: PROJECT, transport: t, figmaApi: file, pendingAcks: new MemoryAcks() }),
+    ).rejects.toThrow(LINK_FIRST_MESSAGE)
     expect(file.collections).toHaveLength(1)
   })
 })

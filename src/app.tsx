@@ -3,12 +3,11 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
 import { usePluginController } from '@/hooks'
+import { ActiveScreen } from '@/layouts/active-screen'
+import { AppHeader } from '@/layouts/app-header'
 import { AppShell } from '@/layouts/app-shell'
 import { AppSidebar } from '@/layouts/app-sidebar'
-import { AppHeader } from '@/layouts/app-header'
-import { ActiveScreen } from '@/layouts/active-screen'
 
 export default function App() {
   const app = usePluginController()

@@ -3,9 +3,9 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IConfig, IPluginCapabilities, IStatItem } from '@/types'
 import { gateAction } from '@plugin/permissions'
 import type { ISettingsState } from '@/screens/settings/types'
+import type { IConfig, IPluginCapabilities, IStatItem } from '@/types'
 import { sentenceCase } from '@/utils'
 
 export function getSettingsState(config: IConfig): ISettingsState {
@@ -17,9 +17,9 @@ export function getSettingsState(config: IConfig): ISettingsState {
   return {
     isSignedIn: !!config.session,
     user,
-    activeProject: config.availableProjects.find(project => project.id === config.projectId),
+    activeProject: config.availableProjects.find((project) => project.id === config.projectId),
     organizations,
-    organizationId: organizations.some(org => org.id === preferredOrganization) ? preferredOrganization : '',
+    organizationId: organizations.some((org) => org.id === preferredOrganization) ? preferredOrganization : '',
     syncGate,
     canSync: !!config.projectId && syncGate.allowed,
     saveOnly: syncGate.reason === 'read_only',
@@ -28,7 +28,7 @@ export function getSettingsState(config: IConfig): ISettingsState {
 
 /** The config with `projectId` as the active project, or `null` when it is not available. */
 export function withSelectedProject(config: IConfig, projectId: string): IConfig | null {
-  const project = config.availableProjects.find(item => item.id === projectId)
+  const project = config.availableProjects.find((item) => item.id === projectId)
   if (!project) return null
 
   return {
@@ -36,7 +36,7 @@ export function withSelectedProject(config: IConfig, projectId: string): IConfig
     projectId: project.id,
     projectName: project.name,
     activeProjectId: project.id,
-    projects: config.availableProjects.map(item => ({
+    projects: config.availableProjects.map((item) => ({
       projectId: item.id,
       projectName: item.name,
     })),
@@ -49,6 +49,8 @@ export function buildAccessItems(caps: IPluginCapabilities): IStatItem[] {
   return [
     { label: 'Role', value: caps.role ? sentenceCase(caps.role) : 'None' },
     { label: 'Plan', value: caps.isTrialActive ? `${plan} trial` : plan },
-    ...(caps.planType === 'FREE' && !caps.isTrialActive ? [{ label: 'Credits left today', value: String(caps.credits.balance) }] : []),
+    ...(caps.planType === 'FREE' && !caps.isTrialActive
+      ? [{ label: 'Credits left today', value: String(caps.credits.balance) }]
+      : []),
   ]
 }

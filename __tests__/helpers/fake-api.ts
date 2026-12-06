@@ -113,5 +113,9 @@ export function scriptedFetch(routes: Record<string, Handler | Handler[]>) {
     return handler(call)
   }) as typeof fetch
 
-  return { fetch: fetchImpl, calls, count: (key: string) => calls.filter(c => `${c.method} ${c.path}` === key).length }
+  return {
+    fetch: fetchImpl,
+    calls,
+    count: (key: string) => calls.filter((c) => `${c.method} ${c.path}` === key).length,
+  }
 }

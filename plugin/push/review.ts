@@ -73,12 +73,12 @@ async function figmaDefaultValue(variable: Variable, entry: IPushVariable, api: 
 }
 
 function uisqueezyDefaultValue(entry: IPushVariable, manifest: IFigmaPushManifest): string | null {
-  const collection = manifest.collections.find(item => item.key === entry.collectionKey)
-  const defaultKey = collection?.modes.find(mode => mode.isDefault)?.key ?? Object.keys(entry.valuesByMode)[0]
+  const collection = manifest.collections.find((item) => item.key === entry.collectionKey)
+  const defaultKey = collection?.modes.find((mode) => mode.isDefault)?.key ?? Object.keys(entry.valuesByMode)[0]
   const value = entry.valuesByMode[defaultKey]
   if (!value) return null
   if (value.aliasTokenId) {
-    const target = manifest.variables.find(item => item.tokenId === value.aliasTokenId)
+    const target = manifest.variables.find((item) => item.tokenId === value.aliasTokenId)
     if (target) return `→ ${target.name}`
   }
   const native = toFigmaValue(value.value ?? value.resolvedValue, entry.resolvedType)
@@ -119,9 +119,10 @@ export async function reviewPush(
       name: variable.name,
       collectionName: collection?.name ?? '',
       since: entry.since,
-      referencedBy: locals.filter(other =>
-        other.id !== variable.id
-        && Object.values(other.valuesByMode).some(value => isVariableAlias(value) && value.id === variable.id),
+      referencedBy: locals.filter(
+        (other) =>
+          other.id !== variable.id &&
+          Object.values(other.valuesByMode).some((value) => isVariableAlias(value) && value.id === variable.id),
       ).length,
     })
   }

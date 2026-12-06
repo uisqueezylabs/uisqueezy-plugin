@@ -3,11 +3,11 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { NetworkError } from '@/api/errors/network-error'
 import { DEFAULT_TIMEOUT_MS, MAX_RETRY_AFTER_MS, RATE_LIMIT_RETRIES } from '@/api/constants'
+import { NetworkError } from '@/api/errors/network-error'
 import type { IHttpTransportOptions, ISendOptions } from '@/api/types/http'
 
-const defaultSleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
+const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 /**
  * Sends one HTTP request to the API: JSON body, default headers, timeout and 429 retries.

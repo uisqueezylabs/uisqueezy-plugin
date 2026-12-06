@@ -3,9 +3,9 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
+import { pushReview } from '@tests/helpers/push'
 import { describe, expect, it } from 'vitest'
 import { formatDeletedSince, reviewSummaryText, toggleId } from '@/screens/home/utils/push-review'
-import { pushReview } from '@tests/helpers/push'
 
 describe('toggleId', () => {
   it('adds a missing id and removes a present one without changing the input', () => {

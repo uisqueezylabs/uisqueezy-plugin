@@ -4,12 +4,12 @@
 // -----------------------------------------------------------------
 
 import { useMemo, useState } from 'react'
-import type { ITokenResponse } from '@/types'
-import type { CollectionKey, ColorViewMode } from '@/screens/variables/types'
 import type { ILoadModuleOptions } from '@/hooks'
+import type { CollectionKey, ColorViewMode } from '@/screens/variables/types'
+import { buildCollections } from '@/screens/variables/utils'
+import type { ITokenResponse } from '@/types'
 import type { ModuleCache } from '@/utils'
 import { emptyTokenResponse } from '@/utils'
-import { buildCollections } from '@/screens/variables/utils'
 
 export interface IUseVariablesScreenOptions {
   tokens: ITokenResponse | null
@@ -25,7 +25,7 @@ export function useVariablesScreen({ tokens, moduleCache, onLoadCollection }: IU
   const [query, setQuery] = useState('')
   const [colorViewMode, setColorViewMode] = useState<ColorViewMode>('list')
 
-  const activeCollection = collections.find(item => item.key === activeKey) || collections[0]
+  const activeCollection = collections.find((item) => item.key === activeKey) || collections[0]
   const activeCache = moduleCache[activeCollection.key]
 
   const selectCollection = (key: CollectionKey) => {

@@ -4,6 +4,7 @@
 // -----------------------------------------------------------------
 
 import { useState } from 'react'
+import { useLatest } from '@/hooks/useLatest'
 import type {
   ICollectionDetailSuccessMessage,
   ICollectionsErrorMessage,
@@ -12,7 +13,6 @@ import type {
   IFigmaVariableCollectionDetail,
   IFigmaVariableCollectionSummary,
 } from '@/types'
-import { useLatest } from '@/hooks/useLatest'
 import { pickSelectedCollection, postToPlugin } from '@/utils'
 
 /**

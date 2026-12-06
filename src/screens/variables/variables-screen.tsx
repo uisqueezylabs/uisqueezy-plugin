@@ -3,11 +3,10 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
+import { CollectionsPanel, VariablesContent, VariablesHeader } from '@/screens/variables/components'
+import { type IUseVariablesScreenOptions, useVariablesScreen } from '@/screens/variables/hooks'
 import type { ITokenResponse } from '@/types'
 import type { ModuleCache } from '@/utils'
-import { useVariablesScreen, type IUseVariablesScreenOptions } from '@/screens/variables/hooks'
-import { CollectionsPanel, VariablesContent, VariablesHeader } from '@/screens/variables/components'
 
 interface IVariablesScreenProps {
   tokens: ITokenResponse | null
@@ -31,7 +30,16 @@ export function VariablesScreen({
   const screen = useVariablesScreen({ tokens, moduleCache, onLoadCollection })
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(184px, 22%) minmax(0, 1fr)', height: '100%', minHeight: 0, background: 'var(--bg)', overflow: 'hidden' }}>
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(184px, 22%) minmax(0, 1fr)',
+        height: '100%',
+        minHeight: 0,
+        background: 'var(--bg)',
+        overflow: 'hidden',
+      }}
+    >
       <CollectionsPanel
         collections={screen.collections}
         activeKey={screen.activeCollection.key}

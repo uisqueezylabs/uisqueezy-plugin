@@ -13,10 +13,38 @@ import {
   ReauthRequiredError,
   SIGN_IN_REQUIRED_MESSAGE,
 } from '@/api'
+import type {
+  IFigmaVariableCollectionDetail,
+  IFigmaVariableCollectionSummary,
+  IOrganizationSummary,
+  IPluginCapabilities,
+  IProjectConfig,
+  IProjectSummary,
+  IStoredConfig,
+  ISyncMessage,
+  ITokenResponse,
+  PartialTokenResponse,
+  PluginMessage,
+  TokenModule,
+} from '@/types'
 import { env } from './env'
-import { gateAction, type GatedAction } from './permissions'
+import { OUTDATED_ACK_MESSAGE } from './messages'
+import { type GatedAction, gateAction } from './permissions'
 import { pullAndSend } from './pull'
-import { pullHeadline, summarizePullResponse, type IPullResponse } from './pull-report'
+import { type IPullResponse, pullHeadline, summarizePullResponse } from './pull-report'
+import { figmaPushApi } from './push/figma-api'
+import { figmaPendingAckStore } from './push/pending-ack'
+import {
+  completePush,
+  flushPendingAck,
+  type IPreparedPush,
+  type IPushContext,
+  type IPushSummary,
+  type IPushTransport,
+  outdatedCount,
+  preparePush,
+} from './push/push'
+import { reviewNeeded } from './push/review'
 import {
   clearConfig,
   clearSession,
@@ -26,35 +54,7 @@ import {
   saveConfig,
   saveSession,
 } from './storage'
-import { OUTDATED_ACK_MESSAGE } from './messages'
-import { figmaPushApi } from './push/figma-api'
-import { figmaPendingAckStore } from './push/pending-ack'
-import {
-  completePush,
-  flushPendingAck,
-  outdatedCount,
-  preparePush,
-  type IPreparedPush,
-  type IPushContext,
-  type IPushSummary,
-  type IPushTransport,
-} from './push/push'
-import { reviewNeeded } from './push/review'
 import { sendToUI } from './utils'
-import type {
-  IOrganizationSummary,
-  PartialTokenResponse,
-  IFigmaVariableCollectionDetail,
-  IFigmaVariableCollectionSummary,
-  PluginMessage,
-  IPluginCapabilities,
-  ISyncMessage,
-  IProjectConfig,
-  IProjectSummary,
-  IStoredConfig,
-  TokenModule,
-  ITokenResponse,
-} from '@/types'
 
 let storedConfig: IStoredConfig | null = null
 const LEGACY_KEY_REMOVED_NOTICE =
@@ -89,18 +89,15 @@ async function saveUISize(size: IUISize): Promise<void> {
 }
 
 function upsertProject(projects: IProjectConfig[] | undefined, project: IProjectConfig): IProjectConfig[] {
-  return [
-    ...(projects || []).filter(item => item.projectId !== project.projectId),
-    project,
-  ]
+  return [...(projects || []).filter((item) => item.projectId !== project.projectId), project]
 }
 
 function filterAccessibleProjects(projects: IProjectSummary[]): IProjectSummary[] {
-  return projects.filter(project => project.deleted !== true && project.isActive !== false)
+  return projects.filter((project) => project.deleted !== true && project.isActive !== false)
 }
 
 function toSavedProjects(projects: IProjectSummary[]): IProjectConfig[] {
-  return projects.map(project => ({
+  return projects.map((project) => ({
     projectId: project.id,
     projectName: project.name,
   }))
@@ -145,8 +142,10 @@ async function fetchOrganizations(): Promise<IOrganizationSummary[]> {
   try {
     const organizations = await api.request<Array<{ id?: unknown; name?: unknown }>>('/organizations')
     return (Array.isArray(organizations) ? organizations : [])
-      .filter((org): org is { id: string; name: string } => typeof org?.id === 'string' && typeof org?.name === 'string')
-      .map(org => ({ id: org.id, name: org.name }))
+      .filter(
+        (org): org is { id: string; name: string } => typeof org?.id === 'string' && typeof org?.name === 'string',
+      )
+      .map((org) => ({ id: org.id, name: org.name }))
   } catch (error) {
     if (ReauthRequiredError.is(error)) throw error
     console.warn('[UISqueezy] Organizations not loaded:', errorMessage(error))
@@ -195,8 +194,7 @@ async function explainForbidden(err: unknown, projectId: string, action: GatedAc
   try {
     const gate = gateAction(await refreshCapabilities(projectId), action)
     if (!gate.allowed && gate.message) return new Error(gate.message)
-  } catch {
-  }
+  } catch {}
   return err
 }
 
@@ -207,7 +205,7 @@ async function explainForbidden(err: unknown, projectId: string, action: GatedAc
 async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
   const organizations = await fetchOrganizations()
   const pickedOrganization = storedConfig?.organizationId
-  if (pickedOrganization && !organizations.some(org => org.id === pickedOrganization)) {
+  if (pickedOrganization && !organizations.some((org) => org.id === pickedOrganization)) {
     storedConfig = { ...(storedConfig || emptyConfig()), organizationId: '' }
   }
   const organizationId = storedConfig?.organizationId || storedConfig?.session?.user?.organizationId || ''
@@ -220,10 +218,10 @@ async function fetchProjectsAndCapabilities(preferredProjectId?: string) {
   })
   const legacyProjectId = storedConfig?.projectId || storedConfig?.activeProjectId || ''
   const activeProject =
-    projects.find(project => project.id === preferredProjectId)
-    || projects.find(project => project.id === storedConfig?.activeProjectId)
-    || projects.find(project => project.id === legacyProjectId)
-    || projects[0]
+    projects.find((project) => project.id === preferredProjectId) ||
+    projects.find((project) => project.id === storedConfig?.activeProjectId) ||
+    projects.find((project) => project.id === legacyProjectId) ||
+    projects[0]
 
   let capabilities: IPluginCapabilities | null = null
   if (activeProject?.id) {
@@ -265,8 +263,8 @@ async function startPluginLogin(): Promise<void> {
 
   const result = await new DeviceLoginFlow({
     baseUrl: `${env.apiBaseUrl}/api/v1`,
-    openUrl: url => figma.openExternal(url),
-    onProgress: message => {
+    openUrl: (url) => figma.openExternal(url),
+    onProgress: (message) => {
       if (isCurrent()) sendToUI({ type: 'auth-progress', message })
     },
     isCancelled: () => !isCurrent(),
@@ -319,7 +317,8 @@ async function flushPendingAckFor(projectId: string): Promise<void> {
 }
 
 /** A push waiting for the user's decisions in the review panel. */
-let pendingPush: { context: IPushContext; prepared: IPreparedPush; request: ISyncMessage; preparedAt: number } | null = null
+let pendingPush: { context: IPushContext; prepared: IPreparedPush; request: ISyncMessage; preparedAt: number } | null =
+  null
 /** After this the file or UISqueezy may have moved on; the user syncs again for a fresh review. */
 const REVIEW_TTL_MS = 10 * 60 * 1000
 
@@ -329,7 +328,7 @@ async function finishSync(request: ISyncMessage, summary: IPushSummary): Promise
   const projectName = tokens?.projectName || request.projectName || ''
   await persistConfig({
     ...(storedConfig || emptyConfig()),
-    projectId:   request.projectId,
+    projectId: request.projectId,
     projectName,
     activeProjectId: request.activeProjectId || request.projectId,
     projects: upsertProject(storedConfig?.projects, { projectId: request.projectId, projectName }),
@@ -373,17 +372,15 @@ async function fetchFigmaCollectionDetail(
     throw new Error('Please sign in to UISqueezy to view Figma collections.')
   }
 
-  return api.request<IFigmaVariableCollectionDetail>(
-    `/plugin/collections/${projectId}/${collectionId}`,
-  )
+  return api.request<IFigmaVariableCollectionDetail>(`/plugin/collections/${projectId}/${collectionId}`)
 }
 
 async function init(): Promise<void> {
   const uiSize = await loadUISize()
   figma.showUI(__html__, {
-    width:  uiSize.width,
+    width: uiSize.width,
     height: uiSize.height,
-    title:  env.pluginName,
+    title: env.pluginName,
     themeColors: true,
   })
 
@@ -403,8 +400,7 @@ async function init(): Promise<void> {
           activeProjectId: data.projectId,
         })
       }
-    } catch {
-    }
+    } catch {}
   }
 
   if (storedConfig?.session) {
@@ -433,7 +429,7 @@ async function init(): Promise<void> {
 
 init()
 
-figma.ui.onmessage = async function (msg: PluginMessage) {
+figma.ui.onmessage = async (msg: PluginMessage) => {
   if (msg.type === 'resize-ui') {
     const size = normalizeUISize({ width: msg.width, height: msg.height })
     figma.ui.resize(size.width, size.height)
@@ -447,7 +443,7 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
   }
 
   if (msg.type === 'copy') {
-    figma.notify(msg.text + ' copied', { timeout: 1500 })
+    figma.notify(`${msg.text} copied`, { timeout: 1500 })
     return
   }
 
@@ -488,7 +484,7 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
 
   if (msg.type === 'select-organization') {
     if (!storedConfig?.session) return
-    if (!storedConfig.organizations?.some(org => org.id === msg.organizationId)) return
+    if (!storedConfig.organizations?.some((org) => org.id === msg.organizationId)) return
     pendingPush = null
     await persistConfig({ ...storedConfig, organizationId: msg.organizationId })
     try {
@@ -501,12 +497,12 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
 
   if (msg.type === 'save-config') {
     if (pendingPush?.context.projectId !== msg.projectId) pendingPush = null
-    const project = storedConfig?.availableProjects?.find(item => item.id === msg.projectId)
+    const project = storedConfig?.availableProjects?.find((item) => item.id === msg.projectId)
     const projects = msg.projects || storedConfig?.projects || []
 
     await persistConfig({
       ...(storedConfig || emptyConfig()),
-      projectId:   msg.projectId,
+      projectId: msg.projectId,
       projectName: msg.projectName || project?.name || '',
       activeProjectId: msg.activeProjectId || msg.projectId,
       projects,
@@ -533,10 +529,13 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
       let result: { count: number; response: IPullResponse | undefined }
       await flushPendingAckFor(msg.projectId)
       await assertActionAllowed(msg.projectId, 'pullFromFigma')
-      result = await pullAndSend(msg.projectId, payload => api.request<IPullResponse | undefined>(
-        `/plugin/pull/${msg.projectId}`,
-        { method: 'POST', body: payload, timeoutMs: PULL_TIMEOUT_MS },
-      ))
+      result = await pullAndSend(msg.projectId, (payload) =>
+        api.request<IPullResponse | undefined>(`/plugin/pull/${msg.projectId}`, {
+          method: 'POST',
+          body: payload,
+          timeoutMs: PULL_TIMEOUT_MS,
+        }),
+      )
       await fetchProjectsAndCapabilities(msg.projectId).catch(() => undefined)
       const report = summarizePullResponse(result.response, result.count)
       sendToUI({ type: 'pull-success', count: result.count, report })
@@ -635,7 +634,7 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
 
     await persistConfig({
       ...(storedConfig || emptyConfig()),
-      projectId:   msg.projectId,
+      projectId: msg.projectId,
       projectName: msg.projectName || '',
       activeProjectId: msg.activeProjectId || msg.projectId,
       projects: msg.projects || storedConfig?.projects || [],
@@ -646,7 +645,7 @@ figma.ui.onmessage = async function (msg: PluginMessage) {
       transport: pushTransport,
       figmaApi: figmaPushApi(),
       pendingAcks: figmaPendingAckStore,
-      onProgress: message => sendToUI({ type: 'progress', message }),
+      onProgress: (message) => sendToUI({ type: 'progress', message }),
     }
     const prepared = await preparePush(context)
 

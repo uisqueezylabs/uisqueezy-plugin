@@ -3,8 +3,8 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { TokenModule } from '@/types'
 import type { VariableGroupKind } from '@/screens/variables/types/variable-group'
+import type { TokenModule } from '@/types'
 
 /** A token module as listed on the Tokens screen. */
 export type CollectionKey = TokenModule

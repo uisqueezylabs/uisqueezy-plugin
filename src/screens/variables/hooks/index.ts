@@ -3,5 +3,5 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-export { useVariablesScreen } from './useVariablesScreen'
 export type { IUseVariablesScreenOptions } from './useVariablesScreen'
+export { useVariablesScreen } from './useVariablesScreen'

@@ -12,7 +12,7 @@
  * mode axes.
  */
 
-import type { IFigmaModeValue, IFigmaPullCollection, FigmaValuesByMode, IFigmaVariableFields } from '@contract'
+import type { FigmaValuesByMode, IFigmaModeValue, IFigmaPullCollection, IFigmaVariableFields } from '@contract'
 import { MODES_LIMITED_DATA_KEY } from './plugin-data'
 
 /** Where pull reads variables from: the Figma API in the plugin, plain objects in tests. */
@@ -30,7 +30,7 @@ export async function figmaVariableSource(): Promise<IVariableSource> {
   return {
     collections,
     variables,
-    getVariableById: id => figma.variables.getVariableByIdAsync(id),
+    getVariableById: (id) => figma.variables.getVariableByIdAsync(id),
   }
 }
 
@@ -49,7 +49,7 @@ export interface IModeContext {
 }
 
 export function createModeContext(source: IVariableSource): IModeContext {
-  return { source, collectionsById: new Map(source.collections.map(collection => [collection.id, collection])) }
+  return { source, collectionsById: new Map(source.collections.map((collection) => [collection.id, collection])) }
 }
 
 /**
@@ -122,7 +122,7 @@ export function toPullCollection(collection: VariableCollection): IFigmaPullColl
     id: collection.id,
     name: collection.name,
     defaultModeId: collection.defaultModeId,
-    modes: collection.modes.map(mode => ({ id: mode.modeId, name: mode.name })),
+    modes: collection.modes.map((mode) => ({ id: mode.modeId, name: mode.name })),
     ...(collection.getPluginData(MODES_LIMITED_DATA_KEY) === '1' ? { modesLimited: true } : {}),
   }
 }

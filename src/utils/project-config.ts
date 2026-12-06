@@ -3,13 +3,7 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type {
-  IAuthSuccessMessage,
-  IConfig,
-  IInitMessage,
-  IProjectConfig,
-  IProjectsSuccessMessage,
-} from '@/types'
+import type { IAuthSuccessMessage, IConfig, IInitMessage, IProjectConfig, IProjectsSuccessMessage } from '@/types'
 
 export const EMPTY_CONFIG: IConfig = {
   projectId: '',
@@ -22,19 +16,16 @@ export const EMPTY_CONFIG: IConfig = {
 }
 
 export function upsertProject(projects: IProjectConfig[], project: IProjectConfig): IProjectConfig[] {
-  return [
-    ...projects.filter(item => item.projectId !== project.projectId),
-    project,
-  ]
+  return [...projects.filter((item) => item.projectId !== project.projectId), project]
 }
 
 /** Drops projects the backend marks as deleted or inactive. */
 export function filterAccessibleProjects(projects: IConfig['availableProjects']): IConfig['availableProjects'] {
-  return projects.filter(project => project.deleted !== true && project.isActive !== false)
+  return projects.filter((project) => project.deleted !== true && project.isActive !== false)
 }
 
 export function toSavedProjects(projects: IConfig['availableProjects']): IProjectConfig[] {
-  return projects.map(project => ({ projectId: project.id, projectName: project.name }))
+  return projects.map((project) => ({ projectId: project.id, projectName: project.name }))
 }
 
 export function activeProjectFromConfig(config: IConfig): IProjectConfig {
@@ -56,12 +47,11 @@ export function withActiveProject(config: IConfig): IConfig {
 /** Keeps saved projects the user can still open; falls back to every accessible project when none remain. */
 export function applyInitMessage(prev: IConfig, msg: IInitMessage): IConfig {
   const availableProjects = filterAccessibleProjects(msg.availableProjects || [])
-  const savedProjects = msg.projects?.filter(project =>
-    availableProjects.some(item => item.id === project.projectId),
+  const savedProjects = msg.projects?.filter((project) =>
+    availableProjects.some((item) => item.id === project.projectId),
   )
-  const activeProject = availableProjects.find(project =>
-    project.id === (msg.activeProjectId || msg.projectId),
-  ) || availableProjects[0]
+  const activeProject =
+    availableProjects.find((project) => project.id === (msg.activeProjectId || msg.projectId)) || availableProjects[0]
 
   return {
     ...prev,
@@ -79,7 +69,7 @@ export function applyInitMessage(prev: IConfig, msg: IInitMessage): IConfig {
 
 export function applyProjectsMessage(prev: IConfig, msg: IAuthSuccessMessage | IProjectsSuccessMessage): IConfig {
   const projects = filterAccessibleProjects(msg.projects)
-  const activeProject = projects.find(project => project.id === msg.activeProjectId) || projects[0]
+  const activeProject = projects.find((project) => project.id === msg.activeProjectId) || projects[0]
 
   return {
     ...prev,
@@ -111,7 +101,7 @@ export function renameActiveProject(prev: IConfig, projectName: string | undefin
 
 /** Returns `null` when the project is not in the saved list. */
 export function selectProject(config: IConfig, projectId: string): IConfig | null {
-  const project = config.projects.find(item => item.projectId === projectId)
+  const project = config.projects.find((item) => item.projectId === projectId)
   if (!project) return null
 
   return {
@@ -124,7 +114,7 @@ export function selectProject(config: IConfig, projectId: string): IConfig | nul
 
 /** Removes a saved project and activates the first remaining one; capabilities are kept only if they belong to it. */
 export function removeProject(config: IConfig, projectId: string): IConfig {
-  const projects = config.projects.filter(project => project.projectId !== projectId)
+  const projects = config.projects.filter((project) => project.projectId !== projectId)
   const nextProject = projects[0]
 
   return {
@@ -133,7 +123,7 @@ export function removeProject(config: IConfig, projectId: string): IConfig {
     activeProjectId: nextProject?.projectId || '',
     projects,
     session: config.session,
-    availableProjects: config.availableProjects.filter(project => project.id !== projectId),
+    availableProjects: config.availableProjects.filter((project) => project.id !== projectId),
     capabilities: config.capabilities?.projectId === nextProject?.projectId ? config.capabilities : null,
   }
 }

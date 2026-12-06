@@ -7,5 +7,9 @@
 export function matchesQuery(query: string, ...values: Array<string | number | null | undefined>): boolean {
   if (!query.trim()) return true
   const normalized = query.toLowerCase()
-  return values.some(value => String(value ?? '').toLowerCase().includes(normalized))
+  return values.some((value) =>
+    String(value ?? '')
+      .toLowerCase()
+      .includes(normalized),
+  )
 }

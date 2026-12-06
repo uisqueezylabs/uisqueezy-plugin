@@ -3,12 +3,18 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { describe, expect, it } from 'vitest'
 import type { IPullReportSection } from '@plugin/pull-report'
-import { pullItemModuleLabel, pullReportStats, pullSectionTotal } from '@/screens/home/utils/pull-report'
 import { pullReport } from '@tests/helpers/push'
+import { describe, expect, it } from 'vitest'
+import { pullItemModuleLabel, pullReportStats, pullSectionTotal } from '@/screens/home/utils/pull-report'
 
-const section = (key: IPullReportSection['key']): IPullReportSection => ({ key, title: '', description: '', tone: 'info', items: [] })
+const section = (key: IPullReportSection['key']): IPullReportSection => ({
+  key,
+  title: '',
+  description: '',
+  tone: 'info',
+  items: [],
+})
 
 describe('pullItemModuleLabel', () => {
   it('labels modules, and keeps a warning item as it is', () => {
@@ -20,7 +26,7 @@ describe('pullItemModuleLabel', () => {
 
 describe('pullReportStats', () => {
   it('adds mode sets only when there are any', () => {
-    expect(pullReportStats(pullReport()).map(stat => stat.label)).toEqual(['Changed', 'New tokens', 'Linked'])
+    expect(pullReportStats(pullReport()).map((stat) => stat.label)).toEqual(['Changed', 'New tokens', 'Linked'])
 
     const withModes = pullReport()
     withModes.counts.modeAxes = 2

@@ -21,9 +21,7 @@ export class ResponseEnvelope {
   /** `POST /auth/refresh` nests the tokens one level deeper: `data.data.{accessToken, refreshToken}`. */
   static readTokenPair(body: unknown): ITokenPair | null {
     const outer = ResponseEnvelope.unwrap<unknown>(body)
-    const inner = outer && typeof outer === 'object' && 'data' in outer
-      ? (outer as { data: unknown }).data
-      : outer
+    const inner = outer && typeof outer === 'object' && 'data' in outer ? (outer as { data: unknown }).data : outer
     if (!inner || typeof inner !== 'object') return null
 
     const { accessToken, refreshToken } = inner as Partial<ITokenPair>

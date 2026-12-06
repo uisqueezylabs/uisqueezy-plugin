@@ -10,5 +10,5 @@ export function pickSelectedCollection(
   collections: IFigmaVariableCollectionSummary[],
   previousId: string | null,
 ): IFigmaVariableCollectionSummary | undefined {
-  return collections.find(collection => collection.id === previousId) || collections[0]
+  return collections.find((collection) => collection.id === previousId) || collections[0]
 }

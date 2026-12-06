@@ -3,10 +3,16 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
-import type { IConfig } from '@/types'
-import { AccessSection, AccountSection, OrganizationSection, ProjectSection, SettingsActions, SettingsSignIn } from '@/screens/settings/components'
+import {
+  AccessSection,
+  AccountSection,
+  OrganizationSection,
+  ProjectSection,
+  SettingsActions,
+  SettingsSignIn,
+} from '@/screens/settings/components'
 import { buildAccessItems, getSettingsState, withSelectedProject } from '@/screens/settings/utils'
+import type { IConfig } from '@/types'
 
 interface ISettingsScreenProps {
   config: IConfig
@@ -45,7 +51,9 @@ export function SettingsScreen({
   }
 
   if (!state.isSignedIn) {
-    return <SettingsSignIn authMessage={authMessage} authError={authError} signInNotice={signInNotice} onSignIn={onSignIn} />
+    return (
+      <SettingsSignIn authMessage={authMessage} authError={authError} signInNotice={signInNotice} onSignIn={onSignIn} />
+    )
   }
 
   return (
@@ -53,7 +61,11 @@ export function SettingsScreen({
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         <AccountSection user={state.user} onLogout={onLogout} />
         {state.organizations.length > 1 && (
-          <OrganizationSection organizations={state.organizations} organizationId={state.organizationId} onSelect={onSelectOrganization} />
+          <OrganizationSection
+            organizations={state.organizations}
+            organizationId={state.organizationId}
+            onSelect={onSelectOrganization}
+          />
         )}
         <ProjectSection
           projects={config.availableProjects}

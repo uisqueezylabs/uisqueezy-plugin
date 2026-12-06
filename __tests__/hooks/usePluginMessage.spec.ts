@@ -6,10 +6,10 @@
 /** @vitest-environment happy-dom */
 
 import { renderHook } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
-import type { UIMessage } from '@/types'
-import { usePluginMessage } from '@/hooks/usePluginMessage'
 import { sendToUI } from '@tests/helpers/fake-plugin-ui'
+import { describe, expect, it, vi } from 'vitest'
+import { usePluginMessage } from '@/hooks/usePluginMessage'
+import type { UIMessage } from '@/types'
 
 const progress: UIMessage = { type: 'progress', message: 'Working' }
 

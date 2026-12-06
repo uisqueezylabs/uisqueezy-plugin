@@ -3,7 +3,6 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
 import { FolderIcon } from '@/screens/collections/components/sidebar/collections-icons'
 
 interface IModuleNavButtonProps {
@@ -16,6 +15,7 @@ interface IModuleNavButtonProps {
 export function ModuleNavButton({ active, label, count, onClick }: IModuleNavButtonProps) {
   return (
     <button
+      type="button"
       onClick={onClick}
       style={{
         width: '100%',
@@ -36,7 +36,19 @@ export function ModuleNavButton({ active, label, count, onClick }: IModuleNavBut
       <span style={{ width: 13, height: 13, flexShrink: 0, display: 'flex' }}>
         <FolderIcon color={active ? 'var(--accent)' : 'var(--soft)'} />
       </span>
-      <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 11, fontWeight: active ? 700 : 600 }}>{label}</span>
+      <span
+        style={{
+          flex: 1,
+          minWidth: 0,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          fontSize: 11,
+          fontWeight: active ? 700 : 600,
+        }}
+      >
+        {label}
+      </span>
       <span style={{ color: 'var(--soft)', fontSize: 10, fontWeight: 700, flexShrink: 0 }}>{count}</span>
     </button>
   )

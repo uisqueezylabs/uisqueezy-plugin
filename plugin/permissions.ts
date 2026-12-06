@@ -73,7 +73,12 @@ export function gateAction(caps: IPluginCapabilities | null | undefined, action:
 
   switch (capability.reason) {
     case 'insufficient_credits':
-      return { allowed: false, reason: 'insufficient_credits', message: creditMessage(caps, capability.cost), tone: 'error' }
+      return {
+        allowed: false,
+        reason: 'insufficient_credits',
+        message: creditMessage(caps, capability.cost),
+        tone: 'error',
+      }
     case 'plan_limit':
       return {
         allowed: false,
@@ -97,5 +102,5 @@ export function gateAction(caps: IPluginCapabilities | null | undefined, action:
  */
 export function primaryGate(caps: IPluginCapabilities | null | undefined): IActionGate | null {
   const gates = [gateAction(caps, 'syncToFigma'), gateAction(caps, 'pullFromFigma')]
-  return gates.find(gate => !gate.allowed) ?? gates.find(gate => gate.message) ?? null
+  return gates.find((gate) => !gate.allowed) ?? gates.find((gate) => gate.message) ?? null
 }

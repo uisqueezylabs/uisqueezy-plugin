@@ -16,46 +16,38 @@ export interface IVariableItem {
 }
 
 export interface ITypographyTokens {
-  fontFamilyBody:    string
+  fontFamilyBody: string
   fontFamilyHeading: string
-  base:              IVariableItem[]
-  fontSizeHeading:   IVariableItem[]
-  fontSizeBody:      IVariableItem[]
-  letterSpacing:     IVariableItem[]
-  lineHeight:        IVariableItem[]
-  fontWeight?:       IVariableItem[]
-  fontFamilyList?:   IVariableItem[]
+  base: IVariableItem[]
+  fontSizeHeading: IVariableItem[]
+  fontSizeBody: IVariableItem[]
+  letterSpacing: IVariableItem[]
+  lineHeight: IVariableItem[]
+  fontWeight?: IVariableItem[]
+  fontFamilyList?: IVariableItem[]
   paragraphSpacing?: IVariableItem[]
   /** Custom typography token'ları — tokenType'a göre flatten edilmiş */
-  customTokens:      IVariableItem[]
+  customTokens: IVariableItem[]
 }
 
 export interface ITokenResponse {
   projectName?: string
-  palette:      IColorEntry[]
+  palette: IColorEntry[]
   successColor: IColorEntry[]
-  warnColor:    IColorEntry[]
-  infoColor:    IColorEntry[]
-  errorColor:   IColorEntry[]
+  warnColor: IColorEntry[]
+  infoColor: IColorEntry[]
+  errorColor: IColorEntry[]
   /** Kullanıcı tanımlı isimli renk grupları — magenta, lime, neutral vb. */
   colorGroups?: Record<string, IColorEntry[]>
-  typography:   ITypographyTokens | null
-  radii:        IVariableItem[]
-  spacing:      IVariableItem[]
-  shadow:       IVariableItem[]
-  size:         IVariableItem[]
-  breakpoint:   IVariableItem[]
-  zIndices:     IVariableItem[]
+  typography: ITypographyTokens | null
+  radii: IVariableItem[]
+  spacing: IVariableItem[]
+  shadow: IVariableItem[]
+  size: IVariableItem[]
+  breakpoint: IVariableItem[]
+  zIndices: IVariableItem[]
 }
 
-export type TokenModule =
-  | 'colors'
-  | 'typography'
-  | 'radii'
-  | 'spacing'
-  | 'shadow'
-  | 'size'
-  | 'breakpoint'
-  | 'zIndices'
+export type TokenModule = 'colors' | 'typography' | 'radii' | 'spacing' | 'shadow' | 'size' | 'breakpoint' | 'zIndices'
 
 export type PartialTokenResponse = Partial<ITokenResponse>

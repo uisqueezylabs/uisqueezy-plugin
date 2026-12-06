@@ -3,7 +3,6 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
 import { SignInPanel } from '@/components/sign-in-panel'
 
 interface ISettingsSignInProps {
@@ -14,10 +13,21 @@ interface ISettingsSignInProps {
 }
 
 export function SettingsSignIn({ authMessage, authError, signInNotice, onSignIn }: ISettingsSignInProps) {
-  const notice = authMessage
-    ? <div className="uq-notice" style={{ marginTop: 14, justifyContent: 'center' }}>{authMessage}</div>
-    : authError ? <div className="uq-notice uq-notice-error" style={{ marginTop: 14, textAlign: 'left' }}><span>{authError}</span></div>
-    : signInNotice && <div className="uq-notice" style={{ marginTop: 14, textAlign: 'left' }}><span>{signInNotice}</span></div>
+  const notice = authMessage ? (
+    <div className="uq-notice" style={{ marginTop: 14, justifyContent: 'center' }}>
+      {authMessage}
+    </div>
+  ) : authError ? (
+    <div className="uq-notice uq-notice-error" style={{ marginTop: 14, textAlign: 'left' }}>
+      <span>{authError}</span>
+    </div>
+  ) : (
+    signInNotice && (
+      <div className="uq-notice" style={{ marginTop: 14, textAlign: 'left' }}>
+        <span>{signInNotice}</span>
+      </div>
+    )
+  )
 
   return (
     <SignInPanel

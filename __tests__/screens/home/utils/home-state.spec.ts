@@ -3,10 +3,10 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { describe, expect, it } from 'vitest'
-import { EMPTY_CONFIG } from '@/utils/project-config'
-import { buildProjectStats, getHomeState, planLabel } from '@/screens/home/utils/home-state'
 import { capabilities, signedInConfig } from '@tests/helpers/fake-plugin-ui'
+import { describe, expect, it } from 'vitest'
+import { buildProjectStats, getHomeState, planLabel } from '@/screens/home/utils/home-state'
+import { EMPTY_CONFIG } from '@/utils/project-config'
 
 describe('getHomeState', () => {
   it('is signed out and not configured for an empty config', () => {
@@ -39,7 +39,9 @@ describe('getHomeState', () => {
   })
 
   it('disables an action its gate denies and exposes the gate', () => {
-    const config = signedInConfig({ capabilities: capabilities('p1', { syncToFigma: { allowed: false, reason: 'plan_limit' } }) })
+    const config = signedInConfig({
+      capabilities: capabilities('p1', { syncToFigma: { allowed: false, reason: 'plan_limit' } }),
+    })
     const state = getHomeState(config, 'idle')
 
     expect(state.syncGate.allowed).toBe(false)
@@ -64,7 +66,12 @@ describe('planLabel', () => {
 
 describe('buildProjectStats', () => {
   it('shows empty texts before the first sync and credits on a free plan', () => {
-    const stats = buildProjectStats({ tokenCount: 0, collectionsCount: null, capabilities: capabilities(), lastSynced: null })
+    const stats = buildProjectStats({
+      tokenCount: 0,
+      collectionsCount: null,
+      capabilities: capabilities(),
+      lastSynced: null,
+    })
 
     expect(stats).toEqual([
       { label: 'Variables', value: null, emptyText: 'Not synced' },
@@ -74,9 +81,14 @@ describe('buildProjectStats', () => {
   })
 
   it('adds collections once known and hides credits on a paid plan', () => {
-    const stats = buildProjectStats({ tokenCount: 12, collectionsCount: 3, capabilities: { ...capabilities(), planType: 'PRO' }, lastSynced: 'Today at 10:00' })
+    const stats = buildProjectStats({
+      tokenCount: 12,
+      collectionsCount: 3,
+      capabilities: { ...capabilities(), planType: 'PRO' },
+      lastSynced: 'Today at 10:00',
+    })
 
-    expect(stats.map(stat => [stat.label, stat.value])).toEqual([
+    expect(stats.map((stat) => [stat.label, stat.value])).toEqual([
       ['Variables', 12],
       ['Collections', 3],
       ['Last sync', 'Today at 10:00'],

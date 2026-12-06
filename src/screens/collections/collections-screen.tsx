@@ -3,10 +3,14 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
-import type { IFigmaVariableCollectionDetail, IFigmaVariableCollectionSummary } from '@/types'
+import {
+  CollectionsContent,
+  CollectionsEmptyState,
+  CollectionsSidebar,
+  CollectionsToolbar,
+} from '@/screens/collections/components'
 import { useCollectionsScreen } from '@/screens/collections/hooks'
-import { CollectionsContent, CollectionsEmptyState, CollectionsSidebar, CollectionsToolbar } from '@/screens/collections/components'
+import type { IFigmaVariableCollectionDetail, IFigmaVariableCollectionSummary } from '@/types'
 
 interface ICollectionsScreenProps {
   collections: IFigmaVariableCollectionSummary[]
@@ -45,7 +49,16 @@ export function CollectionsScreen({
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(190px, 24%) minmax(0, 1fr)', height: '100%', minHeight: 0, background: 'var(--bg)', overflow: 'hidden' }}>
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(190px, 24%) minmax(0, 1fr)',
+        height: '100%',
+        minHeight: 0,
+        background: 'var(--bg)',
+        overflow: 'hidden',
+      }}
+    >
       <CollectionsSidebar
         collections={collections}
         selectedCollectionId={selectedCollectionId}

@@ -21,10 +21,13 @@ const CHANNEL_TOLERANCE = 1 / 255 + 1e-9
 const round4 = (n: number) => parseFloat(n.toFixed(4))
 
 export function isRgb(value: unknown): value is RGB | RGBA {
-  return typeof value === 'object' && value !== null
-    && typeof (value as RGB).r === 'number'
-    && typeof (value as RGB).g === 'number'
-    && typeof (value as RGB).b === 'number'
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as RGB).r === 'number' &&
+    typeof (value as RGB).g === 'number' &&
+    typeof (value as RGB).b === 'number'
+  )
 }
 
 export function toRgba(value: RGB | RGBA): Rgba {
@@ -34,7 +37,10 @@ export function toRgba(value: RGB | RGBA): Rgba {
 /** `#rrggbb`, or `#rrggbbaa` when alpha is below 1; lower case (pull v2 hex format). */
 export function rgbaToHex(color: RGB | RGBA): string {
   const { r, g, b, a } = toRgba(color)
-  const hex = (channel: number) => Math.round(Math.min(1, Math.max(0, channel)) * 255).toString(16).padStart(2, '0')
+  const hex = (channel: number) =>
+    Math.round(Math.min(1, Math.max(0, channel)) * 255)
+      .toString(16)
+      .padStart(2, '0')
   const alpha = Math.round(Math.min(1, Math.max(0, a)) * 255)
   return `#${hex(r)}${hex(g)}${hex(b)}${alpha < 255 ? alpha.toString(16).padStart(2, '0') : ''}`
 }
@@ -76,7 +82,7 @@ export function samePullValue(a: string | number | undefined, b: string | number
     const colorA = hexToRgba(a)
     const colorB = hexToRgba(b)
     if (colorA && colorB) {
-      return (['r', 'g', 'b', 'a'] as const).every(key => Math.abs(colorA[key] - colorB[key]) <= CHANNEL_TOLERANCE)
+      return (['r', 'g', 'b', 'a'] as const).every((key) => Math.abs(colorA[key] - colorB[key]) <= CHANNEL_TOLERANCE)
     }
   }
   const numberA = parseNumber(a)
@@ -91,7 +97,7 @@ export function sameFigmaValue(a: VariableValue | undefined, b: VariableValue | 
   if (isRgb(a) && isRgb(b)) {
     const x = toRgba(a)
     const y = toRgba(b)
-    return (['r', 'g', 'b', 'a'] as const).every(key => Math.abs(x[key] - y[key]) <= CHANNEL_TOLERANCE)
+    return (['r', 'g', 'b', 'a'] as const).every((key) => Math.abs(x[key] - y[key]) <= CHANNEL_TOLERANCE)
   }
   if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= NUMBER_TOLERANCE
   return a === b

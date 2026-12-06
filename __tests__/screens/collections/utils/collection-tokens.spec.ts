@@ -3,8 +3,8 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
+import { collectionToken } from '@tests/helpers/collections'
 import { describe, expect, it } from 'vitest'
-import type { IFigmaCollectionToken } from '@/types'
 import {
   countByModule,
   filterCollectionTokens,
@@ -13,7 +13,7 @@ import {
   tokenMatchesQuery,
   visibleModules,
 } from '@/screens/collections/utils/collection-tokens'
-import { collectionToken } from '@tests/helpers/collections'
+import type { IFigmaCollectionToken } from '@/types'
 
 describe('formatPulledAt', () => {
   it('says the collection was never pulled when there is no date', () => {
@@ -41,7 +41,13 @@ describe('isColorValue', () => {
 })
 
 describe('tokenMatchesQuery', () => {
-  const token = collectionToken({ name: 'brand/primary', tokenName: 'brandPrimary', value: '#0055FF', resolvedType: 'COLOR', module: 'color' })
+  const token = collectionToken({
+    name: 'brand/primary',
+    tokenName: 'brandPrimary',
+    value: '#0055FF',
+    resolvedType: 'COLOR',
+    module: 'color',
+  })
 
   it('matches everything for a blank query', () => {
     expect(tokenMatchesQuery(token, '   ')).toBe(true)
@@ -87,8 +93,8 @@ describe('filterCollectionTokens', () => {
   })
 
   it('filters by module and query together', () => {
-    expect(filterCollectionTokens(tokens, 'color', '').map(t => t.id)).toEqual(['1', '2'])
-    expect(filterCollectionTokens(tokens, 'all', 'primary').map(t => t.id)).toEqual(['1', '3'])
-    expect(filterCollectionTokens(tokens, 'color', 'primary').map(t => t.id)).toEqual(['1'])
+    expect(filterCollectionTokens(tokens, 'color', '').map((t) => t.id)).toEqual(['1', '2'])
+    expect(filterCollectionTokens(tokens, 'all', 'primary').map((t) => t.id)).toEqual(['1', '3'])
+    expect(filterCollectionTokens(tokens, 'color', 'primary').map((t) => t.id)).toEqual(['1'])
   })
 })

@@ -5,12 +5,12 @@
 
 /** @vitest-environment happy-dom */
 
-import { act, renderHook } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { IPushDecisions, IPushReview } from '@plugin/push/review'
-import { usePluginController } from '@/hooks/usePluginController'
+import { act, renderHook } from '@testing-library/react'
 import { session } from '@tests/helpers/fake-api'
 import { capabilities, sendToUI, stubPluginBridge } from '@tests/helpers/fake-plugin-ui'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { usePluginController } from '@/hooks/usePluginController'
 
 const color = { hex: '#fff', number: 50, hsl: { h: 0, s: 0, l: 100 } }
 
@@ -25,7 +25,10 @@ function signIn() {
   sendToUI({
     type: 'auth-success',
     session: session(),
-    projects: [{ id: 'p1', name: 'Project p1' }, { id: 'p2', name: 'Project p2' }],
+    projects: [
+      { id: 'p1', name: 'Project p1' },
+      { id: 'p2', name: 'Project p2' },
+    ],
     activeProjectId: 'p1',
     capabilities: capabilities('p1'),
   })
@@ -45,7 +48,7 @@ describe('usePluginController', () => {
 
     expect(result.current.isAuthenticated).toBe(true)
     expect(result.current.config.projectId).toBe('p1')
-    expect(result.current.config.projects.map(project => project.projectId)).toEqual(['p1', 'p2'])
+    expect(result.current.config.projects.map((project) => project.projectId)).toEqual(['p1', 'p2'])
   })
 
   it('applies module replies for the active project only', () => {
@@ -55,7 +58,12 @@ describe('usePluginController', () => {
     sendToUI({ type: 'module-success', projectId: 'p2', module: 'colors', tokens: { palette: [color] } })
     expect(result.current.tokens.tokens).toBeNull()
 
-    sendToUI({ type: 'module-success', projectId: 'p1', module: 'colors', tokens: { projectName: 'Renamed', palette: [color] } })
+    sendToUI({
+      type: 'module-success',
+      projectId: 'p1',
+      module: 'colors',
+      tokens: { projectName: 'Renamed', palette: [color] },
+    })
     expect(result.current.tokens.tokenCount).toBe(1)
     expect(result.current.config.projectName).toBe('Renamed')
   })

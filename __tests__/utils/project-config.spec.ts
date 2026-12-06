@@ -3,13 +3,13 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
+import { session } from '@tests/helpers/fake-api'
 import { describe, expect, it } from 'vitest'
 import type { IConfig, IPluginCapabilities, IProjectSummary } from '@/types'
-import { session } from '@tests/helpers/fake-api'
 import {
-  EMPTY_CONFIG,
   applyInitMessage,
   applyProjectsMessage,
+  EMPTY_CONFIG,
   endSession,
   filterAccessibleProjects,
   removeProject,
@@ -19,7 +19,11 @@ import {
   withActiveProject,
 } from '@/utils/project-config'
 
-const summary = (id: string, extra: Partial<IProjectSummary> = {}): IProjectSummary => ({ id, name: `Project ${id}`, ...extra })
+const summary = (id: string, extra: Partial<IProjectSummary> = {}): IProjectSummary => ({
+  id,
+  name: `Project ${id}`,
+  ...extra,
+})
 const capabilities = (projectId: string) => ({ projectId }) as IPluginCapabilities
 
 const config = (overrides: Partial<IConfig> = {}): IConfig => ({
@@ -38,7 +42,10 @@ const config = (overrides: Partial<IConfig> = {}): IConfig => ({
 
 describe('upsertProject', () => {
   it('replaces an existing project and moves it to the end', () => {
-    const projects = [{ projectId: 'a', projectName: 'A' }, { projectId: 'b', projectName: 'B' }]
+    const projects = [
+      { projectId: 'a', projectName: 'A' },
+      { projectId: 'b', projectName: 'B' },
+    ]
 
     expect(upsertProject(projects, { projectId: 'a', projectName: 'A2' })).toEqual([
       { projectId: 'b', projectName: 'B' },
@@ -51,7 +58,7 @@ describe('filterAccessibleProjects', () => {
   it('drops deleted and inactive projects', () => {
     const projects = [summary('ok'), summary('deleted', { deleted: true }), summary('inactive', { isActive: false })]
 
-    expect(filterAccessibleProjects(projects).map(project => project.id)).toEqual(['ok'])
+    expect(filterAccessibleProjects(projects).map((project) => project.id)).toEqual(['ok'])
   })
 })
 
@@ -115,7 +122,7 @@ describe('applyProjectsMessage', () => {
 
     expect(next.session).toBe(newSession)
     expect(next.projectId).toBe('p2')
-    expect(next.projects.map(project => project.projectId)).toEqual(['p1', 'p2'])
+    expect(next.projects.map((project) => project.projectId)).toEqual(['p1', 'p2'])
     expect(next.capabilities).toBeNull()
   })
 
@@ -162,7 +169,7 @@ describe('removeProject', () => {
 
     expect(next.projectId).toBe('p2')
     expect(next.projects).toEqual([{ projectId: 'p2', projectName: 'Project p2' }])
-    expect(next.availableProjects.map(project => project.id)).toEqual(['p2'])
+    expect(next.availableProjects.map((project) => project.id)).toEqual(['p2'])
     expect(next.capabilities).toBeNull()
   })
 

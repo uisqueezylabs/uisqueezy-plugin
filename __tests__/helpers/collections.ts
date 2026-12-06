@@ -27,7 +27,10 @@ export function collectionToken(overrides: Partial<IFigmaCollectionToken> = {}):
   }
 }
 
-export function collectionDetail(customTokens: IFigmaCollectionToken[], overrides: Partial<IFigmaVariableCollectionDetail> = {}): IFigmaVariableCollectionDetail {
+export function collectionDetail(
+  customTokens: IFigmaCollectionToken[],
+  overrides: Partial<IFigmaVariableCollectionDetail> = {},
+): IFigmaVariableCollectionDetail {
   return {
     id: 'collection-1',
     figmaCollectionId: 'figma-1',

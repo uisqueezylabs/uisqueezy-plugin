@@ -3,14 +3,14 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { describe, expect, it } from 'vitest'
-import { clone, formatErrors, validatePushAck } from '@tests/helpers/contract-validators'
-import { FakeFigmaFile } from '@tests/helpers/fake-figma'
-import manifestFixture from '@contract/__fixtures__/push-manifest.json'
 import type { IFigmaPushManifest, IPushVariable } from '@contract'
+import manifestFixture from '@contract/__fixtures__/push-manifest.json'
 import { PLUGIN_DATA_KEYS } from '@plugin/plugin-data'
 import { toPullCollection } from '@plugin/pull-v2'
-import { COLLECTION_DATA_KEYS, applyManifest, needsLinkingFirst } from '@plugin/push/apply-manifest'
+import { applyManifest, COLLECTION_DATA_KEYS, needsLinkingFirst } from '@plugin/push/apply-manifest'
+import { clone, formatErrors, validatePushAck } from '@tests/helpers/contract-validators'
+import { FakeFigmaFile } from '@tests/helpers/fake-figma'
+import { describe, expect, it } from 'vitest'
 
 const PROJECT = '0b6a3f2e-1111-4111-8111-111111111111'
 const PALETTE = '6f1c0a52-8b1e-4c63-9a7a-2b9c7d1e0f11'
@@ -19,7 +19,8 @@ const SPACE = '8b3e2c74-ad30-4e85-9c9c-4dbe9f302133'
 
 /** The backend fixture: a new Theme axis (Light/Dark) and an already linked Spacing collection. */
 const manifest = () => clone(manifestFixture) as IFigmaPushManifest
-const variable = (m: IFigmaPushManifest, tokenId: string) => m.variables.find(item => item.tokenId === tokenId) as IPushVariable
+const variable = (m: IFigmaPushManifest, tokenId: string) =>
+  m.variables.find((item) => item.tokenId === tokenId) as IPushVariable
 
 /** The file as the backend last saw it: Spacing with space-m = 16. */
 function linkedFile(options?: ConstructorParameters<typeof FakeFigmaFile>[0], spaceM = 16) {
@@ -30,7 +31,7 @@ function linkedFile(options?: ConstructorParameters<typeof FakeFigmaFile>[0], sp
 }
 
 const statusOf = (ack: { results: Array<{ status: string; tokenId?: string }> }, tokenId: string) =>
-  ack.results.find(result => result.tokenId === tokenId)?.status
+  ack.results.find((result) => result.tokenId === tokenId)?.status
 
 describe('applyManifest', () => {
   it('creates the Theme axis with both modes, writes values and aliases, and returns a valid ack', async () => {
@@ -41,11 +42,11 @@ describe('applyManifest', () => {
     expect(validatePushAck(result.ack), formatErrors(validatePushAck.errors)).toBe(true)
     expect(result).toMatchObject({ created: 2, updated: 1, unchanged: 0, conflicts: [], failures: [], warnings: [] })
 
-    const theme = file.collections.find(collection => collection.name === 'Theme')!
-    expect(theme.modes.map(mode => mode.name)).toEqual(['Light', 'Dark'])
+    const theme = file.collections.find((collection) => collection.name === 'Theme')!
+    expect(theme.modes.map((mode) => mode.name)).toEqual(['Light', 'Dark'])
     expect(theme.getPluginData(COLLECTION_DATA_KEYS.collectionKey)).toBe('axis:theme')
 
-    const [light, dark] = theme.modes.map(mode => mode.modeId)
+    const [light, dark] = theme.modes.map((mode) => mode.modeId)
     const palette = file.byName('palette/500')!
     const button = file.byName('button-bg')!
     expect(palette.valuesByMode[light]).toEqual({ r: 0.2314, g: 0.5098, b: 0.9647, a: 1 })
@@ -55,25 +56,34 @@ describe('applyManifest', () => {
     expect(palette.getPluginData(PLUGIN_DATA_KEYS.pullFormat)).toBe('hex')
     expect(palette.getPluginData(PLUGIN_DATA_KEYS.number)).toBe('500')
 
-    expect(file.byName('space-m')!.valuesByMode['2:0']).toBe(24)
+    expect(file.byName('space-m')?.valuesByMode['2:0']).toBe(24)
   })
 
   it('reports written values in pull format, keyed by Figma mode id', async () => {
     const file = linkedFile()
     const { ack } = await applyManifest(manifest(), { projectId: PROJECT, api: file })
-    const theme = file.collections.find(collection => collection.name === 'Theme')!
-    const [light, dark] = theme.modes.map(mode => mode.modeId)
+    const theme = file.collections.find((collection) => collection.name === 'Theme')!
+    const [light, dark] = theme.modes.map((mode) => mode.modeId)
 
-    const button = ack.results.find(result => result.tokenId === BUTTON)!
+    const button = ack.results.find((result) => result.tokenId === BUTTON)!
     expect(button.valuesByMode).toEqual({
-      [light]: { alias: file.byName('palette/500')!.id, resolvedValue: '#3b82f6' },
-      [dark]: { alias: file.byName('palette/500')!.id, resolvedValue: '#1e3a8a' },
+      [light]: { alias: file.byName('palette/500')?.id, resolvedValue: '#3b82f6' },
+      [dark]: { alias: file.byName('palette/500')?.id, resolvedValue: '#1e3a8a' },
     })
-    expect(ack.results.find(result => result.tokenId === SPACE)!.valuesByMode).toEqual({ '2:0': { value: '24px' } })
-    expect(ack.collections).toEqual(expect.arrayContaining([
-      expect.objectContaining({ key: 'axis:theme', name: 'Theme', modes: [{ id: light, name: 'Light' }, { id: dark, name: 'Dark' }] }),
-      expect.objectContaining({ key: 'figma:VariableCollectionId:2:0', id: 'VariableCollectionId:2:0' }),
-    ]))
+    expect(ack.results.find((result) => result.tokenId === SPACE)?.valuesByMode).toEqual({ '2:0': { value: '24px' } })
+    expect(ack.collections).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: 'axis:theme',
+          name: 'Theme',
+          modes: [
+            { id: light, name: 'Light' },
+            { id: dark, name: 'Dark' },
+          ],
+        }),
+        expect.objectContaining({ key: 'figma:VariableCollectionId:2:0', id: 'VariableCollectionId:2:0' }),
+      ]),
+    )
   })
 
   it('skips a variable changed in Figma since the last sync, unless the user overwrites it', async () => {
@@ -82,11 +92,15 @@ describe('applyManifest', () => {
     const skipped = await applyManifest(manifest(), { projectId: PROJECT, api: file })
     expect(statusOf(skipped.ack, SPACE)).toBe('skipped_conflict')
     expect(skipped.conflicts).toEqual([{ tokenId: SPACE, name: 'space-m', module: 'spacing' }])
-    expect(file.byName('space-m')!.valuesByMode['2:0']).toBe(20)
+    expect(file.byName('space-m')?.valuesByMode['2:0']).toBe(20)
 
-    const forced = await applyManifest(manifest(), { projectId: PROJECT, api: file, overwriteTokenIds: new Set([SPACE]) })
+    const forced = await applyManifest(manifest(), {
+      projectId: PROJECT,
+      api: file,
+      overwriteTokenIds: new Set([SPACE]),
+    })
     expect(statusOf(forced.ack, SPACE)).toBe('updated')
-    expect(file.byName('space-m')!.valuesByMode['2:0']).toBe(24)
+    expect(file.byName('space-m')?.valuesByMode['2:0']).toBe(24)
   })
 
   it('finds what an earlier push created even when its ack never reached the backend', async () => {
@@ -96,7 +110,10 @@ describe('applyManifest', () => {
 
     // Same manifest again (no figma ids for the new tokens), baseline now at the pushed value.
     const again = manifest()
-    variable(again, SPACE).figmaBaseline = { figmaCollectionId: 'VariableCollectionId:2:0', valuesByMode: { '2:0': { value: '24px' } } }
+    variable(again, SPACE).figmaBaseline = {
+      figmaCollectionId: 'VariableCollectionId:2:0',
+      valuesByMode: { '2:0': { value: '24px' } },
+    }
     const second = await applyManifest(again, { projectId: PROJECT, api: file })
 
     expect({ collections: file.collections.length, variables: file.variables.length }).toEqual(before)
@@ -106,25 +123,28 @@ describe('applyManifest', () => {
   it('updates only the code syntax of an unchanged variable without counting it as a change', async () => {
     const file = linkedFile(undefined, 24)
     const m = manifest()
-    variable(m, SPACE).figmaBaseline = { figmaCollectionId: 'VariableCollectionId:2:0', valuesByMode: { '2:0': { value: '24px' } } }
-    file.byName('space-m')!.setVariableCodeSyntax('WEB', 'var(--old-name)')
+    variable(m, SPACE).figmaBaseline = {
+      figmaCollectionId: 'VariableCollectionId:2:0',
+      valuesByMode: { '2:0': { value: '24px' } },
+    }
+    file.byName('space-m')?.setVariableCodeSyntax('WEB', 'var(--old-name)')
 
     const result = await applyManifest(m, { projectId: PROJECT, api: file })
 
     expect(statusOf(result.ack, SPACE)).toBe('unchanged')
     expect(result.codeSyntaxUpdated).toBe(1)
-    expect(file.byName('space-m')!.codeSyntax).toEqual({ WEB: 'var(--acme-space-m)' })
+    expect(file.byName('space-m')?.codeSyntax).toEqual({ WEB: 'var(--acme-space-m)' })
   })
 
   it('keeps an existing code syntax when the manifest has none', async () => {
     const file = linkedFile()
-    file.byName('space-m')!.setVariableCodeSyntax('WEB', 'var(--kept)')
+    file.byName('space-m')?.setVariableCodeSyntax('WEB', 'var(--kept)')
     const m = manifest()
     delete variable(m, SPACE).codeSyntax
 
     await applyManifest(m, { projectId: PROJECT, api: file })
 
-    expect(file.byName('space-m')!.codeSyntax).toEqual({ WEB: 'var(--kept)' })
+    expect(file.byName('space-m')?.codeSyntax).toEqual({ WEB: 'var(--kept)' })
   })
 
   it('writes only the default mode when Figma refuses to add more modes', async () => {
@@ -133,9 +153,9 @@ describe('applyManifest', () => {
     const result = await applyManifest(manifest(), { projectId: PROJECT, api: file })
 
     expect(result.warnings).toEqual([expect.stringContaining('Mode "Dark" could not be added')])
-    const theme = file.collections.find(collection => collection.name === 'Theme')!
-    expect(theme.modes.map(mode => mode.name)).toEqual(['Light'])
-    const palette = result.ack.results.find(entry => entry.tokenId === PALETTE)!
+    const theme = file.collections.find((collection) => collection.name === 'Theme')!
+    expect(theme.modes.map((mode) => mode.name)).toEqual(['Light'])
+    const palette = result.ack.results.find((entry) => entry.tokenId === PALETTE)!
     expect(Object.keys(palette.valuesByMode!)).toEqual([theme.defaultModeId])
     expect(validatePushAck(result.ack)).toBe(true)
     // Later pulls send modesLimited: true for this collection
@@ -146,7 +166,7 @@ describe('applyManifest', () => {
   it('clears the mode limit once every mode fits again', async () => {
     const file = linkedFile()
     await applyManifest(manifest(), { projectId: PROJECT, api: file })
-    const theme = file.collections.find(collection => collection.name === 'Theme')!
+    const theme = file.collections.find((collection) => collection.name === 'Theme')!
     theme.setPluginData(COLLECTION_DATA_KEYS.modesLimited, '1')
 
     await applyManifest(manifest(), { projectId: PROJECT, api: file })
@@ -163,26 +183,38 @@ describe('applyManifest', () => {
 
     await applyManifest(m, { projectId: PROJECT, api: file })
 
-    expect(file.byName('space-m')!.scopes).toEqual(['GAP', 'WIDTH_HEIGHT'])
-    expect(file.byName('palette/500')!.scopes).toEqual(['ALL_SCOPES'])
+    expect(file.byName('space-m')?.scopes).toEqual(['GAP', 'WIDTH_HEIGHT'])
+    expect(file.byName('palette/500')?.scopes).toEqual(['ALL_SCOPES'])
   })
 
   it('writes the resolved value when an alias target is not available', async () => {
     const file = linkedFile()
     const m = manifest()
-    m.variables = m.variables.filter(item => item.tokenId !== PALETTE)
+    m.variables = m.variables.filter((item) => item.tokenId !== PALETTE)
 
     const result = await applyManifest(m, { projectId: PROJECT, api: file })
 
     const button = file.byName('button-bg')!
-    const [light] = file.collections.find(collection => collection.name === 'Theme')!.modes.map(mode => mode.modeId)
-    expect(button.valuesByMode[light]).toEqual({ r: 0.2314, g: 0.5098, b: 0.9647, a: 1 })
-    expect(result.ack.results.find(entry => entry.tokenId === BUTTON)!.valuesByMode![light]).toEqual({ value: '#3b82f6' })
+    const light = file.collections
+      .find((collection) => collection.name === 'Theme')
+      ?.modes.map((mode) => mode.modeId)[0]
+    expect(light).toBeDefined()
+    expect(button.valuesByMode[light!]).toEqual({ r: 0.2314, g: 0.5098, b: 0.9647, a: 1 })
+    expect(result.ack.results.find((entry) => entry.tokenId === BUTTON)?.valuesByMode?.[light!]).toEqual({
+      value: '#3b82f6',
+    })
   })
 
   it('never takes over a variable that belongs to another token', async () => {
     const file = linkedFile()
-    const theme = file.addCollection('Theme', [['t:light', 'Light'], ['t:dark', 'Dark']], 'VariableCollectionId:9:0')
+    const theme = file.addCollection(
+      'Theme',
+      [
+        ['t:light', 'Light'],
+        ['t:dark', 'Dark'],
+      ],
+      'VariableCollectionId:9:0',
+    )
     theme.setPluginData(COLLECTION_DATA_KEYS.projectId, PROJECT)
     theme.setPluginData(COLLECTION_DATA_KEYS.collectionKey, 'axis:theme')
     const other = file.addVariable('palette/500', theme, 'COLOR', { 't:light': { r: 0, g: 0, b: 0, a: 1 } })
@@ -192,7 +224,7 @@ describe('applyManifest', () => {
 
     expect(statusOf(result.ack, PALETTE)).toBe('failed')
     expect(other.valuesByMode['t:light']).toEqual({ r: 0, g: 0, b: 0, a: 1 })
-    expect(file.collections.filter(collection => collection.name === 'Theme')).toHaveLength(1)
+    expect(file.collections.filter((collection) => collection.name === 'Theme')).toHaveLength(1)
   })
 
   it('fails a variable whose Figma type differs instead of writing a wrong value', async () => {
@@ -202,7 +234,9 @@ describe('applyManifest', () => {
 
     const result = await applyManifest(manifest(), { projectId: PROJECT, api: file })
 
-    expect(result.failures).toEqual([expect.objectContaining({ tokenId: SPACE, error: expect.stringContaining('STRING') })])
+    expect(result.failures).toEqual([
+      expect.objectContaining({ tokenId: SPACE, error: expect.stringContaining('STRING') }),
+    ])
   })
 })
 
@@ -211,8 +245,12 @@ describe('needsLinkingFirst', () => {
     const file = new FakeFigmaFile()
     file.addCollection('UISqueezy - Acme (0b6a3f2e)', ['Mode 1'])
     const m = manifest()
-    m.collections.forEach(collection => { collection.figmaCollectionId = null })
-    m.variables.forEach(item => { item.figmaVariableId = null })
+    m.collections.forEach((collection) => {
+      collection.figmaCollectionId = null
+    })
+    m.variables.forEach((item) => {
+      item.figmaVariableId = null
+    })
 
     expect(await needsLinkingFirst(m, file)).toBe(true)
     expect(await needsLinkingFirst(manifest(), file)).toBe(false)

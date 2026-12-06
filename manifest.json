@@ -5,17 +5,10 @@
   "main": "dist/code.js",
   "ui": "dist/ui.html",
   "documentAccess": "dynamic-page",
-  "editorType": [
-    "figma"
-  ],
+  "editorType": ["figma"],
   "networkAccess": {
-    "allowedDomains": [
-      "https://uisqueezy-api-production.up.railway.app"
-    ],
-    "devAllowedDomains": [
-      "http://localhost:5001",
-      "https://uisqueezy-api-staging.up.railway.app"
-    ],
+    "allowedDomains": ["https://uisqueezy-api-production.up.railway.app"],
+    "devAllowedDomains": ["http://localhost:5001", "https://uisqueezy-api-staging.up.railway.app"],
     "reasoning": "UISqueezy: Design Tokens for Figma fetches design tokens from the UISqueezy API (api.uisqueezy.com) and creates Figma Variables from them. Localhost access is used during local development and testing."
   }
 }

@@ -6,11 +6,11 @@
 /** @vitest-environment happy-dom */
 
 import { act, renderHook } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { IConfig } from '@/types'
-import { useTokenModules } from '@/hooks/useTokenModules'
-import { TOKEN_MODULES, emptyTokenResponse } from '@/utils/tokens'
 import { capabilities, signedInConfig, stubPluginBridge } from '@tests/helpers/fake-plugin-ui'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useTokenModules } from '@/hooks/useTokenModules'
+import type { IConfig } from '@/types'
+import { emptyTokenResponse, TOKEN_MODULES } from '@/utils/tokens'
 
 const color = { hex: '#fff', number: 50, hsl: { h: 0, s: 0, l: 100 } }
 

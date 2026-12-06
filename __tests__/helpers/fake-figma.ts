@@ -10,8 +10,8 @@
  * Not a Figma emulator; anything else on the objects is undefined.
  */
 
+import type { IVariableSource, VariableAlias } from '@plugin/pull-v2'
 import type { IPushFigmaApi } from '@plugin/push/figma-api'
-import type { VariableAlias, IVariableSource } from '@plugin/pull-v2'
 
 export interface IFakeVariableInit {
   id: string
@@ -58,11 +58,11 @@ export function fakeCollection(
 }
 
 export function fakeSource(collections: VariableCollection[], variables: Variable[]): IVariableSource {
-  const byId = new Map(variables.map(variable => [variable.id, variable]))
+  const byId = new Map(variables.map((variable) => [variable.id, variable]))
   return {
     collections,
     variables,
-    getVariableById: async id => byId.get(id) ?? null,
+    getVariableById: async (id) => byId.get(id) ?? null,
   }
 }
 
@@ -96,7 +96,11 @@ export class FakeFigmaFile implements IPushFigmaApi {
   constructor(private readonly options: IFakeFileOptions = {}) {}
 
   /** Modes as names, or [modeId, name] pairs to match manifest fixtures. */
-  addCollection(name: string, modes: Array<string | [string, string]>, id = `VariableCollectionId:${this.nextId++}:0`): VariableCollection {
+  addCollection(
+    name: string,
+    modes: Array<string | [string, string]>,
+    id = `VariableCollectionId:${this.nextId++}:0`,
+  ): VariableCollection {
     const pluginData: Record<string, string> = {}
     const maxModes = this.options.maxModes ?? 40
     let modeSeq = 0
@@ -104,9 +108,9 @@ export class FakeFigmaFile implements IPushFigmaApi {
       id,
       name,
       remote: false,
-      modes: modes.map(mode => (Array.isArray(mode)
-        ? { modeId: mode[0], name: mode[1] }
-        : { modeId: `${id}/m${modeSeq++}`, name: mode })),
+      modes: modes.map((mode) =>
+        Array.isArray(mode) ? { modeId: mode[0], name: mode[1] } : { modeId: `${id}/m${modeSeq++}`, name: mode },
+      ),
       get defaultModeId() {
         return this.modes[0].modeId
       },
@@ -121,7 +125,7 @@ export class FakeFigmaFile implements IPushFigmaApi {
         return modeId
       },
       renameMode(modeId: string, modeName: string) {
-        const mode = this.modes.find(item => item.modeId === modeId)
+        const mode = this.modes.find((item) => item.modeId === modeId)
         if (mode) mode.name = modeName
       },
     }
@@ -151,7 +155,12 @@ export class FakeFigmaFile implements IPushFigmaApi {
         return this._name
       },
       set name(next: string) {
-        if (file.variables.some(other => other !== (this as unknown) && other.variableCollectionId === collection.id && other.name === next)) {
+        if (
+          file.variables.some(
+            (other) =>
+              other !== (this as unknown) && other.variableCollectionId === collection.id && other.name === next,
+          )
+        ) {
           throw new Error(`A variable named "${next}" already exists`)
         }
         this._name = next
@@ -169,7 +178,7 @@ export class FakeFigmaFile implements IPushFigmaApi {
         this.codeSyntax[platform] = value
       },
       remove() {
-        file.variables = file.variables.filter(other => other !== (this as unknown))
+        file.variables = file.variables.filter((other) => other !== (this as unknown))
       },
     }
     this.variables.push(variable as unknown as Variable)
@@ -177,7 +186,7 @@ export class FakeFigmaFile implements IPushFigmaApi {
   }
 
   byName(name: string): Variable | undefined {
-    return this.variables.find(variable => variable.name === name)
+    return this.variables.find((variable) => variable.name === name)
   }
 
   async getLocalCollections() {
@@ -189,11 +198,11 @@ export class FakeFigmaFile implements IPushFigmaApi {
   }
 
   async getCollectionById(id: string) {
-    return this.collections.find(collection => collection.id === id) ?? null
+    return this.collections.find((collection) => collection.id === id) ?? null
   }
 
   async getVariableById(id: string) {
-    return this.variables.find(variable => variable.id === id) ?? null
+    return this.variables.find((variable) => variable.id === id) ?? null
   }
 
   createCollection(name: string) {
@@ -201,7 +210,7 @@ export class FakeFigmaFile implements IPushFigmaApi {
   }
 
   createVariable(name: string, collection: VariableCollection, type: VariableResolvedDataType) {
-    if (this.variables.some(variable => variable.variableCollectionId === collection.id && variable.name === name)) {
+    if (this.variables.some((variable) => variable.variableCollectionId === collection.id && variable.name === name)) {
       throw new Error(`A variable named "${name}" already exists`)
     }
     return this.addVariable(name, collection, type)

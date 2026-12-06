@@ -7,8 +7,8 @@
 
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { type IUseVariablesScreenOptions, useVariablesScreen } from '@/screens/variables/hooks/useVariablesScreen'
 import type { ITokenResponse } from '@/types'
-import { useVariablesScreen, type IUseVariablesScreenOptions } from '@/screens/variables/hooks/useVariablesScreen'
 import type { ModuleCache } from '@/utils/module-cache'
 import { emptyTokenResponse } from '@/utils/tokens'
 

@@ -3,26 +3,33 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { describe, expect, it, vi } from 'vitest'
 import { API, envelope, errorEnvelope, scriptedFetch } from '@tests/helpers/fake-api'
+import { describe, expect, it, vi } from 'vitest'
+import { DeviceLoginFlow } from '@/api/auth/device-login-flow'
 import { LOGIN_MESSAGES } from '@/api/constants'
 import { ApiError, NETWORK_ERROR_MESSAGE, NetworkError } from '@/api/errors'
 import type { IDeviceLoginOptions } from '@/api/types'
-import { DeviceLoginFlow } from '@/api/auth/device-login-flow'
 
 const START = 1_800_000_000_000
 const user = { id: 'user-1', email: 'user@test.dev', organizationId: 'org-1' }
 
-const created = (overrides: Record<string, unknown> = {}) => envelope({
-  sessionId: 's-1',
-  userCode: 'ABCD-1234',
-  verificationUrl: 'https://app.test/plugin/authorize?code=ABCD-1234',
-  expiresAt: new Date(START + 10 * 60 * 1000).toISOString(),
-  pollInterval: 2,
-  ...overrides,
-}, 201)
+const created = (overrides: Record<string, unknown> = {}) =>
+  envelope(
+    {
+      sessionId: 's-1',
+      userCode: 'ABCD-1234',
+      verificationUrl: 'https://app.test/plugin/authorize?code=ABCD-1234',
+      expiresAt: new Date(START + 10 * 60 * 1000).toISOString(),
+      pollInterval: 2,
+      ...overrides,
+    },
+    201,
+  )
 
-const poll = (status: string, extra: Record<string, unknown> = {}) => () => envelope({ status, ...extra })
+const poll =
+  (status: string, extra: Record<string, unknown> = {}) =>
+  () =>
+    envelope({ status, ...extra })
 
 function setup(routes: Parameters<typeof scriptedFetch>[0], extra: Partial<IDeviceLoginOptions> = {}) {
   const http = scriptedFetch(routes)
@@ -33,11 +40,11 @@ function setup(routes: Parameters<typeof scriptedFetch>[0], extra: Partial<IDevi
     baseUrl: API,
     fetch: http.fetch,
     now: () => clock,
-    sleep: async ms => {
+    sleep: async (ms) => {
       clock += ms
     },
     openUrl,
-    onProgress: message => progress.push(message),
+    onProgress: (message) => progress.push(message),
     ...extra,
   }
   return { run: () => new DeviceLoginFlow(options).run(), http, progress, openUrl }
@@ -115,13 +122,16 @@ describe('device-flow sign in', () => {
 
   it('stops quietly when cancelled by a newer sign in', async () => {
     let cancelled = false
-    const { run, http } = setup({
-      'POST /plugin/auth/sessions': () => created(),
-      'GET /plugin/auth/sessions/s-1': () => {
-        cancelled = true
-        return envelope({ status: 'pending' })
+    const { run, http } = setup(
+      {
+        'POST /plugin/auth/sessions': () => created(),
+        'GET /plugin/auth/sessions/s-1': () => {
+          cancelled = true
+          return envelope({ status: 'pending' })
+        },
       },
-    }, { isCancelled: () => cancelled })
+      { isCancelled: () => cancelled },
+    )
 
     await expect(run()).resolves.toEqual({ status: 'cancelled' })
     expect(http.count('GET /plugin/auth/sessions/s-1')).toBe(1)

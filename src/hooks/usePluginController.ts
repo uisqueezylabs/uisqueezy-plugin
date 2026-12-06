@@ -3,10 +3,9 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { useState } from 'react'
-import type { IConfig, ISaveConfigMessage, ISyncMessage, Screen, UIMessage } from '@/types'
-import type { IPushDecisions } from '@plugin/push/review'
 import { gateAction } from '@plugin/permissions'
+import type { IPushDecisions } from '@plugin/push/review'
+import { useState } from 'react'
 import { useAuthState } from '@/hooks/useAuthState'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useFigmaCollections } from '@/hooks/useFigmaCollections'
@@ -14,10 +13,11 @@ import { useLatest } from '@/hooks/useLatest'
 import { usePluginMessage } from '@/hooks/usePluginMessage'
 import { useSyncState } from '@/hooks/useSyncState'
 import { useTokenModules } from '@/hooks/useTokenModules'
+import type { IConfig, ISaveConfigMessage, ISyncMessage, Screen, UIMessage } from '@/types'
 import {
-  EMPTY_CONFIG,
   applyInitMessage,
   applyProjectsMessage,
+  EMPTY_CONFIG,
   endSession,
   postToPlugin,
   removeProject,
@@ -75,7 +75,7 @@ export function usePluginController() {
     switch (msg.type) {
       case 'init':
         if (msg.notice) auth.setSignInNotice(msg.notice)
-        setConfig(prev => applyInitMessage(prev, msg))
+        setConfig((prev) => applyInitMessage(prev, msg))
         return
       case 'auth-progress':
         auth.setAuthMessage(msg.message)
@@ -104,11 +104,11 @@ export function usePluginController() {
         if (msg.type === 'auth-success') auth.setSignInNotice(null)
         auth.setAuthMessage(null)
         sync.setErrorMessage(null)
-        setConfig(prev => applyProjectsMessage(prev, msg))
+        setConfig((prev) => applyProjectsMessage(prev, msg))
         collections.reset()
         return
       case 'capabilities-success':
-        setConfig(prev => ({ ...prev, capabilities: msg.capabilities }))
+        setConfig((prev) => ({ ...prev, capabilities: msg.capabilities }))
         return
       case 'pull-success':
         sync.setPullReport(msg.report ?? null)
@@ -118,7 +118,7 @@ export function usePluginController() {
         if (!isActiveProject(msg.projectId)) return
         tokenModules.applyModuleSuccess(msg.module, msg.tokens)
         const projectName = msg.tokens.projectName
-        if (projectName) setConfig(prev => renameActiveProject(prev, projectName))
+        if (projectName) setConfig((prev) => renameActiveProject(prev, projectName))
         return
       }
       case 'module-error':
@@ -146,7 +146,7 @@ export function usePluginController() {
         const syncedTokens = msg.tokens
         if (syncedTokens) {
           tokenModules.applySyncedTokens(syncedTokens)
-          setConfig(prev => renameActiveProject(prev, syncedTokens.projectName))
+          setConfig((prev) => renameActiveProject(prev, syncedTokens.projectName))
         } else {
           tokenModules.invalidate()
         }
@@ -174,7 +174,7 @@ export function usePluginController() {
   const syncToFigma = () => {
     if (!config.session || !config.projectId || !gateAction(config.capabilities, 'syncToFigma').allowed) return
     const nextConfig = withActiveProject(config)
-    setConfig(prev => ({ ...prev, projects: nextConfig.projects, activeProjectId: nextConfig.activeProjectId }))
+    setConfig((prev) => ({ ...prev, projects: nextConfig.projects, activeProjectId: nextConfig.activeProjectId }))
     startSync(nextConfig)
   }
 
@@ -237,7 +237,7 @@ export function usePluginController() {
     if (organizationId === config.organizationId) return
     sync.clearOutcome()
     resetProjectData()
-    setConfig(prev => ({ ...prev, organizationId }))
+    setConfig((prev) => ({ ...prev, organizationId }))
     postToPlugin({ type: 'select-organization', organizationId })
   }
 

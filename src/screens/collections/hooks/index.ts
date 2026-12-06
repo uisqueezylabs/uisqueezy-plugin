@@ -3,5 +3,5 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-export { useCollectionsScreen } from './useCollectionsScreen'
 export type { IUseCollectionsScreenOptions } from './useCollectionsScreen'
+export { useCollectionsScreen } from './useCollectionsScreen'

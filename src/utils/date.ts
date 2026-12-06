@@ -19,9 +19,7 @@ export function formatSyncTime(date: Date): string {
   const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`
 
   const isToday =
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth()    === now.getMonth() &&
-    date.getDate()     === now.getDate()
+    date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate()
 
   if (isToday) return `Today at ${time}`
 
@@ -29,14 +27,14 @@ export function formatSyncTime(date: Date): string {
   yesterday.setDate(now.getDate() - 1)
   const isYesterday =
     date.getFullYear() === yesterday.getFullYear() &&
-    date.getMonth()    === yesterday.getMonth() &&
-    date.getDate()     === yesterday.getDate()
+    date.getMonth() === yesterday.getMonth() &&
+    date.getDate() === yesterday.getDate()
 
   if (isYesterday) return `Yesterday at ${time}`
 
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
   const month = MONTHS[date.getMonth()]
-  const day   = date.getDate()
+  const day = date.getDate()
 
   if (date.getFullYear() === now.getFullYear()) {
     return `${month} ${day} at ${time}`

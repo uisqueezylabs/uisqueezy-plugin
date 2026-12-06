@@ -10,12 +10,12 @@
  */
 
 import type { IFigmaPushAck, IFigmaPushAckResult, IFigmaPushManifest } from '@contract'
-import { ApiError, NetworkError, type IRequestOptions } from '@/api'
+import { ApiError, type IRequestOptions, NetworkError } from '@/api'
 import { rejectionText, unsupportedText } from '../messages'
 import { applyManifest, type IApplyResult, type IPushConflict, type IPushFailure } from './apply-manifest'
 import type { IPushFigmaApi } from './figma-api'
 import type { IPendingAckStore } from './pending-ack'
-import { KEEP_EVERYTHING, reviewPush, type IPushDecisions, type IPushReview } from './review'
+import { type IPushDecisions, type IPushReview, KEEP_EVERYTHING, reviewPush } from './review'
 
 export type RequestFn = <T>(path: string, options?: IRequestOptions) => Promise<T>
 
@@ -69,7 +69,7 @@ export interface IPushSummary {
 
 /** Entries of an ack result refused because the links moved on since the manifest. */
 export function outdatedCount(result: IFigmaPushAckResult | undefined): number {
-  return (result?.rejected ?? []).filter(item => item.code === 'OUTDATED_ACK').length
+  return (result?.rejected ?? []).filter((item) => item.code === 'OUTDATED_ACK').length
 }
 
 export const MAX_SUMMARY_ITEMS = 25
@@ -156,7 +156,7 @@ export function summarizePush(manifest: IFigmaPushManifest, applied: IApplyResul
     warnings: applied.warnings.slice(0, MAX_SUMMARY_ITEMS),
     unsupported: manifest.unsupported
       .slice(0, MAX_SUMMARY_ITEMS)
-      .map(item => ({ name: item.name, message: unsupportedText(item.reason, item.message) })),
+      .map((item) => ({ name: item.name, message: unsupportedText(item.reason, item.message) })),
     unsupportedCount: manifest.unsupported.length,
     unmapped: manifest.unmapped ?? { tokens: 0, modeValues: 0 },
     deletedInUISqueezy: Math.max(0, manifest.deletedInUISqueezy.length - applied.deleted),
@@ -165,9 +165,9 @@ export function summarizePush(manifest: IFigmaPushManifest, applied: IApplyResul
     stale: result?.stale?.length ?? 0,
     outdated: outdatedCount(result),
     rejected: (result?.rejected ?? [])
-      .filter(item => item.code !== 'OUTDATED_ACK')
+      .filter((item) => item.code !== 'OUTDATED_ACK')
       .slice(0, MAX_SUMMARY_ITEMS)
-      .map(item => ({ code: item.code, message: rejectionText(item.code, item.message) })),
+      .map((item) => ({ code: item.code, message: rejectionText(item.code, item.message) })),
   }
 }
 
@@ -214,14 +214,14 @@ export async function completePush(
   const { projectId, transport, figmaApi, pendingAcks } = context
   if (prepared.review.needsLinking && !decisions.allowUnlinked) throw new Error(LINK_FIRST_MESSAGE)
 
-  const offeredConflicts = new Set(prepared.review.conflicts.map(item => item.tokenId))
-  const offeredDeletions = new Set(prepared.review.deletions.map(item => item.figmaVariableId))
+  const offeredConflicts = new Set(prepared.review.conflicts.map((item) => item.tokenId))
+  const offeredDeletions = new Set(prepared.review.deletions.map((item) => item.figmaVariableId))
 
   const applied = await applyManifest(prepared.manifest, {
     projectId,
     api: figmaApi,
-    overwriteTokenIds: new Set(decisions.overwriteTokenIds.filter(id => offeredConflicts.has(id))),
-    deleteVariableIds: new Set(decisions.deleteVariableIds.filter(id => offeredDeletions.has(id))),
+    overwriteTokenIds: new Set(decisions.overwriteTokenIds.filter((id) => offeredConflicts.has(id))),
+    deleteVariableIds: new Set(decisions.deleteVariableIds.filter((id) => offeredDeletions.has(id))),
     goneVariableIds: new Set(prepared.goneVariableIds),
     onProgress: context.onProgress,
   })

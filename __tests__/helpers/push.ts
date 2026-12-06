@@ -39,9 +39,7 @@ export function pushReview(overrides: Partial<IPushReview> = {}): IPushReview {
       { tokenId: 't1', name: 'brand/primary', module: 'color', figmaValue: '#000', uisqueezyValue: '#111' },
       { tokenId: 't2', name: 'brand/secondary', module: 'color', figmaValue: '#222', uisqueezyValue: '#333' },
     ],
-    deletions: [
-      { figmaVariableId: 'v1', name: 'old/one', collectionName: 'Brand', since: null, referencedBy: 0 },
-    ],
+    deletions: [{ figmaVariableId: 'v1', name: 'old/one', collectionName: 'Brand', since: null, referencedBy: 0 }],
     needsLinking: false,
     variableCount: 10,
     ...overrides,

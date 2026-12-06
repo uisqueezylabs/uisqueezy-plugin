@@ -1,7 +1,7 @@
 /// <reference types="@figma/plugin-typings" />
 
-import type { IPluginSession, IStoredConfig } from '@/types'
 import type { ISessionStore } from '@/api'
+import type { IPluginSession, IStoredConfig } from '@/types'
 import { env } from './env'
 
 /**
@@ -12,17 +12,21 @@ import { env } from './env'
 export const SESSION_STORAGE_KEY = `${env.storageKey}:session`
 
 function normalizeConfig(config: IStoredConfig): IStoredConfig {
-  const availableProjects = (config.availableProjects || [])
-    .filter(project => project.deleted !== true && project.isActive !== false)
-  const availableProjectIds = new Set(availableProjects.map(project => project.id))
+  const availableProjects = (config.availableProjects || []).filter(
+    (project) => project.deleted !== true && project.isActive !== false,
+  )
+  const availableProjectIds = new Set(availableProjects.map((project) => project.id))
   const storedProjects = availableProjectIds.size
-    ? config.projects?.filter(project => availableProjectIds.has(project.projectId))
+    ? config.projects?.filter((project) => availableProjectIds.has(project.projectId))
     : config.projects
 
-  const projects = (storedProjects || []).map(project => ({ projectId: project.projectId, projectName: project.projectName }))
+  const projects = (storedProjects || []).map((project) => ({
+    projectId: project.projectId,
+    projectName: project.projectName,
+  }))
 
   const activeProjectId = config.activeProjectId || config.projectId || projects[0]?.projectId || ''
-  const activeProject = projects.find(project => project.projectId === activeProjectId) || projects[0]
+  const activeProject = projects.find((project) => project.projectId === activeProjectId) || projects[0]
 
   return {
     projectId: activeProject?.projectId || config.projectId || '',
@@ -33,16 +37,14 @@ function normalizeConfig(config: IStoredConfig): IStoredConfig {
     availableProjects,
     capabilities: config.capabilities || null,
     organizationId: config.organizationId || '',
-    organizations: (config.organizations || []).map(org => ({ id: org.id, name: org.name })),
+    organizations: (config.organizations || []).map((org) => ({ id: org.id, name: org.name })),
   }
 }
 
 function isSession(value: unknown): value is IPluginSession {
   if (!value || typeof value !== 'object') return false
   const session = value as Partial<IPluginSession>
-  return typeof session.accessToken === 'string'
-    && typeof session.refreshToken === 'string'
-    && Boolean(session.user)
+  return typeof session.accessToken === 'string' && typeof session.refreshToken === 'string' && Boolean(session.user)
 }
 
 async function readRawConfig(): Promise<IStoredConfig | null> {
@@ -104,7 +106,7 @@ export async function clearConfig(): Promise<void> {
 /** True when the stored config still holds a project API key (plugin 1.0.22 and earlier). */
 export async function hasLegacyApiKey(): Promise<boolean> {
   const raw = (await readRawConfig()) as { apiKey?: unknown; projects?: Array<{ apiKey?: unknown }> } | null
-  return Boolean(raw?.apiKey || raw?.projects?.some(project => project?.apiKey))
+  return Boolean(raw?.apiKey || raw?.projects?.some((project) => project?.apiKey))
 }
 
 /** Config with the current session attached (session from its own key). */

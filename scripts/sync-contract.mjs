@@ -42,8 +42,8 @@ const BANNER =
 
 function interfaceNames(content) {
   return [...content.matchAll(/\binterface\s+([A-Za-z_]\w*)/g)]
-    .map(match => match[1])
-    .filter(name => !/^I[A-Z]/.test(name))
+    .map((match) => match[1])
+    .filter((name) => !/^I[A-Z]/.test(name))
 }
 
 /**
@@ -53,7 +53,7 @@ function interfaceNames(content) {
  */
 function contractInterfaceNames() {
   const names = new Set()
-  for (const file of FILES.filter(name => name.endsWith('.ts'))) {
+  for (const file of FILES.filter((name) => name.endsWith('.ts'))) {
     const source = join(sourceDir, file)
     if (existsSync(source)) for (const name of interfaceNames(readFileSync(source, 'utf8'))) names.add(name)
   }

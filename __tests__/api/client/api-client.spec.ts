@@ -3,21 +3,20 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { describe, expect, it, vi } from 'vitest'
 import {
   API,
-  MemoryStore,
   accessToken,
   envelope,
   errorEnvelope,
+  type IRecordedCall,
+  MemoryStore,
   refreshResponse,
   scriptedFetch,
   session,
-  type IRecordedCall,
 } from '@tests/helpers/fake-api'
-import { PLUGIN_VERSION_HEADER } from '@/api/constants'
-import type { IApiClientOptions } from '@/api/types'
+import { describe, expect, it, vi } from 'vitest'
 import { ApiClient } from '@/api/client/api-client'
+import { PLUGIN_VERSION_HEADER } from '@/api/constants'
 import {
   ApiError,
   NetworkError,
@@ -25,6 +24,7 @@ import {
   SESSION_ENDED_MESSAGE,
   SIGN_IN_REQUIRED_MESSAGE,
 } from '@/api/errors'
+import type { IApiClientOptions } from '@/api/types'
 
 const NOW = 1_800_000_000_000
 
@@ -49,10 +49,12 @@ function setup(
 }
 
 /** Answers 401 to the given access tokens and `data` to any other. */
-const byToken = (expired: string[], data: unknown = [{ id: 'p1' }]) => (call: IRecordedCall) =>
-  expired.includes(call.headers.Authorization?.replace('Bearer ', '') ?? '')
-    ? errorEnvelope(401, 'UNAUTHORIZED', 'Invalid token')
-    : envelope(data)
+const byToken =
+  (expired: string[], data: unknown = [{ id: 'p1' }]) =>
+  (call: IRecordedCall) =>
+    expired.includes(call.headers.Authorization?.replace('Bearer ', '') ?? '')
+      ? errorEnvelope(401, 'UNAUTHORIZED', 'Invalid token')
+      : envelope(data)
 
 describe('API client: requests', () => {
   it('sends the access token and organization, without content-type on a GET, and unwraps data', async () => {
@@ -68,11 +70,10 @@ describe('API client: requests', () => {
   })
 
   it('sends the client headers and the organization picked in the plugin', async () => {
-    const { client, http } = setup(
-      { 'GET /plugin/projects': () => envelope([]) },
-      undefined,
-      { headers: { [PLUGIN_VERSION_HEADER]: '1.0.24' }, organizationId: () => 'org-2' },
-    )
+    const { client, http } = setup({ 'GET /plugin/projects': () => envelope([]) }, undefined, {
+      headers: { [PLUGIN_VERSION_HEADER]: '1.0.24' },
+      organizationId: () => 'org-2',
+    })
 
     await client.request('/plugin/projects')
 
@@ -118,11 +119,9 @@ describe('API client: requests', () => {
   })
 
   it('turns a hanging request into a NetworkError after the timeout', async () => {
-    const { client } = setup(
-      { 'GET /plugin/projects': () => new Promise<Response>(() => undefined) },
-      undefined,
-      { timeoutMs: 5 },
-    )
+    const { client } = setup({ 'GET /plugin/projects': () => new Promise<Response>(() => undefined) }, undefined, {
+      timeoutMs: 5,
+    })
 
     await expect(client.request('/plugin/projects')).rejects.toBeInstanceOf(NetworkError)
   })
@@ -158,16 +157,19 @@ describe('API client: refresh', () => {
 
   it('uses the pair another plugin window already rotated instead of refreshing', async () => {
     const store = new MemoryStore(session())
-    const { client, http } = setup({
-      'GET /plugin/projects': [
-        () => {
-          // Meanwhile another window refreshed and saved a new pair.
-          store.value = session({ accessToken: 'access-9', refreshToken: 'refresh-9' })
-          return errorEnvelope(401, 'UNAUTHORIZED', 'Invalid token')
-        },
-        byToken([]),
-      ],
-    }, store)
+    const { client, http } = setup(
+      {
+        'GET /plugin/projects': [
+          () => {
+            // Meanwhile another window refreshed and saved a new pair.
+            store.value = session({ accessToken: 'access-9', refreshToken: 'refresh-9' })
+            return errorEnvelope(401, 'UNAUTHORIZED', 'Invalid token')
+          },
+          byToken([]),
+        ],
+      },
+      store,
+    )
 
     await client.request('/plugin/projects')
 
@@ -178,14 +180,17 @@ describe('API client: refresh', () => {
   it('refreshes ahead of time when the access token expires within a minute', async () => {
     const soon = accessToken('a', NOW, 30_000)
     const later = accessToken('b', NOW)
-    const { client, http } = setup({
-      'POST /auth/refresh': () => refreshResponse(later, 'refresh-2'),
-      'GET /plugin/projects': byToken([soon]),
-    }, new MemoryStore(session({ accessToken: soon })))
+    const { client, http } = setup(
+      {
+        'POST /auth/refresh': () => refreshResponse(later, 'refresh-2'),
+        'GET /plugin/projects': byToken([soon]),
+      },
+      new MemoryStore(session({ accessToken: soon })),
+    )
 
     await client.request('/plugin/projects')
 
-    expect(http.calls.map(c => c.path)).toEqual(['/auth/refresh', '/plugin/projects'])
+    expect(http.calls.map((c) => c.path)).toEqual(['/auth/refresh', '/plugin/projects'])
     expect(http.calls[1].headers.Authorization).toBe(`Bearer ${later}`)
   })
 
@@ -244,8 +249,10 @@ describe('API client: refresh', () => {
     await expect(client.request('/plugin/projects')).resolves.toBeTruthy()
     expect(http.count('POST /auth/refresh')).toBe(2)
     // Both attempts used the same (possibly spent) refresh token: the server's grace answers it.
-    expect(http.calls.filter(c => c.path === '/auth/refresh').map(c => JSON.parse(c.body!).refreshToken))
-      .toEqual(['refresh-1', 'refresh-1'])
+    expect(http.calls.filter((c) => c.path === '/auth/refresh').map((c) => JSON.parse(c.body!).refreshToken)).toEqual([
+      'refresh-1',
+      'refresh-1',
+    ])
   })
 
   it('gives up after the second lost refresh without clearing the tokens', async () => {
@@ -287,8 +294,20 @@ describe('API client: rate limits and errors', () => {
   })
 
   it.each([
-    [402, 'INSUFFICIENT_CREDITS', 'Insufficient credits. Required: 10, available: 3', /needs 10, you have 3/, { required: 10, balance: 3 }],
-    [403, 'FORBIDDEN', 'You do not have write access to this project', /^You do not have write access to this project$/, {}],
+    [
+      402,
+      'INSUFFICIENT_CREDITS',
+      'Insufficient credits. Required: 10, available: 3',
+      /needs 10, you have 3/,
+      { required: 10, balance: 3 },
+    ],
+    [
+      403,
+      'FORBIDDEN',
+      'You do not have write access to this project',
+      /^You do not have write access to this project$/,
+      {},
+    ],
     [400, 'INVALID_ID', 'Invalid id', /Select the project again/, {}],
     [413, 'FST_ERR_CTP_BODY_TOO_LARGE', 'Request body is too large', /1 MB/, {}],
     [500, 'INTERNAL', 'boom', /having trouble/, {}],
@@ -326,7 +345,7 @@ describe('API client: logout', () => {
 
     await client.logout()
 
-    expect(http.calls.map(c => c.path)).toEqual(['/auth/logout', '/auth/refresh', '/auth/logout'])
+    expect(http.calls.map((c) => c.path)).toEqual(['/auth/logout', '/auth/refresh', '/auth/logout'])
     expect(http.calls[2].headers.Authorization).toBe('Bearer access-2')
   })
 

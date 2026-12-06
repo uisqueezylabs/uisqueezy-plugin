@@ -40,7 +40,5 @@ export function moduleSkipReason(
 
 /** A cache where every module was fetched at `fetchedAt`, as after a full sync. */
 export function fullyFreshCache(fetchedAt: number): ModuleCache {
-  return Object.fromEntries(
-    TOKEN_MODULES.map(module => [module, { status: 'success', fetchedAt }]),
-  ) as ModuleCache
+  return Object.fromEntries(TOKEN_MODULES.map((module) => [module, { status: 'success', fetchedAt }])) as ModuleCache
 }

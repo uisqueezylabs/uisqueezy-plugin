@@ -3,8 +3,8 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { describe, expect, it } from 'vitest'
 import { formatPullValue, hexToRgba, rgbaToHex, sameFigmaValue, samePullValue, toFigmaValue } from '@plugin/push/values'
+import { describe, expect, it } from 'vitest'
 
 describe('push values', () => {
   it('formats Figma values in the pull format', () => {

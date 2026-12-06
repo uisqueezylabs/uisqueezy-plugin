@@ -36,9 +36,10 @@ export class ApiErrorFactory {
       }
       return {
         code: ApiErrorFactory.pickText(parsed?.code),
-        message: ApiErrorFactory.pickText(data)
-          ?? ApiErrorFactory.pickText(parsed?.message)
-          ?? ApiErrorFactory.pickText(parsed?.error),
+        message:
+          ApiErrorFactory.pickText(data) ??
+          ApiErrorFactory.pickText(parsed?.message) ??
+          ApiErrorFactory.pickText(parsed?.error),
       }
     } catch {
       return text.length <= 200 && !text.trim().startsWith('<') ? { message: text.trim() } : {}
@@ -52,8 +53,10 @@ export class ApiErrorFactory {
     if (status === 402 || code === 'INSUFFICIENT_CREDITS') return ApiErrorFactory.creditMessage(envelope)
     if (status === 429 || code === 'RATE_LIMITED') return 'Too many requests. Wait a moment and try again.'
     if (status === 413) {
-      return 'This Figma file sends more data than UISqueezy accepts at once (1 MB). ' +
+      return (
+        'This Figma file sends more data than UISqueezy accepts at once (1 MB). ' +
         'Try again with fewer variables or collections.'
+      )
     }
     if (code === 'INVALID_ID') return 'This project could not be found. Select the project again in Settings.'
     if (status === 403) return message || 'You do not have permission to do this in this project.'
@@ -64,8 +67,10 @@ export class ApiErrorFactory {
 
   private static creditMessage({ required, balance }: IErrorEnvelope): string {
     if (required !== undefined && balance !== undefined) {
-      return `Not enough credits: this action needs ${required}, you have ${balance}. ` +
+      return (
+        `Not enough credits: this action needs ${required}, you have ${balance}. ` +
         'Wait for your credits to reset or upgrade your plan in UISqueezy.'
+      )
     }
     return 'Not enough credits for this action. Wait for your credits to reset or upgrade your plan in UISqueezy.'
   }

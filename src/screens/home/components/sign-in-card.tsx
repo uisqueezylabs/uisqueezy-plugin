@@ -3,10 +3,9 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
-import type { StatusType } from '@/types'
 import { AlertIcon, InfoIcon, Spinner } from '@/components/icons'
 import { SignInPanel } from '@/components/sign-in-panel'
+import type { StatusType } from '@/types'
 
 interface ISignInCardProps {
   status: StatusType
@@ -18,11 +17,22 @@ interface ISignInCardProps {
 
 export function SignInCard({ status, errorMessage, authMessage, signInNotice, onSignIn }: ISignInCardProps) {
   const notice = authMessage ? (
-    <div className="uq-notice" style={{ marginTop: 14, justifyContent: 'center' }}><Spinner />{authMessage}</div>
+    <div className="uq-notice" style={{ marginTop: 14, justifyContent: 'center' }}>
+      <Spinner />
+      {authMessage}
+    </div>
   ) : status === 'error' ? (
-    <div className="uq-notice uq-notice-error" style={{ marginTop: 14, textAlign: 'left' }}><AlertIcon /><span>{errorMessage || 'Sign in failed. Please try again.'}</span></div>
-  ) : signInNotice && (
-    <div className="uq-notice" style={{ marginTop: 14, textAlign: 'left' }}><InfoIcon /><span>{signInNotice}</span></div>
+    <div className="uq-notice uq-notice-error" style={{ marginTop: 14, textAlign: 'left' }}>
+      <AlertIcon />
+      <span>{errorMessage || 'Sign in failed. Please try again.'}</span>
+    </div>
+  ) : (
+    signInNotice && (
+      <div className="uq-notice" style={{ marginTop: 14, textAlign: 'left' }}>
+        <InfoIcon />
+        <span>{signInNotice}</span>
+      </div>
+    )
   )
 
   return (

@@ -6,10 +6,10 @@
 /** @vitest-environment happy-dom */
 
 import { act, renderHook } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { IConfig, IFigmaVariableCollectionDetail, IFigmaVariableCollectionSummary } from '@/types'
-import { useFigmaCollections } from '@/hooks/useFigmaCollections'
 import { signedInConfig, stubPluginBridge } from '@tests/helpers/fake-plugin-ui'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useFigmaCollections } from '@/hooks/useFigmaCollections'
+import type { IConfig, IFigmaVariableCollectionDetail, IFigmaVariableCollectionSummary } from '@/types'
 
 const summary = (id: string) => ({ id, name: id }) as IFigmaVariableCollectionSummary
 const detail = (id: string) => ({ id }) as unknown as IFigmaVariableCollectionDetail
@@ -44,7 +44,13 @@ describe('useFigmaCollections', () => {
   it('selects the first collection and requests its detail', () => {
     const { result, posted } = setup()
 
-    act(() => result.current.applyCollections({ type: 'collections-success', projectId: 'p1', collections: [summary('a'), summary('b')] }))
+    act(() =>
+      result.current.applyCollections({
+        type: 'collections-success',
+        projectId: 'p1',
+        collections: [summary('a'), summary('b')],
+      }),
+    )
 
     expect(result.current.selectedId).toBe('a')
     expect(posted).toEqual([{ type: 'fetch-collection-detail', projectId: 'p1', collectionId: 'a' }])
@@ -54,7 +60,13 @@ describe('useFigmaCollections', () => {
     const { result } = setup()
 
     act(() => result.current.select('b'))
-    act(() => result.current.applyCollections({ type: 'collections-success', projectId: 'p1', collections: [summary('a'), summary('b')] }))
+    act(() =>
+      result.current.applyCollections({
+        type: 'collections-success',
+        projectId: 'p1',
+        collections: [summary('a'), summary('b')],
+      }),
+    )
 
     expect(result.current.selectedId).toBe('b')
   })
@@ -64,7 +76,12 @@ describe('useFigmaCollections', () => {
 
     act(() => {
       result.current.select('b')
-      result.current.applyDetail({ type: 'collection-detail-success', projectId: 'p1', collectionId: 'b', collection: detail('b') })
+      result.current.applyDetail({
+        type: 'collection-detail-success',
+        projectId: 'p1',
+        collectionId: 'b',
+        collection: detail('b'),
+      })
     })
 
     expect(result.current.detail).toEqual(detail('b'))
@@ -75,8 +92,17 @@ describe('useFigmaCollections', () => {
     const { result } = setup()
 
     act(() => result.current.select('b'))
-    act(() => result.current.applyDetail({ type: 'collection-detail-success', projectId: 'p1', collectionId: 'a', collection: detail('a') }))
-    act(() => result.current.applyError({ type: 'collections-error', projectId: 'p1', collectionId: 'a', message: 'Boom' }))
+    act(() =>
+      result.current.applyDetail({
+        type: 'collection-detail-success',
+        projectId: 'p1',
+        collectionId: 'a',
+        collection: detail('a'),
+      }),
+    )
+    act(() =>
+      result.current.applyError({ type: 'collections-error', projectId: 'p1', collectionId: 'a', message: 'Boom' }),
+    )
 
     expect(result.current.detail).toBeNull()
     expect(result.current.error).toBeNull()
@@ -88,7 +114,9 @@ describe('useFigmaCollections', () => {
   it('clears everything on reset', () => {
     const { result } = setup()
 
-    act(() => result.current.applyCollections({ type: 'collections-success', projectId: 'p1', collections: [summary('a')] }))
+    act(() =>
+      result.current.applyCollections({ type: 'collections-success', projectId: 'p1', collections: [summary('a')] }),
+    )
     act(() => result.current.reset())
 
     expect(result.current.collections).toEqual([])

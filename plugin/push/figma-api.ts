@@ -20,10 +20,10 @@ export function figmaPushApi(): IPushFigmaApi {
   return {
     getLocalCollections: () => figma.variables.getLocalVariableCollectionsAsync(),
     getLocalVariables: () => figma.variables.getLocalVariablesAsync(),
-    getCollectionById: id => figma.variables.getVariableCollectionByIdAsync(id),
-    getVariableById: id => figma.variables.getVariableByIdAsync(id),
-    createCollection: name => figma.variables.createVariableCollection(name),
+    getCollectionById: (id) => figma.variables.getVariableCollectionByIdAsync(id),
+    getVariableById: (id) => figma.variables.getVariableByIdAsync(id),
+    createCollection: (name) => figma.variables.createVariableCollection(name),
     createVariable: (name, collection, type) => figma.variables.createVariable(name, collection, type),
-    createAlias: target => figma.variables.createVariableAlias(target),
+    createAlias: (target) => figma.variables.createVariableAlias(target),
   }
 }

@@ -3,12 +3,15 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import { describe, expect, it } from 'vitest'
-import { EMPTY_CONFIG } from '@/utils/project-config'
-import { buildAccessItems, getSettingsState, withSelectedProject } from '@/screens/settings/utils/settings-state'
 import { capabilities, signedInConfig } from '@tests/helpers/fake-plugin-ui'
+import { describe, expect, it } from 'vitest'
+import { buildAccessItems, getSettingsState, withSelectedProject } from '@/screens/settings/utils/settings-state'
+import { EMPTY_CONFIG } from '@/utils/project-config'
 
-const organizations = [{ id: 'o1', name: 'One' }, { id: 'o2', name: 'Two' }]
+const organizations = [
+  { id: 'o1', name: 'One' },
+  { id: 'o2', name: 'Two' },
+]
 
 describe('getSettingsState', () => {
   it('is signed out for an empty config', () => {
@@ -47,7 +50,10 @@ describe('getSettingsState', () => {
 
 describe('withSelectedProject', () => {
   const config = signedInConfig({
-    availableProjects: [{ id: 'p1', name: 'Project p1' }, { id: 'p2', name: 'Project p2' }],
+    availableProjects: [
+      { id: 'p1', name: 'Project p1' },
+      { id: 'p2', name: 'Project p2' },
+    ],
   })
 
   it('makes the project active and lists every available project', () => {

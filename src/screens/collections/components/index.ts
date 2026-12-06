@@ -5,5 +5,5 @@
 
 export { CollectionsContent } from './collections-content'
 export { CollectionsEmptyState } from './collections-empty-state'
-export { CollectionsSidebar } from './sidebar'
 export { CollectionsToolbar } from './collections-toolbar'
+export { CollectionsSidebar } from './sidebar'

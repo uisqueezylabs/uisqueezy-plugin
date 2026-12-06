@@ -6,9 +6,12 @@
 /** @vitest-environment happy-dom */
 
 import { act, renderHook } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
-import { useCollectionsScreen, type IUseCollectionsScreenOptions } from '@/screens/collections/hooks/useCollectionsScreen'
 import { collectionDetail, collectionToken } from '@tests/helpers/collections'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  type IUseCollectionsScreenOptions,
+  useCollectionsScreen,
+} from '@/screens/collections/hooks/useCollectionsScreen'
 
 const detail = collectionDetail([
   collectionToken({ id: '1', module: 'spacing', name: 'space/sm' }),
@@ -46,10 +49,10 @@ describe('useCollectionsScreen', () => {
     const { result } = setup()
 
     act(() => result.current.setSelectedModule('color'))
-    expect(result.current.filteredTokens.map(token => token.id)).toEqual(['2', '3'])
+    expect(result.current.filteredTokens.map((token) => token.id)).toEqual(['2', '3'])
 
     act(() => result.current.setQuery('secondary'))
-    expect(result.current.filteredTokens.map(token => token.id)).toEqual(['3'])
+    expect(result.current.filteredTokens.map((token) => token.id)).toEqual(['3'])
   })
 
   it('resets the module and query when a collection is selected', () => {

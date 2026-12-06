@@ -8,13 +8,13 @@ import { matchesQuery } from '@/utils'
 
 export function filterVariables(items: IVariableItem[] | undefined, query: string): IVariableItem[] {
   if (!query.trim()) return items || []
-  return (items || []).filter(item => matchesQuery(query, item.name, item.value))
+  return (items || []).filter((item) => matchesQuery(query, item.name, item.value))
 }
 
 /** Matches the group label too, so searching "success" lists the whole success group. */
 export function filterColors(entries: IColorEntry[] | undefined, query: string, groupLabel: string): IColorEntry[] {
   if (!query.trim()) return entries || []
-  return (entries || []).filter(entry => matchesQuery(query, groupLabel, entry.name, entry.number, entry.hex))
+  return (entries || []).filter((entry) => matchesQuery(query, groupLabel, entry.name, entry.number, entry.hex))
 }
 
 /** Font families are matched by their `font-family/body` and `font-family/heading` names; a family that does not match is blanked. */

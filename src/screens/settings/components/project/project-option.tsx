@@ -3,7 +3,6 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
 import type { IProjectSummary } from '@/types'
 
 interface IProjectOptionProps {
@@ -17,23 +16,56 @@ export function ProjectOption({ project, active, onSelect, onRemove }: IProjectO
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
       <button
-        role="radio"
-        aria-checked={active}
+        type="button"
+        aria-pressed={active}
         onClick={onSelect}
         style={{
-          flex: 1, minWidth: 0, height: 36, padding: '0 10px', display: 'flex', alignItems: 'center', gap: 10,
-          borderRadius: 8, cursor: 'pointer', background: 'var(--bg)', color: 'var(--ink)', textAlign: 'left',
+          flex: 1,
+          minWidth: 0,
+          height: 36,
+          padding: '0 10px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          borderRadius: 8,
+          cursor: 'pointer',
+          background: 'var(--bg)',
+          color: 'var(--ink)',
+          textAlign: 'left',
           border: active ? '1.5px solid var(--primary)' : '1px solid var(--line)',
         }}
       >
-        <span aria-hidden="true" style={{
-          width: 14, height: 14, borderRadius: 999, flexShrink: 0,
-          boxShadow: active ? 'inset 0 0 0 1px var(--primary), inset 0 0 0 3.5px var(--bg), inset 0 0 0 10px var(--primary)' : 'inset 0 0 0 1px var(--line-2)',
-        }} />
-        <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, fontWeight: active ? 700 : 500 }}>{project.name}</span>
-        <span style={{ fontSize: 10, color: 'var(--soft)', fontFamily: 'var(--font-mono)', flexShrink: 0 }}>{project.id.slice(0, 8)}</span>
+        <span
+          aria-hidden="true"
+          style={{
+            width: 14,
+            height: 14,
+            borderRadius: 999,
+            flexShrink: 0,
+            boxShadow: active
+              ? 'inset 0 0 0 1px var(--primary), inset 0 0 0 3.5px var(--bg), inset 0 0 0 10px var(--primary)'
+              : 'inset 0 0 0 1px var(--line-2)',
+          }}
+        />
+        <span
+          style={{
+            flex: 1,
+            minWidth: 0,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            fontSize: 12,
+            fontWeight: active ? 700 : 500,
+          }}
+        >
+          {project.name}
+        </span>
+        <span style={{ fontSize: 10, color: 'var(--soft)', fontFamily: 'var(--font-mono)', flexShrink: 0 }}>
+          {project.id.slice(0, 8)}
+        </span>
       </button>
       <button
+        type="button"
         title="Remove from this file"
         aria-label={`Remove ${project.name}`}
         onClick={onRemove}

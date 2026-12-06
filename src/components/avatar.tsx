@@ -3,7 +3,6 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
 import { initial } from '@/utils'
 
 interface IAvatarProps {
@@ -16,7 +15,21 @@ interface IAvatarProps {
 
 export function Avatar({ name, size, fontSize, round = false }: IAvatarProps) {
   return (
-    <span style={{ width: size, height: size, borderRadius: round ? 999 : Math.round(size / 4), flexShrink: 0, background: 'var(--primary)', color: 'var(--on-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize, fontWeight: 700 }}>
+    <span
+      style={{
+        width: size,
+        height: size,
+        borderRadius: round ? 999 : Math.round(size / 4),
+        flexShrink: 0,
+        background: 'var(--primary)',
+        color: 'var(--on-primary)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize,
+        fontWeight: 700,
+      }}
+    >
       {initial(name)}
     </span>
   )

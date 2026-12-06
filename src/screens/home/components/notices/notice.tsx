@@ -3,9 +3,10 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React, { useState } from 'react'
-import type { NoticeTone } from '@/types'
+import type React from 'react'
+import { useState } from 'react'
 import type { IPushNotice } from '@/screens/home/types'
+import type { NoticeTone } from '@/types'
 
 const TONE_STYLE: Record<NoticeTone, React.CSSProperties> = {
   info: {},
@@ -20,14 +21,32 @@ export function Notice({ tone, text, items = [], total = items.length }: IPushNo
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         <span style={{ flex: 1 }}>{text}</span>
         {items.length > 0 && (
-          <button onClick={() => setOpen(value => !value)} aria-expanded={open} style={{ background: 'none', border: 'none', color: 'inherit', fontSize: 11, fontWeight: 700, cursor: 'pointer', padding: 0, whiteSpace: 'nowrap' }}>
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: 'inherit',
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: 'pointer',
+              padding: 0,
+              whiteSpace: 'nowrap',
+            }}
+          >
             {open ? 'Hide' : 'Show'}
           </button>
         )}
       </div>
       {open && (
         <ul style={{ margin: 0, paddingLeft: 14, display: 'flex', flexDirection: 'column', gap: 2, fontSize: 10.5 }}>
-          {items.map((item, index) => <li key={`${item}-${index}`} style={{ wordBreak: 'break-word' }}>{item}</li>)}
+          {items.map((item) => (
+            <li key={item} style={{ wordBreak: 'break-word' }}>
+              {item}
+            </li>
+          ))}
           {total > items.length && <li style={{ listStyle: 'none', opacity: 0.7 }}>and {total - items.length} more</li>}
         </ul>
       )}

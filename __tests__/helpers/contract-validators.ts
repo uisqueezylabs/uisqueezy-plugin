@@ -8,10 +8,10 @@
  * end up in the plugin bundle, so nothing under src/ or plugin/ may import this file.
  */
 
-import Ajv, { type ErrorObject } from 'ajv'
 import pullPayloadSchema from '@contract/pull-payload.schema.json'
 import pushAckSchema from '@contract/push-ack.schema.json'
 import pushManifestSchema from '@contract/push-manifest.schema.json'
+import Ajv, { type ErrorObject } from 'ajv'
 
 const ajv = new Ajv({ allErrors: true })
 
@@ -22,7 +22,7 @@ export const validatePullPayload = ajv.compile(pullPayloadSchema)
 /** Readable schema errors for test failure messages. */
 export function formatErrors(errors: ErrorObject[] | null | undefined): string {
   if (!errors?.length) return ''
-  return errors.map(error => `${error.instancePath || '(root)'} ${error.message ?? ''}`.trim()).join('\n')
+  return errors.map((error) => `${error.instancePath || '(root)'} ${error.message ?? ''}`.trim()).join('\n')
 }
 
 export const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value))

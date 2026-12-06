@@ -4,8 +4,8 @@
 // -----------------------------------------------------------------
 
 import { describe, expect, it } from 'vitest'
-import type { ITypographyTokens } from '@/types'
 import { filterColors, filterTypography, filterVariables } from '@/screens/variables/utils/token-filters'
+import type { ITypographyTokens } from '@/types'
 
 const color = (hex: string, name?: string) => ({ hex, name, number: 500, hsl: { h: 0, s: 0, l: 0 } })
 
@@ -21,7 +21,10 @@ const typography: ITypographyTokens = {
 }
 
 describe('filterVariables', () => {
-  const items = [{ name: 'space-1', value: '4px' }, { name: 'space-2', value: '8px' }]
+  const items = [
+    { name: 'space-1', value: '4px' },
+    { name: 'space-2', value: '8px' },
+  ]
 
   it('filters by name or value', () => {
     expect(filterVariables(items, '8px')).toEqual([items[1]])

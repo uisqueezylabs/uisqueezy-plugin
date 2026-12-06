@@ -3,8 +3,6 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React from 'react'
-
 interface IIconProps {
   color: string
 }

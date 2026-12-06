@@ -64,12 +64,18 @@ export function countTokens(tokens: ITokenResponse | null): number {
     ? Object.values(tokens.colorGroups).reduce((acc, group) => acc + group.length, 0)
     : 0
   return (
-    tokens.palette.length + tokens.successColor.length +
-    tokens.warnColor.length + tokens.infoColor.length + tokens.errorColor.length +
+    tokens.palette.length +
+    tokens.successColor.length +
+    tokens.warnColor.length +
+    tokens.infoColor.length +
+    tokens.errorColor.length +
     colorGroupsCount +
-    (tokens.radii?.length || 0) + (tokens.spacing?.length || 0) +
-    (tokens.shadow?.length || 0) + (tokens.size?.length || 0) +
-    (tokens.breakpoint?.length || 0) + (tokens.zIndices?.length || 0) +
+    (tokens.radii?.length || 0) +
+    (tokens.spacing?.length || 0) +
+    (tokens.shadow?.length || 0) +
+    (tokens.size?.length || 0) +
+    (tokens.breakpoint?.length || 0) +
+    (tokens.zIndices?.length || 0) +
     typographyCount(tokens.typography)
   )
 }

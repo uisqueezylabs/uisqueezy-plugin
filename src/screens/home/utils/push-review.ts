@@ -23,7 +23,11 @@ export function formatDeletedSince(since: string | null): string {
 /** Footer line of the review, e.g. `1 of 2 conflicts overwritten · 0 of 3 deleted`. */
 export function reviewSummaryText(review: IPushReview, overwriteCount: number, removeCount: number): string {
   return [
-    review.conflicts.length ? `${overwriteCount} of ${plural(review.conflicts.length, 'conflict', 'conflicts')} overwritten` : '',
+    review.conflicts.length
+      ? `${overwriteCount} of ${plural(review.conflicts.length, 'conflict', 'conflicts')} overwritten`
+      : '',
     review.deletions.length ? `${removeCount} of ${review.deletions.length} deleted` : '',
-  ].filter(Boolean).join(' · ')
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }

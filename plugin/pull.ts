@@ -3,31 +3,32 @@
 import type { IFigmaPullCollection, IFigmaVariableFields } from '@contract'
 import { readPullFormat } from './plugin-data'
 import {
-  MAX_PULL_BODY_BYTES,
-  PULL_TOO_LARGE_MESSAGE,
   createModeContext,
   figmaFieldsFor,
   figmaVariableSource,
+  type IModeContext,
+  type IVariableSource,
   isVariableAlias,
+  MAX_PULL_BODY_BYTES,
+  PULL_TOO_LARGE_MESSAGE,
   resolveAliasInMode,
   toPullCollection,
   utf8ByteLength,
-  type IModeContext,
   type ValueFormatter,
-  type IVariableSource,
 } from './pull-v2'
 import { sendToUI } from './utils'
 
 function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number } {
-  const max = Math.max(r, g, b), min = Math.min(r, g, b)
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b)
   const l = (max + min) / 2
   if (max === min) return { h: 0, s: 0, l: Math.round(l * 100) }
   const d = max - min
   const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
   let h = 0
-  if (max === r)      h = ((g - b) / d + (g < b ? 6 : 0)) / 6
+  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6
   else if (max === g) h = ((b - r) / d + 2) / 6
-  else                h = ((r - g) / d + 4) / 6
+  else h = ((r - g) / d + 4) / 6
   return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) }
 }
 
@@ -36,10 +37,11 @@ function figmaColorToEntry(color: RGB | RGBA, number: number): IColorEntry {
   const g = (color as RGB).g
   const b = (color as RGB).b
   const a = 'a' in color ? (color as RGBA).a : 1
-  const toHex = (v: number) => Math.round(v * 255).toString(16).padStart(2, '0')
-  const hex = a < 1
-    ? '#' + [r, g, b].map(toHex).join('') + toHex(a)
-    : '#' + [r, g, b].map(toHex).join('')
+  const toHex = (v: number) =>
+    Math.round(v * 255)
+      .toString(16)
+      .padStart(2, '0')
+  const hex = a < 1 ? `#${[r, g, b].map(toHex).join('')}${toHex(a)}` : `#${[r, g, b].map(toHex).join('')}`
   const hsl = rgbToHsl(r, g, b)
   return { hex, number, hsl }
 }
@@ -59,7 +61,7 @@ function readSourceNumber(variable: Variable): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
-function stripCollectionPrefix(name: string): string {
+function _stripCollectionPrefix(name: string): string {
   const slashIndex = name.indexOf('/')
   if (slashIndex === -1) return name
   return name.slice(slashIndex + 1)
@@ -70,7 +72,7 @@ function floatToCssValue(cleanName: string, value: number): string {
   const lower = cleanName.toLowerCase()
 
   if (lower.includes('letter-spacing')) return `${rounded}em`
-  if (lower.includes('line-height'))    return `${rounded}`
+  if (lower.includes('line-height')) return `${rounded}`
   return `${rounded}px`
 }
 
@@ -123,29 +125,44 @@ function collectionToGroup(collectionName: string, projectId: string): string {
   if (!scopedName) return 'unknown'
 
   const lower = scopedName.toLowerCase()
-  if (lower === 'primary')       return 'palette'
-  if (lower === 'success')       return 'successColor'
-  if (lower === 'warning')       return 'warnColor'
-  if (lower === 'info')          return 'infoColor'
-  if (lower === 'error')         return 'errorColor'
-  if (lower === 'typography')    return 'typography'
+  if (lower === 'primary') return 'palette'
+  if (lower === 'success') return 'successColor'
+  if (lower === 'warning') return 'warnColor'
+  if (lower === 'info') return 'infoColor'
+  if (lower === 'error') return 'errorColor'
+  if (lower === 'typography') return 'typography'
   if (lower === 'border radius') return 'radii'
-  if (lower === 'spacing')       return 'spacing'
-  if (lower === 'shadow')        return 'shadow'
-  if (lower === 'size')          return 'size'
-  if (lower === 'breakpoint')    return 'breakpoint'
-  if (lower === 'z-indices')     return 'zIndices'
+  if (lower === 'spacing') return 'spacing'
+  if (lower === 'shadow') return 'shadow'
+  if (lower === 'size') return 'size'
+  if (lower === 'breakpoint') return 'breakpoint'
+  if (lower === 'z-indices') return 'zIndices'
   return `colorGroup:${lower}`
 }
 
 type TokenGroup =
-  | 'palette' | 'successColor' | 'warnColor' | 'infoColor' | 'errorColor'
-  | 'typography' | 'radii' | 'spacing' | 'shadow' | 'size' | 'breakpoint' | 'zIndices'
+  | 'palette'
+  | 'successColor'
+  | 'warnColor'
+  | 'infoColor'
+  | 'errorColor'
+  | 'typography'
+  | 'radii'
+  | 'spacing'
+  | 'shadow'
+  | 'size'
+  | 'breakpoint'
+  | 'zIndices'
 
 type ResolvedTokenGroup = TokenGroup | `colorGroup:${string}`
 
 const COLOR_FILL_SCOPES: VariableScope[] = [
-  'ALL_FILLS', 'FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL', 'STROKE_COLOR', 'EFFECT_COLOR',
+  'ALL_FILLS',
+  'FRAME_FILL',
+  'SHAPE_FILL',
+  'TEXT_FILL',
+  'STROKE_COLOR',
+  'EFFECT_COLOR',
 ]
 
 /**
@@ -153,29 +170,26 @@ const COLOR_FILL_SCOPES: VariableScope[] = [
  * WIDTH_HEIGHT because spacing tokens often carry both. `hiddenFromPublishing` is not filtered:
  * it only affects library publishing, not Plugin API access.
  */
-function classifyVariableByScope(
-  variable: Variable,
-  collectionName: string,
-): ResolvedTokenGroup | null {
+function classifyVariableByScope(variable: Variable, collectionName: string): ResolvedTokenGroup | null {
   if (variable.remote) return null
   if (variable.resolvedType === 'BOOLEAN') return null
   const scopes = variable.scopes
 
-  if (scopes.includes('CORNER_RADIUS'))    return 'radii'
-  if (scopes.includes('GAP'))              return 'spacing'
-  if (scopes.includes('WIDTH_HEIGHT'))     return 'size'
-  if (scopes.includes('FONT_FAMILY'))      return 'typography'
-  if (scopes.includes('FONT_SIZE'))        return 'typography'
-  if (scopes.includes('FONT_WEIGHT'))      return 'typography'
-  if (scopes.includes('FONT_STYLE'))       return 'typography'
-  if (scopes.includes('LINE_HEIGHT'))      return 'typography'
-  if (scopes.includes('LETTER_SPACING'))   return 'typography'
+  if (scopes.includes('CORNER_RADIUS')) return 'radii'
+  if (scopes.includes('GAP')) return 'spacing'
+  if (scopes.includes('WIDTH_HEIGHT')) return 'size'
+  if (scopes.includes('FONT_FAMILY')) return 'typography'
+  if (scopes.includes('FONT_SIZE')) return 'typography'
+  if (scopes.includes('FONT_WEIGHT')) return 'typography'
+  if (scopes.includes('FONT_STYLE')) return 'typography'
+  if (scopes.includes('LINE_HEIGHT')) return 'typography'
+  if (scopes.includes('LETTER_SPACING')) return 'typography'
   if (scopes.includes('PARAGRAPH_SPACING')) return 'typography'
   if (scopes.includes('PARAGRAPH_INDENT')) return 'typography'
-  if (scopes.some(s => COLOR_FILL_SCOPES.includes(s as VariableScope))) {
+  if (scopes.some((s) => COLOR_FILL_SCOPES.includes(s as VariableScope))) {
     return detectColorGroup(variable.name, collectionName)
   }
-  if (scopes.includes('EFFECT_FLOAT'))   return 'shadow'
+  if (scopes.includes('EFFECT_FLOAT')) return 'shadow'
 
   if (scopes.includes('ALL_SCOPES') || scopes.length === 0) {
     if (variable.resolvedType === 'COLOR') {
@@ -196,28 +210,25 @@ function classifyByName(
 
   if (resolvedType === 'FLOAT') {
     if (/spacing|margin|padding|\bgap\b|space/.test(lower)) return 'spacing'
-    if (/radius|radii|rounded|corner/.test(lower))          return 'radii'
+    if (/radius|radii|rounded|corner/.test(lower)) return 'radii'
     if (/breakpoint|screen|viewport|responsive/.test(lower)) return 'breakpoint'
     if (/\bsize\b|dimension|\bwidth\b|\bheight\b/.test(lower)) return 'size'
-    if (/z.?index|zindex|\blayer\b|depth/.test(lower))      return 'zIndices'
-    if (/font.?size|text.?size/.test(lower))                 return 'typography'
-    if (/line.?height/.test(lower))                          return 'typography'
-    if (/letter.?spacing/.test(lower))                       return 'typography'
+    if (/z.?index|zindex|\blayer\b|depth/.test(lower)) return 'zIndices'
+    if (/font.?size|text.?size/.test(lower)) return 'typography'
+    if (/line.?height/.test(lower)) return 'typography'
+    if (/letter.?spacing/.test(lower)) return 'typography'
   }
 
   if (resolvedType === 'STRING') {
-    if (/shadow|elevation/.test(lower))                      return 'shadow'
-    if (/font.?family|typeface/.test(lower))                 return 'typography'
+    if (/shadow|elevation/.test(lower)) return 'shadow'
+    if (/font.?family|typeface/.test(lower)) return 'typography'
     if (/font|typo|typography|\btext\b|\btype\b/.test(lower)) return 'typography'
   }
 
   return null
 }
 
-function detectColorGroup(
-  variableName: string,
-  collectionName: string,
-): ResolvedTokenGroup {
+function detectColorGroup(variableName: string, collectionName: string): ResolvedTokenGroup {
   const lower = `${collectionName} ${variableName}`.toLowerCase()
   const pathParts = variableName.toLowerCase().split('/').filter(Boolean)
   const coreIndex = pathParts[0] === 'color' && pathParts[1] === 'core' ? 2 : -1
@@ -232,10 +243,10 @@ function detectColorGroup(
     return `colorGroup:${family}`
   }
 
-  if (/success|positive/.test(lower))           return 'successColor'
-  if (/warn|warning/.test(lower))               return 'warnColor'
-  if (/error|danger|destructive/.test(lower))   return 'errorColor'
-  if (/\binfo\b|information/.test(lower))       return 'infoColor'
+  if (/success|positive/.test(lower)) return 'successColor'
+  if (/warn|warning/.test(lower)) return 'warnColor'
+  if (/error|danger|destructive/.test(lower)) return 'errorColor'
+  if (/\binfo\b|information/.test(lower)) return 'infoColor'
   return 'palette'
 }
 
@@ -294,33 +305,33 @@ export interface IPullPayload {
   /** Collections and modes of the items in this payload. */
   collections: IFigmaPullCollection[]
   figmaCollections: IFigmaCollectionPayload[]
-  palette:      IColorEntry[]
+  palette: IColorEntry[]
   successColor: IColorEntry[]
-  warnColor:    IColorEntry[]
-  infoColor:    IColorEntry[]
-  errorColor:   IColorEntry[]
+  warnColor: IColorEntry[]
+  infoColor: IColorEntry[]
+  errorColor: IColorEntry[]
   /** Kullanıcı tanımlı isimli renk grupları — magenta, lime, neutral vb.
    *  Her anahtar Figma variable yolundan çıkarılan aile adıdır. */
-  colorGroups:  Record<string, IColorEntry[]>
+  colorGroups: Record<string, IColorEntry[]>
   typography: {
-    fontFamilyBody:    string
+    fontFamilyBody: string
     fontFamilyHeading: string
-    base:              IPullVariableItem[]
-    fontSizeHeading:   IPullVariableItem[]
-    fontSizeBody:      IPullVariableItem[]
-    letterSpacing:     IPullVariableItem[]
-    lineHeight:        IPullVariableItem[]
-    fontWeight:        IPullVariableItem[]
-    fontFamilyList:    IPullVariableItem[]
-    paragraphSpacing:  IPullVariableItem[]
-    customTokens:      IPullVariableItem[]
+    base: IPullVariableItem[]
+    fontSizeHeading: IPullVariableItem[]
+    fontSizeBody: IPullVariableItem[]
+    letterSpacing: IPullVariableItem[]
+    lineHeight: IPullVariableItem[]
+    fontWeight: IPullVariableItem[]
+    fontFamilyList: IPullVariableItem[]
+    paragraphSpacing: IPullVariableItem[]
+    customTokens: IPullVariableItem[]
   } | null
-  radii:      IPullVariableItem[]
-  spacing:    IPullVariableItem[]
-  shadow:     IPullVariableItem[]
-  size:       IPullVariableItem[]
+  radii: IPullVariableItem[]
+  spacing: IPullVariableItem[]
+  shadow: IPullVariableItem[]
+  size: IPullVariableItem[]
   breakpoint: IPullVariableItem[]
-  zIndices:   IPullVariableItem[]
+  zIndices: IPullVariableItem[]
 }
 
 function tokenGroupToCollectionModule(group: string): FigmaCollectionTokenModule | null {
@@ -379,7 +390,7 @@ async function buildFigmaCollectionSnapshots(
     const modeId = collection.defaultModeId
     const scopedCollectionName = stripProjectCollectionPrefix(collection.name, projectId)
     const isUISqueezy = scopedCollectionName !== null
-    const variables = allVariables.filter(v => v.variableCollectionId === collection.id)
+    const variables = allVariables.filter((v) => v.variableCollectionId === collection.id)
     const snapshotVariables: IFigmaCollectionVariablePayload[] = []
 
     for (const variable of variables) {
@@ -405,9 +416,10 @@ async function buildFigmaCollectionSnapshots(
         rawValue = resolved
       }
 
-      const group = isUISqueezy && scopedCollectionName
-        ? collectionToGroup(collection.name, projectId)
-        : (classifyVariableByScope(variable, collection.name) ?? 'unknown')
+      const group =
+        isUISqueezy && scopedCollectionName
+          ? collectionToGroup(collection.name, projectId)
+          : (classifyVariableByScope(variable, collection.name) ?? 'unknown')
       const module = tokenGroupToCollectionModule(group)
       if (!module) continue
 
@@ -440,7 +452,7 @@ async function buildFigmaCollectionSnapshots(
       figmaCollectionId: collection.id,
       name: collection.name,
       defaultModeId: collection.defaultModeId,
-      modes: collection.modes.map(mode => ({ id: mode.modeId, name: mode.name })),
+      modes: collection.modes.map((mode) => ({ id: mode.modeId, name: mode.name })),
       variables: snapshotVariables,
       metadata: {
         hiddenFromPublishing: collection.hiddenFromPublishing,
@@ -458,62 +470,61 @@ async function buildFigmaCollectionSnapshots(
  * number because the same color can appear under a UISqueezy name and a user path.
  */
 export async function pullAllCollections(projectId: string, source?: IVariableSource): Promise<IPullPayload> {
-  const variableSource = source ?? await figmaVariableSource()
+  const variableSource = source ?? (await figmaVariableSource())
   const collections = variableSource.collections
   const allVariables = variableSource.variables
   const modeContext = createModeContext(variableSource)
 
   const payload: IPullPayload = {
     schemaVersion: 2,
-    collections:  [],
+    collections: [],
     figmaCollections: [],
-    palette:      [],
+    palette: [],
     successColor: [],
-    warnColor:    [],
-    infoColor:    [],
-    errorColor:   [],
-    colorGroups:  {},
-    typography:   null,
-    radii:        [],
-    spacing:      [],
-    shadow:       [],
-    size:         [],
-    breakpoint:   [],
-    zIndices:     [],
+    warnColor: [],
+    infoColor: [],
+    errorColor: [],
+    colorGroups: {},
+    typography: null,
+    radii: [],
+    spacing: [],
+    shadow: [],
+    size: [],
+    breakpoint: [],
+    zIndices: [],
   }
 
   const typo = {
-    fontFamilyBody:    '',
+    fontFamilyBody: '',
     fontFamilyHeading: '',
-    base:              [] as IPullVariableItem[],
-    fontSizeHeading:   [] as IPullVariableItem[],
-    fontSizeBody:      [] as IPullVariableItem[],
-    letterSpacing:     [] as IPullVariableItem[],
-    lineHeight:        [] as IPullVariableItem[],
-    fontWeight:        [] as IPullVariableItem[],
-    fontFamilyList:    [] as IPullVariableItem[],
-    paragraphSpacing:  [] as IPullVariableItem[],
-    customTokens:      [] as IPullVariableItem[],
+    base: [] as IPullVariableItem[],
+    fontSizeHeading: [] as IPullVariableItem[],
+    fontSizeBody: [] as IPullVariableItem[],
+    letterSpacing: [] as IPullVariableItem[],
+    lineHeight: [] as IPullVariableItem[],
+    fontWeight: [] as IPullVariableItem[],
+    fontFamilyList: [] as IPullVariableItem[],
+    paragraphSpacing: [] as IPullVariableItem[],
+    customTokens: [] as IPullVariableItem[],
   }
   let hasTypography = false
 
   const colorCounters: Record<string, number> = {
-    palette: 0, successColor: 0, warnColor: 0, infoColor: 0, errorColor: 0,
+    palette: 0,
+    successColor: 0,
+    warnColor: 0,
+    infoColor: 0,
+    errorColor: 0,
   }
 
-  payload.figmaCollections = await buildFigmaCollectionSnapshots(
-    projectId,
-    collections,
-    allVariables,
-    modeContext,
-  )
+  payload.figmaCollections = await buildFigmaCollectionSnapshots(projectId, collections, allVariables, modeContext)
 
   for (const collection of collections) {
     const modeId = collection.defaultModeId
     const scopedCollectionName = stripProjectCollectionPrefix(collection.name, projectId)
     const isUISqueezy = scopedCollectionName !== null
 
-    const vars = allVariables.filter(v => v.variableCollectionId === collection.id)
+    const vars = allVariables.filter((v) => v.variableCollectionId === collection.id)
 
     for (const variable of vars) {
       let rawValue = variable.valuesByMode[modeId] as VariableValue
@@ -540,11 +551,12 @@ export async function pullAllCollections(projectId: string, source?: IVariableSo
       const sourceName = isUISqueezy ? readSourceName(variable) : undefined
       const identityName = sourceName || cleanName
 
-      const formatValue: ValueFormatter = variable.resolvedType === 'COLOR'
-        ? raw => (isFigmaColor(raw) ? figmaColorToEntry(raw, 0).hex : null)
-        : variable.resolvedType === 'FLOAT'
-        ? raw => (typeof raw === 'number' ? formatFloatValue(variable, cleanName, group, raw) : null)
-        : raw => (typeof raw === 'string' ? raw : null)
+      const formatValue: ValueFormatter =
+        variable.resolvedType === 'COLOR'
+          ? (raw) => (isFigmaColor(raw) ? figmaColorToEntry(raw, 0).hex : null)
+          : variable.resolvedType === 'FLOAT'
+            ? (raw) => (typeof raw === 'number' ? formatFloatValue(variable, cleanName, group, raw) : null)
+            : (raw) => (typeof raw === 'string' ? raw : null)
       const fields = await figmaFieldsFor(variable, collection, formatValue, modeContext)
 
       if (variable.resolvedType === 'COLOR') {
@@ -556,17 +568,17 @@ export async function pullAllCollections(projectId: string, source?: IVariableSo
             colorFamilyName = group.slice('colorGroup:'.length)
           }
           const parts = cleanName.split('/')
-          const parsed = parseInt(parts[parts.length - 1])
-          if (isNaN(parsed)) continue
+          const parsed = parseInt(parts[parts.length - 1], 10)
+          if (Number.isNaN(parsed)) continue
           colorNumber = parsed
         } else {
           const parts = cleanName.split('/')
           const lastPart = parts[parts.length - 1]
-          const parsed = parseInt(lastPart)
+          const parsed = parseInt(lastPart, 10)
 
           if (group === 'palette') {
             colorFamilyName = parts.length >= 2 ? parts[parts.length - 2] : 'palette'
-            if (!isNaN(parsed)) {
+            if (!Number.isNaN(parsed)) {
               colorNumber = parsed
             } else {
               colorCounters[colorFamilyName] = (colorCounters[colorFamilyName] ?? 0) + 100
@@ -574,7 +586,7 @@ export async function pullAllCollections(projectId: string, source?: IVariableSo
             }
           } else {
             if (group.startsWith('colorGroup:')) colorFamilyName = group.slice('colorGroup:'.length)
-            if (!isNaN(parsed)) {
+            if (!Number.isNaN(parsed)) {
               colorNumber = parsed
             } else {
               colorCounters[group] = (colorCounters[group] ?? 0) + 100
@@ -594,25 +606,22 @@ export async function pullAllCollections(projectId: string, source?: IVariableSo
         if (colorFamilyName !== null) {
           if (!payload.colorGroups[colorFamilyName]) payload.colorGroups[colorFamilyName] = []
           payload.colorGroups[colorFamilyName].push(entry)
-        } else if (group === 'palette')           payload.palette.push(entry)
+        } else if (group === 'palette') payload.palette.push(entry)
         else if (group === 'successColor') payload.successColor.push(entry)
-        else if (group === 'warnColor')    payload.warnColor.push(entry)
-        else if (group === 'infoColor')    payload.infoColor.push(entry)
-        else if (group === 'errorColor')   payload.errorColor.push(entry)
-      }
-
-      else if (variable.resolvedType === 'FLOAT') {
+        else if (group === 'warnColor') payload.warnColor.push(entry)
+        else if (group === 'infoColor') payload.infoColor.push(entry)
+        else if (group === 'errorColor') payload.errorColor.push(entry)
+      } else if (variable.resolvedType === 'FLOAT') {
         const value = formatFloatValue(variable, cleanName, group, rawValue as number)
         const item = { name: cleanName, value, sourceName, ...fields }
 
-        if (group === 'radii')           payload.radii.push(item)
-        else if (group === 'spacing')    payload.spacing.push(item)
-        else if (group === 'size')       payload.size.push(item)
+        if (group === 'radii') payload.radii.push(item)
+        else if (group === 'spacing') payload.spacing.push(item)
+        else if (group === 'size') payload.size.push(item)
         else if (group === 'breakpoint') payload.breakpoint.push(item)
         else if (group === 'zIndices') {
           payload.zIndices.push(item)
-        }
-        else if (group === 'typography') {
+        } else if (group === 'typography') {
           hasTypography = true
           const lower = identityName.toLowerCase()
           const scopes = variable.scopes
@@ -620,15 +629,21 @@ export async function pullAllCollections(projectId: string, source?: IVariableSo
           if (scopes.includes('FONT_SIZE')) {
             if (lower.includes('heading') || lower.includes('display') || lower.includes('title'))
               typo.fontSizeHeading.push(item)
-            else
-              typo.fontSizeBody.push(item)
-          } else if (scopes.includes('LETTER_SPACING') || lower.includes('letter-spacing') || lower.includes('letter spacing')) {
+            else typo.fontSizeBody.push(item)
+          } else if (
+            scopes.includes('LETTER_SPACING') ||
+            lower.includes('letter-spacing') ||
+            lower.includes('letter spacing')
+          ) {
             typo.letterSpacing.push(item)
           } else if (scopes.includes('LINE_HEIGHT') || lower.includes('line-height') || lower.includes('line height')) {
             typo.lineHeight.push(item)
           } else if (scopes.includes('PARAGRAPH_SPACING') || scopes.includes('PARAGRAPH_INDENT')) {
             typo.paragraphSpacing.push(item)
-          } else if (lower.includes('font-size-heading') || (lower.includes('font-size') && lower.includes('heading'))) {
+          } else if (
+            lower.includes('font-size-heading') ||
+            (lower.includes('font-size') && lower.includes('heading'))
+          ) {
             typo.fontSizeHeading.push(item)
           } else if (lower.includes('font-size-body') || (lower.includes('font-size') && lower.includes('body'))) {
             typo.fontSizeBody.push(item)
@@ -636,28 +651,21 @@ export async function pullAllCollections(projectId: string, source?: IVariableSo
             typo.base.push(item)
           }
         }
-      }
-
-      else if (variable.resolvedType === 'STRING') {
+      } else if (variable.resolvedType === 'STRING') {
         const value = rawValue as string
         const item = { name: cleanName, value, sourceName, ...fields }
 
-        if (group === 'shadow')          payload.shadow.push(item)
-        else if (group === 'zIndices')   payload.zIndices.push(item)
+        if (group === 'shadow') payload.shadow.push(item)
+        else if (group === 'zIndices') payload.zIndices.push(item)
         else if (group === 'typography') {
           hasTypography = true
           const lower = identityName.toLowerCase()
           const scopes = variable.scopes
-          if (lower.includes('body'))
-            typo.fontFamilyBody = value
-          else if (lower.includes('heading'))
-            typo.fontFamilyHeading = value
-          else if (scopes.includes('FONT_WEIGHT') || scopes.includes('FONT_STYLE'))
-            typo.fontWeight.push(item)
-          else if (scopes.includes('FONT_FAMILY'))
-            typo.fontFamilyList.push(item)
-          else
-            typo.base.push(item)
+          if (lower.includes('body')) typo.fontFamilyBody = value
+          else if (lower.includes('heading')) typo.fontFamilyHeading = value
+          else if (scopes.includes('FONT_WEIGHT') || scopes.includes('FONT_STYLE')) typo.fontWeight.push(item)
+          else if (scopes.includes('FONT_FAMILY')) typo.fontFamilyList.push(item)
+          else typo.base.push(item)
         }
       }
     }
@@ -669,7 +677,7 @@ export async function pullAllCollections(projectId: string, source?: IVariableSo
 
   const dedupByName = (items: IPullVariableItem[]): IPullVariableItem[] => {
     const seen = new Set<string>()
-    return items.filter(item => {
+    return items.filter((item) => {
       if (seen.has(item.name)) return false
       seen.add(item.name)
       return true
@@ -678,37 +686,37 @@ export async function pullAllCollections(projectId: string, source?: IVariableSo
 
   const dedupColors = (items: IColorEntry[]): IColorEntry[] => {
     const seen = new Set<number>()
-    return items.filter(item => {
+    return items.filter((item) => {
       if (seen.has(item.number)) return false
       seen.add(item.number)
       return true
     })
   }
 
-  payload.palette      = dedupColors(payload.palette)
+  payload.palette = dedupColors(payload.palette)
   payload.successColor = dedupColors(payload.successColor)
-  payload.warnColor    = dedupColors(payload.warnColor)
-  payload.infoColor    = dedupColors(payload.infoColor)
-  payload.errorColor   = dedupColors(payload.errorColor)
+  payload.warnColor = dedupColors(payload.warnColor)
+  payload.infoColor = dedupColors(payload.infoColor)
+  payload.errorColor = dedupColors(payload.errorColor)
   for (const groupName of Object.keys(payload.colorGroups)) {
     payload.colorGroups[groupName] = dedupColors(payload.colorGroups[groupName])
   }
 
-  payload.radii        = dedupByName(payload.radii)
-  payload.spacing      = dedupByName(payload.spacing)
-  payload.shadow       = dedupByName(payload.shadow)
-  payload.size         = dedupByName(payload.size)
-  payload.breakpoint   = dedupByName(payload.breakpoint)
-  payload.zIndices     = dedupByName(payload.zIndices)
+  payload.radii = dedupByName(payload.radii)
+  payload.spacing = dedupByName(payload.spacing)
+  payload.shadow = dedupByName(payload.shadow)
+  payload.size = dedupByName(payload.size)
+  payload.breakpoint = dedupByName(payload.breakpoint)
+  payload.zIndices = dedupByName(payload.zIndices)
 
   if (payload.typography) {
-    payload.typography.base             = dedupByName(payload.typography.base)
-    payload.typography.fontSizeHeading  = dedupByName(payload.typography.fontSizeHeading)
-    payload.typography.fontSizeBody     = dedupByName(payload.typography.fontSizeBody)
-    payload.typography.letterSpacing    = dedupByName(payload.typography.letterSpacing)
-    payload.typography.lineHeight       = dedupByName(payload.typography.lineHeight)
-    payload.typography.fontWeight       = dedupByName(payload.typography.fontWeight)
-    payload.typography.fontFamilyList   = dedupByName(payload.typography.fontFamilyList)
+    payload.typography.base = dedupByName(payload.typography.base)
+    payload.typography.fontSizeHeading = dedupByName(payload.typography.fontSizeHeading)
+    payload.typography.fontSizeBody = dedupByName(payload.typography.fontSizeBody)
+    payload.typography.letterSpacing = dedupByName(payload.typography.letterSpacing)
+    payload.typography.lineHeight = dedupByName(payload.typography.lineHeight)
+    payload.typography.fontWeight = dedupByName(payload.typography.fontWeight)
+    payload.typography.fontFamilyList = dedupByName(payload.typography.fontFamilyList)
     payload.typography.paragraphSpacing = dedupByName(payload.typography.paragraphSpacing)
   }
 
@@ -720,10 +728,8 @@ export async function pullAllCollections(projectId: string, source?: IVariableSo
     payload.colorGroups[groupName].sort((a, b) => a.number - b.number)
   }
 
-  const usedCollectionIds = new Set(collectPayloadItems(payload).map(item => item.figmaCollectionId))
-  payload.collections = collections
-    .filter(collection => usedCollectionIds.has(collection.id))
-    .map(toPullCollection)
+  const usedCollectionIds = new Set(collectPayloadItems(payload).map((item) => item.figmaCollectionId))
+  payload.collections = collections.filter((collection) => usedCollectionIds.has(collection.id)).map(toPullCollection)
 
   return payload
 }
@@ -768,22 +774,31 @@ function countPayloadVariables(payload: IPullPayload): number {
   const collectionSnapshotCount = payload.figmaCollections.reduce((sum, collection) => {
     return sum + Math.max(collection.variables.length, collection.variables.length === 0 ? 1 : 0)
   }, 0)
-  const legacyCount = (
-    payload.palette.length + payload.successColor.length +
-    payload.warnColor.length + payload.infoColor.length +
-    payload.errorColor.length + colorGroupsCount + payload.radii.length +
-    payload.spacing.length + payload.shadow.length +
-    payload.size.length + payload.breakpoint.length +
+  const legacyCount =
+    payload.palette.length +
+    payload.successColor.length +
+    payload.warnColor.length +
+    payload.infoColor.length +
+    payload.errorColor.length +
+    colorGroupsCount +
+    payload.radii.length +
+    payload.spacing.length +
+    payload.shadow.length +
+    payload.size.length +
+    payload.breakpoint.length +
     payload.zIndices.length +
     (payload.typography
       ? (payload.typography.fontFamilyBody ? 1 : 0) +
         (payload.typography.fontFamilyHeading ? 1 : 0) +
-        payload.typography.base.length + payload.typography.fontSizeHeading.length +
-        payload.typography.fontSizeBody.length + payload.typography.letterSpacing.length +
-        payload.typography.lineHeight.length + payload.typography.fontWeight.length +
-        payload.typography.fontFamilyList.length + payload.typography.paragraphSpacing.length
+        payload.typography.base.length +
+        payload.typography.fontSizeHeading.length +
+        payload.typography.fontSizeBody.length +
+        payload.typography.letterSpacing.length +
+        payload.typography.lineHeight.length +
+        payload.typography.fontWeight.length +
+        payload.typography.fontFamilyList.length +
+        payload.typography.paragraphSpacing.length
       : 0)
-  )
   return Math.max(legacyCount, collectionSnapshotCount)
 }
 

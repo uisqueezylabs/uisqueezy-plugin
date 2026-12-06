@@ -3,4 +3,13 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-export { MODULE_LABELS, MODULE_ORDER, countByModule, filterCollectionTokens, formatPulledAt, isColorValue, tokenMatchesQuery, visibleModules } from './collection-tokens'
+export {
+  countByModule,
+  filterCollectionTokens,
+  formatPulledAt,
+  isColorValue,
+  MODULE_LABELS,
+  MODULE_ORDER,
+  tokenMatchesQuery,
+  visibleModules,
+} from './collection-tokens'

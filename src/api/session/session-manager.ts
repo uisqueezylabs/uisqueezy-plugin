@@ -3,17 +3,17 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IPluginSession } from '@/types'
 import { REFRESH_LEEWAY_MS, REFRESH_RETRY_WINDOW_MS } from '@/api/constants'
 import { ApiError } from '@/api/errors/api-error'
+import { SESSION_ENDED_MESSAGE, SIGN_IN_REQUIRED_MESSAGE } from '@/api/errors/messages'
 import { NetworkError } from '@/api/errors/network-error'
 import { ReauthRequiredError } from '@/api/errors/reauth-required-error'
-import { SESSION_ENDED_MESSAGE, SIGN_IN_REQUIRED_MESSAGE } from '@/api/errors/messages'
 import { ApiErrorFactory } from '@/api/http/api-error-factory'
 import type { HttpTransport } from '@/api/http/http-transport'
 import { Jwt } from '@/api/http/jwt'
 import { ResponseEnvelope } from '@/api/http/response-envelope'
 import type { ISessionStore } from '@/api/types/client'
+import type { IPluginSession } from '@/types'
 
 /**
  * Keeps the access token fresh (uisqueezy-backend/docs/figma-plugin-handoff-2026-11.md §2–3):
@@ -86,10 +86,10 @@ export class SessionManager {
     if (!current?.refreshToken) return this.expire()
 
     if (
-      usedAccessToken
-      && current.accessToken
-      && current.accessToken !== usedAccessToken
-      && !this.isExpiringSoon(current.accessToken)
+      usedAccessToken &&
+      current.accessToken &&
+      current.accessToken !== usedAccessToken &&
+      !this.isExpiringSoon(current.accessToken)
     ) {
       return current
     }
