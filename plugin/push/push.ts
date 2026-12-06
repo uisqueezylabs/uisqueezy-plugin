@@ -10,8 +10,7 @@
  */
 
 import type { IFigmaPushAck, IFigmaPushAckResult, IFigmaPushManifest } from '@contract'
-import type { IRequestOptions } from '../api/client'
-import { ApiError, NetworkError } from '../api/errors'
+import { ApiError, NetworkError, type IRequestOptions } from '@/api'
 import { rejectionText, unsupportedText } from '../messages'
 import { applyManifest, type IApplyResult, type IPushConflict, type IPushFailure } from './apply-manifest'
 import type { IPushFigmaApi } from './figma-api'

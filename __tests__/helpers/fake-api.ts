@@ -5,7 +5,7 @@
 
 /** Test doubles for the API client: an in-memory session store and a scripted fetch. */
 
-import type { ISessionStore } from '@plugin/api/client'
+import type { ISessionStore } from '@/api/types'
 import type { IPluginSession } from '@/types'
 
 export const API = 'https://api.test/api/v1'

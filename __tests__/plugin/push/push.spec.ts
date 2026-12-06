@@ -9,7 +9,7 @@ import ackFixture from '@contract/__fixtures__/push-ack.json'
 import manifestFixture from '@contract/__fixtures__/push-manifest.json'
 import { clone } from '@tests/helpers/contract-validators'
 import { FakeFigmaFile } from '@tests/helpers/fake-figma'
-import { ApiError, NetworkError } from '@plugin/api/errors'
+import { ApiError, NetworkError } from '@/api/errors'
 import type { IPendingAckStore } from '@plugin/push/pending-ack'
 import { LINK_FIRST_MESSAGE, flushPendingAck, runPush, sendAck, type IPushTransport } from '@plugin/push/push'
 

@@ -7,6 +7,7 @@ Rules for where tests live and how they are written in this plugin. Follow them 
 - All tests live under the root `__tests__/` folder. Never put a `*.spec.ts` file or a test helper inside `src/`, `plugin/` or `contract/`.
 - `__tests__/` mirrors the source trees. A test for `src/<path>/<name>.ts` goes in `__tests__/<path>/<name>.spec.ts`; `plugin/` and `contract/` keep their folder name:
   - `src/hooks/useSyncState.ts` → `__tests__/hooks/useSyncState.spec.ts`
+  - `src/api/client/api-client.ts` → `__tests__/api/client/api-client.spec.ts`
   - `plugin/push/review.ts` → `__tests__/plugin/push/review.spec.ts`
   - `contract/push-manifest.ts` → `__tests__/contract/push-manifest.spec.ts`
 - When a source file is moved or renamed, move or rename its spec to match.

@@ -1,7 +1,7 @@
 /// <reference types="@figma/plugin-typings" />
 
 import type { IPluginSession, IStoredConfig } from '@/types'
-import type { ISessionStore } from './api/client'
+import type { ISessionStore } from '@/api'
 import { env } from './env'
 
 /**

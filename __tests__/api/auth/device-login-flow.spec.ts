@@ -5,8 +5,10 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import { API, envelope, errorEnvelope, scriptedFetch } from '@tests/helpers/fake-api'
-import { ApiError, NETWORK_ERROR_MESSAGE, NetworkError } from '@plugin/api/errors'
-import { LOGIN_MESSAGES, runDeviceLogin, type IDeviceLoginOptions } from '@plugin/auth/device-login'
+import { LOGIN_MESSAGES } from '@/api/constants'
+import { ApiError, NETWORK_ERROR_MESSAGE, NetworkError } from '@/api/errors'
+import type { IDeviceLoginOptions } from '@/api/types'
+import { DeviceLoginFlow } from '@/api/auth/device-login-flow'
 
 const START = 1_800_000_000_000
 const user = { id: 'user-1', email: 'user@test.dev', organizationId: 'org-1' }
@@ -38,7 +40,7 @@ function setup(routes: Parameters<typeof scriptedFetch>[0], extra: Partial<IDevi
     onProgress: message => progress.push(message),
     ...extra,
   }
-  return { run: () => runDeviceLogin(options), http, progress, openUrl }
+  return { run: () => new DeviceLoginFlow(options).run(), http, progress, openUrl }
 }
 
 describe('device-flow sign in', () => {

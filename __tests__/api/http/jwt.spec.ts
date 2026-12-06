@@ -1,0 +1,17 @@
+// -----------------------------------------------------------------
+// Copyright (c) 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+import { describe, expect, it } from 'vitest'
+import { jwt } from '@tests/helpers/fake-api'
+import { Jwt } from '@/api/http/jwt'
+
+describe('Jwt', () => {
+  it('reads the expiry without atob', () => {
+    expect(Jwt.expiresAt(jwt({ exp: 1_800_000_000 }))).toBe(1_800_000_000_000)
+    expect(Jwt.expiresAt(jwt({ sub: 'x' }))).toBeNull()
+    expect(Jwt.expiresAt('not-a-jwt')).toBeNull()
+    expect(Jwt.expiresAt('a.%%%.c')).toBeNull()
+  })
+})

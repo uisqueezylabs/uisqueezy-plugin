@@ -14,6 +14,7 @@ Rule files for agents working in this repo live in `agents/`. Read the matching 
 | Folder structure: where files go, file names, imports | [agents/structure.md](agents/structure.md) |
 | React components and screens | [agents/react-components.md](agents/react-components.md) |
 | React hooks: state, effects, plugin messages | [agents/react-hooks.md](agents/react-hooks.md) |
+| API and HTTP layer: classes, tokens, errors | [agents/api-layer.md](agents/api-layer.md) |
 
 ## Commands
 

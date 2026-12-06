@@ -5,9 +5,14 @@
 
 /// <reference types="@figma/plugin-typings" />
 
-import { PLUGIN_VERSION_HEADER, createApiClient } from './api/client'
-import { SIGN_IN_REQUIRED_MESSAGE, isApiError, isReauthRequired, type ReauthRequiredError } from './api/errors'
-import { runDeviceLogin } from './auth/device-login'
+import {
+  ApiClient,
+  ApiError,
+  DeviceLoginFlow,
+  PLUGIN_VERSION_HEADER,
+  ReauthRequiredError,
+  SIGN_IN_REQUIRED_MESSAGE,
+} from '@/api'
 import { env } from './env'
 import { gateAction, type GatedAction } from './permissions'
 import { pullAndSend } from './pull'
@@ -124,7 +129,7 @@ async function persistConfig(config: IStoredConfig): Promise<IStoredConfig> {
 
 const emptyConfig = (): IStoredConfig => ({ projectId: '', projects: [] })
 
-const api = createApiClient({
+const api = new ApiClient({
   baseUrl: `${env.apiBaseUrl}/api/v1`,
   store: figmaSessionStore,
   onSessionEnded: handleSessionEnded,
@@ -143,7 +148,7 @@ async function fetchOrganizations(): Promise<IOrganizationSummary[]> {
       .filter((org): org is { id: string; name: string } => typeof org?.id === 'string' && typeof org?.name === 'string')
       .map(org => ({ id: org.id, name: org.name }))
   } catch (error) {
-    if (isReauthRequired(error)) throw error
+    if (ReauthRequiredError.is(error)) throw error
     console.warn('[UISqueezy] Organizations not loaded:', errorMessage(error))
     return storedConfig?.organizations || []
   }
@@ -160,7 +165,7 @@ async function handleSessionEnded(error: ReauthRequiredError): Promise<void> {
 
 /** Generic error to the UI; a lost session was already reported as `session-ended`. */
 function reportError(err: unknown): void {
-  if (isReauthRequired(err)) return
+  if (ReauthRequiredError.is(err)) return
   sendToUI({ type: 'error', message: errorMessage(err) })
 }
 
@@ -186,7 +191,7 @@ async function assertActionAllowed(projectId: string, action: GatedAction): Prom
 
 /** A 403 usually means the role changed: reload capabilities and explain with the gate message. */
 async function explainForbidden(err: unknown, projectId: string, action: GatedAction): Promise<unknown> {
-  if (!isApiError(err) || err.status !== 403 || !storedConfig?.session) return err
+  if (!ApiError.is(err) || err.status !== 403 || !storedConfig?.session) return err
   try {
     const gate = gateAction(await refreshCapabilities(projectId), action)
     if (!gate.allowed && gate.message) return new Error(gate.message)
@@ -258,14 +263,14 @@ async function startPluginLogin(): Promise<void> {
   const attempt = ++loginAttempt
   const isCurrent = () => attempt === loginAttempt
 
-  const result = await runDeviceLogin({
+  const result = await new DeviceLoginFlow({
     baseUrl: `${env.apiBaseUrl}/api/v1`,
     openUrl: url => figma.openExternal(url),
     onProgress: message => {
       if (isCurrent()) sendToUI({ type: 'auth-progress', message })
     },
     isCancelled: () => !isCurrent(),
-  })
+  }).run()
 
   if (result.status === 'cancelled') return
   if (result.status !== 'authorized') {

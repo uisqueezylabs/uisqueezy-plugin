@@ -15,14 +15,16 @@ import {
   session,
   type IRecordedCall,
 } from '@tests/helpers/fake-api'
-import { PLUGIN_VERSION_HEADER, createApiClient, type IApiClientOptions } from '@plugin/api/client'
+import { PLUGIN_VERSION_HEADER } from '@/api/constants'
+import type { IApiClientOptions } from '@/api/types'
+import { ApiClient } from '@/api/client/api-client'
 import {
   ApiError,
   NetworkError,
   ReauthRequiredError,
   SESSION_ENDED_MESSAGE,
   SIGN_IN_REQUIRED_MESSAGE,
-} from '@plugin/api/errors'
+} from '@/api/errors'
 
 const NOW = 1_800_000_000_000
 
@@ -34,7 +36,7 @@ function setup(
   const http = scriptedFetch(routes)
   const sleep = vi.fn(async (_ms: number) => undefined)
   const onSessionEnded = vi.fn()
-  const client = createApiClient({
+  const client = new ApiClient({
     baseUrl: API,
     store,
     fetch: http.fetch,

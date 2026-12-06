@@ -22,9 +22,10 @@ src/                      UI app (runs in the plugin iframe); alias `@/`
   hooks/                  Global hooks used across the app (usePluginController, usePluginMessage)
   utils/                  Global pure functions (search, string, color, date): no React, no `parent`/`window` except plugin-bridge.ts
   types/                  App-wide and reusable types (ui.ts: IStatItem, NoticeTone); re-exported from types/index.ts
+  api/                    API and HTTP layer (classes); runs only in the sandbox, see agents/api-layer.md
 plugin/                   Figma sandbox side; alias `@plugin/`
   code.ts                 Sandbox entry (Figma API, no React); built to dist/code.js
-  api/, auth/, push/ …    API client, sign-in, pull, push, storage; never imports React
+  push/, pull.ts …        Figma-side logic: pull, push, storage, permissions; never imports React
 contract/                 Backend contract (see agents/naming.md, partly generated); alias `@contract`
 ```
 
@@ -38,6 +39,7 @@ contract/                 Backend contract (see agents/naming.md, partly generat
 - The app shell (frame, sidebar, header, screen switch) lives in `layouts/`, not in `components/`. Layouts arrange screens; they do not hold state.
 - State and side effects go in hooks. Logic that can be written without React goes in a `utils/` folder so it can be unit-tested.
 - `plugin/` runs in the Figma sandbox. UI code may import its types and pure helpers (`gateAction`), but never its Figma or network code.
+- `src/api/` is the only code in `src/` that runs in the sandbox. Only `plugin/` imports it; UI code never imports `@/api` and never calls `fetch` (see agents/api-layer.md).
 - All messages to the sandbox go through `postToPlugin` in `utils/plugin-bridge.ts`. Do not call `parent.postMessage` anywhere else.
 - Messages from the sandbox are received only through `usePluginMessage` (`hooks/usePluginMessage.ts`). Do not add another `window` message listener.
 
@@ -83,5 +85,5 @@ contract/                 Backend contract (see agents/naming.md, partly generat
 ## Imports
 
 - Import across folders with the aliases: `@/` for `src/` (`@/hooks`), `@plugin/` for `plugin/` (`@plugin/permissions`), `@contract` for `contract/`. Relative imports are only for files in the same folder tree (inside `plugin/` or `contract/`, and barrels).
-- `src/` may import types and pure helpers from `plugin/` and `contract/`. `plugin/` may import shared types from `@/types`, but nothing else from `src/`.
+- `src/` may import types and pure helpers from `plugin/` and `contract/`. `plugin/` may import shared types from `@/types` and the API layer from `@/api`, but nothing else from `src/`.
 - Import types with `import type`.
