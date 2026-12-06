@@ -5,9 +5,9 @@
 
 import { describe, expect, it } from 'vitest'
 import { clone, formatErrors, validatePullPayload } from '@tests/helpers/contract-validators'
-import v1 from '@/contract/__fixtures__/pull-v1.json'
-import v2 from '@/contract/__fixtures__/pull-v2.json'
-import { type IFigmaPullPayload, isV2Payload } from '@/contract/index'
+import v1 from '@contract/__fixtures__/pull-v1.json'
+import v2 from '@contract/__fixtures__/pull-v2.json'
+import { type IFigmaPullPayload, isV2Payload } from '@contract/index'
 
 describe('Figma pull payload contract', () => {
   it.each([

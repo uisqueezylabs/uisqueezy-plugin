@@ -10,7 +10,7 @@
 
 ## Contract files
 
-- `src/contract/` uses the `I` prefix too. Interfaces are compile-time only, so the JSON sent to and from the backend does not change.
+- `contract/` uses the `I` prefix too. Interfaces are compile-time only, so the JSON sent to and from the backend does not change.
 - `pull-payload.ts` and `push-manifest.ts` are generated, so do not rename anything in them by hand. `scripts/sync-contract.mjs` adds the `I` prefix while copying from the backend, which keeps its original names. `pnpm contract:sync` and `pnpm contract:check` both apply this step.
 - `figma-collections.ts` is edited by hand. Its interfaces need the `I` prefix as well, because the generated files import them by those names.
 

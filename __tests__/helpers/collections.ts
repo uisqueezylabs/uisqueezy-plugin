@@ -3,7 +3,7 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IFigmaCollectionToken, IFigmaVariableCollectionDetail } from '@/app/types'
+import type { IFigmaCollectionToken, IFigmaVariableCollectionDetail } from '@/types'
 
 export function collectionToken(overrides: Partial<IFigmaCollectionToken> = {}): IFigmaCollectionToken {
   return {

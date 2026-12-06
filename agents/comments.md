@@ -30,7 +30,7 @@ Do not comment:
 
 - The copyright header at the top of each file stays as it is.
 - `/// <reference …>` directives and tool directives (`// @ts-expect-error`, `// eslint-disable-next-line`) are allowed. Give a short reason after the directive.
-- Generated files (`src/contract/pull-payload.ts`, `src/contract/push-manifest.ts`) are not edited by hand. Change the backend contract and run `pnpm contract:sync`. The sync adds the `I` prefix to interfaces (see agents/naming.md).
+- Generated files (`contract/pull-payload.ts`, `contract/push-manifest.ts`) are not edited by hand. Change the backend contract and run `pnpm contract:sync`. The sync adds the `I` prefix to interfaces (see agents/naming.md).
 
 ## Before you finish
 

@@ -10,8 +10,8 @@
  * Not a Figma emulator; anything else on the objects is undefined.
  */
 
-import type { IPushFigmaApi } from '@/app/plugin/push/figma-api'
-import type { VariableAlias, IVariableSource } from '@/app/plugin/pull-v2'
+import type { IPushFigmaApi } from '@plugin/push/figma-api'
+import type { VariableAlias, IVariableSource } from '@plugin/pull-v2'
 
 export interface IFakeVariableInit {
   id: string

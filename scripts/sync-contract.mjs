@@ -6,10 +6,10 @@
 
 /**
  * Copies the Figma push/pull contract (shared TS types, JSON schemas, fixtures) from the backend
- * repo into src/contract. The backend is the source of truth: edit the contract there, then run
+ * repo into contract/. The backend is the source of truth: edit the contract there, then run
  *
  *   npm run contract:sync           # copy
- *   npm run contract:check          # exit 1 if src/contract differs from the backend
+ *   npm run contract:check          # exit 1 if contract/ differs from the backend
  *
  * Backend location: UISQ_BACKEND_DIR, otherwise ../uisqueezy-backend next to this repo.
  */
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const backendDir = resolve(process.env.UISQ_BACKEND_DIR || join(root, '..', 'uisqueezy-backend'))
 const sourceDir = join(backendDir, 'src', 'integrations', 'figma', 'contract')
-const targetDir = join(root, 'src', 'contract')
+const targetDir = join(root, 'contract')
 const checkOnly = process.argv.includes('--check')
 
 const FILES = [

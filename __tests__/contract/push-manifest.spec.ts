@@ -5,9 +5,9 @@
 
 import { describe, expect, it } from 'vitest'
 import { clone, formatErrors, validatePushAck, validatePushManifest } from '@tests/helpers/contract-validators'
-import ack from '@/contract/__fixtures__/push-ack.json'
-import manifest from '@/contract/__fixtures__/push-manifest.json'
-import type { IFigmaPushAck, IFigmaPushManifest, IPushModeValue } from '@/contract/index'
+import ack from '@contract/__fixtures__/push-ack.json'
+import manifest from '@contract/__fixtures__/push-manifest.json'
+import type { IFigmaPushAck, IFigmaPushManifest, IPushModeValue } from '@contract/index'
 
 describe('Figma push contract (v2)', () => {
   it('manifest fixture conforms to the schema and the shared type', () => {

@@ -1,0 +1,19 @@
+// -----------------------------------------------------------------
+// Copyright (c) 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+import { describe, expect, it, vi } from 'vitest'
+import { postToPlugin } from '@/utils/plugin-bridge'
+
+describe('postToPlugin', () => {
+  it('wraps the message in pluginMessage for the Figma sandbox', () => {
+    const postMessage = vi.fn()
+    vi.stubGlobal('parent', { postMessage })
+
+    postToPlugin({ type: 'pull', projectId: 'p1' })
+
+    expect(postMessage).toHaveBeenCalledWith({ pluginMessage: { type: 'pull', projectId: 'p1' } }, '*')
+    vi.unstubAllGlobals()
+  })
+})

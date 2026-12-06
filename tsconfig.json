@@ -14,12 +14,15 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "noUncheckedSideEffectImports": true,
-    "rootDir": "./src",
+    "rootDir": ".",
     "outDir": "./dist",
     "ignoreDeprecations": "5.0",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@plugin/*": ["./plugin/*"],
+      "@contract": ["./contract/index.ts"],
+      "@contract/*": ["./contract/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "plugin/**/*.ts", "contract/**/*.ts"]
 }

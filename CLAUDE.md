@@ -1,6 +1,6 @@
 # UISqueezy Figma plugin
 
-Figma plugin that syncs design tokens with UISqueezy. Source is in `src/`, tests are in `__tests__/`, and static files (fonts, community images) are in the root `assets/` folder. Use the `@/` import alias for `src/`.
+Figma plugin that syncs design tokens with UISqueezy. The UI app is in `src/`, the Figma sandbox code in `plugin/` and the backend contract in `contract/`. Tests are in `__tests__/`, and static files (fonts, community images) are in the root `assets/` folder. Import with the `@/` alias for `src/`, `@plugin/` for `plugin/` and `@contract` for `contract/`.
 
 ## Agent rules
 
@@ -20,4 +20,4 @@ Rule files for agents working in this repo live in `agents/`. Read the matching 
 - `pnpm test` runs the Vitest suite.
 - `pnpm typecheck` type-checks the plugin and the tests.
 - `pnpm build` makes a production build with webpack.
-- `pnpm contract:sync` refreshes the contract schemas and fixtures in `src/contract/`.
+- `pnpm contract:sync` refreshes the contract schemas and fixtures in `contract/`.

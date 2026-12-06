@@ -5,13 +5,13 @@
 
 /**
  * JSON-schema validators for the Figma contract. Test-only: Ajv is a dev dependency and must not
- * end up in the plugin bundle, so nothing under src/app or src/code.ts may import this file.
+ * end up in the plugin bundle, so nothing under src/ or plugin/ may import this file.
  */
 
 import Ajv, { type ErrorObject } from 'ajv'
-import pullPayloadSchema from '@/contract/pull-payload.schema.json'
-import pushAckSchema from '@/contract/push-ack.schema.json'
-import pushManifestSchema from '@/contract/push-manifest.schema.json'
+import pullPayloadSchema from '@contract/pull-payload.schema.json'
+import pushAckSchema from '@contract/push-ack.schema.json'
+import pushManifestSchema from '@contract/push-manifest.schema.json'
 
 const ajv = new Ajv({ allErrors: true })
 
