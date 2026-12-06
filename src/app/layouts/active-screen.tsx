@@ -5,7 +5,7 @@
 
 import React from 'react'
 import type { PluginController } from '@/app/hooks/usePluginController'
-import { HomeScreen } from '@/app/screens/home-screen'
+import { HomeScreen } from '@/app/screens/home/home-screen'
 import { VariablesScreen } from '@/app/screens/variables/variables-screen'
 import { CollectionsScreen } from '@/app/screens/collections/collections-screen'
 import { SettingsScreen } from '@/app/screens/settings-screen'

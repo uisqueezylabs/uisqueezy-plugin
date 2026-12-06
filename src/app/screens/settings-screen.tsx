@@ -2,6 +2,7 @@ import React from 'react'
 import type { IConfig } from '../types'
 import { Logo } from '../components/icons'
 import { gateAction } from '../plugin/permissions'
+import { initial } from '@/app/utils/string'
 
 interface ISettingsScreenProps {
   config: IConfig
@@ -88,7 +89,7 @@ export function SettingsScreen({
         <div style={{ ...sectionLabel, borderTop: 'none' }}>Account</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
           <span style={{ width: 32, height: 32, borderRadius: 999, flexShrink: 0, background: 'var(--primary)', color: 'var(--on-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>
-            {(user?.name || user?.email || '?').charAt(0).toUpperCase()}
+            {initial(user?.name || user?.email)}
           </span>
           <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.name || user?.email}</div>

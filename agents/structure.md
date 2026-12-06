@@ -35,7 +35,7 @@ src/
 - `app/components/` holds only reusable, screen-independent components (a button, an icon, a nav item). Do not put screen-specific components there.
 - `app/hooks/` holds only global hooks: app state, sandbox messaging and generic helpers (`useLatest`, `useCopyToClipboard`). A hook that serves one screen goes in that screen's `hooks/`.
 - Move code up from a screen folder to `app/components/`, `app/hooks/` or `app/utils/` only when a second screen needs it. Never import from another screen's folder.
-- Screens still flat in `screens/` (`home-screen.tsx`, `settings-screen.tsx`) move into their own folders when they are next refactored, together with the components in `app/components/` that only they use.
+- `settings-screen.tsx` is still flat in `screens/`; it moves into its own folder when it is next refactored, together with the components in `app/components/` that only it uses.
 - The app shell (frame, sidebar, header, screen switch) lives in `layouts/`, not in `components/`. Layouts arrange screens; they do not hold state.
 - State and side effects go in hooks. Logic that can be written without React goes in a `utils/` folder so it can be unit-tested.
 - `app/plugin/` runs in the Figma sandbox. UI code may import its types and pure helpers (`gateAction`), but never its Figma or network code.
@@ -44,7 +44,7 @@ src/
 
 ## Component folders and barrels
 
-- Two or more components that belong to one part of a screen (color swatches, the sidebar, the token table) go in a subfolder of `components/` named after that part: `screens/variables/components/color/`, `screens/collections/components/sidebar/`.
+- Two or more components that belong to one part of a screen (color swatches, the sidebar, the token table, the push review) go in a subfolder of `components/` named after that part: `screens/variables/components/color/`, `screens/collections/components/sidebar/`.
 - A component used by several groups, or by the screen and a group, stays at the `components/` root (`variable-group.tsx`, `collections-empty-state.tsx`). Do not create a folder for a single component.
 - Every `components/` folder and every group folder has an `index.ts` barrel. It re-exports, with relative paths, only what is used outside that folder (`export { ColorsSection } from './colors-section'`). Components used only inside the folder stay out of the barrel.
 - Import a folder through its barrel from outside it: the screen imports `@/app/screens/variables/components`, `variables-content.tsx` imports `@/app/screens/variables/components/color`.

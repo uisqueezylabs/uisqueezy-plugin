@@ -1,50 +1,12 @@
 // -----------------------------------------------------------------
-// Copyright (c) 2026 Anystation Inc. All rights reserved.
+// Copyright © 2026 Anystation Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 
-import React, { useState } from 'react'
-import { OUTDATED_ACK_MESSAGE } from '../plugin/messages'
-import type { IPushSummary } from '../plugin/push/push'
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-
-type Tone = 'info' | 'warning' | 'error'
-
-interface INoticeProps {
-  tone: Tone
-  text: string
-  items?: string[]
-  total?: number
-}
-
-const TONE_STYLE: Record<Tone, React.CSSProperties> = {
-  info: {},
-  warning: { borderColor: 'var(--warning)', background: 'var(--warning-bg)' },
-  error: { borderColor: 'var(--error-border)', background: 'var(--error-bg)', color: 'var(--error)' },
-}
-
-function Notice({ tone, text, items = [], total = items.length }: INoticeProps) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className="uq-notice" style={{ ...TONE_STYLE[tone], flexDirection: 'column', alignItems: 'stretch', gap: 4 }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-        <span style={{ flex: 1 }}>{text}</span>
-        {items.length > 0 && (
-          <button onClick={() => setOpen(value => !value)} aria-expanded={open} style={{ background: 'none', border: 'none', color: 'inherit', fontSize: 11, fontWeight: 700, cursor: 'pointer', padding: 0, whiteSpace: 'nowrap' }}>
-            {open ? 'Hide' : 'Show'}
-          </button>
-        )}
-      </div>
-      {open && (
-        <ul style={{ margin: 0, paddingLeft: 14, display: 'flex', flexDirection: 'column', gap: 2, fontSize: 10.5 }}>
-          {items.map((item, index) => <li key={`${item}-${index}`} style={{ wordBreak: 'break-word' }}>{item}</li>)}
-          {total > items.length && <li style={{ listStyle: 'none', opacity: 0.7 }}>and {total - items.length} more</li>}
-        </ul>
-      )}
-    </div>
-  )
-}
+import { OUTDATED_ACK_MESSAGE } from '@/app/plugin/messages'
+import type { IPushSummary } from '@/app/plugin/push/push'
+import type { IPushNotice } from '@/app/screens/home/types'
+import { plural } from '@/app/utils/string'
 
 export function pushSuccessText(summary: IPushSummary): string {
   const parts = [
@@ -57,8 +19,8 @@ export function pushSuccessText(summary: IPushSummary): string {
 }
 
 /** What a sync to Figma left behind: a waiting ack, skipped or failed variables, notes. */
-export function PushSummaryNotices({ summary }: { summary: IPushSummary }) {
-  const notices: INoticeProps[] = []
+export function buildPushNotices(summary: IPushSummary): IPushNotice[] {
+  const notices: IPushNotice[] = []
 
   if (summary.ack === 'pending_credits') {
     notices.push({ tone: 'info', text: 'Figma is updated. UISqueezy records this sync once credits are available again; the plugin sends it automatically.' })
@@ -115,6 +77,5 @@ export function PushSummaryNotices({ summary }: { summary: IPushSummary }) {
     notices.push({ tone: 'warning', text: `${plural(summary.warnings.length, 'note', 'notes')} from the sync.`, items: summary.warnings })
   }
 
-  if (!notices.length) return null
-  return <>{notices.map((notice, index) => <Notice key={index} {...notice} />)}</>
+  return notices
 }
