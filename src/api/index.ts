@@ -1,7 +1,9 @@
-// -----------------------------------------------------------------
-// Copyright © 2026 Anystation Inc. All rights reserved.
-// See License for license information.
-// -----------------------------------------------------------------
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 UISqueezy Inc. All rights reserved.
+ * See License for license information.
+ * -----------------------------------------------------------------
+ */
 
 export { CREATE_SESSION_TIMEOUT_MS, DeviceLoginFlow, LOGIN_MESSAGES } from './auth'
 export { ApiClient, PLUGIN_VERSION_HEADER } from './client'

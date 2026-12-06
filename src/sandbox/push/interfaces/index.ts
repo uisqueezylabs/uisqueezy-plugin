@@ -1,7 +1,9 @@
-// -----------------------------------------------------------------
-// Copyright © 2026 Anystation Inc. All rights reserved.
-// See License for license information.
-// -----------------------------------------------------------------
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 UISqueezy Inc. All rights reserved.
+ * See License for license information.
+ * -----------------------------------------------------------------
+ */
 
 export type { IApplyOptions, IApplyResult } from './apply'
 export type { IPreparedPush, IPushContext } from './context'

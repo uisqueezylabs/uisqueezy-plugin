@@ -1,7 +1,9 @@
-// -----------------------------------------------------------------
-// Copyright (c) 2026 Anystation Inc. All rights reserved.
-// See License for license information.
-// -----------------------------------------------------------------
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 UISqueezy Inc. All rights reserved.
+ * See License for license information.
+ * -----------------------------------------------------------------
+ */
 
 /** Test doubles for the API client: an in-memory session store and a scripted fetch. */
 

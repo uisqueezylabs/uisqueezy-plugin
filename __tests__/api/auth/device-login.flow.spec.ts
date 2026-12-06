@@ -1,7 +1,9 @@
-// -----------------------------------------------------------------
-// Copyright (c) 2026 Anystation Inc. All rights reserved.
-// See License for license information.
-// -----------------------------------------------------------------
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 UISqueezy Inc. All rights reserved.
+ * See License for license information.
+ * -----------------------------------------------------------------
+ */
 
 import { API, envelope, errorEnvelope, scriptedFetch } from '@tests/helpers/fake-api'
 import { describe, expect, it, vi } from 'vitest'

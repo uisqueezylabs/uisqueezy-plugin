@@ -1,7 +1,9 @@
-// -----------------------------------------------------------------
-// Copyright © 2026 Anystation Inc. All rights reserved.
-// See License for license information.
-// -----------------------------------------------------------------
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 UISqueezy Inc. All rights reserved.
+ * See License for license information.
+ * -----------------------------------------------------------------
+ */
 
 /**
  * Turns a pull API response into the UI/notify summary. Stateless helpers live on the class.

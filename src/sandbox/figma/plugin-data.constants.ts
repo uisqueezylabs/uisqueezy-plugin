@@ -1,7 +1,9 @@
-// -----------------------------------------------------------------
-// Copyright © 2026 Anystation Inc. All rights reserved.
-// See License for license information.
-// -----------------------------------------------------------------
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 UISqueezy Inc. All rights reserved.
+ * See License for license information.
+ * -----------------------------------------------------------------
+ */
 
 /**
  * pluginData keys a push v2 writes on each variable (figma-push-contract.md §2.2, §4), read back

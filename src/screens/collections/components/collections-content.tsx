@@ -1,7 +1,9 @@
-// -----------------------------------------------------------------
-// Copyright © 2026 Anystation Inc. All rights reserved.
-// See License for license information.
-// -----------------------------------------------------------------
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 UISqueezy Inc. All rights reserved.
+ * See License for license information.
+ * -----------------------------------------------------------------
+ */
 
 import { CollectionsEmptyState } from '@/screens/collections/components/collections-empty-state'
 import { TokenRow, TokenTableHeader, TokenTableSkeleton } from '@/screens/collections/components/token-table'

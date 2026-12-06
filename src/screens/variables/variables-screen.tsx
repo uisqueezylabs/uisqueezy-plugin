@@ -1,7 +1,9 @@
-// -----------------------------------------------------------------
-// Copyright © 2026 Anystation Inc. All rights reserved.
-// See License for license information.
-// -----------------------------------------------------------------
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 UISqueezy Inc. All rights reserved.
+ * See License for license information.
+ * -----------------------------------------------------------------
+ */
 
 import { CollectionsPanel, VariablesContent, VariablesHeader } from '@/screens/variables/components'
 import { type IUseVariablesScreenOptions, useVariablesScreen } from '@/screens/variables/hooks'

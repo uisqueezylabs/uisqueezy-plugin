@@ -1,7 +1,9 @@
-// -----------------------------------------------------------------
-// Copyright (c) 2026 Anystation Inc. All rights reserved.
-// See License for license information.
-// -----------------------------------------------------------------
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 UISqueezy Inc. All rights reserved.
+ * See License for license information.
+ * -----------------------------------------------------------------
+ */
 
 import { MODES_LIMITED_DATA_KEY, PLUGIN_DATA_KEYS } from '@sandbox/figma'
 import { type IPullPayload, PullCollector, PullService } from '@sandbox/pull'

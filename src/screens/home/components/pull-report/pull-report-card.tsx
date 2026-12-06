@@ -1,6 +1,6 @@
-﻿// -----------------------------------------------------------------
+// -----------------------------------------------------------------
 
-// Copyright (c) 2026 Anystation Inc. All rights reserved.
+// Copyright © 2026 UISqueezy Inc. All rights reserved.
 // See License for license information.
 // -----------------------------------------------------------------
 

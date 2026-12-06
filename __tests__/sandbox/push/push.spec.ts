@@ -1,7 +1,9 @@
-// -----------------------------------------------------------------
-// Copyright (c) 2026 Anystation Inc. All rights reserved.
-// See License for license information.
-// -----------------------------------------------------------------
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 UISqueezy Inc. All rights reserved.
+ * See License for license information.
+ * -----------------------------------------------------------------
+ */
 
 import type { IFigmaPushAck, IFigmaPushAckResult } from '@contract'
 import ackFixture from '@contract/__fixtures__/push-ack.json'

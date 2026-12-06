@@ -1,7 +1,9 @@
-// -----------------------------------------------------------------
-// Copyright (c) 2026 Anystation Inc. All rights reserved.
-// See License for license information.
-// -----------------------------------------------------------------
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 UISqueezy Inc. All rights reserved.
+ * See License for license information.
+ * -----------------------------------------------------------------
+ */
 
 import { capabilities, signedInConfig } from '@tests/helpers/fake-plugin-ui'
 import { describe, expect, it } from 'vitest'

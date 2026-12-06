@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // -----------------------------------------------------------------
-// Copyright © 2026 Anystation Inc. All rights reserved.
+// Copyright © 2026 UISqueezy Inc. All rights reserved.
 // -----------------------------------------------------------------
 
 const fs = require('node:fs')

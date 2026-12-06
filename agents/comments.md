@@ -28,7 +28,16 @@ Do not comment:
 
 ## Exceptions
 
-- The copyright header at the top of each file stays as it is.
+- The copyright header at the top of each file stays as it is (block form, `UISqueezy Inc.`):
+
+  ```
+  /*
+   * -----------------------------------------------------------------
+   * Copyright © 2026 UISqueezy Inc. All rights reserved.
+   * See License for license information.
+   * -----------------------------------------------------------------
+   */
+  ```
 - `/// <reference …>` directives and tool directives (`// @ts-expect-error`, `// eslint-disable-next-line`) are allowed. Give a short reason after the directive.
 - Generated files (`contract/pull/pull-payload.ts`, `contract/push/push-manifest.ts`) are not edited by hand. Change the backend contract and run `pnpm contract:sync`. The sync adds the `I` prefix to interfaces (see agents/naming.md).
 
