@@ -1,8 +1,8 @@
 import React from 'react'
-import type { IColorEntry } from '../types'
+import type { IColorGroupView } from '@/app/types'
 
 interface IColorsGridSectionProps {
-  groups: { key: string; label: string; color: string; entries: IColorEntry[] }[]
+  groups: IColorGroupView[]
   copiedHex: string | null
   onCopy: (hex: string) => void
 }

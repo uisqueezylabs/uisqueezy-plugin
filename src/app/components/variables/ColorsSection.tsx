@@ -1,10 +1,10 @@
 import React, { useState } from 'react'
-import type { IColorEntry } from '../types'
-import { ChevronIcon } from './Icons'
-import { ColorGroup } from './ColorGroup'
+import type { IColorGroupView } from '@/app/types'
+import { ChevronIcon } from '@/app/components/Icons'
+import { ColorGroup } from '@/app/components/variables/ColorGroup'
 
 interface IColorsSectionProps {
-  groups: { key: string; label: string; color: string; entries: IColorEntry[] }[]
+  groups: IColorGroupView[]
   copiedHex: string | null
   onCopy: (hex: string) => void
 }

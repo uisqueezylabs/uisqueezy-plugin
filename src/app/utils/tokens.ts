@@ -43,7 +43,7 @@ export function mergeTokens(base: ITokenResponse | null, partial: PartialTokenRe
   }
 }
 
-function typographyCount(typography: ITokenResponse['typography']): number {
+export function typographyCount(typography: ITokenResponse['typography']): number {
   if (!typography) return 0
   return (
     (typography.base?.length || 0) +

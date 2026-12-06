@@ -1,44 +1,23 @@
 import React from 'react'
-import type { ITokenResponse } from '../types'
-
-export type CollectionKey =
-  | 'colors'
-  | 'typography'
-  | 'radii'
-  | 'spacing'
-  | 'shadow'
-  | 'size'
-  | 'breakpoint'
-  | 'zIndices'
-
-export interface ICollectionNavItem {
-  key: CollectionKey
-  label: string
-  shortLabel?: string
-  count: number
-  color: string
-}
+import type { CollectionKey, ICollectionNavItem } from '@/app/types'
+import { COLOR_GROUPS } from '@/app/utils/variable-collections'
 
 interface ICollectionsPanelProps {
   collections: ICollectionNavItem[]
   activeKey: CollectionKey
   onSelect: (key: CollectionKey) => void
-  colorGroups: { key: keyof ITokenResponse; label: string; color: string }[]
 }
 
-function CollectionIcon({
-  item,
-  active,
-  colorGroups,
-}: {
+interface ICollectionIconProps {
   item: ICollectionNavItem
   active: boolean
-  colorGroups: { key: keyof ITokenResponse; label: string; color: string }[]
-}) {
+}
+
+function CollectionIcon({ item, active }: ICollectionIconProps) {
   if (item.key === 'colors') {
     return (
       <span style={{ width: 14, display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center', flexShrink: 0 }}>
-        {colorGroups.slice(0, 3).map(group => (
+        {COLOR_GROUPS.slice(0, 3).map(group => (
           <span key={String(group.key)} style={{ width: 5, height: 5, borderRadius: 8, background: group.color }} />
         ))}
       </span>
@@ -63,7 +42,7 @@ function CollectionIcon({
   )
 }
 
-export function CollectionsPanel({ collections, activeKey, onSelect, colorGroups }: ICollectionsPanelProps) {
+export function CollectionsPanel({ collections, activeKey, onSelect }: ICollectionsPanelProps) {
   return (
     <aside style={{ borderRight: '1px solid var(--line)', background: 'var(--bg)', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
       <div style={{ height: 48, flexShrink: 0, padding: '0 14px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid var(--paper-3)' }}>
@@ -97,7 +76,7 @@ export function CollectionsPanel({ collections, activeKey, onSelect, colorGroups
                 fontFamily: 'inherit',
               }}
             >
-              <CollectionIcon item={item} active={active} colorGroups={colorGroups} />
+              <CollectionIcon item={item} active={active} />
               <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, fontWeight: active ? 700 : 600 }}>
                 {item.shortLabel || item.label}
               </span>

@@ -1,7 +1,5 @@
 import React from 'react'
-import type { ICollectionNavItem } from './CollectionsPanel'
-
-export type ColorViewMode = 'list' | 'grid'
+import type { ColorViewMode, ICollectionNavItem } from '@/app/types'
 
 interface IVariablesHeaderProps {
   activeCollection: ICollectionNavItem
@@ -15,17 +13,14 @@ interface IVariablesHeaderProps {
   onRefresh?: () => void
 }
 
-function ViewModeButton({
-  active,
-  mode,
-  title,
-  onClick,
-}: {
+interface IViewModeButtonProps {
   active: boolean
   mode: ColorViewMode
   title: string
   onClick: () => void
-}) {
+}
+
+function ViewModeButton({ active, mode, title, onClick }: IViewModeButtonProps) {
   return (
     <button
       title={title}

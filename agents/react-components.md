@@ -14,6 +14,9 @@ How to write components and screens in `src/app/`. See agents/structure.md for w
 - Components render and report user intent through `on*` callbacks (`onNavigate`, `onSelectCollection`). They do not post messages to the plugin or own app-wide state.
 - Local UI state (an open/closed section, a search query, a tab) stays in the component with `useState`.
 - App-wide state and every plugin round trip live in hooks (`usePluginController` and the domain hooks it composes). Screens get data and callbacks through props.
+- A screen with its own state gets a `use<Name>Screen` hook (`useVariablesScreen`). The screen component calls it and passes the result to its child components; it holds no `useState` of its own.
+- Shared types for a screen's components (`ICollectionNavItem`, `ColorViewMode`) live in `types/`, not in a component file, so siblings do not import types from each other.
+- Configuration tables (`COLOR_GROUPS`, `SCALE_COLLECTIONS`) and data shaping (`buildCollections`, filters) live in `utils/`, not in components.
 - Keep a component under about 200 lines. When it grows, extract a child component or move logic to a hook or `utils/`.
 - Do not add logic to `App.tsx`. It wires `usePluginController` to the layout components and nothing else.
 

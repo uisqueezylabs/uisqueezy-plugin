@@ -1,19 +1,14 @@
 import React from 'react'
 import { useState } from 'react'
-import type { IVariableItem } from '../types'
-import { ChevronIcon } from './Icons'
+import type { IVariableItem, VariableGroupKind } from '@/app/types'
+import { ChevronIcon } from '@/app/components/Icons'
 
-type VariableGroupKind =
-  | 'typography'
-  | 'radius'
-  | 'spacing'
-  | 'shadow'
-  | 'size'
-  | 'breakpoint'
-  | 'zIndices'
-  | 'generic'
+interface ITokenPreviewProps {
+  kind: VariableGroupKind
+  item: IVariableItem
+}
 
-function TokenPreview({ kind, item }: { kind: VariableGroupKind; item: IVariableItem }) {
+function TokenPreview({ kind, item }: ITokenPreviewProps) {
   const numVal = parseFloat(item.value)
 
   if (kind === 'typography') {

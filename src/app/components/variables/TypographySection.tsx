@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
-import type { IVariableItem, ITypographyTokens } from '../types'
-import { ChevronIcon } from './Icons'
-import { VariableGroup } from './VariableGroup'
+import type { ITypographyTokens } from '@/app/types'
+import { buildTypographySubGroups } from '@/app/utils/variable-collections'
+import { ChevronIcon } from '@/app/components/Icons'
+import { VariableGroup } from '@/app/components/variables/VariableGroup'
 
 interface ITypographySectionProps {
   typography: ITypographyTokens
@@ -9,74 +10,10 @@ interface ITypographySectionProps {
   onCopy: (val: string) => void
 }
 
-interface ITypoSubGroup {
-  key: string
-  label: string
-  color: string
-  items: IVariableItem[]
-}
-
-function buildSubGroups(typography: ITypographyTokens): ITypoSubGroup[] {
-  return [
-    {
-      key: 'font-family',
-      label: 'Font Family',
-      color: 'var(--sun)',
-      items: [
-        ...(typography.fontFamilyList || []),
-        { name: 'font-family/body',    value: typography.fontFamilyBody },
-        { name: 'font-family/heading', value: typography.fontFamilyHeading },
-      ].filter(item => item.value),
-    },
-    {
-      key: 'font-size-heading',
-      label: 'Font Size / Heading',
-      color: 'var(--moss)',
-      items: typography.fontSizeHeading || [],
-    },
-    {
-      key: 'font-size-body',
-      label: 'Font Size / Body',
-      color: 'var(--moss)',
-      items: typography.fontSizeBody || [],
-    },
-    {
-      key: 'font-weight',
-      label: 'Font Weight',
-      color: 'var(--moss)',
-      items: typography.fontWeight || [],
-    },
-    {
-      key: 'letter-spacing',
-      label: 'Letter Spacing',
-      color: 'var(--moss)',
-      items: typography.letterSpacing || [],
-    },
-    {
-      key: 'line-height',
-      label: 'Line Height',
-      color: 'var(--moss)',
-      items: typography.lineHeight || [],
-    },
-    {
-      key: 'paragraph-spacing',
-      label: 'Paragraph Spacing',
-      color: 'var(--moss)',
-      items: typography.paragraphSpacing || [],
-    },
-    {
-      key: 'base',
-      label: 'Base',
-      color: 'var(--moss)',
-      items: typography.base || [],
-    },
-  ].filter(g => g.items.length > 0)
-}
-
 export function TypographySection({ typography, copiedValue, onCopy }: ITypographySectionProps) {
   const [open, setOpen] = useState(true)
 
-  const subGroups = buildSubGroups(typography)
+  const subGroups = buildTypographySubGroups(typography)
   const totalCount = subGroups.reduce((acc, g) => acc + g.items.length, 0)
   if (!totalCount) return null
 

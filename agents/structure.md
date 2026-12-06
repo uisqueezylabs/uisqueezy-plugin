@@ -14,6 +14,7 @@ src/
     screens/              One component per Screen ('home' → HomeScreen.tsx)
     layouts/              App shell: AppShell, AppSidebar, AppHeader, ActiveScreen
     components/           Reusable UI pieces used by screens
+      variables/          Pieces used only by VariablesScreen
     hooks/                Custom React hooks (useThing.ts)
     utils/                Pure UI-side functions: no React, no `parent`/`window` except plugin-bridge.ts
     plugin/               Sandbox-side logic (API client, pull, push, storage); never imports React
@@ -24,6 +25,7 @@ src/
 
 - A screen lives in `screens/` and is rendered only by `layouts/ActiveScreen.tsx`.
 - A component used by more than one screen, or large enough to stand alone, goes in `components/`. Group related components in a subfolder (`components/<area>/`) once there are three or more.
+- Components used by only one screen go in `components/<screen>/` (`components/variables/` for `VariablesScreen`). Move a component up to `components/` once a second screen uses it.
 - The app shell (frame, sidebar, header, screen switch) lives in `layouts/`, not in `components/`. Layouts arrange screens; they do not hold state.
 - State and side effects go in `hooks/`. Logic that can be written without React goes in `utils/` so it can be unit-tested.
 - `app/plugin/` runs in the Figma sandbox. UI code may import its types and pure helpers (`gateAction`), but never its Figma or network code.

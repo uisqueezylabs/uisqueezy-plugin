@@ -1,7 +1,7 @@
 import React from 'react'
 import { useState } from 'react'
-import type { IColorEntry } from '../types'
-import { ChevronIcon } from './Icons'
+import type { IColorEntry } from '@/app/types'
+import { ChevronIcon } from '@/app/components/Icons'
 
 interface IColorGroupProps {
   label: string
