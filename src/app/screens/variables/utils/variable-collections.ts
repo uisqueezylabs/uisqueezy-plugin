@@ -6,6 +6,7 @@
 import type { IColorEntry, ITokenResponse, ITypographyTokens } from '@/app/types'
 import type { IColorGroupDefinition, IColorGroupView, ICollectionNavItem, IScaleCollection, ITypographySubGroup, ScaleCollectionKey } from '@/app/screens/variables/types'
 import { filterColors } from '@/app/screens/variables/utils/token-filters'
+import { capitalize } from '@/app/utils/string'
 import { typographyCount } from '@/app/utils/tokens'
 
 export const COLOR_GROUPS: IColorGroupDefinition[] = [
@@ -56,10 +57,6 @@ export function buildCollections(tokens: ITokenResponse): ICollectionNavItem[] {
     scale('breakpoint'),
     scale('zIndices'),
   ]
-}
-
-function capitalize(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
 /** Semantic groups first, then the project's named color groups; a named group's swatch is its middle shade. */

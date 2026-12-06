@@ -6,10 +6,7 @@
 import React from 'react'
 import type { IFigmaVariableCollectionDetail, IFigmaVariableCollectionSummary } from '@/app/types'
 import { useCollectionsScreen } from '@/app/screens/collections/hooks/useCollectionsScreen'
-import { CollectionsContent } from '@/app/screens/collections/components/collections-content'
-import { CollectionsEmptyState } from '@/app/screens/collections/components/collections-empty-state'
-import { CollectionsSidebar } from '@/app/screens/collections/components/collections-sidebar'
-import { CollectionsToolbar } from '@/app/screens/collections/components/collections-toolbar'
+import { CollectionsContent, CollectionsEmptyState, CollectionsSidebar, CollectionsToolbar } from '@/app/screens/collections/components'
 
 interface ICollectionsScreenProps {
   collections: IFigmaVariableCollectionSummary[]

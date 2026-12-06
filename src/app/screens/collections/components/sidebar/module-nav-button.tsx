@@ -4,7 +4,7 @@
 // -----------------------------------------------------------------
 
 import React from 'react'
-import { FolderIcon } from '@/app/screens/collections/components/collections-icons'
+import { FolderIcon } from '@/app/screens/collections/components/sidebar/collections-icons'
 
 interface IModuleNavButtonProps {
   active: boolean

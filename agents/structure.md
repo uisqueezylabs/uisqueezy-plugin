@@ -15,13 +15,15 @@ src/
       variables/
         variables-screen.tsx  The screen component
         components/           Components used only by this screen
+          index.ts            Barrel: what the screen imports
+          color/              A group of related components, with its own index.ts
         hooks/                Hooks used only by this screen (useVariablesScreen.ts)
         utils/                Pure functions used only by this screen
         types.ts              Types shared by this screen's files
     layouts/              App shell: AppShell, AppSidebar, AppHeader, ActiveScreen
     components/           Reusable, screen-independent UI (buttons, icons, nav items)
     hooks/                Global hooks used across the app (usePluginController, usePluginMessage)
-    utils/                Global pure functions: no React, no `parent`/`window` except plugin-bridge.ts
+    utils/                Global pure functions (search, string, color, date): no React, no `parent`/`window` except plugin-bridge.ts
     plugin/               Sandbox-side logic (API client, pull, push, storage); never imports React
     types/                Shared types; re-exported from types/index.ts
 ```
@@ -39,6 +41,22 @@ src/
 - `app/plugin/` runs in the Figma sandbox. UI code may import its types and pure helpers (`gateAction`), but never its Figma or network code.
 - All messages to the sandbox go through `postToPlugin` in `utils/plugin-bridge.ts`. Do not call `parent.postMessage` anywhere else.
 - Messages from the sandbox are received only through `usePluginMessage` (`hooks/usePluginMessage.ts`). Do not add another `window` message listener.
+
+## Component folders and barrels
+
+- Two or more components that belong to one part of a screen (color swatches, the sidebar, the token table) go in a subfolder of `components/` named after that part: `screens/variables/components/color/`, `screens/collections/components/sidebar/`.
+- A component used by several groups, or by the screen and a group, stays at the `components/` root (`variable-group.tsx`, `collections-empty-state.tsx`). Do not create a folder for a single component.
+- Every `components/` folder and every group folder has an `index.ts` barrel. It re-exports, with relative paths, only what is used outside that folder (`export { ColorsSection } from './colors-section'`). Components used only inside the folder stay out of the barrel.
+- Import a folder through its barrel from outside it: the screen imports `@/app/screens/variables/components`, `variables-content.tsx` imports `@/app/screens/variables/components/color`.
+- Inside a folder, import siblings by their file path (`@/app/screens/variables/components/color/color-group`), never through the folder's own barrel or a parent barrel, so no import cycles appear.
+- Constants shared by a group's components (`TOKEN_GRID_COLUMNS`) go in a kebab-case `.ts` file in that group folder.
+
+## Global or screen utils
+
+- Before adding a function to `screens/<screen>/utils/`, check `app/utils/`. Use the global function if one exists; do not copy it.
+- A function that knows nothing about the screen's data or labels goes in `app/utils/` even if only one screen uses it today: text search (`matchesQuery` in `search.ts`), string helpers (`capitalize` in `string.ts`), colors (`isHexColor` in `color.ts`), date formatting (`formatShortDateTime` in `date.ts`).
+- `screens/<screen>/utils/` keeps only what depends on that screen: its tables (`COLOR_GROUPS`, `MODULE_LABELS`), and functions built on its types or wording (`buildCollections`, `filterCollectionTokens`, `formatPulledAt`). These call the global helpers instead of reimplementing them.
+- A global function gets its spec in `__tests__/app/utils/`; when you move a function up, move its tests with it.
 
 ## File names
 

@@ -6,7 +6,7 @@
 import React from 'react'
 import type { FigmaCollectionTokenModule, IFigmaVariableCollectionSummary } from '@/app/types'
 import type { ModuleCounts, ModuleFilter } from '@/app/screens/collections/types'
-import { CollectionNavItem } from '@/app/screens/collections/components/collection-nav-item'
+import { CollectionNavItem } from '@/app/screens/collections/components/sidebar/collection-nav-item'
 
 interface ICollectionsSidebarProps {
   collections: IFigmaVariableCollectionSummary[]

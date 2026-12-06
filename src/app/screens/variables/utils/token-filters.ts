@@ -4,13 +4,7 @@
 // -----------------------------------------------------------------
 
 import type { IColorEntry, ITypographyTokens, IVariableItem } from '@/app/types'
-
-/** Case-insensitive substring match against any of `values`; an empty query matches everything. */
-export function matchesQuery(query: string, ...values: Array<string | number | undefined>): boolean {
-  if (!query) return true
-  const normalized = query.toLowerCase()
-  return values.some(value => String(value ?? '').toLowerCase().includes(normalized))
-}
+import { matchesQuery } from '@/app/utils/search'
 
 export function filterVariables(items: IVariableItem[] | undefined, query: string): IVariableItem[] {
   if (!query.trim()) return items || []

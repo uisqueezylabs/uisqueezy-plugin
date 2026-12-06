@@ -5,6 +5,9 @@
 
 import type { FigmaCollectionTokenModule, IFigmaCollectionToken } from '@/app/types'
 import type { ModuleCounts, ModuleFilter } from '@/app/screens/collections/types'
+import { isHexColor } from '@/app/utils/color'
+import { formatShortDateTime } from '@/app/utils/date'
+import { matchesQuery } from '@/app/utils/search'
 
 export const MODULE_LABELS: Record<FigmaCollectionTokenModule, string> = {
   color: 'Color',
@@ -28,32 +31,17 @@ export const MODULE_ORDER: FigmaCollectionTokenModule[] = [
   'zIndex',
 ]
 
-const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i
-
 export function formatPulledAt(value: string | null | undefined): string {
   if (!value) return 'Not pulled'
-  return `Pulled ${new Date(value).toLocaleString([], {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })}`
+  return `Pulled ${formatShortDateTime(value)}`
 }
 
 export function isColorValue(token: IFigmaCollectionToken): boolean {
-  return token.module === 'color' && HEX_COLOR.test(String(token.value ?? ''))
+  return token.module === 'color' && isHexColor(token.value)
 }
 
 export function tokenMatchesQuery(token: IFigmaCollectionToken, query: string): boolean {
-  if (!query.trim()) return true
-  const normalized = query.toLowerCase()
-  return [
-    token.name,
-    token.tokenName,
-    token.value ?? '',
-    token.resolvedType ?? '',
-    MODULE_LABELS[token.module],
-  ].some(value => String(value).toLowerCase().includes(normalized))
+  return matchesQuery(query, token.name, token.tokenName, token.value, token.resolvedType, MODULE_LABELS[token.module])
 }
 
 export function countByModule(tokens: IFigmaCollectionToken[]): ModuleCounts {

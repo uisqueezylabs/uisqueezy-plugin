@@ -44,3 +44,13 @@ export function formatSyncTime(date: Date): string {
 
   return `${month} ${day}, ${date.getFullYear()} at ${time}`
 }
+
+/** Short local date and time, e.g. `Mar 4, 10:20 AM`. */
+export function formatShortDateTime(value: string | Date): string {
+  return new Date(value).toLocaleString([], {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}

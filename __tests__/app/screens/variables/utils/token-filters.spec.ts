@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 import type { ITypographyTokens } from '@/app/types'
-import { filterColors, filterTypography, filterVariables, matchesQuery } from '@/app/screens/variables/utils/token-filters'
+import { filterColors, filterTypography, filterVariables } from '@/app/screens/variables/utils/token-filters'
 
 const color = (hex: string, name?: string) => ({ hex, name, number: 500, hsl: { h: 0, s: 0, l: 0 } })
 
@@ -19,18 +19,6 @@ const typography: ITypographyTokens = {
   lineHeight: [],
   customTokens: [],
 }
-
-describe('matchesQuery', () => {
-  it('matches any value case-insensitively', () => {
-    expect(matchesQuery('PRI', 'primary', 'x')).toBe(true)
-    expect(matchesQuery('500', 'a', 500)).toBe(true)
-    expect(matchesQuery('zzz', 'a', undefined)).toBe(false)
-  })
-
-  it('matches everything for an empty query', () => {
-    expect(matchesQuery('', 'a')).toBe(true)
-  })
-})
 
 describe('filterVariables', () => {
   const items = [{ name: 'space-1', value: '4px' }, { name: 'space-2', value: '8px' }]

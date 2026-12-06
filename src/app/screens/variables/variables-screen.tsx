@@ -7,9 +7,7 @@ import React from 'react'
 import type { ITokenResponse } from '@/app/types'
 import type { ModuleCache } from '@/app/utils/module-cache'
 import { useVariablesScreen, type IUseVariablesScreenOptions } from '@/app/screens/variables/hooks/useVariablesScreen'
-import { CollectionsPanel } from '@/app/screens/variables/components/collections-panel'
-import { VariablesContent } from '@/app/screens/variables/components/variables-content'
-import { VariablesHeader } from '@/app/screens/variables/components/variables-header'
+import { CollectionsPanel, VariablesContent, VariablesHeader } from '@/app/screens/variables/components'
 
 interface IVariablesScreenProps {
   tokens: ITokenResponse | null

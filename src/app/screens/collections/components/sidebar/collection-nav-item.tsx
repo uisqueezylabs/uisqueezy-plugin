@@ -6,8 +6,8 @@
 import React from 'react'
 import type { FigmaCollectionTokenModule, IFigmaVariableCollectionSummary } from '@/app/types'
 import type { ModuleCounts, ModuleFilter } from '@/app/screens/collections/types'
-import { DatabaseIcon } from '@/app/screens/collections/components/collections-icons'
-import { ModuleNavButton } from '@/app/screens/collections/components/module-nav-button'
+import { DatabaseIcon } from '@/app/screens/collections/components/sidebar/collections-icons'
+import { ModuleNavButton } from '@/app/screens/collections/components/sidebar/module-nav-button'
 import { MODULE_LABELS, formatPulledAt } from '@/app/screens/collections/utils/collection-tokens'
 
 interface ICollectionNavItemProps {
