@@ -3,9 +3,9 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IConfig, IPluginCapabilities } from '@/app/types'
+import type { IConfig, IPluginCapabilities, IStatItem } from '@/app/types'
 import { gateAction } from '@/app/plugin/permissions'
-import type { IAccessItem, ISettingsState } from '@/app/screens/settings/types'
+import type { ISettingsState } from '@/app/screens/settings/types'
 import { sentenceCase } from '@/app/utils/string'
 
 export function getSettingsState(config: IConfig): ISettingsState {
@@ -44,7 +44,7 @@ export function withSelectedProject(config: IConfig, projectId: string): IConfig
 }
 
 /** Role and plan rows of the Access section; credits only on a free plan without a trial. */
-export function buildAccessItems(caps: IPluginCapabilities): IAccessItem[] {
+export function buildAccessItems(caps: IPluginCapabilities): IStatItem[] {
   const plan = sentenceCase(caps.planType)
   return [
     { label: 'Role', value: caps.role ? sentenceCase(caps.role) : 'None' },

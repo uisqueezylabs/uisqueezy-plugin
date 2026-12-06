@@ -3,9 +3,9 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
-import type { IConfig, IPluginCapabilities, StatusType } from '@/app/types'
+import type { IConfig, IPluginCapabilities, IStatItem, StatusType } from '@/app/types'
 import { gateAction, primaryGate } from '@/app/plugin/permissions'
-import type { IHomeStat, IHomeState } from '@/app/screens/home/types'
+import type { IHomeState } from '@/app/screens/home/types'
 
 export const PLAN_LABEL: Record<string, string> = { FREE: 'Free plan', PRO: 'Pro plan', TEAM: 'Team plan' }
 
@@ -46,7 +46,7 @@ export interface IProjectStatsInput {
 }
 
 /** Collections show once known; credits only on a free plan without a trial. */
-export function buildProjectStats({ tokenCount, collectionsCount, capabilities, lastSynced }: IProjectStatsInput): IHomeStat[] {
+export function buildProjectStats({ tokenCount, collectionsCount, capabilities, lastSynced }: IProjectStatsInput): IStatItem[] {
   return [
     { label: 'Variables', value: tokenCount > 0 ? tokenCount : null, emptyText: 'Not synced' },
     ...(collectionsCount ? [{ label: 'Collections', value: collectionsCount }] : []),

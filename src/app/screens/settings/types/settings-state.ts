@@ -6,11 +6,6 @@
 import type { IOrganizationSummary, IPluginSessionUser, IProjectSummary } from '@/app/types'
 import type { IActionGate } from '@/app/plugin/permissions'
 
-export interface IAccessItem {
-  label: string
-  value: string
-}
-
 export interface ISettingsState {
   isSignedIn: boolean
   user: IPluginSessionUser | undefined

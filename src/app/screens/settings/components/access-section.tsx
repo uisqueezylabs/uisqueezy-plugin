@@ -4,11 +4,11 @@
 // -----------------------------------------------------------------
 
 import React from 'react'
-import type { IAccessItem } from '@/app/screens/settings/types'
+import type { IStatItem } from '@/app/types'
 import { SectionLabel } from '@/app/screens/settings/components/section-label'
 
 interface IAccessSectionProps {
-  items: IAccessItem[]
+  items: IStatItem[]
 }
 
 export function AccessSection({ items }: IAccessSectionProps) {

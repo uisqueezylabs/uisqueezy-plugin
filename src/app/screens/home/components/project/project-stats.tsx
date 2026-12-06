@@ -4,10 +4,10 @@
 // -----------------------------------------------------------------
 
 import React from 'react'
-import type { IHomeStat } from '@/app/screens/home/types'
+import type { IStatItem } from '@/app/types'
 
 interface IProjectStatsProps {
-  stats: IHomeStat[]
+  stats: IStatItem[]
 }
 
 export function ProjectStats({ stats }: IProjectStatsProps) {

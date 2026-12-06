@@ -4,9 +4,8 @@
 // -----------------------------------------------------------------
 
 import React from 'react'
-import type { IPluginCapabilities } from '@/app/types'
+import type { IPluginCapabilities, IStatItem } from '@/app/types'
 import { Avatar } from '@/app/components/avatar'
-import type { IHomeStat } from '@/app/screens/home/types'
 import { ProjectStats } from '@/app/screens/home/components/project/project-stats'
 import { planLabel } from '@/app/screens/home/utils/home-state'
 
@@ -15,7 +14,7 @@ interface IProjectCardProps {
   email: string | undefined
   capabilities: IPluginCapabilities | null | undefined
   isConfigured: boolean
-  stats: IHomeStat[]
+  stats: IStatItem[]
   onChooseProject: () => void
 }
 

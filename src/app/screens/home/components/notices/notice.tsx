@@ -4,7 +4,8 @@
 // -----------------------------------------------------------------
 
 import React, { useState } from 'react'
-import type { IPushNotice, NoticeTone } from '@/app/screens/home/types'
+import type { NoticeTone } from '@/app/types'
+import type { IPushNotice } from '@/app/screens/home/types'
 
 const TONE_STYLE: Record<NoticeTone, React.CSSProperties> = {
   info: {},

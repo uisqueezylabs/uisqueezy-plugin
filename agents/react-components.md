@@ -15,7 +15,7 @@ How to write components and screens in `src/app/`. See agents/structure.md for w
 - Local UI state (an open/closed section, a search query, a tab) stays in the component with `useState`.
 - App-wide state and every plugin round trip live in hooks (`usePluginController` and the domain hooks it composes). Screens get data and callbacks through props.
 - A screen with its own state gets a `use<Name>Screen` hook in `screens/<screen>/hooks/` (`useVariablesScreen`). The screen component calls it and passes the result to its child components; it holds no `useState` of its own.
-- Types shared by a screen's files (`ICollectionNavItem`, `ColorViewMode`) live in `screens/<screen>/types.ts`, not in a component file, so siblings do not import types from each other. App-wide types stay in `app/types/`.
+- Types shared by a screen's files (`ICollectionNavItem`, `ColorViewMode`) live in `screens/<screen>/types/` (agents/structure.md, "Screen types"), not in a component file, so siblings do not import types from each other. App-wide types stay in `app/types/`.
 - Configuration tables (`COLOR_GROUPS`, `SCALE_COLLECTIONS`) and data shaping (`buildCollections`, filters) live in `screens/<screen>/utils/`, not in components. Generic helpers they use (`matchesQuery`, `capitalize`) live in `app/utils/` (agents/structure.md, "Global or screen utils").
 - Group related components in a `components/` subfolder with an `index.ts` barrel (agents/structure.md, "Component folders and barrels").
 - Keep a component under about 200 lines. When it grows, extract a child component or move logic to a hook or `utils/`.

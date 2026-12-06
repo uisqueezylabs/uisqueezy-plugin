@@ -3,8 +3,8 @@
 // See License for license information.
 // -----------------------------------------------------------------
 
+import type { IStatItem } from '@/app/types'
 import type { IPullReportItem, IPullReportSection, IPullReportSummary } from '@/app/plugin/pull-report'
-import type { IHomeStat } from '@/app/screens/home/types'
 
 export const PULL_MODULE_LABELS: Record<string, string> = {
   color: 'Color',
@@ -22,7 +22,7 @@ export function pullItemModuleLabel(section: IPullReportSection, item: IPullRepo
   return section.key === 'warnings' ? item.module : PULL_MODULE_LABELS[item.module] ?? item.module
 }
 
-export function pullReportStats(report: IPullReportSummary): IHomeStat[] {
+export function pullReportStats(report: IPullReportSummary): IStatItem[] {
   return [
     { label: 'Changed', value: report.updated },
     { label: 'New tokens', value: report.counts.created },
