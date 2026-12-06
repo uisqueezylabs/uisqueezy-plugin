@@ -1,18 +1,20 @@
 import React, { useState } from 'react'
-import type { IColorGroupView } from '@/app/screens/variables/types'
-import { ChevronIcon } from '@/app/components/Icons'
-import { ColorGroup } from '@/app/screens/variables/components/ColorGroup'
+import type { ITypographyTokens } from '@/app/types'
+import { buildTypographySubGroups } from '@/app/screens/variables/utils/variable-collections'
+import { ChevronIcon } from '@/app/components/icons'
+import { VariableGroup } from '@/app/screens/variables/components/variable-group'
 
-interface IColorsSectionProps {
-  groups: IColorGroupView[]
-  copiedHex: string | null
-  onCopy: (hex: string) => void
+interface ITypographySectionProps {
+  typography: ITypographyTokens
+  copiedValue: string | null
+  onCopy: (val: string) => void
 }
 
-export function ColorsSection({ groups, copiedHex, onCopy }: IColorsSectionProps) {
+export function TypographySection({ typography, copiedValue, onCopy }: ITypographySectionProps) {
   const [open, setOpen] = useState(true)
 
-  const totalCount = groups.reduce((acc, g) => acc + g.entries.length, 0)
+  const subGroups = buildTypographySubGroups(typography)
+  const totalCount = subGroups.reduce((acc, g) => acc + g.items.length, 0)
   if (!totalCount) return null
 
   return (
@@ -27,14 +29,11 @@ export function ColorsSection({ groups, copiedHex, onCopy }: IColorsSectionProps
         }}
       >
         <div style={{ display: 'flex', gap: 3, flexShrink: 0 }}>
-          {groups.map(g => (
-            <div
-              key={g.key}
-              style={{ width: 7, height: 7, borderRadius: '50%', background: g.color }}
-            />
+          {subGroups.slice(0, 4).map(g => (
+            <div key={g.key} style={{ width: 7, height: 7, borderRadius: 2, background: g.color }} />
           ))}
         </div>
-        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink)', flex: 1 }}>Colors</span>
+        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink)', flex: 1 }}>Typography</span>
         <span style={{ fontSize: 10, color: 'var(--soft)', background: 'var(--paper-3)', borderRadius: 10, padding: '1px 6px', marginRight: 4 }}>
           {totalCount}
         </span>
@@ -43,13 +42,14 @@ export function ColorsSection({ groups, copiedHex, onCopy }: IColorsSectionProps
 
       {open && (
         <div>
-          {groups.map(g => (
-            <ColorGroup
+          {subGroups.map(g => (
+            <VariableGroup
               key={g.key}
               label={g.label}
               color={g.color}
-              entries={g.entries}
-              copiedHex={copiedHex}
+              kind="typography"
+              items={g.items}
+              copiedValue={copiedValue}
               onCopy={onCopy}
               indent
             />

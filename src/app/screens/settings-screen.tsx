@@ -1,6 +1,6 @@
 import React from 'react'
 import type { IConfig } from '../types'
-import { Logo } from '../components/Icons'
+import { Logo } from '../components/icons'
 import { gateAction } from '../plugin/permissions'
 
 interface ISettingsScreenProps {

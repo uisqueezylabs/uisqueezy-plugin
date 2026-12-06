@@ -18,7 +18,7 @@ How to write components and screens in `src/app/`. See agents/structure.md for w
 - Types shared by a screen's files (`ICollectionNavItem`, `ColorViewMode`) live in `screens/<screen>/types.ts`, not in a component file, so siblings do not import types from each other. App-wide types stay in `app/types/`.
 - Configuration tables (`COLOR_GROUPS`, `SCALE_COLLECTIONS`) and data shaping (`buildCollections`, filters) live in `screens/<screen>/utils/`, not in components.
 - Keep a component under about 200 lines. When it grows, extract a child component or move logic to a hook or `utils/`.
-- Do not add logic to `App.tsx`. It wires `usePluginController` to the layout components and nothing else.
+- Do not add logic to `app.tsx`. It wires `usePluginController` to the layout components and nothing else.
 
 ## Props and callbacks
 

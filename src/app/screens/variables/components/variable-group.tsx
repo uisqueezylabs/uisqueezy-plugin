@@ -2,7 +2,7 @@ import React from 'react'
 import { useState } from 'react'
 import type { IVariableItem } from '@/app/types'
 import type { VariableGroupKind } from '@/app/screens/variables/types'
-import { ChevronIcon } from '@/app/components/Icons'
+import { ChevronIcon } from '@/app/components/icons'
 
 interface ITokenPreviewProps {
   kind: VariableGroupKind

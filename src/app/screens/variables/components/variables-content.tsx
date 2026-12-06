@@ -9,11 +9,11 @@ import type { ColorViewMode, ICollectionNavItem } from '@/app/screens/variables/
 import type { ModuleCacheStatus } from '@/app/utils/module-cache'
 import { filterTypography, filterVariables } from '@/app/screens/variables/utils/token-filters'
 import { SCALE_COLLECTIONS, buildColorGroups, isScaleCollection } from '@/app/screens/variables/utils/variable-collections'
-import { ColorsGridSection } from '@/app/screens/variables/components/ColorsGridSection'
-import { ColorsSection } from '@/app/screens/variables/components/ColorsSection'
-import { TypographySection } from '@/app/screens/variables/components/TypographySection'
-import { VariableGroup } from '@/app/screens/variables/components/VariableGroup'
-import { VariablesLoadingState, VariablesNoTokensState, VariablesSignInState } from '@/app/screens/variables/components/VariablesEmptyState'
+import { ColorsGridSection } from '@/app/screens/variables/components/colors-grid-section'
+import { ColorsSection } from '@/app/screens/variables/components/colors-section'
+import { TypographySection } from '@/app/screens/variables/components/typography-section'
+import { VariableGroup } from '@/app/screens/variables/components/variable-group'
+import { VariablesLoadingState, VariablesNoTokensState, VariablesSignInState } from '@/app/screens/variables/components/variables-empty-state'
 
 interface IVariablesContentProps {
   activeCollection: ICollectionNavItem

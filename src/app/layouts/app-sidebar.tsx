@@ -5,8 +5,8 @@
 
 import React from 'react'
 import type { Screen } from '@/app/types'
-import { CollectionsIcon, HomeIcon, Logo, SettingsIcon, VariablesIcon } from '@/app/components/Icons'
-import { NavItem } from '@/app/components/NavItem'
+import { CollectionsIcon, HomeIcon, Logo, SettingsIcon, VariablesIcon } from '@/app/components/icons'
+import { NavItem } from '@/app/components/nav-item'
 
 interface IAppSidebarProps {
   screen: Screen

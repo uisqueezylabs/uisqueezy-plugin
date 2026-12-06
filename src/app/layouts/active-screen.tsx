@@ -5,10 +5,10 @@
 
 import React from 'react'
 import type { PluginController } from '@/app/hooks/usePluginController'
-import { HomeScreen } from '@/app/screens/HomeScreen'
-import { VariablesScreen } from '@/app/screens/variables/VariablesScreen'
-import { CollectionsScreen } from '@/app/screens/CollectionsScreen'
-import { SettingsScreen } from '@/app/screens/SettingsScreen'
+import { HomeScreen } from '@/app/screens/home-screen'
+import { VariablesScreen } from '@/app/screens/variables/variables-screen'
+import { CollectionsScreen } from '@/app/screens/collections-screen'
+import { SettingsScreen } from '@/app/screens/settings-screen'
 
 interface IActiveScreenProps {
   app: PluginController

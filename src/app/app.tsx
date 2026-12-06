@@ -5,10 +5,10 @@
 
 import React from 'react'
 import { usePluginController } from '@/app/hooks/usePluginController'
-import { AppShell } from '@/app/layouts/AppShell'
-import { AppSidebar } from '@/app/layouts/AppSidebar'
-import { AppHeader } from '@/app/layouts/AppHeader'
-import { ActiveScreen } from '@/app/layouts/ActiveScreen'
+import { AppShell } from '@/app/layouts/app-shell'
+import { AppSidebar } from '@/app/layouts/app-sidebar'
+import { AppHeader } from '@/app/layouts/app-header'
+import { ActiveScreen } from '@/app/layouts/active-screen'
 
 export default function App() {
   const app = usePluginController()

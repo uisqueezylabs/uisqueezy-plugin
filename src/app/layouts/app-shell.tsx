@@ -4,8 +4,8 @@
 // -----------------------------------------------------------------
 
 import React from 'react'
-import { HomeFooter } from '@/app/components/HomeFooter'
-import { PluginResizeHandle } from '@/app/components/PluginResizeHandle'
+import { HomeFooter } from '@/app/components/home-footer'
+import { PluginResizeHandle } from '@/app/components/plugin-resize-handle'
 
 interface IAppShellProps {
   sidebar: React.ReactNode
