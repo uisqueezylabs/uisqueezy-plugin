@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react'
 import type { TokenModule, ITokenResponse } from '../types'
 import { CollectionsPanel, type CollectionKey, type ICollectionNavItem } from '../components/CollectionsPanel'
 import { VariablesContent } from '../components/VariablesContent'
+import type { ModuleCache } from '@/app/utils/module-cache'
 import { VariablesHeader, type ColorViewMode } from '../components/VariablesHeader'
 
 export const COLOR_GROUPS: { key: keyof ITokenResponse; label: string; color: string }[] = [
@@ -16,7 +17,7 @@ interface IVariablesScreenProps {
   tokens: ITokenResponse | null
   onCopy: (val: string) => void
   copiedValue: string | null
-  moduleCache?: Partial<Record<TokenModule, { status: 'idle' | 'loading' | 'success' | 'error'; fetchedAt?: number; error?: string }>>
+  moduleCache?: ModuleCache
   onLoadCollection?: (module: TokenModule, options?: { force?: boolean }) => void
   isAuthenticated: boolean
   onSignIn?: () => void

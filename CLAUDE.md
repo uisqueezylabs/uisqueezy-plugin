@@ -11,6 +11,9 @@ Rule files for agents working in this repo live in `agents/`. Read the matching 
 | Tests: location, helpers, naming | [agents/testing.md](agents/testing.md) |
 | Comments: when to add them, TSDoc format | [agents/comments.md](agents/comments.md) |
 | Naming: `I` prefix for interfaces | [agents/naming.md](agents/naming.md) |
+| Folder structure: where files go, file names, imports | [agents/structure.md](agents/structure.md) |
+| React components and screens | [agents/react-components.md](agents/react-components.md) |
+| React hooks: state, effects, plugin messages | [agents/react-hooks.md](agents/react-hooks.md) |
 
 ## Commands
 

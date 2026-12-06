@@ -67,7 +67,6 @@ module.exports = (env, argv) => {
 
     resolve: {
       extensions: ['.ts', '.tsx', '.js'],
-      // Same alias as tsconfig.json "paths"
       alias: { '@': path.resolve(__dirname, 'src') },
     },
 

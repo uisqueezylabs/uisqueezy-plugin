@@ -1,0 +1,34 @@
+# React component rules
+
+How to write components and screens in `src/app/`. See agents/structure.md for where they go and agents/react-hooks.md for state.
+
+## Shape
+
+- Function components only, as named exports: `export function AppHeader(props: IAppHeaderProps)`.
+- Props are an interface named `I<Component>Props` declared above the component (agents/naming.md). Destructure props in the signature.
+- Start the file with the copyright header, then `import React from 'react'`; the build uses the classic JSX runtime (`"jsx": "react"`), so React must be in scope.
+- Constants that do not depend on props (titles, option lists) live at module level, not inside the component.
+
+## Responsibilities
+
+- Components render and report user intent through `on*` callbacks (`onNavigate`, `onSelectCollection`). They do not post messages to the plugin or own app-wide state.
+- Local UI state (an open/closed section, a search query, a tab) stays in the component with `useState`.
+- App-wide state and every plugin round trip live in hooks (`usePluginController` and the domain hooks it composes). Screens get data and callbacks through props.
+- Keep a component under about 200 lines. When it grows, extract a child component or move logic to a hook or `utils/`.
+- Do not add logic to `App.tsx`. It wires `usePluginController` to the layout components and nothing else.
+
+## Props and callbacks
+
+- Name callbacks for the intent (`onSync`, `onRemoveProject`), not the DOM event.
+- Pass the smallest props a component needs. Pass the whole `PluginController` only to `ActiveScreen`, which maps it to screen props.
+- Avoid inline object literals for big prop groups; build them in the hook instead.
+
+## Styling
+
+- Follow the existing pattern: inline `style` objects with the CSS variables from `src/ui.css` (`var(--ink)`, `var(--line)`), and class names from `ui.css` for hover and focus states.
+- No JSX comments to label sections (agents/comments.md).
+
+## Before you finish
+
+- `pnpm typecheck` and `pnpm build` pass.
+- Logic you moved out of a component into `utils/` has a spec (agents/testing.md).

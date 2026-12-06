@@ -1,0 +1,17 @@
+// -----------------------------------------------------------------
+// Copyright © 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+import { useRef } from 'react'
+import type { MutableRefObject } from 'react'
+
+/**
+ * Keeps a ref pointing at the latest rendered value, for event handlers that must not re-subscribe on every render.
+ * Callers may also write the ref directly when a message has to see a value before React re-renders.
+ */
+export function useLatest<T>(value: T): MutableRefObject<T> {
+  const ref = useRef(value)
+  ref.current = value
+  return ref
+}

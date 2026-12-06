@@ -6,14 +6,18 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
+/** Absolute path with forward slashes, so alias targets look the same on Windows and POSIX. */
+const fromRoot = (dir: string) => fileURLToPath(new URL(dir, import.meta.url)).replace(/\\/g, '/')
+
+const resolve = {
+  alias: [
+    { find: /^@tests\//, replacement: fromRoot('./__tests__/') },
+    { find: /^@\//, replacement: fromRoot('./src/') },
+  ],
+}
+
 export default defineConfig({
-  // Same aliases as tsconfig.test.json "paths"
-  resolve: {
-    alias: {
-      '@/': fileURLToPath(new URL('./src/', import.meta.url)),
-      '@tests/': fileURLToPath(new URL('./__tests__/', import.meta.url)),
-    },
-  },
+  resolve,
   // Build-time constants webpack's DefinePlugin injects (src/app/plugin/env.ts); test values here.
   define: {
     __DEV__: 'true',
@@ -31,7 +35,7 @@ export default defineConfig({
     __PLUGIN_MAX_HEIGHT__: '960',
   },
   test: {
-    // Contract and plugin logic tests; the Figma sandbox and UI iframe are not simulated.
+    // Node by default; hook specs opt into happy-dom with a `@vitest-environment` docblock.
     environment: 'node',
     include: ['__tests__/**/*.spec.ts'],
     exclude: ['node_modules/**', 'dist/**', 'figma-test-variables/**'],

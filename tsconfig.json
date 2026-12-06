@@ -13,6 +13,7 @@
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "noUncheckedSideEffectImports": true,
     "rootDir": "./src",
     "outDir": "./dist",
     "ignoreDeprecations": "5.0",

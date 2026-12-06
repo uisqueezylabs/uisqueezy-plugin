@@ -1,0 +1,22 @@
+// -----------------------------------------------------------------
+// Copyright (c) 2026 Anystation Inc. All rights reserved.
+// See License for license information.
+// -----------------------------------------------------------------
+
+/** @vitest-environment happy-dom */
+
+import { renderHook } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { useLatest } from '@/app/hooks/useLatest'
+
+describe('useLatest', () => {
+  it('keeps the same ref and points it at the latest value', () => {
+    const { result, rerender } = renderHook(({ value }) => useLatest(value), { initialProps: { value: 1 } })
+    const firstRef = result.current
+
+    rerender({ value: 2 })
+
+    expect(result.current).toBe(firstRef)
+    expect(result.current.current).toBe(2)
+  })
+})
