@@ -1,13 +1,13 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
 /**
- * pluginData keys a push v2 writes on each variable (figma-push-contract.md §2.2, §4), read back
- * by pull to put the item into the right array in the right format.
+ * pluginData keys a push v2 writes on each variable, read back by pull to put the item into the
+ * right array in the right format.
  */
 export const PLUGIN_DATA_KEYS = {
   tokenId: 'uisqueezy.tokenId',

@@ -1,7 +1,7 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
@@ -9,8 +9,7 @@ import { NetworkError } from './network.error'
 import { ReauthRequiredError } from './reauth-required.error'
 
 export { ApiError } from './api.error'
-export { NetworkError }
-export { ReauthRequiredError }
+export { NetworkError, ReauthRequiredError }
 
 export const NETWORK_ERROR_MESSAGE = NetworkError.MESSAGE
 export const SESSION_ENDED_MESSAGE = ReauthRequiredError.SESSION_ENDED

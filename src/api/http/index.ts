@@ -1,16 +1,16 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
 import { HttpTransport } from './http.transport'
 
 export { ApiErrorFactory } from './api-error.factory'
-export { HttpTransport }
+export type { HttpMethod, IErrorEnvelope, IHttpTransportOptions, ISendOptions, ITokenPair } from './interfaces'
 export { Jwt } from './jwt'
 export { ResponseEnvelope } from './response.envelope'
-export type { HttpMethod, IErrorEnvelope, IHttpTransportOptions, ISendOptions, ITokenPair } from './interfaces'
+export { HttpTransport }
 
 export const DEFAULT_TIMEOUT_MS = HttpTransport.DEFAULT_TIMEOUT_MS

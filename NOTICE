@@ -1,0 +1,18 @@
+UISqueezy Figma Plugin
+Copyright (c) 2026 UISqueezy Inc.
+
+This project is licensed under the MIT License (see LICENSE).
+
+It includes third-party material under separate licenses:
+
+Manrope font
+  Files:     assets/fonts/manrope-latin-wght-normal.woff2
+             assets/fonts/manrope-latin-ext-wght-normal.woff2
+  Copyright: 2019 The Manrope Project Authors (https://github.com/sharanda/manrope)
+  License:   SIL Open Font License, Version 1.1 (see assets/fonts/OFL-Manrope.txt)
+
+The font is embedded in the built ui.html. The OFL, not the MIT License, applies to it.
+
+The UISqueezy name, logo and the images in assets/community/ are trademarks or brand
+assets of UISqueezy Inc. The MIT License does not grant permission to use them, except
+as needed to describe the origin of the software.

@@ -3,6 +3,7 @@
   "version": "1.0.24",
   "private": true,
   "description": "UISqueezy design token sync plugin for Figma",
+  "license": "MIT",
   "scripts": {
     "build": "webpack --mode production",
     "build:verify": "pnpm run build && node scripts/verify-build.js",

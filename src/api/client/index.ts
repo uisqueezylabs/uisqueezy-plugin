@@ -1,13 +1,13 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
 import { ApiClient } from './api.client'
 
-export { ApiClient }
 export type { IApiClient, IApiClientOptions, IRequestOptions, ISessionStore } from './interfaces'
+export { ApiClient }
 
 export const PLUGIN_VERSION_HEADER = ApiClient.VERSION_HEADER

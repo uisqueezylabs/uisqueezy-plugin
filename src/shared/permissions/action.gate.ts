@@ -1,7 +1,7 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
@@ -11,7 +11,7 @@
  *
  * Sync to Figma ends with a push ack and Pull from Figma writes tokens: both need write access
  * (OWNER, ADMIN, EDITOR). `capabilities.permissions.write` says so without credits mixed in
- * (figma-plugin-backend-answers-2026-12.md §3–4). Older servers have no `permissions`: there the
+ * Older servers have no `permissions`: there the
  * role decides, and `actions.tokenUpdate.reason` tells a role limit from missing credits.
  */
 

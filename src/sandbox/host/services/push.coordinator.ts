@@ -1,16 +1,16 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
 import { type IPushDecisions, type IPushSummary, OUTDATED_ACK_MESSAGE } from '@/shared'
 import type { ISyncMessage } from '@/types'
-import { uiMessenger } from '../messengers'
 import { FigmaVariablesGateway, figmaPendingAckStore, type IPushContext, PushReviewer, PushService } from '../../push'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
+import { uiMessenger } from '../messengers'
 import type { ProjectService } from './project.service'
 import type { TokenService } from './token.service'
 

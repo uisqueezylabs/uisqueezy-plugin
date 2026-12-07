@@ -1,16 +1,16 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
 import { ApiError, ReauthRequiredError, SIGN_IN_REQUIRED_MESSAGE } from '@/api'
 import { ActionGate, type GatedAction } from '@/shared'
 import type { IOrganizationSummary, IPluginCapabilities, IProjectConfig, IProjectSummary } from '@/types'
-import { uiMessenger } from '../messengers'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
+import { uiMessenger } from '../messengers'
 
 /**
  * Loads organizations/projects/capabilities and enforces ActionGate before mutating actions.

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // -----------------------------------------------------------------
-// Copyright © 2026 UISqueezy Inc. All rights reserved.
+// Copyright © 2026 UISqueezy Inc.
+// Licensed under the MIT License. See LICENSE in the project root.
 // -----------------------------------------------------------------
 
 const fs = require('node:fs')

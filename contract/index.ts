@@ -1,15 +1,14 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
 /**
- * Figma push/pull contract shared with uisqueezy-backend. Stays at the repo root (not under
+ * Figma push/pull contract shared with the UISqueezy backend. Stays at the repo root (not under
  * `src/`): it is a partly generated wire-format package consumed by the sandbox and tests, not
  * by the UI. Prefer this barrel over the generated files. Sync with `pnpm contract:sync`.
- * Docs: uisqueezy-backend/docs/figma-push-contract.md, figma-pull-contract.md
  *
  * Layout (NestJS-style domains; DTOs stay interfaces — do not wrap in classes):
  *   collections/  hand-edited figmaCollections snapshot types

@@ -1,7 +1,7 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
@@ -12,7 +12,6 @@
  * - conflicts: changed in Figma since the last sync; kept by default, overwritten per token on request
  * - deletions: deleted in UISqueezy, still in the file; kept by default, removed per variable on request
  * - unlinked v1 variables: a pull should link them first
- * (figma-push-contract.md §2.4, §2.5)
  */
 
 import type { IFigmaPushManifest, IPushVariable } from '@contract'

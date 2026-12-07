@@ -1,7 +1,7 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
@@ -10,7 +10,7 @@
 /**
  * Value conversions shared by push and its conflict check: manifest values (Figma native) to the
  * pull v2 string format, and the tolerant comparison the contract asks for
- * (figma-push-contract.md §2.4: hex case-insensitive, numbers ±0.0001, alpha ±1/255).
+ * (hex case-insensitive, numbers ±0.0001, alpha ±1/255).
  */
 
 import type { FigmaNativeValue, FigmaResolvedType, PushPullFormat } from '@contract'

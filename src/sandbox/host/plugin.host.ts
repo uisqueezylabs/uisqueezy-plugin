@@ -1,7 +1,7 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
@@ -9,10 +9,10 @@
 
 import type { PluginMessage } from '@/types'
 import { env } from '../env'
-import { uiMessenger } from './messengers'
 import { configStore } from '../storage'
 import { HostErrorReporter } from './errors/host-error.reporter'
 import { HostContext } from './host.context'
+import { uiMessenger } from './messengers'
 import { PluginMessageRouter } from './routers/plugin-message.router'
 import { AuthService } from './services/auth.service'
 import { ProjectService } from './services/project.service'

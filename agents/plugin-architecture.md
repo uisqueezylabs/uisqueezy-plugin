@@ -11,7 +11,7 @@ Figma runs **two JavaScript worlds**:
 | Main / sandbox | `dist/code.js` | `src/code.ts` | `figma.*`, `clientStorage`, network (`manifest.networkAccess`) |
 | UI iframe      | `dist/ui.html` | `src/ui.tsx`  | DOM, React, `parent.postMessage` only                          |
 
-`contract/` stays at the repo root: it is a **partly generated mirror** of `uisqueezy-backend` (`pnpm contract:sync`), shared by sandbox + tests, not owned by the UI.
+`contract/` stays at the repo root: it is a **partly generated mirror** of the private UISqueezy backend contract (`pnpm contract:sync`, maintainers only), shared by sandbox + tests, not owned by the UI.
 
 ## Layout
 

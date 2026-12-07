@@ -1,15 +1,15 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
 import { DeviceLoginFlow, type ReauthRequiredError } from '@/api'
 import { env } from '../../env'
-import { uiMessenger } from '../messengers'
 import { configStore } from '../../storage'
 import type { HostContext } from '../host.context'
+import { uiMessenger } from '../messengers'
 import type { ProjectService } from './project.service'
 
 /**

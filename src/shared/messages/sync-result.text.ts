@@ -1,14 +1,14 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
 /**
  * User-facing text for the codes UISqueezy sends with push and pull results. The plugin writes its
  * own text from the code; the server's `message` is only a fallback for codes this version does not
- * know yet (uisqueezy-backend/docs/figma-plugin-backend-answers-2026-12.md §2).
+ * know yet.
  */
 export class SyncResultText {
   /** Shown when a stored or fresh ack was refused because the links moved on (OUTDATED_ACK). */

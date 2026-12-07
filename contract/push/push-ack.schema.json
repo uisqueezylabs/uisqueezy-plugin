@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://uisqueezy.com/schemas/figma-push-ack.json",
   "title": "UISqueezy Figma push ack (v2)",
-  "description": "POST /api/v1/plugin/push/:projectId/ack (ya da /figma/push/:projectId/ack + x-api-key) gövdesi. valuesByMode PULL v2 biçimindedir (Figma mod kimliği → { value | alias + resolvedValue }). Ayrıntı: docs/figma-push-contract.md",
+  "description": "POST /api/v1/plugin/push/:projectId/ack (ya da /figma/push/:projectId/ack + x-api-key) gövdesi. valuesByMode PULL v2 biçimindedir (Figma mod kimliği → { value | alias + resolvedValue }).",
   "type": "object",
   "required": ["schemaVersion", "collections", "results"],
   "properties": {

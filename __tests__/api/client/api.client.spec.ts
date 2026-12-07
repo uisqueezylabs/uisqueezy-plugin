@@ -1,7 +1,7 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
@@ -17,8 +17,8 @@ import {
   session,
 } from '@tests/helpers/fake-api'
 import { describe, expect, it, vi } from 'vitest'
-import { ApiClient } from '@/api/client/api.client'
 import { PLUGIN_VERSION_HEADER } from '@/api/client'
+import { ApiClient } from '@/api/client/api.client'
 import {
   ApiError,
   NetworkError,

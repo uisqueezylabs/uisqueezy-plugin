@@ -1,7 +1,7 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
@@ -16,7 +16,7 @@ import type { ISessionStore } from '@/api/session/interfaces/store'
 import type { IPluginSession } from '@/types'
 
 /**
- * Keeps the access token fresh (uisqueezy-backend/docs/figma-plugin-handoff-2026-11.md §2–3):
+ * Keeps the access token fresh:
  * - The refresh token (7 days) is single use and rotates on every refresh. The new pair is stored
  *   before anything else; reusing a used token more than 10 s later revokes the whole session.
  * - Tokens are read from storage on every request and refresh, because another plugin window
@@ -124,11 +124,7 @@ export class SessionManager {
           timeoutMs: SessionManager.RETRY_WINDOW_MS,
         })
       } catch (error) {
-        if (
-          error instanceof NetworkError &&
-          attempt === 0 &&
-          this.now() - startedAt < SessionManager.RETRY_WINDOW_MS
-        ) {
+        if (error instanceof NetworkError && attempt === 0 && this.now() - startedAt < SessionManager.RETRY_WINDOW_MS) {
           continue
         }
         throw error

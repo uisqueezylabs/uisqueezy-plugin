@@ -1,7 +1,7 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
@@ -12,9 +12,9 @@ import type {
   PartialTokenResponse,
   TokenModule,
 } from '@/types'
-import { uiMessenger } from '../messengers'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
+import { uiMessenger } from '../messengers'
 
 /**
  * Loads token modules and Figma collection summaries/details from UISqueezy.

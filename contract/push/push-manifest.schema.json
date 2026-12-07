@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://uisqueezy.com/schemas/figma-push-manifest.json",
   "title": "UISqueezy Figma push manifest (v2)",
-  "description": "GET /api/v1/plugin/tokens/:projectId?schemaVersion=2 (ya da /figma/tokens/:projectId?schemaVersion=2 + x-api-key) yanıtının data alanı. Ayrıntı: docs/figma-push-contract.md",
+  "description": "GET /api/v1/plugin/tokens/:projectId?schemaVersion=2 (ya da /figma/tokens/:projectId?schemaVersion=2 + x-api-key) yanıtının data alanı.",
   "type": "object",
   "required": ["schemaVersion", "projectId", "generatedAt", "baseFontSize", "collections", "variables", "unsupported", "deletedInUISqueezy", "unmapped"],
   "properties": {

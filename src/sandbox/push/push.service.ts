@@ -1,13 +1,12 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
 /**
- * Push v2 from start to end: manifest → write the Figma file → ack
- * (uisqueezy-backend/docs/figma-push-contract.md §1). The ack costs 10 credits when it changes
+ * Push v2 from start to end: manifest → write the Figma file → ack. The ack costs 10 credits when it changes
  * something; without credits the Figma file is still written and the ack waits (pending-ack.ts).
  */
 

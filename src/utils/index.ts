@@ -1,12 +1,12 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
-export { ColorGuard, isHexColor } from './color'
 export { CollectionPicker, pickSelectedCollection } from './collections'
+export { ColorGuard, isHexColor } from './color'
 export {
   activeProjectFromConfig,
   applyInitMessage,
@@ -25,18 +25,18 @@ export {
 export { DateFormat, formatShortDateTime, formatSyncTime } from './date'
 export { PluginBridge, postToPlugin } from './messaging'
 export { matchesQuery, SearchQuery } from './search'
-export { capitalize, initial, plural, sentenceCase, StringText } from './string'
+export { capitalize, initial, plural, StringText, sentenceCase } from './string'
+export type { IModuleCacheEntry, ModuleCache, ModuleCacheStatus, ModuleSkipReason } from './tokens'
 export {
   countTokens,
   emptyTokenResponse,
   fullyFreshCache,
   isFresh,
-  mergeTokens,
   MODULE_CACHE_TTL_MS,
+  mergeTokens,
   moduleSkipReason,
   TOKEN_MODULES,
   TokenModuleCache,
   TokenResponse,
   typographyCount,
 } from './tokens'
-export type { IModuleCacheEntry, ModuleCache, ModuleCacheStatus, ModuleSkipReason } from './tokens'

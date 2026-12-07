@@ -1,15 +1,14 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
 /// <reference types="@figma/plugin-typings" />
 
 /**
- * Pull v2 mode-axis helpers (uisqueezy-backend/docs/figma-pull-contract.md §2): resolve aliases
- * and build per-mode Figma fields for each variable.
+ * Pull v2 mode-axis helpers: resolve aliases and build per-mode Figma fields for each variable.
  */
 
 import type { FigmaValuesByMode, IFigmaModeValue, IFigmaVariableFields } from '@contract'

@@ -1,13 +1,12 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
 /**
- * Pull v2 response shapes (figma-pull-contract.md §4). Mirror FigmaSyncReport in
- * uisqueezy-backend/src/integrations/figma/sync/figma-sync.ts.
+ * Pull v2 response shapes, kept by hand in step with the backend's `FigmaSyncReport`.
  */
 
 export interface IPullTokenRef {

@@ -1,15 +1,15 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
 /// <reference types="@figma/plugin-typings" />
 
 /**
- * Push v2, step 2 (uisqueezy-backend/docs/figma-push-contract.md §2–3): writes a manifest into the
- * Figma file and builds the ack that tells UISqueezy what was written.
+ * Push v2, step 2: writes a manifest into the Figma file and builds the ack that tells UISqueezy
+ * what was written.
  *
  * - Collections: by figmaCollectionId, else the collection this plugin created for the same
  *   manifest key (pluginData), else a new one. Modes by id, then by name; missing modes are added.

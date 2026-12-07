@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://uisqueezy.com/schemas/figma-pull-payload.json",
   "title": "UISqueezy Figma pull payload",
-  "description": "POST /api/v1/figma/pull/:projectId ve /api/v1/plugin/pull/:projectId gövdesi. v1: schemaVersion yok; v2: schemaVersion 2. Ayrıntı: docs/figma-pull-contract.md",
+  "description": "POST /api/v1/figma/pull/:projectId ve /api/v1/plugin/pull/:projectId gövdesi. v1: schemaVersion yok; v2: schemaVersion 2.",
   "type": "object",
   "properties": {
     "schemaVersion": { "enum": [1, 2] },

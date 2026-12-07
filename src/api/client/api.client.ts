@@ -1,17 +1,17 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
+import type { IApiClient, IApiClientOptions, IRequestOptions } from '@/api/client/interfaces/client'
 import { ApiError } from '@/api/errors/api.error'
 import { ReauthRequiredError } from '@/api/errors/reauth-required.error'
 import { ApiErrorFactory } from '@/api/http/api-error.factory'
 import { HttpTransport } from '@/api/http/http.transport'
 import { ResponseEnvelope } from '@/api/http/response.envelope'
 import { SessionManager } from '@/api/session/session.manager'
-import type { IApiClient, IApiClientOptions, IRequestOptions } from '@/api/client/interfaces/client'
 import type { IPluginSession } from '@/types'
 
 /**

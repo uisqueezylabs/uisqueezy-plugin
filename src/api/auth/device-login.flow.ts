@@ -1,26 +1,26 @@
 /*
  * -----------------------------------------------------------------
- * Copyright © 2026 UISqueezy Inc. All rights reserved.
- * See License for license information.
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
 
-import { ApiError } from '@/api/errors/api.error'
-import { ApiErrorFactory } from '@/api/http/api-error.factory'
-import { HttpTransport } from '@/api/http/http.transport'
-import { ResponseEnvelope } from '@/api/http/response.envelope'
 import type {
   DeviceLoginResult,
   ICreatedLoginSession,
   IDeviceLoginOptions,
   ILoginPollResponse,
 } from '@/api/auth/interfaces/device-login'
+import { ApiError } from '@/api/errors/api.error'
+import { ApiErrorFactory } from '@/api/http/api-error.factory'
+import { HttpTransport } from '@/api/http/http.transport'
+import { ResponseEnvelope } from '@/api/http/response.envelope'
 import type { IPluginSession } from '@/types'
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 /**
- * Device-flow sign in (uisqueezy-backend/docs/figma-plugin-handoff-2026-11.md §2.1):
+ * Device-flow sign in:
  *   1. POST /plugin/auth/sessions            → sessionId, verificationUrl, expiresAt, pollInterval
  *   2. The user approves in the browser.
  *   3. GET  /plugin/auth/sessions/:sessionId → pending | authorized | consumed | expired
