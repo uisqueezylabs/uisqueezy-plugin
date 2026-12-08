@@ -19,15 +19,10 @@ import type { DesiredValue, IResolvedCollection } from './applier.types'
  * Locates, compares, and writes individual push variables in Figma.
  */
 export class PushVariableWriter {
-  static async find(
-    variable: IPushVariable,
-    target: IResolvedCollection,
-    locals: Variable[],
-    api: IPushFigmaApi,
-  ): Promise<Variable | null> {
+  static find(variable: IPushVariable, target: IResolvedCollection, locals: Variable[]): Variable | null {
     if (variable.figmaVariableId) {
-      const byId = await api.getVariableById(variable.figmaVariableId)
-      if (byId && !byId.remote) return byId
+      const byId = locals.find((item) => item.id === variable.figmaVariableId)
+      if (byId) return byId
     }
     const inTarget = locals.filter((item) => item.variableCollectionId === target.collection.id)
     return (
@@ -39,6 +34,17 @@ export class PushVariableWriter {
       }) ??
       null
     )
+  }
+
+  /**
+   * A variable by id, only if it is still in the file. Figma returns a variable deleted in the file
+   * by id (undo keeps it), so a local one must be in `locals`; a remote (library) one is taken as is.
+   */
+  static async findLive(id: string, locals: Variable[], api: IPushFigmaApi): Promise<Variable | null> {
+    const local = locals.find((item) => item.id === id)
+    if (local) return local
+    const byId = await api.getVariableById(id)
+    return byId?.remote ? byId : null
   }
 
   /** Current Figma value of one mode in pull v2 form, for the baseline check and the ack. */
@@ -102,6 +108,7 @@ export class PushVariableWriter {
     entry: IPushVariable,
     modeIds: Map<string, string>,
     written: Map<string, Variable>,
+    locals: Variable[],
     api: IPushFigmaApi,
   ): Promise<DesiredValue[]> {
     const desired: DesiredValue[] = []
@@ -114,7 +121,7 @@ export class PushVariableWriter {
       if (modeValue.aliasTokenId || modeValue.alias) {
         const target =
           (modeValue.aliasTokenId ? written.get(modeValue.aliasTokenId) : undefined) ??
-          (modeValue.alias ? await api.getVariableById(modeValue.alias) : null)
+          (modeValue.alias ? await PushVariableWriter.findLive(modeValue.alias, locals, api) : null)
         if (target && target.resolvedType === entry.resolvedType) {
           desired.push({ modeId, kind: 'alias', target, resolved })
           continue

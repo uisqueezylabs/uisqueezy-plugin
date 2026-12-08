@@ -16,6 +16,10 @@ import type { IResolvedCollection } from './applier.types'
  * Resolves manifest collections/modes against the local Figma file and builds ack collection rows.
  */
 export class CollectionResolver {
+  /**
+   * A linked collection counts only when it is in the local list: Figma still returns a collection
+   * deleted in the file by id (undo keeps it), and writing there leaves the Variables panel empty.
+   */
   static async resolve(
     manifest: IFigmaPushManifest,
     options: IApplyOptions,
@@ -26,11 +30,8 @@ export class CollectionResolver {
     const resolved = new Map<string, IResolvedCollection>()
 
     for (const entry of manifest.collections) {
-      let collection: VariableCollection | null = null
-      if (entry.figmaCollectionId) {
-        const byId = await api.getCollectionById(entry.figmaCollectionId)
-        if (byId && !byId.remote) collection = byId
-      }
+      let collection: VariableCollection | null =
+        (entry.figmaCollectionId ? locals.find((item) => item.id === entry.figmaCollectionId) : undefined) ?? null
       collection ??=
         locals.find(
           (item) =>

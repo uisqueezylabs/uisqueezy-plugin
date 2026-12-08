@@ -33,11 +33,13 @@ export class PushReviewer {
     manifest: IFigmaPushManifest,
     api: IPushFigmaApi,
   ): Promise<{ review: IPushReview; goneVariableIds: string[] }> {
+    const locals = await api.getLocalVariables()
+    const live = new Map(locals.map((variable) => [variable.id, variable]))
     const conflicts: IConflictReviewItem[] = []
     for (const entry of manifest.variables) {
       if (!entry.figmaVariableId || !entry.figmaBaseline) continue
-      const variable = await api.getVariableById(entry.figmaVariableId)
-      if (!variable || variable.remote || variable.resolvedType !== entry.resolvedType) continue
+      const variable = live.get(entry.figmaVariableId)
+      if (!variable || variable.resolvedType !== entry.resolvedType) continue
       if (!(await ManifestApplier.differsFromBaseline(variable, entry, api))) continue
       conflicts.push({
         tokenId: entry.tokenId,
@@ -50,10 +52,9 @@ export class PushReviewer {
 
     const deletions: IDeletionReviewItem[] = []
     const goneVariableIds: string[] = []
-    const locals = manifest.deletedInUISqueezy.length ? await api.getLocalVariables() : []
     for (const entry of manifest.deletedInUISqueezy) {
-      const variable = await api.getVariableById(entry.figmaVariableId)
-      if (!variable || variable.remote) {
+      const variable = live.get(entry.figmaVariableId)
+      if (!variable) {
         goneVariableIds.push(entry.figmaVariableId)
         continue
       }

@@ -66,6 +66,17 @@ function context(f: FakeFigmaFile, sent: IFigmaPushAck[] = []): IPushContext {
 }
 
 describe('push review', () => {
+  it('treats variables of a collection deleted in Figma as gone, not as conflicts', async () => {
+    const f = file(20)
+    f.deleteInPanel(f.collections[0])
+
+    const { review, goneVariableIds } = await PushReviewer.review(manifest(), f)
+
+    expect(review.conflicts).toEqual([])
+    expect(review.deletions).toEqual([])
+    expect(goneVariableIds).toEqual([DELETED])
+  })
+
   it('lists conflicts with both values and deletions with what refers to them, without writing', async () => {
     const f = file(20)
 

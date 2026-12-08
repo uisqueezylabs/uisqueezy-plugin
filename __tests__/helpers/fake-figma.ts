@@ -93,6 +93,10 @@ export interface IFakeFileOptions {
 export class FakeFigmaFile implements IPushFigmaApi {
   collections: VariableCollection[] = []
   variables: Variable[] = []
+  private readonly trashed: { collections: VariableCollection[]; variables: Variable[] } = {
+    collections: [],
+    variables: [],
+  }
   private nextId = 1
 
   constructor(private readonly options: IFakeFileOptions = {}) {}
@@ -187,6 +191,18 @@ export class FakeFigmaFile implements IPushFigmaApi {
     return variable as unknown as Variable
   }
 
+  /**
+   * Deletes a collection the way the Variables panel does: gone from the local lists, still
+   * returned by id (Figma keeps it for undo).
+   */
+  deleteInPanel(collection: VariableCollection): void {
+    const variables = this.variables.filter((variable) => variable.variableCollectionId === collection.id)
+    this.collections = this.collections.filter((item) => item !== collection)
+    this.variables = this.variables.filter((variable) => !variables.includes(variable))
+    this.trashed.collections.push(collection)
+    this.trashed.variables.push(...variables)
+  }
+
   byName(name: string): Variable | undefined {
     return this.variables.find((variable) => variable.name === name)
   }
@@ -200,11 +216,11 @@ export class FakeFigmaFile implements IPushFigmaApi {
   }
 
   async getCollectionById(id: string) {
-    return this.collections.find((collection) => collection.id === id) ?? null
+    return [...this.collections, ...this.trashed.collections].find((collection) => collection.id === id) ?? null
   }
 
   async getVariableById(id: string) {
-    return this.variables.find((variable) => variable.id === id) ?? null
+    return [...this.variables, ...this.trashed.variables].find((variable) => variable.id === id) ?? null
   }
 
   createCollection(name: string) {

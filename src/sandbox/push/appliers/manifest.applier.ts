@@ -87,7 +87,7 @@ export class ManifestApplier {
       }
 
       try {
-        let variable = await PushVariableWriter.find(entry, target, locals, api)
+        let variable = PushVariableWriter.find(entry, target, locals)
         const created = !variable
         if (!variable) {
           variable = api.createVariable(entry.name, target.collection, entry.resolvedType)
@@ -119,7 +119,7 @@ export class ManifestApplier {
         }
         const modeIds = inTarget ? target.modeIds : CollectionResolver.modeIdsForForeignCollection(target, owner)
 
-        const desired = await PushVariableWriter.desiredValues(entry, modeIds, written, api)
+        const desired = await PushVariableWriter.desiredValues(entry, modeIds, written, locals, api)
         if (!desired.length) {
           fail('No value could be written for any mode')
           continue

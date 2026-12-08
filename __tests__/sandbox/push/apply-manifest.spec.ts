@@ -240,6 +240,23 @@ describe('ManifestApplier.apply', () => {
       expect.objectContaining({ tokenId: SPACE, error: expect.stringContaining('STRING') }),
     ])
   })
+
+  it('creates the collection and variables again when the linked collection was deleted in Figma', async () => {
+    const file = linkedFile()
+    const spacing = file.collections.find((collection) => collection.name === 'Spacing')!
+    file.deleteInPanel(spacing)
+
+    const result = await ManifestApplier.apply(manifest(), { projectId: PROJECT, api: file })
+
+    expect(result).toMatchObject({ created: 3, updated: 0, unchanged: 0, failures: [] })
+    expect(file.collections.map((collection) => collection.name).sort()).toEqual(['Spacing', 'Theme'])
+    const space = file.byName('space-m')!
+    const owner = file.collections.find((collection) => collection.id === space.variableCollectionId)
+    expect(owner?.name).toBe('Spacing')
+    expect(owner).not.toBe(spacing)
+    expect(statusOf(result.ack, SPACE)).toBe('created')
+    expect(validatePushAck(result.ack), formatErrors(validatePushAck.errors)).toBe(true)
+  })
 })
 
 describe('ManifestApplier.needsLinkingFirst', () => {
