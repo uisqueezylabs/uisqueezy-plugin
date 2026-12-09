@@ -6,6 +6,7 @@
  */
 
 export { filterableCollections, filterTokensByCollection } from './collection-filter'
+export { colorEntryKey, colorEntryLabel, isNamedColorEntry } from './color-entry'
 export { filterColors, filterTypography, filterVariables } from './token-filters'
 export {
   buildCollections,

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronIcon } from '@/components/icons'
+import { colorEntryKey, colorEntryLabel } from '@/screens/variables/utils'
 import type { IColorEntry } from '@/types'
 
 interface IColorGroupProps {
@@ -56,7 +57,7 @@ export function ColorGroup({ label, color, entries, copiedHex, onCopy, indent = 
           {entries.map((entry) => (
             <button
               type="button"
-              key={entry.number}
+              key={colorEntryKey(entry)}
               onClick={() => onCopy(entry.hex)}
               style={{
                 width: '100%',
@@ -84,9 +85,7 @@ export function ColorGroup({ label, color, entries, copiedHex, onCopy, indent = 
                   flexShrink: 0,
                 }}
               />
-              <span style={{ fontSize: 11, color: 'var(--ink-2)', flex: 1 }}>
-                {label}/{entry.number}
-              </span>
+              <span style={{ fontSize: 11, color: 'var(--ink-2)', flex: 1 }}>{colorEntryLabel(label, entry)}</span>
               <span
                 style={{
                   fontSize: 10,

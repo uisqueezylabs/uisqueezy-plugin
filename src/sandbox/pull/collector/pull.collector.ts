@@ -67,14 +67,6 @@ export class PullCollector {
     }
     let hasTypography = false
 
-    const colorCounters: Record<string, number> = {
-      palette: 0,
-      successColor: 0,
-      warnColor: 0,
-      infoColor: 0,
-      errorColor: 0,
-    }
-
     payload.figmaCollections = await FigmaCollectionSnapshotBuilder.build(
       projectId,
       collections,
@@ -126,7 +118,6 @@ export class PullCollector {
         if (variable.resolvedType === 'COLOR') {
           PullCollector.appendColorEntry({
             payload,
-            colorCounters,
             group,
             isUISqueezy,
             cleanName,
@@ -211,7 +202,6 @@ export class PullCollector {
 
   private static appendColorEntry(input: {
     payload: IPullPayload
-    colorCounters: Record<string, number>
     group: string
     isUISqueezy: boolean
     cleanName: string
@@ -220,7 +210,7 @@ export class PullCollector {
     rawValue: VariableValue
     fields: IFigmaVariableFields
   }): void {
-    const { payload, colorCounters, group, isUISqueezy, cleanName, sourceName, variable, rawValue, fields } = input
+    const { payload, group, isUISqueezy, cleanName, sourceName, variable, rawValue, fields } = input
 
     let colorNumber: number
     let colorFamilyName: string | null = null
@@ -236,27 +226,10 @@ export class PullCollector {
     } else {
       const parts = cleanName.split('/')
       const lastPart = parts[parts.length - 1]
-      const parsed = parseInt(lastPart, 10)
 
-      if (group === 'palette') {
-        colorFamilyName = PullCollector.colorFamilyPath(parts)
-        if (!Number.isNaN(parsed)) {
-          colorNumber = parsed
-        } else {
-          const next = (colorCounters[colorFamilyName] ?? 0) + 100
-          colorCounters[colorFamilyName] = next
-          colorNumber = next
-        }
-      } else {
-        if (group.startsWith('colorGroup:')) colorFamilyName = group.slice('colorGroup:'.length)
-        if (!Number.isNaN(parsed)) {
-          colorNumber = parsed
-        } else {
-          const next = (colorCounters[group] ?? 0) + 100
-          colorCounters[group] = next
-          colorNumber = next
-        }
-      }
+      if (group === 'palette') colorFamilyName = PullCollector.colorFamilyPath(parts)
+      else if (group.startsWith('colorGroup:')) colorFamilyName = group.slice('colorGroup:'.length)
+      colorNumber = /^\d+$/.test(lastPart) ? Number(lastPart) : 0
     }
 
     const entry = {

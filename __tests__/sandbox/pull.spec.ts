@@ -189,6 +189,21 @@ describe('pull colour groups of multi-brand paths', () => {
     expect(ids('color')).toEqual(['V:e'])
     expect(payload.colorGroups.cyan).toBeUndefined()
   })
+
+  it('sends colors without a tone number as number 0 under their Figma name, none dropped', async () => {
+    const source = fakeSource(
+      [fakeCollection('C:9', 'Value', [['m-v', 'Value']])],
+      [brandColor('V:p', 'color/primary'), brandColor('V:s', 'color/success'), brandColor('V:k', 'color/sky-strong')],
+    )
+
+    const payload = await PullService.collect(PROJECT, source)
+
+    expect(payload.colorGroups.color?.map((entry) => [entry.name, entry.number])).toEqual([
+      ['color/primary', 0],
+      ['color/sky-strong', 0],
+    ])
+    expect(payload.successColor.map((entry) => [entry.name, entry.number])).toEqual([['color/success', 0]])
+  })
 })
 
 describe('PullService.pullAndSend', () => {

@@ -1,4 +1,5 @@
 import type { IColorGroupView } from '@/screens/variables/types'
+import { colorEntryKey, colorEntryLabel } from '@/screens/variables/utils'
 
 interface IColorsGridSectionProps {
   groups: IColorGroupView[]
@@ -55,7 +56,7 @@ export function ColorsGridSection({ groups, copiedHex, onCopy }: IColorsGridSect
                 return (
                   <button
                     type="button"
-                    key={entry.number}
+                    key={colorEntryKey(entry)}
                     onClick={() => onCopy(entry.hex)}
                     style={{
                       minWidth: 0,
@@ -99,7 +100,7 @@ export function ColorsGridSection({ groups, copiedHex, onCopy }: IColorsGridSect
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        {group.label}/{entry.number}
+                        {colorEntryLabel(group.label, entry)}
                       </span>
                       <span
                         style={{

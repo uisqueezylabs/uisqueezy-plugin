@@ -59,10 +59,11 @@ export class PullPayloadNormalizer {
   }
 
   private static dedupColors(items: IColorEntry[]): IColorEntry[] {
-    const seen = new Set<number>()
+    const seen = new Set<string>()
     return items.filter((item) => {
-      if (seen.has(item.number)) return false
-      seen.add(item.number)
+      const key = item.number === 0 && item.name ? `name:${item.name}` : `number:${item.number}`
+      if (seen.has(key)) return false
+      seen.add(key)
       return true
     })
   }
