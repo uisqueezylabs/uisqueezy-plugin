@@ -51,7 +51,7 @@ export class PullValueCodec {
     const lower = cleanName.toLowerCase()
 
     if (lower.includes('letter-spacing')) return `${rounded}em`
-    if (lower.includes('line-height')) return `${rounded}`
+    if (lower.includes('line-height') || lower.includes('weight')) return `${rounded}`
     return `${rounded}px`
   }
 
@@ -65,6 +65,7 @@ export class PullValueCodec {
     if (pullFormat === 'px') return `${rounded}px`
     if (pullFormat === 'number') return String(rounded)
     if (group === 'zIndices') return String(Math.round(value))
+    if (variable.scopes?.includes('FONT_WEIGHT')) return String(rounded)
     return PullValueCodec.floatToCssValue(cleanName, value)
   }
 

@@ -155,6 +155,7 @@ export class PullCollector {
     }
 
     if (hasTypography) {
+      PullCollector.resolveFontRoles(typo)
       payload.typography = typo
     }
 
@@ -271,9 +272,10 @@ export class PullCollector {
     const lower = identityName.toLowerCase()
 
     if (scopes.includes('FONT_SIZE')) {
-      if (lower.includes('heading') || lower.includes('display') || lower.includes('title'))
-        typo.fontSizeHeading.push(item)
+      if (PullCollector.isHeadingName(lower)) typo.fontSizeHeading.push(item)
       else typo.fontSizeBody.push(item)
+    } else if (scopes.includes('FONT_WEIGHT') || lower.includes('weight')) {
+      typo.fontWeight.push(item)
     } else if (
       scopes.includes('LETTER_SPACING') ||
       lower.includes('letter-spacing') ||
@@ -301,10 +303,35 @@ export class PullCollector {
     scopes: readonly VariableScope[],
   ): void {
     const lower = identityName.toLowerCase()
-    if (lower.includes('body')) typo.fontFamilyBody = value
+    const isWeight = scopes.includes('FONT_WEIGHT') || scopes.includes('FONT_STYLE')
+    if (isWeight && !scopes.includes('FONT_FAMILY')) typo.fontWeight.push(item)
+    else if (lower.includes('body')) typo.fontFamilyBody = value
     else if (lower.includes('heading')) typo.fontFamilyHeading = value
-    else if (scopes.includes('FONT_WEIGHT') || scopes.includes('FONT_STYLE')) typo.fontWeight.push(item)
     else if (scopes.includes('FONT_FAMILY')) typo.fontFamilyList.push(item)
     else typo.base.push(item)
+  }
+
+  /** Heading sizes: `heading`, `display`, `title` or an `h1`…`h6` segment (`font-size/h1`). */
+  private static isHeadingName(lower: string): boolean {
+    if (lower.includes('heading') || lower.includes('display') || lower.includes('title')) return true
+    return lower.split(/[/.\s_-]+/).some((segment) => /^h[1-6]$/.test(segment))
+  }
+
+  /**
+   * Body and heading font when no variable is named for them: a family named `base`, `body`, `text`
+   * or `sans` is the body font, one named `heading`, `display` or `title` the heading font, and a
+   * single non-monospace family is the body font.
+   */
+  private static resolveFontRoles(typo: NonNullable<IPullPayload['typography']>): void {
+    const families = typo.fontFamilyList.filter((item) => typeof item.value === 'string' && item.value)
+    const named = (pattern: RegExp) =>
+      families.find((item) => pattern.test(item.name.toLowerCase()))?.value as string | undefined
+    if (!typo.fontFamilyHeading) typo.fontFamilyHeading = named(/heading|display|title/) ?? ''
+    if (!typo.fontFamilyBody) {
+      const proportional = families.filter((item) => !/mono|code/.test(`${item.name} ${item.value}`.toLowerCase()))
+      typo.fontFamilyBody =
+        named(/(^|[/-])(base|body|text|sans)([/-]|$)/) ??
+        (proportional.length === 1 ? (proportional[0].value as string) : '')
+    }
   }
 }

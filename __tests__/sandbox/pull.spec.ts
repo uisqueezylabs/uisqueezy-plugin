@@ -206,6 +206,51 @@ describe('pull colour groups of multi-brand paths', () => {
   })
 })
 
+describe('pull typography roles', () => {
+  const typeVariable = (
+    id: string,
+    name: string,
+    type: 'FLOAT' | 'STRING',
+    scopes: VariableScope[],
+    value: number | string,
+  ) => fakeVariable({ id, name, collection: 'C:7', type, scopes, values: { 'm-t': value } })
+
+  const collect = (variables: Variable[]) =>
+    PullService.collect(PROJECT, fakeSource([fakeCollection('C:7', 'Type', [['m-t', 'Value']])], variables))
+
+  it('puts h1 to h6 sizes under heading sizes and numeric weights under weights', async () => {
+    const payload = await collect([
+      typeVariable('T:1', 'font-size/h1', 'FLOAT', ['FONT_SIZE'], 40),
+      typeVariable('T:2', 'font-size/body', 'FLOAT', ['FONT_SIZE'], 16),
+      typeVariable('T:3', 'font-weight/bold', 'FLOAT', ['FONT_WEIGHT'], 700),
+    ])
+
+    expect(payload.typography?.fontSizeHeading.map((item) => item.name)).toEqual(['font-size/h1'])
+    expect(payload.typography?.fontSizeBody.map((item) => item.name)).toEqual(['font-size/body'])
+    expect(payload.typography?.fontWeight.map((item) => [item.name, item.value])).toEqual([['font-weight/bold', '700']])
+    expect(payload.typography?.base).toEqual([])
+  })
+
+  it('takes the body font from a base family, or from the only non-monospace family', async () => {
+    const base = await collect([typeVariable('T:4', 'font-family/base', 'STRING', ['FONT_FAMILY'], 'Inter')])
+    const single = await collect([
+      typeVariable('T:5', 'font/family/open-sans', 'STRING', ['FONT_FAMILY'], 'Open Sans'),
+      typeVariable('T:6', 'font/family/roboto-mono', 'STRING', ['FONT_FAMILY'], 'Roboto Mono'),
+    ])
+
+    expect(base.typography?.fontFamilyBody).toBe('Inter')
+    expect(single.typography?.fontFamilyBody).toBe('Open Sans')
+    expect(single.typography?.fontFamilyList).toHaveLength(2)
+  })
+
+  it('keeps a weight style named body as a weight, not as the body font', async () => {
+    const payload = await collect([typeVariable('T:7', 'font/body/weight', 'STRING', ['FONT_STYLE'], 'Bold')])
+
+    expect(payload.typography?.fontWeight.map((item) => item.name)).toEqual(['font/body/weight'])
+    expect(payload.typography?.fontFamilyBody).toBe('')
+  })
+})
+
 describe('PullService.pullAndSend', () => {
   beforeEach(() => {
     stubFigmaGlobal()
