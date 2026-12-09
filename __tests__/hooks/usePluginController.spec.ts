@@ -70,7 +70,7 @@ describe('usePluginController', () => {
     expect(result.current.config.projectName).toBe('Renamed')
   })
 
-  it('loads colors when the Tokens screen opens', () => {
+  it('loads colors and the Figma collections when the Tokens screen opens', () => {
     const { result, posted } = setup()
     signIn()
 
@@ -78,6 +78,7 @@ describe('usePluginController', () => {
 
     expect(result.current.screen).toBe('variables')
     expect(posted).toContainEqual({ type: 'fetch-module', projectId: 'p1', module: 'colors' })
+    expect(posted).toContainEqual({ type: 'fetch-collections', projectId: 'p1' })
   })
 
   it('starts a sync with the active project saved', () => {

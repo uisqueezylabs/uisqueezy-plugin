@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+export { filterableCollections, filterTokensByCollection } from './collection-filter'
 export { filterColors, filterTypography, filterVariables } from './token-filters'
 export {
   buildCollections,

@@ -239,7 +239,7 @@ export class PullCollector {
       const parsed = parseInt(lastPart, 10)
 
       if (group === 'palette') {
-        colorFamilyName = parts.length >= 2 ? parts[parts.length - 2] : 'palette'
+        colorFamilyName = PullCollector.colorFamilyPath(parts)
         if (!Number.isNaN(parsed)) {
           colorNumber = parsed
         } else {
@@ -275,6 +275,18 @@ export class PullCollector {
     else if (group === 'warnColor') payload.warnColor.push(entry)
     else if (group === 'infoColor') payload.infoColor.push(entry)
     else if (group === 'errorColor') payload.errorColor.push(entry)
+  }
+
+  /**
+   * Group of a user color path: every folder between an optional leading `color` and the tone, so
+   * brands stay apart (`color/alpha/cyan/100` → `alpha/cyan`). A single folder keeps the old
+   * name (`color/blue/500` → `blue`), and a flat name falls back to `palette`.
+   */
+  static colorFamilyPath(parts: string[]): string {
+    const first = parts[0]?.toLowerCase()
+    const folders = parts.slice(first === 'color' || first === 'colors' ? 1 : 0, -1)
+    if (folders.length >= 2) return folders.join('/')
+    return parts.length >= 2 ? parts[parts.length - 2] : 'palette'
   }
 
   private static appendTypographyFloat(

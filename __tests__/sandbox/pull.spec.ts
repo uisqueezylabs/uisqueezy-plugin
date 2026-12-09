@@ -163,6 +163,34 @@ describe('pull v2 payload', () => {
   })
 })
 
+describe('pull colour groups of multi-brand paths', () => {
+  const brandColor = (id: string, name: string) =>
+    fakeVariable({ id, name, collection: 'C:9', type: 'COLOR', scopes: ['ALL_FILLS'], values: { 'm-v': blue } })
+
+  it('keeps the same tone of different brands apart and leaves short paths as before', async () => {
+    const source = fakeSource(
+      [fakeCollection('C:9', 'kurumsal-buyuk-set', [['m-v', 'Value']])],
+      [
+        brandColor('V:a', 'color/alpha/cyan/100'),
+        brandColor('V:b', 'color/beta/cyan/100'),
+        brandColor('V:c', 'color/alpha/semantic/cyan-soft'),
+        brandColor('V:d', 'color/blue/500'),
+        brandColor('V:e', 'color/primary'),
+      ],
+    )
+
+    const payload = await PullService.collect(PROJECT, source)
+    const ids = (group: string) => payload.colorGroups[group]?.map((entry) => entry.figmaVariableId)
+
+    expect(ids('alpha/cyan')).toEqual(['V:a'])
+    expect(ids('beta/cyan')).toEqual(['V:b'])
+    expect(ids('alpha/semantic')).toEqual(['V:c'])
+    expect(ids('blue')).toEqual(['V:d'])
+    expect(ids('color')).toEqual(['V:e'])
+    expect(payload.colorGroups.cyan).toBeUndefined()
+  })
+})
+
 describe('PullService.pullAndSend', () => {
   beforeEach(() => {
     stubFigmaGlobal()

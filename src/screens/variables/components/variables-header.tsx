@@ -1,4 +1,5 @@
 import type { ColorViewMode, ICollectionNavItem } from '@/screens/variables/types'
+import type { IFigmaVariableCollectionSummary } from '@/types'
 
 interface IVariablesHeaderProps {
   activeCollection: ICollectionNavItem
@@ -10,6 +11,9 @@ interface IVariablesHeaderProps {
   lastFetchedAt?: number
   error?: string
   onRefresh?: () => void
+  figmaCollections?: IFigmaVariableCollectionSummary[]
+  figmaCollectionFilter?: string | null
+  onFigmaCollectionFilterChange?: (collectionId: string | null) => void
 }
 
 interface IViewModeButtonProps {
@@ -69,6 +73,9 @@ export function VariablesHeader({
   lastFetchedAt,
   error,
   onRefresh,
+  figmaCollections = [],
+  figmaCollectionFilter = null,
+  onFigmaCollectionFilterChange,
 }: IVariablesHeaderProps) {
   const isColors = activeCollection.key === 'colors'
   const lastFetchedLabel = lastFetchedAt
@@ -161,6 +168,37 @@ export function VariablesHeader({
             />
           </svg>
         </button>
+
+        {figmaCollections.length > 0 && onFigmaCollectionFilterChange && (
+          <select
+            aria-label="Figma collection"
+            title="Filter by Figma collection"
+            value={figmaCollectionFilter ?? ''}
+            onChange={(event) => onFigmaCollectionFilterChange(event.target.value || null)}
+            style={{
+              height: 30,
+              maxWidth: 150,
+              border: '1px solid var(--line)',
+              borderRadius: 8,
+              background: 'var(--bg)',
+              color: figmaCollectionFilter ? 'var(--accent)' : 'var(--mid)',
+              fontSize: 11,
+              fontWeight: 600,
+              fontFamily: 'inherit',
+              padding: '0 6px',
+              flexShrink: 1,
+              minWidth: 0,
+              cursor: 'pointer',
+            }}
+          >
+            <option value="">All collections</option>
+            {figmaCollections.map((collection) => (
+              <option key={collection.id} value={collection.id}>
+                {collection.name}
+              </option>
+            ))}
+          </select>
+        )}
 
         {isColors && (
           <div

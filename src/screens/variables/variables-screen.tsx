@@ -7,7 +7,7 @@
 
 import { CollectionsPanel, VariablesContent, VariablesHeader } from '@/screens/variables/components'
 import { type IUseVariablesScreenOptions, useVariablesScreen } from '@/screens/variables/hooks'
-import type { ITokenResponse } from '@/types'
+import type { IFigmaVariableCollectionSummary, ITokenResponse } from '@/types'
 import type { ModuleCache } from '@/utils'
 
 interface IVariablesScreenProps {
@@ -18,6 +18,7 @@ interface IVariablesScreenProps {
   onLoadCollection?: IUseVariablesScreenOptions['onLoadCollection']
   isAuthenticated: boolean
   onSignIn?: () => void
+  figmaCollections?: IFigmaVariableCollectionSummary[]
 }
 
 export function VariablesScreen({
@@ -28,8 +29,9 @@ export function VariablesScreen({
   onLoadCollection,
   isAuthenticated,
   onSignIn,
+  figmaCollections,
 }: IVariablesScreenProps) {
-  const screen = useVariablesScreen({ tokens, moduleCache, onLoadCollection })
+  const screen = useVariablesScreen({ tokens, moduleCache, onLoadCollection, figmaCollections })
 
   return (
     <div
@@ -59,6 +61,9 @@ export function VariablesScreen({
           lastFetchedAt={screen.activeCache?.fetchedAt}
           error={screen.activeCache?.error}
           onRefresh={screen.refresh}
+          figmaCollections={screen.figmaCollectionOptions}
+          figmaCollectionFilter={screen.figmaCollectionFilter}
+          onFigmaCollectionFilterChange={screen.setFigmaCollectionFilter}
         />
         <VariablesContent
           activeCollection={screen.activeCollection}

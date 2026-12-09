@@ -53,6 +53,7 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
           onLoadCollection={tokens.loadModule}
           isAuthenticated={app.isAuthenticated}
           onSignIn={actions.signIn}
+          figmaCollections={collections.collections}
         />
       )
     case 'collections':

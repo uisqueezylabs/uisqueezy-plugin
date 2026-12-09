@@ -6,6 +6,7 @@
  */
 
 export interface IVariableItem {
+  id?: string
   name: string
   value: string
 }

@@ -207,7 +207,10 @@ export function usePluginController() {
 
   const navigate = (next: Screen) => {
     setScreen(next)
-    if (next === 'variables') tokenModules.loadModule('colors')
+    if (next === 'variables') {
+      tokenModules.loadModule('colors')
+      collections.request()
+    }
     if (next === 'collections') collections.request()
   }
 

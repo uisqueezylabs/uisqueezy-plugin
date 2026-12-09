@@ -15,4 +15,6 @@ export interface IFigmaVariableCollectionSummary {
   modes: Array<{ id: string; name: string }>
   lastPulledAt: string | null
   metadata: Record<string, unknown>
+  /** UISqueezy token ids linked to this collection. */
+  tokenIds?: string[]
 }

@@ -6,6 +6,7 @@
  */
 
 export interface IColorEntry {
+  id?: string
   hex: string
   number: number
   hsl: { h: number; s: number; l: number }

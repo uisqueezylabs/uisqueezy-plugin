@@ -10,7 +10,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { type IUseVariablesScreenOptions, useVariablesScreen } from '@/screens/variables/hooks/useVariablesScreen'
-import type { ITokenResponse } from '@/types'
+import type { IFigmaVariableCollectionSummary, ITokenResponse } from '@/types'
 import type { ModuleCache } from '@/utils/tokens'
 import { emptyTokenResponse } from '@/utils/tokens'
 
@@ -20,6 +20,21 @@ function setup(options: Partial<IUseVariablesScreenOptions> = {}) {
     initialProps: { tokens: null, moduleCache: {}, onLoadCollection, ...options },
   })
   return { onLoadCollection, ...hook }
+}
+
+function figmaCollection(id: string, tokenIds: string[]): IFigmaVariableCollectionSummary {
+  return {
+    id,
+    figmaCollectionId: id,
+    name: id,
+    tokenCount: tokenIds.length,
+    variableCount: 0,
+    defaultModeId: null,
+    modes: [],
+    lastPulledAt: null,
+    metadata: {},
+    tokenIds,
+  }
 }
 
 describe('useVariablesScreen', () => {
@@ -76,5 +91,40 @@ describe('useVariablesScreen', () => {
     act(() => result.current.setColorViewMode('grid'))
 
     expect(result.current.colorViewMode).toBe('grid')
+  })
+
+  it('filters the tokens by the selected Figma collection', () => {
+    const tokens: ITokenResponse = {
+      ...emptyTokenResponse('Acme'),
+      spacing: [
+        { id: 'a', name: 'space/1', value: '4px' },
+        { id: 'b', name: 'space/2', value: '8px' },
+      ],
+    }
+    const figmaCollections = [figmaCollection('brand-a', ['a']), figmaCollection('empty', [])]
+    const { result } = setup({ tokens, figmaCollections })
+
+    expect(result.current.figmaCollectionOptions.map((item) => item.id)).toEqual(['brand-a'])
+    expect(result.current.visibleTokens.spacing).toHaveLength(2)
+
+    act(() => result.current.setFigmaCollectionFilter('brand-a'))
+
+    expect(result.current.figmaCollectionFilter).toBe('brand-a')
+    expect(result.current.visibleTokens.spacing.map((item) => item.name)).toEqual(['space/1'])
+  })
+
+  it('shows all tokens again when the filtered collection disappears', () => {
+    const tokens: ITokenResponse = {
+      ...emptyTokenResponse('Acme'),
+      spacing: [{ id: 'a', name: 'space/1', value: '4px' }],
+    }
+    const { result, rerender, onLoadCollection } = setup({ tokens, figmaCollections: [figmaCollection('gone', ['x'])] })
+    act(() => result.current.setFigmaCollectionFilter('gone'))
+    expect(result.current.visibleTokens.spacing).toEqual([])
+
+    rerender({ tokens, moduleCache: {}, onLoadCollection, figmaCollections: [] })
+
+    expect(result.current.figmaCollectionFilter).toBeNull()
+    expect(result.current.visibleTokens.spacing).toHaveLength(1)
   })
 })
