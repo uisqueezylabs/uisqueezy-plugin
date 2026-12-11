@@ -6,6 +6,7 @@
  */
 
 import { useEffect } from 'react'
+import { Loader } from '@/components/loader'
 import { SignInPanel } from '@/components/sign-in-panel'
 import {
   DesignTokensEmptyState,
@@ -161,7 +162,34 @@ export function DesignTokensScreen({
           onRefresh={onRefresh}
         />
         <DesignTokensNotice view={view} />
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+        <div
+          aria-busy={status === 'loading'}
+          style={{ position: 'relative', flex: 1, minHeight: 0, overflowY: status === 'loading' ? 'hidden' : 'auto' }}
+        >
+          {status === 'loading' && (
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                zIndex: 2,
+                display: 'grid',
+                placeItems: 'center',
+                background: 'color-mix(in oklch, var(--bg) 78%, transparent)',
+                backdropFilter: 'blur(1.5px)',
+              }}
+            >
+              <div
+                style={{
+                  borderRadius: 14,
+                  background: 'var(--bg)',
+                  border: '1px solid var(--border)',
+                  boxShadow: '0 8px 24px var(--shadow-soft)',
+                }}
+              >
+                <Loader label="Refreshing design tokens" caption="Getting the latest from UISqueezy" />
+              </div>
+            </div>
+          )}
           {empty ? (
             <DesignTokensEmptyState {...empty} isPulling={isPulling} onPull={onPull} />
           ) : screen.section?.kind === 'styles' ? (
