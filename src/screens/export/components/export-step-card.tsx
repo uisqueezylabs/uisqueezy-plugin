@@ -24,7 +24,6 @@ export function ExportStepCard({ step, title, subtitle, done = false, aside, chi
         flexShrink: 0,
         border: '1px solid var(--line)',
         borderRadius: 12,
-        overflow: 'hidden',
         background: 'var(--bg)',
       }}
     >
@@ -37,6 +36,7 @@ export function ExportStepCard({ step, title, subtitle, done = false, aside, chi
           padding: '11px 14px',
           background: 'var(--bg-muted)',
           borderBottom: '1px solid var(--line)',
+          borderRadius: '12px 12px 0 0',
         }}
       >
         <span

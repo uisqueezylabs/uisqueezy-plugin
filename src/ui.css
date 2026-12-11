@@ -289,3 +289,103 @@ textarea {
     transform: rotate(360deg);
   }
 }
+
+/* Export format cards: same orbit design as the web app's export page, scaled for the plugin. */
+.uq-export-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 128px;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: hidden;
+  padding: 14px 60px 14px 14px;
+  border: none;
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 200ms ease;
+}
+.uq-export-card:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--border-accented),
+    0 12px 28px -20px rgb(0 0 0 / 40%);
+}
+.uq-export-card[aria-pressed="true"] {
+  box-shadow:
+    inset 0 0 0 1.5px var(--primary),
+    0 12px 28px -20px rgb(0 0 0 / 40%);
+}
+.uq-export-card:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.uq-export-card-arrow {
+  transition: transform 200ms ease;
+}
+.uq-export-card:hover .uq-export-card-arrow {
+  transform: translate(2px, -2px);
+}
+.uq-new-badge {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: oklch(58% 0.22 293deg);
+  color: oklch(100% 0 0deg);
+  box-shadow: 0 1px 6px -1px oklch(58% 0.22 293deg / 45%);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+}
+.uq-orbit {
+  position: absolute;
+  right: 40px;
+  bottom: 38px;
+  z-index: -1;
+  width: 0;
+  height: 0;
+}
+.uq-orbit > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  border-radius: 9999px;
+}
+.uq-orbit-ring {
+  border: 1px dashed var(--border-accented);
+  transition:
+    rotate 600ms ease,
+    opacity 200ms ease;
+}
+.uq-orbit-ring-lg {
+  width: 160px;
+  height: 160px;
+  opacity: 0.55;
+}
+.uq-orbit-ring-md {
+  width: 100px;
+  height: 100px;
+  opacity: 0.85;
+}
+.uq-orbit-disc {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--border-accented);
+  background: var(--bg);
+  transition: box-shadow 200ms ease;
+}
+.uq-export-card:hover .uq-orbit-ring-lg {
+  rotate: 20deg;
+}
+.uq-export-card:hover .uq-orbit-ring-md {
+  rotate: -30deg;
+}
+.uq-export-card:hover .uq-orbit-disc {
+  box-shadow: 0 8px 20px -12px rgb(0 0 0 / 35%);
+}

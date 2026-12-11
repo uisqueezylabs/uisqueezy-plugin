@@ -5,6 +5,8 @@
  * -----------------------------------------------------------------
  */
 
+import { ArrowUpRight, Braces, Check } from 'lucide-react'
+import { EXPORT_FORMAT_LOGOS } from '@/screens/export/utils'
 import { ExportFormats } from '@/shared'
 import type { ExportFormatId } from '@/types'
 
@@ -13,60 +15,61 @@ interface IExportFormatGridProps {
   onSelect: (format: ExportFormatId) => void
 }
 
-/** Every export format as a tile with its name and what it is for. */
+/** Every export format as a card, like the web app's export page: name, what it is for and its logo. */
 export function ExportFormatGrid({ active, onSelect }: IExportFormatGridProps) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 8 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 10 }}>
       {ExportFormats.all.map((format) => {
         const selected = format.id === active
+        const logo = EXPORT_FORMAT_LOGOS[format.id]
         return (
           <button
             key={format.id}
             type="button"
             aria-pressed={selected}
+            className="uq-export-card"
             onClick={() => onSelect(format.id)}
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              gap: 6,
-              minWidth: 0,
-              padding: '10px 12px',
-              borderRadius: 10,
-              border: selected ? '1.5px solid var(--accent)' : '1px solid var(--line)',
-              background: selected ? 'var(--accent-2)' : 'var(--bg)',
-              boxShadow: selected ? '0 0 0 3px color-mix(in oklch, var(--accent) 14%, transparent)' : 'none',
-              cursor: 'pointer',
-              textAlign: 'left',
-              fontFamily: 'inherit',
-              transition: 'border-color 0.15s, background 0.15s, box-shadow 0.15s',
-            }}
           >
-            <span
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                color: selected ? 'var(--accent)' : 'var(--ink)',
-                maxWidth: '100%',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {format.label}
+            <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)' }}>{format.label}</span>
+              {format.isNew && <span className="uq-new-badge">New</span>}
+            </span>
+            <span style={{ flex: 1, marginTop: 6, fontSize: 11, lineHeight: 1.45, color: 'var(--mid)' }}>
+              {format.description}
             </span>
             <span
               style={{
-                fontSize: 10.5,
-                lineHeight: 1.4,
-                color: 'var(--mid)',
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
+                marginTop: 12,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                fontSize: 11.5,
+                fontWeight: 700,
+                color: 'var(--ink)',
               }}
             >
-              {format.description}
+              {selected ? (
+                <>
+                  <Check size={13} aria-hidden="true" />
+                  Selected
+                </>
+              ) : (
+                <>
+                  Choose
+                  <ArrowUpRight size={13} aria-hidden="true" className="uq-export-card-arrow" />
+                </>
+              )}
+            </span>
+            <span aria-hidden="true" className="uq-orbit">
+              <span className="uq-orbit-ring uq-orbit-ring-lg" />
+              <span className="uq-orbit-ring uq-orbit-ring-md" />
+              <span className="uq-orbit-disc">
+                {logo ? (
+                  <img src={logo} alt="" width={24} height={24} style={{ objectFit: 'contain' }} />
+                ) : (
+                  <Braces size={22} color="var(--ink)" />
+                )}
+              </span>
             </span>
           </button>
         )

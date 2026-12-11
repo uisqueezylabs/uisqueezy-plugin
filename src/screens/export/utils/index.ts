@@ -7,3 +7,4 @@
 
 export { type CodePartKind, ExportCodeLines, type ICodePart } from './export-code-lines'
 export { ExportFile, PREVIEW_LINE_LIMIT } from './export-file'
+export { EXPORT_FORMAT_LOGOS } from './export-format-logos'

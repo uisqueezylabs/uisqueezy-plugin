@@ -44,6 +44,7 @@ const FORMATS: readonly IExportFormat[] = [
   },
   {
     id: 'dtcg',
+    isNew: true,
     label: 'DTCG',
     description: 'W3C Design Tokens JSON (.tokens.json) for Style Dictionary, Tokens Studio and other tools.',
     language: 'JSON',
@@ -53,6 +54,7 @@ const FORMATS: readonly IExportFormat[] = [
   },
   {
     id: 'tailwind',
+    isNew: true,
     label: 'Tailwind CSS v4',
     description: 'Your tokens in the Tailwind theme: classes such as bg-blue-500 use your project variables.',
     language: 'CSS',
@@ -62,6 +64,7 @@ const FORMATS: readonly IExportFormat[] = [
   },
   {
     id: 'ts',
+    isNew: true,
     label: 'TypeScript',
     description: 'A typed module with token values, CSS variables and modes.',
     language: 'TypeScript',
@@ -71,6 +74,7 @@ const FORMATS: readonly IExportFormat[] = [
   },
   {
     id: 'js',
+    isNew: true,
     label: 'JavaScript + types',
     description: 'An ES module with a .d.ts file for its types. Both files are downloaded together.',
     language: 'JavaScript',
@@ -80,6 +84,7 @@ const FORMATS: readonly IExportFormat[] = [
   },
   {
     id: 'swift',
+    isNew: true,
     label: 'Swift (iOS)',
     description: 'SwiftUI and UIKit colors with dark mode built in, point sizes, font weights and shadows.',
     language: 'Swift',
@@ -89,6 +94,7 @@ const FORMATS: readonly IExportFormat[] = [
   },
   {
     id: 'kotlin',
+    isNew: true,
     label: 'Kotlin (Android)',
     description: 'Jetpack Compose colors with light and dark schemes, dp and sp values, font weights and shadows.',
     language: 'Kotlin',
