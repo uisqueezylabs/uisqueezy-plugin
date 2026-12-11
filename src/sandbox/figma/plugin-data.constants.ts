@@ -11,6 +11,7 @@
  */
 export const PLUGIN_DATA_KEYS = {
   tokenId: 'uisqueezy.tokenId',
+  styleId: 'uisqueezy.styleId',
   group: 'uisqueezy.group',
   number: 'uisqueezy.number',
   pullFormat: 'uisqueezy.pullFormat',

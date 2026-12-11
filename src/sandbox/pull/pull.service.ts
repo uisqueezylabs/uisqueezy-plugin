@@ -5,8 +5,10 @@
  * -----------------------------------------------------------------
  */
 
+import { FIGMA_PULL_V3_BODY_LIMIT, type IFigmaPullPayloadV3 } from '@contract/v3'
 import { PullCollector } from './collector'
 import type { IPullPayload, IVariableSource } from './interfaces'
+import { FigmaPullSourceV3, type IPullSourceV3, type IPullV3Options, PullCollectorV3, PullLinksWriter } from './v3'
 
 /**
  * Collects Figma variables into a pull payload and posts them to UISqueezy.
@@ -51,6 +53,38 @@ export class PullService {
     const response = await send(payload)
 
     return { count: totalCount, response }
+  }
+
+  static readonly TOO_LARGE_V3_MESSAGE =
+    'This Figma file has more variables and styles than UISqueezy accepts in one pull (5 MB). ' +
+    'Remove unused collections or split them into another file and try again.'
+
+  /**
+   * Pull v3 for projects on the design tokens model: sends the file as Figma has it, then stores
+   * the ids UISqueezy answered with on the variables and styles.
+   */
+  static async pullAndSendV3<
+    T extends { report?: { tokenIds?: Record<string, string>; styleIds?: Record<string, string> } },
+  >(
+    send: (payload: IFigmaPullPayloadV3) => Promise<T>,
+    options: IPullV3Options & { source?: IPullSourceV3; onProgress?: (message: string) => void },
+  ): Promise<{ count: number; payload: IFigmaPullPayloadV3; response: T }> {
+    options.onProgress?.('Reading Figma variables and styles...')
+    const source = options.source ?? (await FigmaPullSourceV3.load())
+    const payload = await PullCollectorV3.collect(source, options)
+    const count = PullCollectorV3.count(payload)
+
+    if (count === 0) {
+      throw new Error('No variables or styles found in this Figma file. Add some or run "Sync to Figma" first.')
+    }
+    if (PullService.utf8ByteLength(JSON.stringify(payload)) > FIGMA_PULL_V3_BODY_LIMIT) {
+      throw new Error(PullService.TOO_LARGE_V3_MESSAGE)
+    }
+
+    options.onProgress?.(`Sending ${count} variables and styles to UISqueezy...`)
+    const response = await send(payload)
+    PullLinksWriter.write(source, response?.report?.tokenIds, response?.report?.styleIds)
+    return { count, payload, response }
   }
 
   private static countPayloadVariables(payload: IPullPayload): number {

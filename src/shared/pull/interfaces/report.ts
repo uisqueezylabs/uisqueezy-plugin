@@ -76,3 +76,34 @@ export interface IPullReportSummary {
   /** True when a section suggests checking the result (and maybe undoing it). */
   needsReview: boolean
 }
+
+/** Lists of a pull v3 report (UISqueezy variable or style ids). */
+export interface IPullV3ReportLists {
+  created?: string[]
+  linked?: string[]
+  updatedFromFigma?: string[]
+  conflicts?: string[]
+  missingInFigma?: string[]
+}
+
+/** Pull v3 response (`schemaVersion: 3`): ids instead of token refs, plus the Figma id maps. */
+export interface IPullResponseV3 {
+  updated?: number
+  snapshotId?: string | null
+  report?: IPullV3ReportLists & {
+    schemaVersion?: 3
+    unchanged?: number
+    collections?: { created?: string[]; updated?: string[] }
+    warnings?: Array<{ code: string; message: string; figmaVariableId?: string; figmaStyleId?: string }>
+    tokenIds?: Record<string, string>
+    styleIds?: Record<string, string>
+    styles?: IPullV3ReportLists & { unchanged?: number }
+  }
+}
+
+/** Figma names of what the plugin sent, to label the ids of a v3 report. */
+export interface IPullV3SentItem {
+  figmaId: string
+  name: string
+  kind: string
+}

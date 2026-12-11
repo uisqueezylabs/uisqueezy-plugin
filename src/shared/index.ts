@@ -26,8 +26,12 @@ export {
   type IPullReportSection,
   type IPullReportSummary,
   type IPullResponse,
+  type IPullResponseV3,
   type IPullTokenRef,
+  type IPullV3ReportLists,
+  type IPullV3SentItem,
   PullReport,
+  PullReportV3,
 } from './pull'
 
 export {

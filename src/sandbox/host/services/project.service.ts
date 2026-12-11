@@ -62,7 +62,7 @@ export class ProjectService {
     return capabilities
   }
 
-  /** Until the v3 sync ships, a project on the design tokens model cannot sync with Figma. */
+  /** Until push v3 ships, a project on the design tokens model cannot sync to Figma. */
   static assertLegacySync(capabilities: IPluginCapabilities): void {
     if (TokenModelRoute.syncVersion(capabilities) === 3) throw new Error(DESIGN_TOKENS_SYNC_UNAVAILABLE_MESSAGE)
   }
