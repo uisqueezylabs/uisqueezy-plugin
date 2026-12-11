@@ -5,6 +5,8 @@
  * -----------------------------------------------------------------
  */
 
+import { Avatar } from '@/components/avatar'
+import { PageFrame, PageHeader } from '@/components/page'
 import {
   AccessSection,
   AccountSection,
@@ -63,32 +65,37 @@ export function SettingsScreen({
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-        <AccountSection user={state.user} onLogout={onLogout} />
-        {state.organizations.length > 1 && (
-          <OrganizationSection
-            organizations={state.organizations}
-            organizationId={state.organizationId}
-            onSelect={onSelectOrganization}
-          />
-        )}
-        <ProjectSection
-          projects={config.availableProjects}
-          selectedProjectId={config.projectId}
-          onSelect={selectProject}
-          onRemove={onRemoveProject}
+    <PageFrame
+      footer={
+        <SettingsActions
+          state={state}
+          hasProject={!!config.projectId}
+          onSave={() => onSave(config)}
+          onSaveAndSync={() => onSaveAndSync(config)}
         />
-        {state.activeProject && config.capabilities && <AccessSection items={buildAccessItems(config.capabilities)} />}
-        {state.activeProject && onRenewFileIdentity && <FileIdentitySection onRenew={onRenewFileIdentity} />}
-      </div>
-
-      <SettingsActions
-        state={state}
-        hasProject={!!config.projectId}
-        onSave={() => onSave(config)}
-        onSaveAndSync={() => onSaveAndSync(config)}
+      }
+    >
+      <PageHeader
+        leading={<Avatar name={state.user?.name || state.user?.email} size={40} fontSize={16} round />}
+        title="Settings"
+        description="Your account, the connected project and this Figma file."
       />
-    </div>
+      <AccountSection user={state.user} onLogout={onLogout} />
+      {state.organizations.length > 1 && (
+        <OrganizationSection
+          organizations={state.organizations}
+          organizationId={state.organizationId}
+          onSelect={onSelectOrganization}
+        />
+      )}
+      <ProjectSection
+        projects={config.availableProjects}
+        selectedProjectId={config.projectId}
+        onSelect={selectProject}
+        onRemove={onRemoveProject}
+      />
+      {state.activeProject && config.capabilities && <AccessSection items={buildAccessItems(config.capabilities)} />}
+      {state.activeProject && onRenewFileIdentity && <FileIdentitySection onRenew={onRenewFileIdentity} />}
+    </PageFrame>
   )
 }

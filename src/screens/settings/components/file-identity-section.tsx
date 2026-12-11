@@ -6,7 +6,8 @@
  */
 
 import { useState } from 'react'
-import { SectionLabel } from '@/screens/settings/components/section-label'
+import { PageSection, SettingRow } from '@/components/page'
+import { Button } from '@/ui'
 
 interface IFileIdentitySectionProps {
   onRenew: () => void
@@ -18,59 +19,33 @@ interface IFileIdentitySectionProps {
  */
 export function FileIdentitySection({ onRenew }: IFileIdentitySectionProps) {
   const [confirming, setConfirming] = useState(false)
-  const button = {
-    height: 28,
-    padding: '0 10px',
-    borderRadius: 7,
-    fontSize: 11,
-    fontWeight: 700,
-    fontFamily: 'inherit',
-    cursor: 'pointer',
-  } as const
 
   return (
-    <>
-      <SectionLabel>This Figma file</SectionLabel>
-      <div style={{ padding: '10px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <p style={{ margin: 0, fontSize: 11.5, color: 'var(--mid)', lineHeight: 1.45 }}>
-          Duplicated this file? Treat it as a new file so its variables and styles get their own links in UISqueezy.
-        </p>
+    <PageSection label="This Figma file">
+      <SettingRow
+        title="Duplicated file"
+        description="Duplicated this file? Treat it as a new file so its variables and styles get their own links in UISqueezy."
+      >
         {confirming ? (
           <div style={{ display: 'flex', gap: 8 }}>
-            <button
-              type="button"
+            <Button
               onClick={() => {
                 onRenew()
                 setConfirming(false)
               }}
-              style={{ ...button, border: 'none', background: 'var(--accent)', color: 'var(--bg)' }}
             >
               Treat as new file
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirming(false)}
-              style={{ ...button, border: '1px solid var(--line)', background: 'var(--bg)', color: 'var(--ink-2)' }}
-            >
+            </Button>
+            <Button variant="outline" onClick={() => setConfirming(false)}>
               Cancel
-            </button>
+            </Button>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => setConfirming(true)}
-            style={{
-              ...button,
-              alignSelf: 'flex-start',
-              border: '1px solid var(--line)',
-              background: 'var(--bg)',
-              color: 'var(--ink-2)',
-            }}
-          >
+          <Button variant="outline" onClick={() => setConfirming(true)}>
             Treat this file as a new file
-          </button>
+          </Button>
         )}
-      </div>
-    </>
+      </SettingRow>
+    </PageSection>
   )
 }

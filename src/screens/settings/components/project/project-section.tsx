@@ -5,8 +5,8 @@
  * -----------------------------------------------------------------
  */
 
+import { PageSection, SettingRow } from '@/components/page'
 import { ProjectOption } from '@/screens/settings/components/project/project-option'
-import { SectionLabel } from '@/screens/settings/components/section-label'
 import type { IProjectSummary } from '@/types'
 
 interface IProjectSectionProps {
@@ -18,29 +18,24 @@ interface IProjectSectionProps {
 
 export function ProjectSection({ projects, selectedProjectId, onSelect, onRemove }: IProjectSectionProps) {
   return (
-    <>
-      <SectionLabel>Project</SectionLabel>
-      {projects.length === 0 ? (
-        <div style={{ padding: '12px 16px' }}>
+    <PageSection label="Project">
+      <SettingRow title="Connected project" description="The UISqueezy project this Figma file syncs with.">
+        {projects.length === 0 ? (
           <div className="uq-notice">No project you can access was found for this account.</div>
-        </div>
-      ) : (
-        <div
-          role="radiogroup"
-          aria-label="Project"
-          style={{ padding: '10px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}
-        >
-          {projects.map((project) => (
-            <ProjectOption
-              key={project.id}
-              project={project}
-              active={project.id === selectedProjectId}
-              onSelect={() => onSelect(project.id)}
-              onRemove={() => onRemove(project.id)}
-            />
-          ))}
-        </div>
-      )}
-    </>
+        ) : (
+          <div role="radiogroup" aria-label="Project" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {projects.map((project) => (
+              <ProjectOption
+                key={project.id}
+                project={project}
+                active={project.id === selectedProjectId}
+                onSelect={() => onSelect(project.id)}
+                onRemove={() => onRemove(project.id)}
+              />
+            ))}
+          </div>
+        )}
+      </SettingRow>
+    </PageSection>
   )
 }

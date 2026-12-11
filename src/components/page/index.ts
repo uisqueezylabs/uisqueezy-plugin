@@ -5,4 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-export { ProjectCard } from './project-card'
+export { AreaCard } from './area-card'
+export { PageFrame } from './page-frame'
+export { PageHeader } from './page-header'
+export { PageSection, SettingRow } from './page-section'

@@ -5,9 +5,9 @@
  * -----------------------------------------------------------------
  */
 
-import type { IHomeState } from '@/screens/home/types'
+import type { IHomeAreas, IHomeState } from '@/screens/home/types'
 import { ActionGate } from '@/shared'
-import type { IConfig, IPluginCapabilities, IStatItem, StatusType } from '@/types'
+import type { IConfig, IPluginCapabilities, StatusType } from '@/types'
 
 export const PLAN_LABEL: Record<string, string> = { FREE: 'Free plan', PRO: 'Pro plan', TEAM: 'Team plan' }
 
@@ -40,26 +40,51 @@ export function planLabel(caps: IPluginCapabilities): string {
   return caps.isTrialActive ? 'Trial' : (PLAN_LABEL[caps.planType] ?? caps.planType)
 }
 
-export interface IProjectStatsInput {
+export interface IHomeAreasInput {
   tokenCount: number
   collectionsCount: number | null
   capabilities: IPluginCapabilities | null | undefined
   lastSynced: string | null
+  formatCount: number
 }
 
-/** Collections show once known; credits only on a free plan without a trial. */
-export function buildProjectStats({
+/** Summary and status lines of the Home area cards (Tokens, Figma sync, Export). */
+export function buildHomeAreas({
   tokenCount,
   collectionsCount,
   capabilities,
   lastSynced,
-}: IProjectStatsInput): IStatItem[] {
-  return [
-    { label: 'Variables', value: tokenCount > 0 ? tokenCount : null, emptyText: 'Not synced' },
-    ...(collectionsCount ? [{ label: 'Collections', value: collectionsCount }] : []),
-    ...(capabilities?.planType === 'FREE' && !capabilities.isTrialActive
-      ? [{ label: 'Credits left', value: capabilities.credits.balance }]
-      : []),
-    { label: 'Last sync', value: lastSynced, emptyText: 'Not yet' },
-  ]
+  formatCount,
+}: IHomeAreasInput): IHomeAreas {
+  const freePlan = capabilities?.planType === 'FREE' && !capabilities.isTrialActive
+  return {
+    tokens: {
+      description: tokenCount
+        ? 'Variables and styles of this project, ready to use in this file.'
+        : 'No tokens yet. Pull this file’s variables or sync the project’s tokens.',
+      statuses: [
+        { label: tokenCount === 1 ? '1 token' : `${tokenCount} tokens`, on: tokenCount > 0 },
+        collectionsCount
+          ? { label: collectionsCount === 1 ? '1 collection' : `${collectionsCount} collections`, on: true }
+          : { label: 'No collections yet', on: false },
+      ],
+    },
+    figma: {
+      description: 'Keep this file’s variables and the UISqueezy project in step.',
+      statuses: [
+        lastSynced ? { label: `Last sync ${lastSynced}`, on: true } : { label: 'Not synced yet', on: false },
+        ...(capabilities
+          ? [
+              freePlan
+                ? { label: `${capabilities.credits.balance} credits left`, on: capabilities.credits.balance > 0 }
+                : { label: planLabel(capabilities), on: true },
+            ]
+          : []),
+      ],
+    },
+    export: {
+      description: 'Code for your platforms: CSS, Tailwind, iOS, Android and more.',
+      statuses: [{ label: `${formatCount} formats`, on: tokenCount > 0 }],
+    },
+  }
 }

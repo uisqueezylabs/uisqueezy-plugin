@@ -5,8 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import { Avatar } from '@/components/avatar'
-import { SectionLabel } from '@/screens/settings/components/section-label'
+import { PageSection, SettingRow } from '@/components/page'
 import type { IPluginSessionUser } from '@/types'
 import { Button } from '@/ui'
 
@@ -17,41 +16,12 @@ interface IAccountSectionProps {
 
 export function AccountSection({ user, onLogout }: IAccountSectionProps) {
   return (
-    <>
-      <SectionLabel first>Account</SectionLabel>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
-        <Avatar name={user?.name || user?.email} size={32} fontSize={12} round />
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div
-            style={{
-              fontSize: 12.5,
-              fontWeight: 700,
-              color: 'var(--ink)',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {user?.name || user?.email}
-          </div>
-          {user?.name && (
-            <div
-              style={{
-                fontSize: 11,
-                color: 'var(--mid)',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {user.email}
-            </div>
-          )}
-        </div>
-        <Button size="lg" variant="outline" style={{ height: 30 }} onClick={onLogout}>
+    <PageSection label="Account">
+      <SettingRow title={user?.name || user?.email} description={user?.name ? user.email : 'Signed in to UISqueezy'}>
+        <Button variant="outline" onClick={onLogout}>
           Sign out
         </Button>
-      </div>
-    </>
+      </SettingRow>
+    </PageSection>
   )
 }

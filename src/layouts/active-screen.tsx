@@ -93,6 +93,8 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
           onSync={actions.syncToFigma}
           onPull={actions.pullFromFigma}
           onGoVariables={() => app.navigate('variables')}
+          onGoCollections={() => app.navigate('collections')}
+          onGoExport={() => app.navigate('export')}
           onGoSettings={() => app.navigate('settings')}
           onSignIn={actions.signIn}
           authMessage={auth.authMessage}

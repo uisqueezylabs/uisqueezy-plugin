@@ -4,18 +4,16 @@
 // Licensed under the MIT License. See LICENSE in the project root.
 // -----------------------------------------------------------------
 
-import { useMemo } from 'react'
-import {
-  GettingStarted,
-  HomeActions,
-  HomeNotices,
-  ProjectCard,
-  PushReviewPanel,
-  SignInCard,
-} from '@/screens/home/components'
-import { buildProjectStats, getHomeState } from '@/screens/home/utils'
+import { type ReactNode, useMemo } from 'react'
+import { Avatar } from '@/components/avatar'
+import { CollectionsIcon, ExportIcon, VariablesIcon } from '@/components/icons'
+import { AreaCard, PageFrame, PageHeader, PageSection } from '@/components/page'
+import { GettingStarted, HomeActions, HomeNotices, PushReviewPanel, SignInCard } from '@/screens/home/components'
+import { buildHomeAreas, getHomeState, planLabel } from '@/screens/home/utils'
 import type { IPullReportSummary, IPushDecisions, IPushReview, IPushSummary } from '@/shared'
+import { ExportFormats } from '@/shared'
 import type { IConfig, StatusType } from '@/types'
+import { Badge, Button } from '@/ui'
 
 interface IHomeScreenProps {
   config: IConfig
@@ -28,6 +26,8 @@ interface IHomeScreenProps {
   onSync: () => void
   onPull: () => void
   onGoVariables: () => void
+  onGoCollections: () => void
+  onGoExport: () => void
   onGoSettings: () => void
   onSignIn: () => void
   authMessage: string | null
@@ -50,6 +50,8 @@ export function HomeScreen({
   onSync,
   onPull,
   onGoVariables,
+  onGoCollections,
+  onGoExport,
   onGoSettings,
   onSignIn,
   authMessage,
@@ -87,29 +89,57 @@ export function HomeScreen({
     )
   }
 
-  const stats = buildProjectStats({ tokenCount, collectionsCount, capabilities: config.capabilities, lastSynced })
+  const areas = buildHomeAreas({
+    tokenCount,
+    collectionsCount,
+    capabilities: config.capabilities,
+    lastSynced,
+    formatCount: ExportFormats.all.length,
+  })
+  const email = config.session?.user.email
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      <div
-        style={{
-          flex: 1,
-          minHeight: 0,
-          overflowY: 'auto',
-          padding: 16,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 10,
-        }}
-      >
-        <ProjectCard
-          projectName={state.projectName}
-          email={config.session?.user.email}
-          capabilities={config.capabilities}
-          isConfigured={state.isConfigured}
-          stats={stats}
-          onChooseProject={onGoSettings}
-        />
+    <PageFrame footer={state.isConfigured ? <HomeActions state={state} onPull={onPull} onSync={onSync} /> : undefined}>
+      <PageHeader
+        leading={<Avatar name={state.projectName || 'UISqueezy'} size={40} fontSize={16} />}
+        title={state.isConfigured ? state.projectName : 'No project selected'}
+        description={email ? `Connected project · ${email}` : 'Connected project'}
+        actions={
+          <>
+            {config.capabilities && <Badge variant="outline">{planLabel(config.capabilities)}</Badge>}
+            {!state.isConfigured && (
+              <Button variant="outline" onClick={onGoSettings}>
+                Choose project
+              </Button>
+            )}
+          </>
+        }
+      />
+      {state.isConfigured && (
+        <PageSection label="Overview">
+          <div className="uq-area-grid">
+            <AreaCard
+              title="Tokens"
+              icon={<VariablesIcon active={false} />}
+              {...areas.tokens}
+              action={{ label: 'Open tokens', onClick: onGoVariables }}
+            />
+            <AreaCard
+              title="Figma sync"
+              icon={<CollectionsIcon active={false} />}
+              {...areas.figma}
+              action={{ label: 'Open collections', onClick: onGoCollections }}
+            />
+            <AreaCard
+              title="Export"
+              icon={<ExportIcon active={false} />}
+              {...areas.export}
+              action={{ label: 'Open export', onClick: onGoExport }}
+            />
+          </div>
+        </PageSection>
+      )}
+      <HomeNoticesSection>
         <HomeNotices
           status={status}
           errorMessage={errorMessage}
@@ -123,10 +153,19 @@ export function HomeScreen({
           onGoVariables={onGoVariables}
           onSignIn={onSignIn}
         />
-        {state.isConfigured && status === 'idle' && !lastSynced && <GettingStarted />}
-      </div>
-
-      {state.isConfigured && <HomeActions state={state} onPull={onPull} onSync={onSync} />}
-    </div>
+      </HomeNoticesSection>
+      {state.isConfigured && status === 'idle' && !lastSynced && (
+        <PageSection label="Get started">
+          <div style={{ padding: '16px 18px 18px' }}>
+            <GettingStarted />
+          </div>
+        </PageSection>
+      )}
+    </PageFrame>
   )
+}
+
+/** Notices sit between the overview and the next section; nothing renders when there are none. */
+function HomeNoticesSection({ children }: { children: ReactNode }) {
+  return <div className="uq-home-notices">{children}</div>
 }

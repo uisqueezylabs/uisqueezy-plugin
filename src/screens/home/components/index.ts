@@ -8,6 +8,5 @@
 export { GettingStarted } from './getting-started'
 export { HomeActions } from './home-actions'
 export { HomeNotices } from './notices'
-export { ProjectCard } from './project'
 export { PushReviewPanel } from './push-review'
 export { SignInCard } from './sign-in-card'

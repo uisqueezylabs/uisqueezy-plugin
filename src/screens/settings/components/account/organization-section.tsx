@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import { SectionLabel } from '@/screens/settings/components/section-label'
+import { PageSection, SettingRow } from '@/components/page'
 import type { IOrganizationSummary } from '@/types'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui'
 
@@ -17,9 +17,11 @@ interface IOrganizationSectionProps {
 
 export function OrganizationSection({ organizations, organizationId, onSelect }: IOrganizationSectionProps) {
   return (
-    <>
-      <SectionLabel>Organization</SectionLabel>
-      <div style={{ padding: '10px 16px' }}>
+    <PageSection label="Organization">
+      <SettingRow
+        title="Organization"
+        description="Projects below are from this organization. Switching does not sign you out."
+      >
         <Select value={organizationId || undefined} onValueChange={onSelect}>
           <SelectTrigger aria-label="Organization" className="h-9 w-full text-xs">
             <SelectValue placeholder="Select an organization">
@@ -34,10 +36,7 @@ export function OrganizationSection({ organizations, organizationId, onSelect }:
             ))}
           </SelectContent>
         </Select>
-        <div style={{ marginTop: 6, fontSize: 10.5, lineHeight: 1.5, color: 'var(--mid)' }}>
-          Projects below are from this organization. Switching does not sign you out.
-        </div>
-      </div>
-    </>
+      </SettingRow>
+    </PageSection>
   )
 }

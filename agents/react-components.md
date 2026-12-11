@@ -30,6 +30,7 @@ How to write components and screens in `src/`. See agents/structure.md for where
 ## Styling
 
 - Controls (buttons, selects, inputs, checkboxes, popovers, tooltips, badges, cards) come from the shadcn/ui components in `src/ui` (`@/ui`), styled with Tailwind classes. Add a missing one in `src/ui` in shadcn style (`components.json`), never a hand-made control in a screen.
+- Full pages (Home, Settings) use the web app's page frame from `src/components/page` (`@/components/page`): `PageFrame`, `PageHeader`, `PageSection`, `SettingRow`, `AreaCard`. New page-style screens reuse them instead of their own section labels or cards.
 - Follow the existing pattern: inline `style` objects with the CSS variables from `src/ui.css` (`var(--ink)`, `var(--line)`), and class names from `ui.css` for hover and focus states.
 - No JSX comments to label sections (agents/comments.md).
 
