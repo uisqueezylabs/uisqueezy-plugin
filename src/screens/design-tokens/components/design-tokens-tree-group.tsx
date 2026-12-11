@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { ChevronRight } from 'lucide-react'
 import type { IDesignTokensTreeGroupRow } from '../types'
 
 /** Left padding of a tree row at the given depth. */
@@ -42,15 +43,12 @@ export function DesignTokensTreeGroup({ row, columns, onToggle }: IDesignTokensT
       }}
     >
       <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-        <svg
-          width="10"
-          height="10"
-          viewBox="0 0 10 10"
+        <ChevronRight
+          size={12}
+          color="var(--mid)"
           aria-hidden="true"
           style={{ flexShrink: 0, transform: row.open ? 'rotate(90deg)' : 'none', transition: 'transform 120ms' }}
-        >
-          <path d="M3.5 2 6.5 5 3.5 8" fill="none" stroke="var(--mid)" strokeWidth="1.4" strokeLinecap="round" />
-        </svg>
+        />
         <span
           style={{
             overflow: 'hidden',

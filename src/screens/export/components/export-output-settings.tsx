@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { ChevronDown } from 'lucide-react'
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
 import { EXPORT_COLOR_FORMATS, ExportFormats } from '@/shared'
 import type { ExportColorFormat, IExportFormat, IExportOptions } from '@/types'
@@ -75,15 +76,7 @@ function CollectionSelect({
         style={{ ...field, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
       >
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{summary}</span>
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style={{ flexShrink: 0 }}>
-          <path
-            d="M2.5 3.75 5 6.25 7.5 3.75"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-        </svg>
+        <ChevronDown size={12} aria-hidden="true" style={{ flexShrink: 0 }} />
       </button>
       {open && (
         <div
@@ -204,9 +197,8 @@ export function ExportOutputSettings({ format, options, collections, onChange }:
         flexShrink: 0,
         display: 'flex',
         flexDirection: 'column',
-        gap: 8,
-        padding: '10px 12px',
-        borderBottom: '1px solid var(--line)',
+        gap: 10,
+        padding: 0,
         background: 'var(--bg)',
       }}
     >

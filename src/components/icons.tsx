@@ -1,3 +1,18 @@
+import {
+  ArrowDownToLine,
+  Check,
+  ChevronRight,
+  CircleAlert,
+  Code,
+  House,
+  Info,
+  Layers,
+  LoaderCircle,
+  RefreshCw,
+  Settings,
+  Variable,
+} from 'lucide-react'
+
 export const Logo = ({ size = 22 }: { size?: number }) => (
   <svg
     width={size}
@@ -15,213 +30,34 @@ export const Logo = ({ size = 22 }: { size?: number }) => (
   </svg>
 )
 
-export const HomeIcon = ({ active }: { active: boolean }) => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-    <polyline points="9 22 9 12 15 12 15 22" />
-  </svg>
-)
+export const HomeIcon = (_: { active: boolean }) => <House size={16} aria-hidden="true" />
 
-export const VariablesIcon = ({ active }: { active: boolean }) => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <circle cx="12" cy="12" r="3" />
-    <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
-  </svg>
-)
+export const VariablesIcon = (_: { active: boolean }) => <Variable size={16} aria-hidden="true" />
 
-export const CollectionsIcon = ({ active }: { active: boolean }) => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <ellipse cx="12" cy="5" rx="8" ry="3" />
-    <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
-    <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
-  </svg>
-)
+export const CollectionsIcon = (_: { active: boolean }) => <Layers size={16} aria-hidden="true" />
 
-export const ExportIcon = ({ active }: { active: boolean }) => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="m8 8-4 4 4 4" />
-    <path d="m16 8 4 4-4 4" />
-    <path d="m13.5 5-3 14" />
-  </svg>
-)
+export const ExportIcon = (_: { active: boolean }) => <Code size={16} aria-hidden="true" />
 
-export const SettingsIcon = ({ active }: { active: boolean }) => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <circle cx="12" cy="12" r="3" />
-    <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
-  </svg>
-)
+export const SettingsIcon = (_: { active: boolean }) => <Settings size={16} aria-hidden="true" />
 
-export const SyncIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <polyline points="23 4 23 10 17 10" />
-    <polyline points="1 20 1 14 7 14" />
-    <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
-  </svg>
-)
+export const SyncIcon = () => <RefreshCw size={14} strokeWidth={2.5} aria-hidden="true" />
 
 export const ChevronIcon = ({ open }: { open: boolean }) => (
-  <svg
-    width="12"
-    height="12"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="var(--mid)"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
+  <ChevronRight
+    size={12}
+    color="var(--mid)"
+    strokeWidth={2.5}
     aria-hidden="true"
-    style={{
-      transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
-      transition: 'transform 0.15s',
-    }}
-  >
-    <polyline points="9 18 15 12 9 6" />
-  </svg>
+    style={{ transform: open ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.15s' }}
+  />
 )
 
-export const PullIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M12 3v12" />
-    <path d="m7 10 5 5 5-5" />
-    <path d="M5 21h14" />
-  </svg>
-)
+export const PullIcon = () => <ArrowDownToLine size={14} aria-hidden="true" />
 
-export const CheckIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.4"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
-)
+export const CheckIcon = () => <Check size={14} aria-hidden="true" />
 
-export const AlertIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 8v4" />
-    <path d="M12 16h.01" />
-  </svg>
-)
+export const AlertIcon = () => <CircleAlert size={14} aria-hidden="true" />
 
-export const InfoIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 16v-4" />
-    <path d="M12 8h.01" />
-  </svg>
-)
+export const InfoIcon = () => <Info size={14} aria-hidden="true" />
 
-export const Spinner = () => (
-  <svg
-    className="uq-spin"
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.4"
-    strokeLinecap="round"
-    aria-hidden="true"
-  >
-    <path d="M21 12a9 9 0 1 1-6.2-8.56" />
-  </svg>
-)
+export const Spinner = () => <LoaderCircle size={14} className="uq-spin" aria-hidden="true" />

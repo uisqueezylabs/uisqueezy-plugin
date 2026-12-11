@@ -1,3 +1,4 @@
+import { LayoutGrid, List, RefreshCw, Search } from 'lucide-react'
 import type { ColorViewMode, ICollectionNavItem } from '@/screens/variables/types'
 import type { IFigmaVariableCollectionSummary } from '@/types'
 
@@ -44,21 +45,7 @@ function ViewModeButton({ active, mode, title, onClick }: IViewModeButtonProps) 
         justifyContent: 'center',
       }}
     >
-      {mode === 'list' ? (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M5.5 4h7M5.5 8h7M5.5 12h7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          <path d="M3.2 4h.1M3.2 8h.1M3.2 12h.1" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
-      ) : (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path
-            d="M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+      {mode === 'list' ? <List size={14} aria-hidden="true" /> : <LayoutGrid size={14} aria-hidden="true" />}
     </button>
   )
 }
@@ -157,16 +144,7 @@ export function VariablesHeader({
             flexShrink: 0,
           }}
         >
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M13 8a5 5 0 1 1-1.45-3.53" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            <path
-              d="M13 3.5V6h-2.5"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <RefreshCw size={14} aria-hidden="true" />
         </button>
 
         {figmaCollections.length > 0 && onFigmaCollectionFilterChange && (
@@ -242,10 +220,7 @@ export function VariablesHeader({
             minWidth: 0,
           }}
         >
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
-            <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
+          <Search size={13} aria-hidden="true" style={{ flexShrink: 0 }} />
           <input
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}

@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { ChevronRight, File, Folder } from 'lucide-react'
 import { useState } from 'react'
 import type { IExportFile } from '@/types'
 import { CODE_COLORS } from './export-code-window'
@@ -61,10 +62,7 @@ export function ExportFileExplorer({ files, activeKey, folderName, onSelect }: I
             onClick={() => onSelect(file.key)}
             style={fileButton(file.key === activeKey, 8)}
           >
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
-              <path d="M4 1.5h5.5L13 5v9.5H4z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-              <path d="M9.5 1.5V5H13" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-            </svg>
+            <File size={12} aria-hidden="true" style={{ flexShrink: 0 }} />
             <span style={name}>{file.name}</span>
           </button>
         ))}
@@ -76,36 +74,13 @@ export function ExportFileExplorer({ files, activeKey, folderName, onSelect }: I
               onClick={() => setOpen((value) => !value)}
               style={{ ...fileButton(false, 4), fontWeight: 600 }}
             >
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 10 10"
+              <ChevronRight
+                size={12}
+                color={CODE_COLORS.muted}
                 aria-hidden="true"
                 style={{ flexShrink: 0, transform: open ? 'rotate(90deg)' : 'none', transition: 'transform 150ms' }}
-              >
-                <path
-                  d="M3.5 2 6.5 5 3.5 8"
-                  fill="none"
-                  stroke={CODE_COLORS.muted}
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                />
-              </svg>
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-                style={{ flexShrink: 0, color: 'rgb(255 255 255 / 55%)' }}
-              >
-                <path
-                  d="M1.5 4.5v8h13v-7H8L6.5 3.5h-5z"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              />
+              <Folder size={13} aria-hidden="true" style={{ flexShrink: 0, color: 'rgb(255 255 255 / 55%)' }} />
               <span style={name}>{folderName}</span>
               {!open && (
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'rgb(255 255 255 / 35%)' }}>

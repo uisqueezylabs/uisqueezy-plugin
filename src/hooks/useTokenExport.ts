@@ -14,11 +14,13 @@ type TokenExportStatus = 'idle' | 'loading' | 'success' | 'error'
 
 type ExportBundleStatus = 'idle' | 'loading' | 'error'
 
+type ExportStage = 'configure' | 'result'
+
 const DEFAULT_BUNDLE: ExportFormatId[] = ['css', 'tailwind', 'ts', 'dtcg']
 
 const DEFAULT_OPTIONS: IExportOptions = { format: 'css', modes: null, resetDefaults: false, packageName: '' }
 
-/** Export screen state: mode axes, the chosen options and the file UISqueezy rendered for them. */
+/** Export screen state: mode axes, the chosen options and, once generated, the file UISqueezy rendered for them. */
 export function useTokenExport(config: IConfig) {
   const [axes, setAxes] = useState<IExportModeAxis[] | null>(null)
   const [options, setOptions] = useState<IExportOptions>(DEFAULT_OPTIONS)
@@ -26,6 +28,7 @@ export function useTokenExport(config: IConfig) {
   const [status, setStatus] = useState<TokenExportStatus>('idle')
   const [error, setError] = useState<string | null>(null)
   const [stale, setStale] = useState(true)
+  const [stage, setStage] = useState<ExportStage>('configure')
   const requestIdRef = useRef(0)
   const [bundleFormats, setBundleFormats] = useState<ExportFormatId[]>(DEFAULT_BUNDLE)
   const [bundleStatus, setBundleStatus] = useState<ExportBundleStatus>('idle')
@@ -44,13 +47,20 @@ export function useTokenExport(config: IConfig) {
   const open = () => {
     if (!config.session || !config.projectId) return
     if (axes === null) postToPlugin({ type: 'fetch-export-modes', projectId: config.projectId })
-    if (stale || status === 'error') run(options)
+    setStale(false)
   }
 
-  const update = (patch: Partial<IExportOptions>) => {
-    const next = { ...options, ...patch }
-    setOptions(next)
-    run(next)
+  const update = (patch: Partial<IExportOptions>) => setOptions((prev) => ({ ...prev, ...patch }))
+
+  const generate = () => {
+    setStage('result')
+    run(options)
+  }
+
+  const back = () => {
+    requestIdRef.current += 1
+    setStage('configure')
+    setStatus('idle')
   }
 
   const applyModes = (next: IExportModeAxis[], savedBundle: ExportFormatId[] | null = null) => {
@@ -104,10 +114,14 @@ export function useTokenExport(config: IConfig) {
     setError(message)
   }
 
-  /** Tokens changed (sync or pull): the next visit renders the file again. */
+  /** Tokens changed (sync or pull): back to the settings, the next export is generated again. */
   const invalidate = () => {
+    requestIdRef.current += 1
     setStale(true)
     setAxes(null)
+    setResult(null)
+    setStatus('idle')
+    setStage('configure')
   }
 
   const reset = () => {
@@ -122,6 +136,7 @@ export function useTokenExport(config: IConfig) {
     setStatus('idle')
     setError(null)
     setStale(true)
+    setStage('configure')
   }
 
   return {
@@ -131,8 +146,11 @@ export function useTokenExport(config: IConfig) {
     status,
     error,
     stale,
+    stage,
     open,
     update,
+    generate,
+    back,
     retry: () => run(options),
     bundleFormats,
     bundleStatus,

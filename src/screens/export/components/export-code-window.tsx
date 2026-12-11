@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { Check, Copy } from 'lucide-react'
 import { type CSSProperties, useMemo, useState } from 'react'
 import { type CodePartKind, ExportCodeLines, ExportFile, PREVIEW_LINE_LIMIT } from '@/screens/export/utils'
 import type { IExportFile } from '@/types'
@@ -107,21 +108,7 @@ export function ExportCodeWindow({ file, warnings }: IExportCodeWindowProps) {
             placeItems: 'center',
           }}
         >
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            {copied ? (
-              <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-            ) : (
-              <>
-                <rect x="5" y="5" width="8.5" height="8.5" rx="2" stroke="currentColor" strokeWidth="1.5" />
-                <path
-                  d="M11 3H4.5A1.5 1.5 0 0 0 3 4.5V11"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </>
-            )}
-          </svg>
+          {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
         </button>
       </div>
       <div

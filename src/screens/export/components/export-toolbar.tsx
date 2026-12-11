@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { ArrowLeft, Check, Copy, Download } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { IExportFormat } from '@/types'
 
@@ -13,6 +14,7 @@ interface IExportToolbarProps {
   canSave: boolean
   onCopy: () => boolean
   onDownload: () => void
+  onBack: () => void
   children?: ReactNode
 }
 
@@ -29,8 +31,8 @@ const button = {
   flexShrink: 0,
 } as const
 
-/** File name and the Copy / Download actions of the export screen. */
-export function ExportToolbar({ format, canSave, onCopy, onDownload, children }: IExportToolbarProps) {
+/** Header of the generated export: back to the settings, the format and the Copy / Download actions. */
+export function ExportToolbar({ format, canSave, onCopy, onDownload, onBack, children }: IExportToolbarProps) {
   const [copied, setCopied] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>()
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -56,6 +58,23 @@ export function ExportToolbar({ format, canSave, onCopy, onDownload, children }:
         minWidth: 0,
       }}
     >
+      <button
+        type="button"
+        onClick={onBack}
+        title="Back to format and settings"
+        style={{
+          ...button,
+          padding: '0 10px 0 8px',
+          border: '1px solid var(--line)',
+          background: 'var(--bg)',
+          color: 'var(--ink-2)',
+          cursor: 'pointer',
+        }}
+      >
+        <ArrowLeft size={14} aria-hidden="true" />
+        Settings
+      </button>
+      <span style={{ width: 1, height: 18, background: 'var(--line)', flexShrink: 0 }} />
       <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--ink)', whiteSpace: 'nowrap' }}>{format.label}</span>
       <span
         role="img"
@@ -92,21 +111,7 @@ export function ExportToolbar({ format, canSave, onCopy, onDownload, children }:
           opacity: canSave ? 1 : 0.5,
         }}
       >
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          {copied ? (
-            <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-          ) : (
-            <>
-              <rect x="5" y="5" width="8.5" height="8.5" rx="2" stroke="currentColor" strokeWidth="1.5" />
-              <path
-                d="M11 3H4.5A1.5 1.5 0 0 0 3 4.5V11"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </>
-          )}
-        </svg>
+        {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
         {copied ? 'Copied' : 'Copy'}
       </button>
       <button
@@ -122,10 +127,7 @@ export function ExportToolbar({ format, canSave, onCopy, onDownload, children }:
           opacity: canSave ? 1 : 0.5,
         }}
       >
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          <path d="M3 13h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
+        <Download size={14} aria-hidden="true" />
         Download
       </button>
     </div>

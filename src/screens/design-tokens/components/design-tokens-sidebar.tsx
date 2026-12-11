@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import type { DesignTokensTab, IDesignTokensNavItem } from '../types'
 
@@ -67,15 +68,12 @@ export function DesignTokensSidebar({ tab, items, activeKey, onSelect }: IDesign
             {item.hint && <span style={{ fontSize: 10, color: 'var(--soft)', fontWeight: 600 }}>{item.hint}</span>}
           </span>
           {isGroup ? (
-            <svg
-              width="10"
-              height="10"
-              viewBox="0 0 10 10"
+            <ChevronRight
+              size={12}
+              color="var(--mid)"
               aria-hidden="true"
               style={{ flexShrink: 0, transform: open ? 'rotate(-90deg)' : 'rotate(90deg)' }}
-            >
-              <path d="M3.5 2 6.5 5 3.5 8" fill="none" stroke="var(--mid)" strokeWidth="1.4" strokeLinecap="round" />
-            </svg>
+            />
           ) : (
             <span
               style={{

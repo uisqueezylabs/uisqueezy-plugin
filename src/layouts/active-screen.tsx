@@ -53,6 +53,7 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
           status={exports.status}
           error={exports.error}
           stale={exports.stale}
+          stage={exports.stage}
           bundleFormats={exports.bundleFormats}
           collections={
             designTokens.enabled
@@ -66,6 +67,8 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
           onSignIn={actions.signIn}
           onOpen={exports.open}
           onChange={exports.update}
+          onGenerate={exports.generate}
+          onBack={exports.back}
           onRetry={exports.retry}
         />
       )

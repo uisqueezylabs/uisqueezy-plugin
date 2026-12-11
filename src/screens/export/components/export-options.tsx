@@ -16,7 +16,7 @@ interface IExportOptionsProps {
   onChange: (patch: Partial<IExportOptions>) => void
 }
 
-const label = { fontSize: 10, fontWeight: 700, color: 'var(--mid)', whiteSpace: 'nowrap' } as const
+const label = { fontSize: 10, fontWeight: 700, color: 'var(--mid)', whiteSpace: 'nowrap', minWidth: 88 } as const
 
 /** Options of the chosen format: modes, Tailwind defaults, Kotlin package. Hidden when there are none. */
 export function ExportOptions({ format, axes, options, onChange }: IExportOptionsProps) {
@@ -54,12 +54,10 @@ export function ExportOptions({ format, axes, options, onChange }: IExportOption
       style={{
         flexShrink: 0,
         display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: '8px 16px',
-        padding: '9px 12px',
-        borderBottom: '1px solid var(--line)',
-        background: 'var(--bg-muted)',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        gap: 10,
+        padding: 0,
       }}
     >
       {showModes &&

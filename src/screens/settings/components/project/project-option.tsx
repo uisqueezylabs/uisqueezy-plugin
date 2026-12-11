@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { X } from 'lucide-react'
 import type { IProjectSummary } from '@/types'
 
 interface IProjectOptionProps {
@@ -74,9 +75,7 @@ export function ProjectOption({ project, active, onSelect, onRemove }: IProjectO
         className="uq-btn uq-btn-outline"
         style={{ width: 36, height: 36, padding: 0, color: 'var(--mid)' }}
       >
-        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-        </svg>
+        <X size={12} aria-hidden="true" />
       </button>
     </div>
   )

@@ -5,21 +5,23 @@
  * -----------------------------------------------------------------
  */
 
+import { Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { Loader } from '@/components/loader'
+import { Loader, Skeleton } from '@/components/loader'
 import { SignInPanel } from '@/components/sign-in-panel'
 import {
-  ExportBundleMenu,
+  ExportBundlePanel,
   ExportCodeWindow,
   ExportFileExplorer,
-  ExportFormatList,
+  ExportFormatGrid,
   ExportOptions,
   ExportOutputSettings,
+  ExportStepCard,
   ExportToolbar,
 } from '@/screens/export/components'
 import { ExportFile } from '@/screens/export/utils'
 import { ExportFiles, ExportFormats } from '@/shared'
-import type { ExportFormatId, IExportModeAxis, IExportOptions, IExportResult } from '@/types'
+import type { ExportFormatId, IExportFormat, IExportModeAxis, IExportOptions, IExportResult } from '@/types'
 
 interface IExportScreenProps {
   projectName?: string
@@ -30,6 +32,7 @@ interface IExportScreenProps {
   status: 'idle' | 'loading' | 'success' | 'error'
   error: string | null
   stale: boolean
+  stage: 'configure' | 'result'
   bundleFormats: ExportFormatId[]
   /** UISqueezy collections of a design tokens project; null on the legacy model. */
   collections: { id: string; name: string }[] | null
@@ -38,231 +41,219 @@ interface IExportScreenProps {
   onSignIn: () => void
   onOpen: () => void
   onChange: (patch: Partial<IExportOptions>) => void
+  onGenerate: () => void
+  onBack: () => void
   onRetry: () => void
   onDownloadBundle: (formats: ExportFormatId[]) => void
 }
 
-/** Token files rendered by UISqueezy for every platform: pick a format, preview, copy or download. */
-export function ExportScreen({
-  projectName,
-  isAuthenticated,
-  axes,
-  options,
-  result,
-  status,
-  error,
-  stale,
-  bundleFormats,
-  collections,
-  bundleStatus,
-  bundleError,
-  onSignIn,
-  onOpen,
-  onChange,
-  onRetry,
-  onDownloadBundle,
-}: IExportScreenProps) {
+/** Token files rendered by UISqueezy: pick a format, set it up, generate, then copy or download. */
+export function ExportScreen(props: IExportScreenProps) {
+  const { isAuthenticated, stale, onOpen, onSignIn, stage } = props
+
   useEffect(() => {
     if (isAuthenticated && stale) onOpen()
   }, [isAuthenticated, stale, onOpen])
-
-  const format = ExportFormats.of(options.format)
-  const current = result?.format === format.id ? result : null
-  const loading = status === 'loading'
-  const files = useMemo(() => (current ? ExportFiles.build(current, projectName) : []), [current, projectName])
-  const [picked, setPicked] = useState({ format: format.id, key: 'main' })
-  const activeKey = picked.format === format.id ? picked.key : 'main'
-  const activeFile = files.find((file) => file.key === activeKey) ?? files[0]
-  const downloads = files.filter((file) => file.role !== 'mode')
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  const hasSettings =
-    ExportFormats.supportsColorFormat(format.id) || ExportFormats.supportsPrefix(format.id) || collections !== null
-  const customized = Boolean(
-    options.colorFormat || options.prefix || options.collections?.length || options.aliases === 'resolve',
-  )
 
   if (!isAuthenticated) {
     return (
       <SignInPanel
         title="Sign in to export your tokens"
-        description="Get CSS, Tailwind, TypeScript, SwiftUI, Compose and DTCG files of your UISqueezy tokens."
+        description="Get CSS, Tailwind, TypeScript, Swift, Kotlin and DTCG files of your UISqueezy tokens."
         actionLabel="Sign in to UISqueezy"
         onAction={onSignIn}
       />
     )
   }
 
+  return stage === 'result' ? <ExportResultView {...props} /> : <ExportConfigureView {...props} />
+}
+
+function hasFormatOptions(format: IExportFormat, axes: IExportModeAxis[] | null) {
+  const themed = (axes ?? []).some((axis) => axis.modes.length > 1)
+  return themed || format.id === 'tailwind' || format.id === 'kotlin'
+}
+
+function ExportConfigureView({ axes, options, collections, onChange, onGenerate }: IExportScreenProps) {
+  const format = ExportFormats.of(options.format)
+  const loadingAxes = axes === null
+  const hasOutput =
+    ExportFormats.supportsColorFormat(format.id) || ExportFormats.supportsPrefix(format.id) || collections !== null
+  const hasOptions = hasFormatOptions(format, axes)
+  const packageValid = format.id !== 'kotlin' || ExportFormats.isPackageName(options.packageName)
+
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'minmax(168px, 22%) minmax(0, 1fr)',
-        height: '100%',
-        minHeight: 0,
-        background: 'var(--bg)',
-        overflow: 'hidden',
-      }}
-    >
-      <ExportFormatList active={format.id} onSelect={(id) => onChange({ format: id })} />
-      <section style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
-        <ExportToolbar
-          format={format}
-          canSave={Boolean(current) && !loading}
-          onCopy={() => (activeFile ? ExportFile.copy(activeFile.content) : false)}
-          onDownload={() => {
-            for (const file of downloads) ExportFile.download(file.name, file.content)
-          }}
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, background: 'var(--bg)' }}>
+      <div
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          padding: 16,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 12,
+        }}
+      >
+        <ExportStepCard step={1} title="Choose a format" subtitle="The platform your tokens are going to" done>
+          <ExportFormatGrid active={format.id} onSelect={(id) => onChange({ format: id })} />
+        </ExportStepCard>
+        <ExportStepCard
+          step={2}
+          title={`${format.label} settings`}
+          subtitle="Themes and how values and names are written"
+          done
         >
-          {hasSettings && (
-            <button
-              type="button"
-              aria-expanded={settingsOpen}
-              title={customized ? 'Output settings (changed)' : 'Output settings'}
-              onClick={() => setSettingsOpen(!settingsOpen)}
-              style={{
-                position: 'relative',
-                height: 30,
-                padding: '0 12px',
-                borderRadius: 8,
-                border: '1px solid var(--line)',
-                background: settingsOpen ? 'var(--paper-2)' : 'var(--bg)',
-                color: 'var(--ink-2)',
-                fontSize: 12,
-                fontWeight: 700,
-                fontFamily: 'inherit',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                cursor: 'pointer',
-                flexShrink: 0,
-              }}
-            >
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M2.5 4.5h11M2.5 11.5h11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                <circle cx="6" cy="4.5" r="1.8" fill="var(--bg)" stroke="currentColor" strokeWidth="1.5" />
-                <circle cx="10" cy="11.5" r="1.8" fill="var(--bg)" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-              Settings
-              {customized && (
-                <span
-                  aria-hidden="true"
-                  style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)' }}
-                />
+          {loadingAxes ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <Skeleton width="55%" height={12} />
+              <Skeleton width="38%" height={12} />
+            </div>
+          ) : hasOptions || hasOutput ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {hasOptions && <ExportOptions format={format} axes={axes} options={options} onChange={onChange} />}
+              {hasOptions && hasOutput && <div style={{ height: 1, background: 'var(--line)' }} />}
+              {hasOutput && (
+                <ExportOutputSettings format={format} options={options} collections={collections} onChange={onChange} />
               )}
-            </button>
+            </div>
+          ) : (
+            <p style={{ margin: 0, fontSize: 11.5, color: 'var(--mid)' }}>
+              {format.label} has no extra settings. It is generated from all of your tokens.
+            </p>
           )}
-          <ExportBundleMenu
-            formats={bundleFormats}
-            status={bundleStatus}
-            error={bundleError}
-            disabled={status === 'error' && !current}
-            onDownload={onDownloadBundle}
-          />
-        </ExportToolbar>
-        <ExportOptions format={format} axes={axes} options={options} onChange={onChange} />
-        {settingsOpen && hasSettings && (
-          <ExportOutputSettings format={format} options={options} collections={collections} onChange={onChange} />
-        )}
-        <div aria-busy={loading} style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
-          {status === 'error' ? (
-            <div
-              role="alert"
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-                padding: '48px 24px',
-                textAlign: 'center',
-              }}
-            >
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-highlighted)' }}>
-                The {format.label} file could not be created
-              </span>
-              <span style={{ maxWidth: 360, fontSize: 11, color: 'var(--text-muted)' }}>{error}</span>
-              <button
-                type="button"
-                onClick={onRetry}
-                style={{
-                  marginTop: 6,
-                  height: 30,
-                  padding: '0 14px',
-                  border: 'none',
-                  borderRadius: 'var(--radius-md)',
-                  background: 'var(--primary)',
-                  color: 'var(--on-primary)',
-                  fontSize: 12,
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  fontFamily: 'inherit',
-                }}
-              >
+        </ExportStepCard>
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          padding: '10px 16px',
+          borderTop: '1px solid var(--line)',
+          flexShrink: 0,
+        }}
+      >
+        <span style={{ flex: 1, minWidth: 0, fontSize: 11, color: 'var(--mid)' }}>{format.description}</span>
+        <button
+          type="button"
+          className="uq-btn uq-btn-primary"
+          disabled={loadingAxes || !packageValid}
+          onClick={onGenerate}
+        >
+          <Sparkles size={14} aria-hidden="true" />
+          Generate {format.label}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function ExportResultView({
+  projectName,
+  options,
+  result,
+  status,
+  error,
+  bundleFormats,
+  bundleStatus,
+  bundleError,
+  onBack,
+  onRetry,
+  onDownloadBundle,
+}: IExportScreenProps) {
+  const format = ExportFormats.of(options.format)
+  const current = result?.format === format.id ? result : null
+  const loading = status === 'loading'
+  const files = useMemo(
+    () => (current && !loading ? ExportFiles.build(current, projectName) : []),
+    [current, loading, projectName],
+  )
+  const [picked, setPicked] = useState('main')
+  const activeFile = files.find((file) => file.key === picked) ?? files[0]
+  const downloads = files.filter((file) => file.role !== 'mode')
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, background: 'var(--bg)' }}>
+      <ExportToolbar
+        format={format}
+        canSave={Boolean(activeFile) && !loading}
+        onBack={onBack}
+        onCopy={() => (activeFile ? ExportFile.copy(activeFile.content) : false)}
+        onDownload={() => {
+          for (const file of downloads) ExportFile.download(file.name, file.content)
+        }}
+      />
+      <div aria-busy={loading} style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
+        {status === 'error' ? (
+          <div
+            role="alert"
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              padding: '48px 24px',
+              textAlign: 'center',
+            }}
+          >
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-highlighted)' }}>
+              The {format.label} file could not be created
+            </span>
+            <span style={{ maxWidth: 360, fontSize: 11, color: 'var(--text-muted)' }}>{error}</span>
+            <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+              <button type="button" className="uq-btn uq-btn-outline" onClick={onBack}>
+                Change settings
+              </button>
+              <button type="button" className="uq-btn uq-btn-primary" onClick={onRetry}>
                 Try again
               </button>
             </div>
-          ) : current ? (
-            activeFile && (
-              <div
-                style={{
-                  flex: 1,
-                  minWidth: 0,
-                  display: 'grid',
-                  gridTemplateColumns: files.length > 1 ? 'minmax(150px, 28%) minmax(0, 1fr)' : 'minmax(0, 1fr)',
-                }}
-              >
-                {files.length > 1 && (
-                  <ExportFileExplorer
-                    files={files}
-                    activeKey={activeFile.key}
-                    folderName={format.id === 'dtcg' ? 'resolver' : 'modes'}
-                    onSelect={(key) => setPicked({ format: format.id, key })}
-                  />
-                )}
-                <ExportCodeWindow file={activeFile} warnings={current.warnings} />
-              </div>
-            )
-          ) : (
-            <div style={{ flex: 1, background: 'var(--bg-muted)' }} />
-          )}
-          {loading && current && (
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                zIndex: 2,
-                background: 'color-mix(in oklch, var(--bg) 70%, transparent)',
-                backdropFilter: 'blur(1.5px)',
-              }}
-            />
-          )}
-          {(loading || (!current && status !== 'error')) && (
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                zIndex: 3,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                pointerEvents: 'none',
-              }}
-            >
-              <div
-                style={{
-                  borderRadius: 14,
-                  background: 'var(--bg)',
-                  border: '1px solid var(--border)',
-                  boxShadow: '0 8px 24px var(--shadow-soft)',
-                }}
-              >
-                <Loader label={`Preparing ${format.label}`} caption="Generated from your UISqueezy tokens" />
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
+          </div>
+        ) : activeFile && current ? (
+          <div
+            style={{
+              flex: 1,
+              minWidth: 0,
+              display: 'grid',
+              gridTemplateColumns: files.length > 1 ? 'minmax(150px, 28%) minmax(0, 1fr)' : 'minmax(0, 1fr)',
+            }}
+          >
+            {files.length > 1 && (
+              <ExportFileExplorer
+                files={files}
+                activeKey={activeFile.key}
+                folderName={format.id === 'dtcg' ? 'resolver' : 'modes'}
+                onSelect={setPicked}
+              />
+            )}
+            <ExportCodeWindow file={activeFile} warnings={current.warnings} />
+          </div>
+        ) : (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: 'var(--bg-muted)',
+            }}
+          >
+            <Loader label={`Generating ${format.label}`} caption="From your UISqueezy tokens" />
+          </div>
+        )}
+      </div>
+      {status !== 'error' && (
+        <ExportBundlePanel
+          formats={bundleFormats}
+          status={bundleStatus}
+          error={bundleError}
+          onDownload={onDownloadBundle}
+        />
+      )}
     </div>
   )
 }
