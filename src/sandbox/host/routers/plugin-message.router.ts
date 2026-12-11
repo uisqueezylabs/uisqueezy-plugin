@@ -11,6 +11,7 @@ import type { PluginMessage } from '@/types'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
 import type { AuthService } from '../services/auth.service'
+import type { ExportService } from '../services/export.service'
 import type { ProjectService } from '../services/project.service'
 import type { PullCoordinator } from '../services/pull.coordinator'
 import type { PushCoordinator } from '../services/push.coordinator'
@@ -28,6 +29,7 @@ export class PluginMessageRouter {
     private readonly tokens: TokenService,
     private readonly pull: PullCoordinator,
     private readonly push: PushCoordinator,
+    private readonly exports: ExportService,
   ) {}
 
   async handle(msg: PluginMessage): Promise<void> {
@@ -111,6 +113,16 @@ export class PluginMessageRouter {
 
     if (msg.type === 'fetch-collection-detail') {
       await this.tokens.handleFetchCollectionDetail(msg.projectId, msg.collectionId)
+      return
+    }
+
+    if (msg.type === 'fetch-export-modes') {
+      await this.exports.handleFetchModes(msg.projectId)
+      return
+    }
+
+    if (msg.type === 'run-export') {
+      await this.exports.handleExport(msg.projectId, msg.requestId, msg.options)
       return
     }
 

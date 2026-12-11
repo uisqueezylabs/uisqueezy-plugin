@@ -6,6 +6,7 @@
  */
 
 export { AuthService } from './auth.service'
+export { ExportService } from './export.service'
 export { ProjectService } from './project.service'
 export { PullCoordinator } from './pull.coordinator'
 export { PushCoordinator } from './push.coordinator'

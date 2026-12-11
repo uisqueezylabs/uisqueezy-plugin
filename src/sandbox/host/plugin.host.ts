@@ -15,6 +15,7 @@ import { HostContext } from './host.context'
 import { uiMessenger } from './messengers'
 import { PluginMessageRouter } from './routers/plugin-message.router'
 import { AuthService } from './services/auth.service'
+import { ExportService } from './services/export.service'
 import { ProjectService } from './services/project.service'
 import { PullCoordinator } from './services/pull.coordinator'
 import { PushCoordinator } from './services/push.coordinator'
@@ -45,7 +46,15 @@ export class PluginHost {
     this.tokens = new TokenService(this.ctx)
     this.push = new PushCoordinator(this.ctx, this.projects, this.tokens)
     this.pull = new PullCoordinator(this.ctx, this.projects, this.push)
-    this.router = new PluginMessageRouter(this.ctx, this.auth, this.projects, this.tokens, this.pull, this.push)
+    this.router = new PluginMessageRouter(
+      this.ctx,
+      this.auth,
+      this.projects,
+      this.tokens,
+      this.pull,
+      this.push,
+      new ExportService(this.ctx),
+    )
   }
 
   /** Shows the UI, loads config, and wires `figma.ui.onmessage`. */

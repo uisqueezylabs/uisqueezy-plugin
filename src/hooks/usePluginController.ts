@@ -13,6 +13,7 @@ import { useFigmaCollections } from '@/hooks/useFigmaCollections'
 import { useLatest } from '@/hooks/useLatest'
 import { usePluginMessage } from '@/hooks/usePluginMessage'
 import { useSyncState } from '@/hooks/useSyncState'
+import { useTokenExport } from '@/hooks/useTokenExport'
 import { useTokenModules } from '@/hooks/useTokenModules'
 import type { IPushDecisions } from '@/shared'
 import { ActionGate } from '@/shared'
@@ -66,12 +67,14 @@ export function usePluginController() {
   const tokenModules = useTokenModules(config)
   const collections = useFigmaCollections(config)
   const designTokens = useDesignTokens(config)
+  const exporter = useTokenExport(config)
   const clipboard = useCopyToClipboard()
 
   const resetProjectData = () => {
     tokenModules.reset()
     collections.reset()
     designTokens.reset()
+    exporter.reset()
   }
 
   const isActiveProject = (projectId: string) => projectId === activeProjectIdRef.current
@@ -117,6 +120,7 @@ export function usePluginController() {
         return
       case 'pull-success':
         designTokens.invalidate()
+        exporter.invalidate()
         sync.setPullReport(msg.report ?? null)
         sync.flashStatus('pull-success', PULL_SUCCESS_STATUS_MS)
         return
@@ -134,6 +138,18 @@ export function usePluginController() {
       case 'design-tokens-success':
         if (!isActiveProject(msg.projectId)) return
         designTokens.applySuccess(msg.view)
+        return
+      case 'export-modes-success':
+        if (!isActiveProject(msg.projectId)) return
+        exporter.applyModes(msg.axes)
+        return
+      case 'export-success':
+        if (!isActiveProject(msg.projectId)) return
+        exporter.applySuccess(msg.requestId, msg.result)
+        return
+      case 'export-error':
+        if (!isActiveProject(msg.projectId)) return
+        exporter.applyError(msg.requestId, msg.message)
         return
       case 'design-tokens-error':
         if (!isActiveProject(msg.projectId)) return
@@ -166,6 +182,7 @@ export function usePluginController() {
           tokenModules.invalidate()
         }
         designTokens.invalidate()
+        exporter.invalidate()
         sync.markSynced()
         return
       }
@@ -221,6 +238,7 @@ export function usePluginController() {
 
   const navigate = (next: Screen) => {
     setScreen(next)
+    if (next === 'export') return
     if (designTokens.enabled && (next === 'variables' || next === 'collections')) {
       designTokens.load()
       return
@@ -332,6 +350,17 @@ export function usePluginController() {
       load: () => designTokens.load(),
       refresh: () => designTokens.load({ force: true }),
       renewFileIdentity: designTokens.renewFileIdentity,
+    },
+    exports: {
+      axes: exporter.axes,
+      options: exporter.options,
+      result: exporter.result,
+      status: exporter.status,
+      error: exporter.error,
+      stale: exporter.stale,
+      open: exporter.open,
+      update: exporter.update,
+      retry: exporter.retry,
     },
     collections: {
       collections: collections.collections,

@@ -37,6 +37,16 @@ export type {
   IDesignTokenVariableView,
 } from './design-tokens'
 export type {
+  ExportFormatGroup,
+  ExportFormatId,
+  ExportLanguage,
+  IExportFormat,
+  IExportMode,
+  IExportModeAxis,
+  IExportOptions,
+  IExportResult,
+} from './export'
+export type {
   IAuthExpiredMessage,
   IAuthProgressMessage,
   IAuthSuccessMessage,
@@ -50,9 +60,13 @@ export type {
   IDesignTokensSuccessMessage,
   IDisconnectMessage,
   IErrorMessage,
+  IExportErrorMessage,
+  IExportModesSuccessMessage,
+  IExportSuccessMessage,
   IFetchCollectionDetailMessage,
   IFetchCollectionsMessage,
   IFetchDesignTokensMessage,
+  IFetchExportModesMessage,
   IFetchModuleMessage,
   IInitMessage,
   IModuleErrorMessage,
@@ -62,6 +76,7 @@ export type {
   IPullMessage,
   IPullSuccessMessage,
   IRenewFileIdentityMessage,
+  IRunExportMessage,
   ISaveConfigMessage,
   ISelectOrganizationMessage,
   ISuccessMessage,

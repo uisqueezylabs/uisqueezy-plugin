@@ -67,6 +67,24 @@ export const CollectionsIcon = ({ active }: { active: boolean }) => (
   </svg>
 )
 
+export const ExportIcon = ({ active }: { active: boolean }) => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="m8 8-4 4 4 4" />
+    <path d="m16 8 4 4-4 4" />
+    <path d="m13.5 5-3 14" />
+  </svg>
+)
+
 export const SettingsIcon = ({ active }: { active: boolean }) => (
   <svg
     width="16"

@@ -33,6 +33,13 @@ export type {
   IFetchDesignTokensMessage,
   IRenewFileIdentityMessage,
 } from './design-tokens'
+export type {
+  IExportErrorMessage,
+  IExportModesSuccessMessage,
+  IExportSuccessMessage,
+  IFetchExportModesMessage,
+  IRunExportMessage,
+} from './export'
 export type { IPullMessage, IPullSuccessMessage } from './pull'
 export type {
   ICancelMessage,

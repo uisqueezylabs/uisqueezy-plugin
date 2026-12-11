@@ -8,6 +8,7 @@
 import type { PluginController } from '@/hooks'
 import { CollectionsScreen } from '@/screens/collections/collections-screen'
 import { DesignTokensScreen } from '@/screens/design-tokens/design-tokens-screen'
+import { ExportScreen } from '@/screens/export/export-screen'
 import { HomeScreen } from '@/screens/home/home-screen'
 import { SettingsScreen } from '@/screens/settings/settings-screen'
 import { VariablesScreen } from '@/screens/variables/variables-screen'
@@ -17,7 +18,7 @@ interface IActiveScreenProps {
 }
 
 export function ActiveScreen({ app }: IActiveScreenProps) {
-  const { config, sync, auth, tokens, collections, designTokens, actions } = app
+  const { config, sync, auth, tokens, collections, designTokens, exports, actions } = app
 
   if (designTokens.enabled && (app.screen === 'variables' || app.screen === 'collections')) {
     return (
@@ -41,6 +42,23 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
   }
 
   switch (app.screen) {
+    case 'export':
+      return (
+        <ExportScreen
+          projectName={config.projectName}
+          isAuthenticated={app.isAuthenticated}
+          axes={exports.axes}
+          options={exports.options}
+          result={exports.result}
+          status={exports.status}
+          error={exports.error}
+          stale={exports.stale}
+          onSignIn={actions.signIn}
+          onOpen={exports.open}
+          onChange={exports.update}
+          onRetry={exports.retry}
+        />
+      )
     case 'home':
       return (
         <HomeScreen

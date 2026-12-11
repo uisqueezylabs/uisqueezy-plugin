@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import type { IApiClient, IApiClientOptions, IRequestOptions } from '@/api/client/interfaces/client'
+import type { IApiClient, IApiClientOptions, IApiTextResponse, IRequestOptions } from '@/api/client/interfaces/client'
 import { ApiError } from '@/api/errors/api.error'
 import { ReauthRequiredError } from '@/api/errors/reauth-required.error'
 import { ApiErrorFactory } from '@/api/http/api-error.factory'
@@ -49,6 +49,20 @@ export class ApiClient implements IApiClient {
       } catch {
         throw new ApiError(res.status, 'UISqueezy sent an unexpected response. Try again.')
       }
+    } catch (error) {
+      if (ReauthRequiredError.is(error) && this.options.onSessionEnded) {
+        await Promise.resolve(this.options.onSessionEnded(error)).catch(() => undefined)
+      }
+      throw error
+    }
+  }
+
+  /** For endpoints that send a file instead of the JSON envelope, e.g. token exports. */
+  async requestText(path: string, init: IRequestOptions = {}): Promise<IApiTextResponse> {
+    try {
+      const res = await this.execute(path, init)
+      if (!res.ok) throw await ApiErrorFactory.fromResponse(res)
+      return { text: await res.text(), header: (name: string) => res.headers.get(name) }
     } catch (error) {
       if (ReauthRequiredError.is(error) && this.options.onSessionEnded) {
         await Promise.resolve(this.options.onSessionEnded(error)).catch(() => undefined)

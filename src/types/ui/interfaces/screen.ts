@@ -5,4 +5,4 @@
  * -----------------------------------------------------------------
  */
 
-export type Screen = 'home' | 'variables' | 'collections' | 'settings'
+export type Screen = 'home' | 'variables' | 'collections' | 'export' | 'settings'

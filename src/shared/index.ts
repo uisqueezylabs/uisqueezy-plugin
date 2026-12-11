@@ -11,6 +11,7 @@
  */
 
 export { DesignTokensViewMapper } from './design-tokens'
+export { ExportFormats } from './export'
 export {
   OUTDATED_ACK_MESSAGE,
   rejectionText,

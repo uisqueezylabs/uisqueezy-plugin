@@ -11,6 +11,7 @@ const SCREEN_TITLES: Record<Screen, string> = {
   home: 'Overview',
   variables: 'Tokens',
   collections: 'Collections',
+  export: 'Export',
   settings: 'Settings',
 }
 

@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import { CollectionsIcon, HomeIcon, Logo, SettingsIcon, VariablesIcon } from '@/components/icons'
+import { CollectionsIcon, ExportIcon, HomeIcon, Logo, SettingsIcon, VariablesIcon } from '@/components/icons'
 import { NavItem } from '@/components/nav-item'
 import type { Screen } from '@/types'
 
@@ -53,6 +53,12 @@ export function AppSidebar({ screen, tokenCount, collectionsCount, onNavigate }:
           active={screen === 'collections'}
           onClick={() => onNavigate('collections')}
           badge={collectionsCount || undefined}
+        />
+        <NavItem
+          icon={<ExportIcon active={screen === 'export'} />}
+          label="Export"
+          active={screen === 'export'}
+          onClick={() => onNavigate('export')}
         />
       </div>
       <div style={{ flex: 1 }} />
