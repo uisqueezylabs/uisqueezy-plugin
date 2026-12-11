@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import { type CSSProperties, type ReactNode, useEffect, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
 import { EXPORT_COLOR_FORMATS, ExportFormats } from '@/shared'
 import type { ExportColorFormat, IExportFormat, IExportOptions } from '@/types'
 
@@ -19,19 +19,125 @@ interface IExportOutputSettingsProps {
 
 const label: CSSProperties = { fontSize: 10, fontWeight: 700, color: 'var(--mid)', whiteSpace: 'nowrap' }
 
-const chip = (on: boolean): CSSProperties => ({
-  height: 24,
-  padding: '0 9px',
-  borderRadius: 999,
-  border: on ? '1px solid var(--accent)' : '1px solid var(--line-2)',
-  background: on ? 'var(--accent)' : 'var(--bg)',
-  color: on ? 'var(--on-accent)' : 'var(--mid)',
+const field: CSSProperties = {
+  height: 28,
+  minWidth: 160,
+  padding: '0 8px',
+  borderRadius: 7,
+  border: '1px solid var(--line)',
+  background: 'var(--bg)',
+  color: 'var(--ink-2)',
   fontSize: 11,
-  fontWeight: 700,
+  fontWeight: 600,
   fontFamily: 'inherit',
   cursor: 'pointer',
-  whiteSpace: 'nowrap',
-})
+}
+
+function CollectionSelect({
+  collections,
+  picked,
+  onToggle,
+}: {
+  collections: { id: string; name: string }[]
+  picked: Set<string>
+  onToggle: (id: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !rootRef.current?.contains(event.target as Node))
+        setOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [open])
+  const summary =
+    picked.size === collections.length
+      ? 'All collections'
+      : picked.size === 1
+        ? (collections.find((c) => picked.has(c.id))?.name ?? '1 collection')
+        : `${picked.size} of ${collections.length} collections`
+
+  return (
+    <div ref={rootRef} style={{ position: 'relative' }}>
+      <button
+        type="button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-label={`Collections: ${summary}`}
+        onClick={() => setOpen(!open)}
+        style={{ ...field, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
+      >
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{summary}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style={{ flexShrink: 0 }}>
+          <path
+            d="M2.5 3.75 5 6.25 7.5 3.75"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </svg>
+      </button>
+      {open && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 4px)',
+            left: 0,
+            zIndex: 20,
+            minWidth: '100%',
+            maxHeight: 220,
+            overflowY: 'auto',
+            padding: 6,
+            borderRadius: 10,
+            border: '1px solid var(--line)',
+            background: 'var(--bg)',
+            boxShadow: '0 12px 32px var(--shadow-soft)',
+          }}
+        >
+          {collections.map((collection) => {
+            const on = picked.has(collection.id)
+            return (
+              <label
+                key={collection.id}
+                title={on && picked.size === 1 ? 'At least one collection stays in the export' : undefined}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  minHeight: 28,
+                  padding: '4px 8px',
+                  borderRadius: 6,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: 'var(--ink-2)',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={on}
+                  disabled={on && picked.size === 1}
+                  onChange={() => onToggle(collection.id)}
+                  style={{ accentColor: 'var(--accent)', margin: 0 }}
+                />
+                {collection.name}
+              </label>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
 
 function InfoTip({ text }: { text: string }) {
   return (
@@ -109,25 +215,19 @@ export function ExportOutputSettings({ format, options, collections, onChange }:
           title="Color format"
           info="How color values are written. Default keeps what UISqueezy writes for this format (HEX, or rgba with transparency)."
         >
-          <button
-            type="button"
-            aria-pressed={!colorFormat}
-            onClick={() => onChange({ colorFormat: null })}
-            style={chip(!colorFormat)}
+          <select
+            aria-label="Color format"
+            value={colorFormat ?? ''}
+            onChange={(event) => onChange({ colorFormat: (event.target.value || null) as ExportColorFormat | null })}
+            style={field}
           >
-            Default
-          </button>
-          {EXPORT_COLOR_FORMATS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={colorFormat === item.id}
-              onClick={() => onChange({ colorFormat: item.id })}
-              style={chip(colorFormat === item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+            <option value="">Default</option>
+            {EXPORT_COLOR_FORMATS.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
         </Row>
       )}
       {ExportFormats.supportsPrefix(format.id) && (
@@ -148,7 +248,7 @@ export function ExportOutputSettings({ format, options, collections, onChange }:
             }}
             style={{
               height: 26,
-              width: 140,
+              width: 160,
               padding: '0 8px',
               borderRadius: 7,
               border: `1px solid ${prefixValid ? 'var(--line)' : 'var(--error)'}`,
@@ -169,21 +269,7 @@ export function ExportOutputSettings({ format, options, collections, onChange }:
           title="Collections"
           info="Collections to include. Tokens that point to a left-out collection get its value instead of a reference."
         >
-          {collections.map((collection) => {
-            const on = picked.has(collection.id)
-            return (
-              <button
-                key={collection.id}
-                type="button"
-                aria-pressed={on}
-                title={on && picked.size === 1 ? 'At least one collection stays in the export' : undefined}
-                onClick={() => toggleCollection(collection.id)}
-                style={chip(on)}
-              >
-                {collection.name}
-              </button>
-            )
-          })}
+          <CollectionSelect collections={collections} picked={picked} onToggle={toggleCollection} />
         </Row>
       )}
       {collections && (
@@ -191,20 +277,15 @@ export function ExportOutputSettings({ format, options, collections, onChange }:
           title="Aliases"
           info="Keep writes references between tokens (var(--…) or {…}). Resolve writes the final value of each token."
         >
-          {(['keep', 'resolve'] as const).map((mode) => {
-            const on = (options.aliases ?? 'keep') === mode
-            return (
-              <button
-                key={mode}
-                type="button"
-                aria-pressed={on}
-                onClick={() => onChange({ aliases: mode })}
-                style={chip(on)}
-              >
-                {mode === 'keep' ? 'Keep references' : 'Resolve values'}
-              </button>
-            )
-          })}
+          <select
+            aria-label="Aliases"
+            value={options.aliases ?? 'keep'}
+            onChange={(event) => onChange({ aliases: event.target.value as 'keep' | 'resolve' })}
+            style={field}
+          >
+            <option value="keep">Keep references</option>
+            <option value="resolve">Resolve values</option>
+          </select>
         </Row>
       )}
     </div>
