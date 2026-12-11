@@ -141,7 +141,15 @@ export function usePluginController() {
         return
       case 'export-modes-success':
         if (!isActiveProject(msg.projectId)) return
-        exporter.applyModes(msg.axes)
+        exporter.applyModes(msg.axes, msg.bundleFormats)
+        return
+      case 'export-bundle-success':
+        if (!isActiveProject(msg.projectId)) return
+        exporter.applyBundleSuccess(msg.requestId, msg.results)
+        return
+      case 'export-bundle-error':
+        if (!isActiveProject(msg.projectId)) return
+        exporter.applyBundleError(msg.requestId, msg.message)
         return
       case 'export-success':
         if (!isActiveProject(msg.projectId)) return
@@ -361,6 +369,10 @@ export function usePluginController() {
       open: exporter.open,
       update: exporter.update,
       retry: exporter.retry,
+      bundleFormats: exporter.bundleFormats,
+      bundleStatus: exporter.bundleStatus,
+      bundleError: exporter.bundleError,
+      downloadBundle: exporter.downloadBundle,
     },
     collections: {
       collections: collections.collections,

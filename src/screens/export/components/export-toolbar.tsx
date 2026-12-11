@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { IExportFormat } from '@/types'
 
 interface IExportToolbarProps {
@@ -13,6 +13,7 @@ interface IExportToolbarProps {
   canSave: boolean
   onCopy: () => boolean
   onDownload: () => void
+  children?: ReactNode
 }
 
 const button = {
@@ -29,7 +30,7 @@ const button = {
 } as const
 
 /** File name and the Copy / Download actions of the export screen. */
-export function ExportToolbar({ format, canSave, onCopy, onDownload }: IExportToolbarProps) {
+export function ExportToolbar({ format, canSave, onCopy, onDownload, children }: IExportToolbarProps) {
   const [copied, setCopied] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>()
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -77,6 +78,7 @@ export function ExportToolbar({ format, canSave, onCopy, onDownload }: IExportTo
         i
       </span>
       <div style={{ flex: 1 }} />
+      {children}
       <button
         type="button"
         onClick={copy}

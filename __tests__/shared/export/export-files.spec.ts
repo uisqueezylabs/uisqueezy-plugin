@@ -51,4 +51,14 @@ describe('ExportFiles', () => {
     expect(ExportFiles.build(result({ content: '  ' }))).toEqual([])
     expect(ExportFiles.tokenCount(result({ content: CSS }))).toBe(1)
   })
+
+  it('puts every format in its own folder of the zip', () => {
+    const entries = ExportFiles.bundle(
+      [result({ content: CSS }), result({ format: 'ts', content: 'export const tokens = {}' })],
+      'Acme',
+    )
+    expect(entries.map((entry) => entry.path)).toEqual(['css/tokens.css', 'css/theme-dark.css', 'ts/tokens.tokens.ts'])
+    expect(ExportFiles.bundleName('Acme Design!')).toBe('acme-design-tokens.zip')
+    expect(ExportFiles.bundleName('')).toBe('uisqueezy-tokens.zip')
+  })
 })

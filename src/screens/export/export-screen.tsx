@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Loader } from '@/components/loader'
 import { SignInPanel } from '@/components/sign-in-panel'
 import {
+  ExportBundleMenu,
   ExportCodeWindow,
   ExportFileExplorer,
   ExportFormatList,
@@ -17,7 +18,7 @@ import {
 } from '@/screens/export/components'
 import { ExportFile } from '@/screens/export/utils'
 import { ExportFiles, ExportFormats } from '@/shared'
-import type { IExportModeAxis, IExportOptions, IExportResult } from '@/types'
+import type { ExportFormatId, IExportModeAxis, IExportOptions, IExportResult } from '@/types'
 
 interface IExportScreenProps {
   projectName?: string
@@ -28,10 +29,14 @@ interface IExportScreenProps {
   status: 'idle' | 'loading' | 'success' | 'error'
   error: string | null
   stale: boolean
+  bundleFormats: ExportFormatId[]
+  bundleStatus: 'idle' | 'loading' | 'error'
+  bundleError: string | null
   onSignIn: () => void
   onOpen: () => void
   onChange: (patch: Partial<IExportOptions>) => void
   onRetry: () => void
+  onDownloadBundle: (formats: ExportFormatId[]) => void
 }
 
 /** Token files rendered by UISqueezy for every platform: pick a format, preview, copy or download. */
@@ -44,10 +49,14 @@ export function ExportScreen({
   status,
   error,
   stale,
+  bundleFormats,
+  bundleStatus,
+  bundleError,
   onSignIn,
   onOpen,
   onChange,
   onRetry,
+  onDownloadBundle,
 }: IExportScreenProps) {
   useEffect(() => {
     if (isAuthenticated && stale) onOpen()
@@ -93,7 +102,15 @@ export function ExportScreen({
           onDownload={() => {
             for (const file of downloads) ExportFile.download(file.name, file.content)
           }}
-        />
+        >
+          <ExportBundleMenu
+            formats={bundleFormats}
+            status={bundleStatus}
+            error={bundleError}
+            disabled={status === 'error' && !current}
+            onDownload={onDownloadBundle}
+          />
+        </ExportToolbar>
         <ExportOptions format={format} axes={axes} options={options} onChange={onChange} />
         <div aria-busy={loading} style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
           {status === 'error' ? (

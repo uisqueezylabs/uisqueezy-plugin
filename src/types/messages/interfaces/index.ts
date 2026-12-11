@@ -34,10 +34,13 @@ export type {
   IRenewFileIdentityMessage,
 } from './design-tokens'
 export type {
+  IExportBundleErrorMessage,
+  IExportBundleSuccessMessage,
   IExportErrorMessage,
   IExportModesSuccessMessage,
   IExportSuccessMessage,
   IFetchExportModesMessage,
+  IRunExportBundleMessage,
   IRunExportMessage,
 } from './export'
 export type { IPullMessage, IPullSuccessMessage } from './pull'

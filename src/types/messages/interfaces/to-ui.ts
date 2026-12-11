@@ -13,7 +13,13 @@ import type {
 } from './collections'
 import type { ICapabilitiesSuccessMessage, IInitMessage, IProjectsSuccessMessage } from './config'
 import type { IDesignTokensErrorMessage, IDesignTokensSuccessMessage } from './design-tokens'
-import type { IExportErrorMessage, IExportModesSuccessMessage, IExportSuccessMessage } from './export'
+import type {
+  IExportBundleErrorMessage,
+  IExportBundleSuccessMessage,
+  IExportErrorMessage,
+  IExportModesSuccessMessage,
+  IExportSuccessMessage,
+} from './export'
 import type { IPullSuccessMessage } from './pull'
 import type { IErrorMessage, IProgressMessage } from './shell'
 import type { IPushReviewMessage, ISuccessMessage } from './sync'
@@ -31,6 +37,8 @@ export type UIMessage =
   | IDesignTokensErrorMessage
   | IExportModesSuccessMessage
   | IExportSuccessMessage
+  | IExportBundleSuccessMessage
+  | IExportBundleErrorMessage
   | IExportErrorMessage
   | IErrorMessage
   | IProgressMessage

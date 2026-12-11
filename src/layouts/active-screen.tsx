@@ -53,6 +53,10 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
           status={exports.status}
           error={exports.error}
           stale={exports.stale}
+          bundleFormats={exports.bundleFormats}
+          bundleStatus={exports.bundleStatus}
+          bundleError={exports.bundleError}
+          onDownloadBundle={exports.downloadBundle}
           onSignIn={actions.signIn}
           onOpen={exports.open}
           onChange={exports.update}

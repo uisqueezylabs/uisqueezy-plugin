@@ -5,6 +5,8 @@
  * -----------------------------------------------------------------
  */
 
+import { FileDownload } from '@/utils'
+
 /** Preview limit: longer files still copy and download whole. */
 export const PREVIEW_LINE_LIMIT = 1500
 
@@ -42,13 +44,6 @@ export class ExportFile {
   }
 
   static download(fileName: string, content: string): void {
-    const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = fileName
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    FileDownload.save(fileName, content)
   }
 }

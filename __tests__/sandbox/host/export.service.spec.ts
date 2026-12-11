@@ -73,4 +73,15 @@ describe('ExportService', () => {
     expect(requestText).toHaveBeenCalledWith('/ui/variables/p1/export?format=dts')
     expect(js.typings).toBe('{}')
   })
+
+  it('exports the picked formats in the web app order', async () => {
+    const { ctx, requestText } = context(':root {}')
+    const results = await new ExportService(ctx).exportBundle(
+      'p1',
+      { format: 'css', modes: null, resetDefaults: false, packageName: '' },
+      ['kotlin', 'css'],
+    )
+    expect(results.map((item) => item.format)).toEqual(['css', 'kotlin'])
+    expect(requestText).toHaveBeenCalledWith('/ui/variables/p1/export?format=kotlin')
+  })
 })

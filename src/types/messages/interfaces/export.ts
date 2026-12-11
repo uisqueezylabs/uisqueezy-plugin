@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import type { IExportModeAxis, IExportOptions, IExportResult } from '../../export'
+import type { ExportFormatId, IExportModeAxis, IExportOptions, IExportResult } from '../../export'
 
 export interface IFetchExportModesMessage {
   type: 'fetch-export-modes'
@@ -16,6 +16,8 @@ export interface IExportModesSuccessMessage {
   type: 'export-modes-success'
   projectId: string
   axes: IExportModeAxis[]
+  /** Formats last zipped in this Figma file, or null when none was saved. */
+  bundleFormats: ExportFormatId[] | null
 }
 
 export interface IRunExportMessage {
@@ -37,5 +39,27 @@ export interface IExportErrorMessage {
   type: 'export-error'
   projectId: string
   requestId: number | null
+  message: string
+}
+
+export interface IRunExportBundleMessage {
+  type: 'run-export-bundle'
+  projectId: string
+  requestId: number
+  options: IExportOptions
+  formats: ExportFormatId[]
+}
+
+export interface IExportBundleSuccessMessage {
+  type: 'export-bundle-success'
+  projectId: string
+  requestId: number
+  results: IExportResult[]
+}
+
+export interface IExportBundleErrorMessage {
+  type: 'export-bundle-error'
+  projectId: string
+  requestId: number
   message: string
 }

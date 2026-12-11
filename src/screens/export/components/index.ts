@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+export { ExportBundleMenu } from './export-bundle-menu'
 export { CODE_COLORS, ExportCodeWindow } from './export-code-window'
 export { ExportFileExplorer } from './export-file-explorer'
 export { ExportFormatList } from './export-format-list'

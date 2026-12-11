@@ -168,6 +168,22 @@ export class ExportFiles {
     return files
   }
 
+  /** Every generated file of each format, one folder per format, ready for a zip. */
+  static bundle(results: IExportResult[], projectName = ''): { path: string; content: string }[] {
+    return results.flatMap((result) =>
+      ExportFiles.build(result, projectName).map((file) => ({
+        path: `${result.format}/${file.name}`,
+        content: file.content,
+      })),
+    )
+  }
+
+  /** `<project>-tokens.zip`, safe for every file system. */
+  static bundleName(projectName = ''): string {
+    const base = slug(projectName)
+    return `${base || 'uisqueezy'}-tokens.zip`
+  }
+
   /** Tokens in the main file, counted the way the web app counts them. */
   static tokenCount(result: IExportResult): number {
     const raw = result.content

@@ -126,6 +126,11 @@ export class PluginMessageRouter {
       return
     }
 
+    if (msg.type === 'run-export-bundle') {
+      await this.exports.handleExportBundle(msg.projectId, msg.requestId, msg.options, msg.formats)
+      return
+    }
+
     if (msg.type === 'fetch-design-tokens') {
       await this.tokens.handleFetchDesignTokens(msg.projectId)
       return

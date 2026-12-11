@@ -6,7 +6,8 @@
  */
 
 import { ExportFormats } from '@/shared'
-import type { IExportModeAxis, IExportOptions, IExportResult } from '@/types'
+import type { ExportFormatId, IExportModeAxis, IExportOptions, IExportResult } from '@/types'
+import { ExportBundleStore } from '../../storage'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
 import { uiMessenger } from '../messengers'
@@ -45,7 +46,8 @@ export class ExportService {
   async handleFetchModes(projectId: string): Promise<void> {
     try {
       this.assertSignedIn()
-      uiMessenger.send({ type: 'export-modes-success', projectId, axes: await this.fetchModes(projectId) })
+      const axes = await this.fetchModes(projectId)
+      uiMessenger.send({ type: 'export-modes-success', projectId, axes, bundleFormats: ExportBundleStore.read() })
     } catch (err: unknown) {
       uiMessenger.send({ type: 'export-error', projectId, requestId: null, message: HostErrorReporter.message(err) })
     }
@@ -58,6 +60,33 @@ export class ExportService {
       uiMessenger.send({ type: 'export-success', projectId, requestId, result })
     } catch (err: unknown) {
       uiMessenger.send({ type: 'export-error', projectId, requestId, message: HostErrorReporter.message(err) })
+    }
+  }
+
+  /** Each picked format in the web app's order, one request after another so the server is not flooded. */
+  async exportBundle(projectId: string, options: IExportOptions, formats: ExportFormatId[]): Promise<IExportResult[]> {
+    const picked = new Set(formats)
+    const results: IExportResult[] = []
+    for (const format of ExportFormats.all) {
+      if (picked.has(format.id)) results.push(await this.export(projectId, { ...options, format: format.id }))
+    }
+    return results
+  }
+
+  async handleExportBundle(
+    projectId: string,
+    requestId: number,
+    options: IExportOptions,
+    formats: ExportFormatId[],
+  ): Promise<void> {
+    try {
+      this.assertSignedIn()
+      if (!formats.length) throw new Error('Pick at least one format for the zip.')
+      ExportBundleStore.write(formats)
+      const results = await this.exportBundle(projectId, options, formats)
+      uiMessenger.send({ type: 'export-bundle-success', projectId, requestId, results })
+    } catch (err: unknown) {
+      uiMessenger.send({ type: 'export-bundle-error', projectId, requestId, message: HostErrorReporter.message(err) })
     }
   }
 
