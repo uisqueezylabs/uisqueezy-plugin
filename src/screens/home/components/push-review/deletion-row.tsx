@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 // -----------------------------------------------------------------
 
 // Copyright © 2026 UISqueezy Inc.
@@ -7,6 +9,7 @@
 import { mono, rowStyle } from '@/screens/home/components/push-review/review-styles'
 import { formatDeletedSince } from '@/screens/home/utils'
 import type { IDeletionReviewItem } from '@/shared'
+import { Checkbox } from '@/ui'
 import { plural } from '@/utils'
 
 interface IDeletionRowProps {
@@ -16,14 +19,15 @@ interface IDeletionRowProps {
 }
 
 export function DeletionRow({ item, checked, onToggle }: IDeletionRowProps) {
+  const id = useId()
   const details = [item.collectionName, formatDeletedSince(item.since)].filter(Boolean).join(' · ')
   return (
-    <label style={rowStyle}>
-      <input
-        type="checkbox"
+    <label htmlFor={id} style={rowStyle}>
+      <Checkbox
+        id={id}
         checked={checked}
-        onChange={onToggle}
-        style={{ marginTop: 2 }}
+        onCheckedChange={onToggle}
+        className="mt-0.5"
         aria-label={`Delete ${item.name} from Figma`}
       />
       <span style={{ flex: 1, minWidth: 0 }}>

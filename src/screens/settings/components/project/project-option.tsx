@@ -7,6 +7,7 @@
 
 import { X } from 'lucide-react'
 import type { IProjectSummary } from '@/types'
+import { Button } from '@/ui'
 
 interface IProjectOptionProps {
   project: IProjectSummary
@@ -67,16 +68,16 @@ export function ProjectOption({ project, active, onSelect, onRemove }: IProjectO
           {project.id.slice(0, 8)}
         </span>
       </button>
-      <button
-        type="button"
+      <Button
+        size="lg"
+        variant="outline"
         title="Remove from this file"
         aria-label={`Remove ${project.name}`}
         onClick={onRemove}
-        className="uq-btn uq-btn-outline"
         style={{ width: 36, height: 36, padding: 0, color: 'var(--mid)' }}
       >
         <X size={12} aria-hidden="true" />
-      </button>
+      </Button>
     </div>
   )
 }

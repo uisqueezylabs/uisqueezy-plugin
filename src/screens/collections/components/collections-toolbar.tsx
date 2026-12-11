@@ -5,7 +5,9 @@
  * -----------------------------------------------------------------
  */
 
-import { RefreshCw, Search } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
+import { Button, SearchInput } from '@/ui'
+import { cn } from '@/utils/cn'
 
 interface ICollectionsToolbarProps {
   title: string
@@ -44,60 +46,23 @@ export function CollectionsToolbar({ title, query, isLoading, onQueryChange, onR
         {title}
       </span>
       <div style={{ flex: 1 }} />
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="icon"
+        title="Refresh collections"
+        aria-label="Refresh collections"
         onClick={onRefresh}
         disabled={isLoading}
-        title="Refresh collections"
-        style={{
-          width: 30,
-          height: 30,
-          border: '1px solid var(--line)',
-          borderRadius: 8,
-          background: 'var(--bg)',
-          color: isLoading ? 'var(--accent)' : 'var(--mid)',
-          cursor: isLoading ? 'default' : 'pointer',
-          opacity: isLoading ? 0.65 : 1,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-        }}
+        className={cn('size-7.5 text-muted-foreground', isLoading && 'text-foreground')}
       >
-        <RefreshCw size={14} aria-hidden="true" />
-      </button>
-      <label
-        style={{
-          width: 'clamp(160px, 28vw, 260px)',
-          height: 30,
-          border: '1px solid var(--line)',
-          borderRadius: 8,
-          background: 'var(--bg)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          padding: '0 10px',
-          color: 'var(--line-2)',
-          minWidth: 0,
-        }}
-      >
-        <Search size={13} aria-hidden="true" style={{ flexShrink: 0 }} />
-        <input
-          value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Search tokens..."
-          style={{
-            width: '100%',
-            minWidth: 0,
-            border: 'none',
-            outline: 'none',
-            background: 'transparent',
-            color: 'var(--ink-2)',
-            fontSize: 12,
-            fontFamily: 'inherit',
-          }}
-        />
-      </label>
+        <RefreshCw className={isLoading ? 'uq-spin' : undefined} aria-hidden="true" />
+      </Button>
+      <SearchInput
+        value={query}
+        onChange={(event) => onQueryChange(event.target.value)}
+        placeholder="Search tokens..."
+        style={{ width: 'clamp(160px, 28vw, 260px)' }}
+      />
     </div>
   )
 }

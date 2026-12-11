@@ -33,8 +33,6 @@ export interface IExportFormat {
   source: ExportSourceFormat
   /** Accepts the `modes` parameter. */
   supportsModes: boolean
-  /** Shown with a "New" badge, like on the web app's export page. */
-  isNew?: boolean
 }
 
 export interface IExportMode {

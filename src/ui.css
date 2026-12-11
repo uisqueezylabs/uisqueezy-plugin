@@ -154,57 +154,6 @@ textarea {
   background-size: 14px 14px;
 }
 
-.uq-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius-md);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
-}
-
-.uq-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-.uq-btn-primary {
-  background: var(--primary);
-  color: var(--on-primary);
-  border: 1px solid var(--primary);
-}
-.uq-btn-primary:hover:not(:disabled) {
-  background: var(--primary-hover);
-  border-color: var(--primary-hover);
-}
-
-.uq-btn-outline {
-  background: var(--bg);
-  color: var(--ink);
-  border: 1px solid var(--border-accented);
-}
-.uq-btn-outline:hover:not(:disabled) {
-  background: var(--bg-muted);
-}
-
-.uq-btn-danger {
-  background: var(--bg);
-  color: var(--error);
-  border: 1px solid var(--error-border);
-}
-.uq-btn-danger:hover:not(:disabled) {
-  background: var(--error-bg);
-}
-
 .uq-notice {
   display: flex;
   align-items: center;
@@ -331,16 +280,6 @@ textarea {
 }
 .uq-export-card:hover .uq-export-card-arrow {
   transform: translate(2px, -2px);
-}
-.uq-new-badge {
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: oklch(58% 0.22 293deg);
-  color: oklch(100% 0 0deg);
-  box-shadow: 0 1px 6px -1px oklch(58% 0.22 293deg / 45%);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 16px;
 }
 .uq-orbit {
   position: absolute;

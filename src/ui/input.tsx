@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { Search } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { cn } from '@/utils/cn'
 
@@ -20,5 +21,26 @@ export function Input({ className, type = 'text', ...props }: ComponentProps<'in
       )}
       {...props}
     />
+  )
+}
+
+/** Search box: input with a search icon, the toolbar search of the token screens. */
+export function SearchInput({ className, style, ...props }: ComponentProps<'input'>) {
+  return (
+    <label
+      data-slot="search-input"
+      style={style}
+      className={cn(
+        'flex h-7.5 min-w-0 items-center gap-2 rounded-lg border border-border bg-background px-2.5 text-input focus-within:border-input',
+        className,
+      )}
+    >
+      <Search className="size-3.5 shrink-0" aria-hidden="true" />
+      <input
+        type="search"
+        className="w-full min-w-0 border-none bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+        {...props}
+      />
+    </label>
   )
 }

@@ -8,6 +8,7 @@
 import { Avatar } from '@/components/avatar'
 import { SectionLabel } from '@/screens/settings/components/section-label'
 import type { IPluginSessionUser } from '@/types'
+import { Button } from '@/ui'
 
 interface IAccountSectionProps {
   user: IPluginSessionUser | undefined
@@ -47,9 +48,9 @@ export function AccountSection({ user, onLogout }: IAccountSectionProps) {
             </div>
           )}
         </div>
-        <button type="button" className="uq-btn uq-btn-outline" style={{ height: 30 }} onClick={onLogout}>
+        <Button size="lg" variant="outline" style={{ height: 30 }} onClick={onLogout}>
           Sign out
-        </button>
+        </Button>
       </div>
     </>
   )

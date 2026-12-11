@@ -6,9 +6,9 @@
  */
 import { FileArchive, LoaderCircle } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
-import { Button, Checkbox, InfoTooltip } from '@/components/ui'
 import { ExportFormats } from '@/shared'
 import type { ExportFormatId } from '@/types'
+import { Button, Checkbox, InfoTooltip } from '@/ui'
 import { cn } from '@/utils/cn'
 
 interface IExportBundlePanelProps {

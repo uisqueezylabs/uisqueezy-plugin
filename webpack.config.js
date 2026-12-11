@@ -51,7 +51,7 @@ module.exports = (env, argv) => {
     devtool: isProd ? false : 'inline-source-map',
 
     entry: {
-      ui: './src/ui.tsx',
+      ui: './src/main.tsx',
       code: './src/code.ts',
     },
 

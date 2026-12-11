@@ -5,7 +5,9 @@
  * -----------------------------------------------------------------
  */
 
-import { RefreshCw, Search } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
+import { Button, SearchInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui'
+import { cn } from '@/utils/cn'
 
 interface IDesignTokensHeaderProps {
   title: string
@@ -35,7 +37,7 @@ export function DesignTokensHeader({
   const fetchedLabel = fetchedAt
     ? `Updated ${new Date(fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
     : 'Not loaded'
-  const control = {
+  const _control = {
     height: 30,
     border: '1px solid var(--line)',
     borderRadius: 8,
@@ -81,77 +83,37 @@ export function DesignTokensHeader({
       >
         {error ? 'Load failed' : isRefreshing ? 'Refreshing...' : fetchedLabel}
       </span>
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="icon"
         title="Refresh from UISqueezy"
+        aria-label="Refresh from UISqueezy"
         onClick={onRefresh}
         disabled={isRefreshing}
-        style={{
-          ...control,
-          width: 30,
-          color: isRefreshing ? 'var(--accent)' : 'var(--mid)',
-          cursor: isRefreshing ? 'default' : 'pointer',
-          opacity: isRefreshing ? 0.65 : 1,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-        }}
+        className={cn('size-7.5 text-muted-foreground', isRefreshing && 'text-foreground')}
       >
-        <RefreshCw size={14} aria-hidden="true" />
-      </button>
+        <RefreshCw className={isRefreshing ? 'uq-spin' : undefined} aria-hidden="true" />
+      </Button>
       {modes.length > 1 && (
-        <select
-          aria-label="Mode"
-          title="Show values of this mode"
-          value={modeId ?? ''}
-          onChange={(event) => onModeChange(event.target.value)}
-          style={{
-            ...control,
-            maxWidth: 130,
-            color: 'var(--ink-2)',
-            fontSize: 11,
-            fontWeight: 600,
-            padding: '0 6px',
-            cursor: 'pointer',
-          }}
-        >
-          {modes.map((mode) => (
-            <option key={mode.id} value={mode.id}>
-              {mode.name}
-            </option>
-          ))}
-        </select>
+        <Select value={modeId ?? undefined} onValueChange={onModeChange}>
+          <SelectTrigger aria-label="Mode" title="Show values of this mode" className="h-7.5 max-w-32.5 min-w-0">
+            <SelectValue placeholder="Mode">{modes.find((mode) => mode.id === modeId)?.name}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {modes.map((mode) => (
+              <SelectItem key={mode.id} value={mode.id}>
+                {mode.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       )}
-      <label
-        style={{
-          ...control,
-          width: 'clamp(150px, 28vw, 280px)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          padding: '0 10px',
-          color: 'var(--line-2)',
-          minWidth: 0,
-        }}
-      >
-        <Search size={13} aria-hidden="true" style={{ flexShrink: 0 }} />
-        <input
-          value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Search..."
-          style={{
-            width: '100%',
-            minWidth: 0,
-            border: 'none',
-            outline: 'none',
-            background: 'transparent',
-            color: 'var(--ink-2)',
-            fontSize: 12,
-            fontFamily: 'inherit',
-          }}
-        />
-      </label>
+      <SearchInput
+        value={query}
+        onChange={(event) => onQueryChange(event.target.value)}
+        placeholder="Search..."
+        style={{ width: 'clamp(150px, 28vw, 280px)' }}
+      />
     </div>
   )
 }

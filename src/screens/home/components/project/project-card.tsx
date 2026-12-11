@@ -9,6 +9,7 @@ import { Avatar } from '@/components/avatar'
 import { ProjectStats } from '@/screens/home/components/project/project-stats'
 import { planLabel } from '@/screens/home/utils'
 import type { IPluginCapabilities, IStatItem } from '@/types'
+import { Button } from '@/ui'
 
 interface IProjectCardProps {
   projectName: string
@@ -87,14 +88,9 @@ export function ProjectCard({
           </span>
         )}
         {!isConfigured && (
-          <button
-            type="button"
-            className="uq-btn uq-btn-outline"
-            style={{ height: 30, flexShrink: 0 }}
-            onClick={onChooseProject}
-          >
+          <Button size="lg" variant="outline" style={{ height: 30, flexShrink: 0 }} onClick={onChooseProject}>
             Choose project
-          </button>
+          </Button>
         )}
       </div>
 

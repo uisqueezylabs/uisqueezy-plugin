@@ -6,7 +6,6 @@
  */
 
 import { ArrowUpRight, Braces, Check } from 'lucide-react'
-import { Badge } from '@/components/ui'
 import { EXPORT_FORMAT_LOGOS } from '@/screens/export/utils'
 import { ExportFormats } from '@/shared'
 import type { ExportFormatId } from '@/types'
@@ -33,7 +32,6 @@ export function ExportFormatGrid({ active, onSelect }: IExportFormatGridProps) {
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)' }}>{format.label}</span>
-              {format.isNew && <Badge variant="new">New</Badge>}
             </span>
             <span style={{ flex: 1, marginTop: 6, fontSize: 11, lineHeight: 1.45, color: 'var(--mid)' }}>
               {format.description}

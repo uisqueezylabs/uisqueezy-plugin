@@ -6,8 +6,8 @@
  */
 import { ArrowLeft, Check, Copy, Download } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { Button, InfoTooltip } from '@/components/ui'
 import type { IExportFormat } from '@/types'
+import { Button, InfoTooltip } from '@/ui'
 
 interface IExportToolbarProps {
   format: IExportFormat

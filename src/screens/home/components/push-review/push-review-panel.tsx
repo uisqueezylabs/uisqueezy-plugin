@@ -11,6 +11,7 @@ import { headStyle, sectionStyle } from '@/screens/home/components/push-review/r
 import { SelectAllButton } from '@/screens/home/components/push-review/select-all-button'
 import { usePushReview } from '@/screens/home/hooks'
 import type { IPushDecisions, IPushReview } from '@/shared'
+import { Button, Checkbox } from '@/ui'
 import { plural } from '@/utils'
 
 interface IPushReviewPanelProps {
@@ -60,26 +61,18 @@ export function PushReviewPanel({ review, onApply, onCancel, onPullFirst, canPul
                 once to link them, then sync again. Syncing now creates a second set of variables.
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 2 }}>
-                <button
-                  type="button"
-                  className="uq-btn uq-btn-outline"
-                  style={{ height: 28 }}
-                  onClick={onPullFirst}
-                  disabled={!canPull}
-                >
+                <Button size="lg" variant="outline" style={{ height: 28 }} onClick={onPullFirst} disabled={!canPull}>
                   Pull from Figma first
-                </button>
+                </Button>
                 <label
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    fontSize: 11,
-                    color: 'var(--ink)',
-                    cursor: 'pointer',
-                  }}
+                  htmlFor="push-review-allow-unlinked"
+                  className="flex cursor-pointer items-center gap-1.5 text-[11px] text-foreground"
                 >
-                  <input type="checkbox" checked={choices.allowUnlinked} onChange={choices.toggleAllowUnlinked} />
+                  <Checkbox
+                    id="push-review-allow-unlinked"
+                    checked={choices.allowUnlinked}
+                    onCheckedChange={choices.toggleAllowUnlinked}
+                  />
                   Create a new set anyway
                 </label>
               </div>
@@ -168,18 +161,17 @@ export function PushReviewPanel({ review, onApply, onCancel, onPullFirst, canPul
         >
           {choices.summary}
         </span>
-        <button type="button" className="uq-btn uq-btn-outline" onClick={onCancel}>
+        <Button size="lg" variant="outline" onClick={onCancel}>
           Cancel
-        </button>
-        <button
-          type="button"
-          className="uq-btn uq-btn-primary"
+        </Button>
+        <Button
+          size="lg"
           onClick={choices.apply}
           disabled={choices.blocked}
           title={choices.blocked ? 'Pull from Figma first, or tick "Create a new set anyway".' : undefined}
         >
           {choices.remove.size ? `Sync and delete ${choices.remove.size}` : 'Sync to Figma'}
-        </button>
+        </Button>
       </div>
     </div>
   )

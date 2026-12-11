@@ -1,6 +1,10 @@
-import { LayoutGrid, List, RefreshCw, Search } from 'lucide-react'
+import { LayoutGrid, List, RefreshCw } from 'lucide-react'
 import type { ColorViewMode, ICollectionNavItem } from '@/screens/variables/types'
 import type { IFigmaVariableCollectionSummary } from '@/types'
+import { Button, SearchInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui'
+import { cn } from '@/utils/cn'
+
+const ALL_COLLECTIONS = '__all__'
 
 interface IVariablesHeaderProps {
   activeCollection: ICollectionNavItem
@@ -124,58 +128,42 @@ export function VariablesHeader({
           {error ? 'Load failed' : isRefreshing ? 'Refreshing...' : lastFetchedLabel}
         </span>
 
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="icon"
           title={`Refresh ${activeCollection.label}`}
+          aria-label={`Refresh ${activeCollection.label}`}
           onClick={onRefresh}
           disabled={isRefreshing || !onRefresh}
-          style={{
-            width: 30,
-            height: 30,
-            border: '1px solid var(--line)',
-            borderRadius: 8,
-            background: 'var(--bg)',
-            color: isRefreshing ? 'var(--accent)' : 'var(--mid)',
-            cursor: isRefreshing || !onRefresh ? 'default' : 'pointer',
-            opacity: isRefreshing || !onRefresh ? 0.65 : 1,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}
+          className={cn('size-7.5 text-muted-foreground', isRefreshing && 'text-foreground')}
         >
-          <RefreshCw size={14} aria-hidden="true" />
-        </button>
+          <RefreshCw className={isRefreshing ? 'uq-spin' : undefined} aria-hidden="true" />
+        </Button>
 
         {figmaCollections.length > 0 && onFigmaCollectionFilterChange && (
-          <select
-            aria-label="Figma collection"
-            title="Filter by Figma collection"
-            value={figmaCollectionFilter ?? ''}
-            onChange={(event) => onFigmaCollectionFilterChange(event.target.value || null)}
-            style={{
-              height: 30,
-              maxWidth: 150,
-              border: '1px solid var(--line)',
-              borderRadius: 8,
-              background: 'var(--bg)',
-              color: figmaCollectionFilter ? 'var(--accent)' : 'var(--mid)',
-              fontSize: 11,
-              fontWeight: 600,
-              fontFamily: 'inherit',
-              padding: '0 6px',
-              flexShrink: 1,
-              minWidth: 0,
-              cursor: 'pointer',
-            }}
+          <Select
+            value={figmaCollectionFilter ?? ALL_COLLECTIONS}
+            onValueChange={(value) => onFigmaCollectionFilterChange(value === ALL_COLLECTIONS ? null : value)}
           >
-            <option value="">All collections</option>
-            {figmaCollections.map((collection) => (
-              <option key={collection.id} value={collection.id}>
-                {collection.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              aria-label="Figma collection"
+              title="Filter by Figma collection"
+              className={cn('h-7.5 max-w-37.5 min-w-0 shrink', !figmaCollectionFilter && 'text-muted-foreground')}
+            >
+              <SelectValue>
+                {figmaCollections.find((collection) => collection.id === figmaCollectionFilter)?.name ??
+                  'All collections'}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_COLLECTIONS}>All collections</SelectItem>
+              {figmaCollections.map((collection) => (
+                <SelectItem key={collection.id} value={collection.id}>
+                  {collection.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         )}
 
         {isColors && (
@@ -205,38 +193,12 @@ export function VariablesHeader({
           </div>
         )}
 
-        <label
-          style={{
-            width: 'clamp(180px, 32vw, 320px)',
-            height: 30,
-            border: '1px solid var(--line)',
-            borderRadius: 8,
-            background: 'var(--bg)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '0 10px',
-            color: 'var(--line-2)',
-            minWidth: 0,
-          }}
-        >
-          <Search size={13} aria-hidden="true" style={{ flexShrink: 0 }} />
-          <input
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            placeholder={`Search ${activeCollection.label.toLowerCase()}...`}
-            style={{
-              width: '100%',
-              minWidth: 0,
-              border: 'none',
-              outline: 'none',
-              background: 'transparent',
-              color: 'var(--ink-2)',
-              fontSize: 12,
-              fontFamily: 'inherit',
-            }}
-          />
-        </label>
+        <SearchInput
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+          placeholder={`Search ${activeCollection.label.toLowerCase()}...`}
+          style={{ width: 'clamp(180px, 32vw, 320px)' }}
+        />
       </div>
     </div>
   )

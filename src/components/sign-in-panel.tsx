@@ -7,6 +7,7 @@
 
 import type React from 'react'
 import { Logo } from '@/components/icons'
+import { Button } from '@/ui'
 
 interface ISignInPanelProps {
   title: string
@@ -51,14 +52,9 @@ export function SignInPanel({ title, description, notice, actionLabel, onAction 
         </div>
         <div style={{ marginTop: 6, fontSize: 11.5, lineHeight: 1.55, color: 'var(--mid)' }}>{description}</div>
         {notice}
-        <button
-          type="button"
-          className="uq-btn uq-btn-primary"
-          style={{ marginTop: 16, width: '100%' }}
-          onClick={onAction}
-        >
+        <Button size="lg" style={{ marginTop: 16, width: '100%' }} onClick={onAction}>
           {actionLabel}
-        </button>
+        </Button>
       </div>
     </div>
   )

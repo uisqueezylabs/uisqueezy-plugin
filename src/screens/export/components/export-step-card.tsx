@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 import type { ReactNode } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui'
 import { cn } from '@/utils/cn'
 
 interface IExportStepCardProps {

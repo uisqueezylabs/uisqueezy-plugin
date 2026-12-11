@@ -6,12 +6,12 @@
  */
 
 import { SyncProgressOverlay } from '@/components/sync-progress'
-import { TooltipProvider } from '@/components/ui'
 import { usePluginController } from '@/hooks'
 import { ActiveScreen } from '@/layouts/active-screen'
 import { AppHeader } from '@/layouts/app-header'
 import { AppShell } from '@/layouts/app-shell'
 import { AppSidebar } from '@/layouts/app-sidebar'
+import { TooltipProvider } from '@/ui'
 
 export default function App() {
   const app = usePluginController()

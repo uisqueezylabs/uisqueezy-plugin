@@ -6,6 +6,8 @@
  */
 import { ChevronDown } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useState } from 'react'
+import { EXPORT_COLOR_FORMATS, ExportFormats } from '@/shared'
+import type { ExportColorFormat, IExportFormat, IExportOptions } from '@/types'
 import {
   Checkbox,
   InfoTooltip,
@@ -18,9 +20,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui'
-import { EXPORT_COLOR_FORMATS, ExportFormats } from '@/shared'
-import type { ExportColorFormat, IExportFormat, IExportOptions } from '@/types'
+} from '@/ui'
 
 interface IExportOutputSettingsProps {
   format: IExportFormat

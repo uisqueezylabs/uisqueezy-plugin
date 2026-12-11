@@ -36,7 +36,6 @@
   --color-border: var(--border);
   --color-input: var(--border-accented);
   --color-ring: var(--border-accented);
-  --color-new: oklch(58% 0.22 293deg);
 }
 
 /* Minimal preflight for the shadcn components only (they all carry data-slot). */

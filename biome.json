@@ -16,6 +16,11 @@
     "lineWidth": 120,
     "lineEnding": "lf"
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "javascript": {
     "jsxRuntime": "transparent",
     "formatter": {
@@ -44,10 +49,11 @@
         "src/hooks/**",
         "src/layouts/**",
         "src/components/**",
+        "src/ui/**",
         "src/utils/**",
         "src/types/**",
         "src/app.tsx",
-        "src/ui.tsx"
+        "src/main.tsx"
       ],
       "linter": {
         "rules": {

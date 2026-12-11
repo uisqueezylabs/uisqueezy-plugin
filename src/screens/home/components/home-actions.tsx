@@ -7,6 +7,7 @@
 
 import { PullIcon, Spinner, SyncIcon } from '@/components/icons'
 import type { IHomeState } from '@/screens/home/types'
+import { Button } from '@/ui'
 
 interface IHomeActionsProps {
   state: IHomeState
@@ -27,26 +28,20 @@ export function HomeActions({ state, onPull, onSync }: IHomeActionsProps) {
         flexShrink: 0,
       }}
     >
-      <button
-        type="button"
-        className="uq-btn uq-btn-outline"
+      <Button
+        size="lg"
+        variant="outline"
         onClick={onPull}
         disabled={state.disablePull}
         title={state.pullGate.message ?? undefined}
       >
         {state.isPulling ? <Spinner /> : <PullIcon />}
         {state.isPulling ? 'Pulling…' : 'Pull from Figma'}
-      </button>
-      <button
-        type="button"
-        className="uq-btn uq-btn-primary"
-        onClick={onSync}
-        disabled={state.disableSync}
-        title={state.syncGate.message ?? undefined}
-      >
+      </Button>
+      <Button size="lg" onClick={onSync} disabled={state.disableSync} title={state.syncGate.message ?? undefined}>
         {state.isSyncing ? <Spinner /> : <SyncIcon />}
         {state.isSyncing ? 'Syncing…' : 'Sync to Figma'}
-      </button>
+      </Button>
     </div>
   )
 }

@@ -6,6 +6,7 @@
  */
 
 import type { ISettingsState } from '@/screens/settings/types'
+import { Button } from '@/ui'
 
 interface ISettingsActionsProps {
   state: ISettingsState
@@ -28,19 +29,13 @@ export function SettingsActions({ state, hasProject, onSave, onSaveAndSync }: IS
       }}
     >
       {state.saveOnly ? (
-        <button type="button" className="uq-btn uq-btn-primary" onClick={onSave} disabled={!hasProject} title={title}>
+        <Button size="lg" onClick={onSave} disabled={!hasProject} title={title}>
           Save
-        </button>
+        </Button>
       ) : (
-        <button
-          type="button"
-          className="uq-btn uq-btn-primary"
-          onClick={onSaveAndSync}
-          disabled={!state.canSync}
-          title={title}
-        >
+        <Button size="lg" onClick={onSaveAndSync} disabled={!state.canSync} title={title}>
           Save &amp; sync
-        </button>
+        </Button>
       )}
     </div>
   )
