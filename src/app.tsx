@@ -6,6 +6,7 @@
  */
 
 import { SyncProgressOverlay } from '@/components/sync-progress'
+import { TooltipProvider } from '@/components/ui'
 import { usePluginController } from '@/hooks'
 import { ActiveScreen } from '@/layouts/active-screen'
 import { AppHeader } from '@/layouts/app-header'
@@ -16,37 +17,39 @@ export default function App() {
   const app = usePluginController()
 
   return (
-    <AppShell
-      sidebar={
-        <AppSidebar
-          screen={app.screen}
-          tokenCount={app.designTokens.enabled ? app.designTokens.count : app.tokens.tokenCount}
-          collectionsCount={
-            app.designTokens.enabled
-              ? (app.designTokens.view?.collections.length ?? 0)
-              : app.collections.collections.length
-          }
-          onNavigate={app.navigate}
-        />
-      }
-      overlay={
-        app.sync.progress && (app.sync.status === 'pulling' || app.sync.status === 'syncing') ? (
-          <SyncProgressOverlay
-            kind={app.sync.status === 'pulling' ? 'pull' : 'sync'}
-            message={app.sync.progress.message}
-            stage={app.sync.progress.stage}
+    <TooltipProvider>
+      <AppShell
+        sidebar={
+          <AppSidebar
+            screen={app.screen}
+            tokenCount={app.designTokens.enabled ? app.designTokens.count : app.tokens.tokenCount}
+            collectionsCount={
+              app.designTokens.enabled
+                ? (app.designTokens.view?.collections.length ?? 0)
+                : app.collections.collections.length
+            }
+            onNavigate={app.navigate}
           />
-        ) : null
-      }
-      header={
-        <AppHeader
-          screen={app.screen}
-          projectName={app.config.projectName}
-          tokenCount={app.designTokens.enabled ? app.designTokens.count : app.tokens.tokenCount}
-        />
-      }
-    >
-      <ActiveScreen app={app} />
-    </AppShell>
+        }
+        overlay={
+          app.sync.progress && (app.sync.status === 'pulling' || app.sync.status === 'syncing') ? (
+            <SyncProgressOverlay
+              kind={app.sync.status === 'pulling' ? 'pull' : 'sync'}
+              message={app.sync.progress.message}
+              stage={app.sync.progress.stage}
+            />
+          ) : null
+        }
+        header={
+          <AppHeader
+            screen={app.screen}
+            projectName={app.config.projectName}
+            tokenCount={app.designTokens.enabled ? app.designTokens.count : app.tokens.tokenCount}
+          />
+        }
+      >
+        <ActiveScreen app={app} />
+      </AppShell>
+    </TooltipProvider>
   )
 }

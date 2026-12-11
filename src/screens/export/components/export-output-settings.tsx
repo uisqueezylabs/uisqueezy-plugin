@@ -4,9 +4,21 @@
  * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
-
 import { ChevronDown } from 'lucide-react'
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useId, useState } from 'react'
+import {
+  Checkbox,
+  InfoTooltip,
+  Input,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui'
 import { EXPORT_COLOR_FORMATS, ExportFormats } from '@/shared'
 import type { ExportColorFormat, IExportFormat, IExportOptions } from '@/types'
 
@@ -18,21 +30,7 @@ interface IExportOutputSettingsProps {
   onChange: (patch: Partial<IExportOptions>) => void
 }
 
-const label: CSSProperties = { fontSize: 10, fontWeight: 700, color: 'var(--mid)', whiteSpace: 'nowrap' }
-
-const field: CSSProperties = {
-  height: 28,
-  minWidth: 160,
-  padding: '0 8px',
-  borderRadius: 7,
-  border: '1px solid var(--line)',
-  background: 'var(--bg)',
-  color: 'var(--ink-2)',
-  fontSize: 11,
-  fontWeight: 600,
-  fontFamily: 'inherit',
-  cursor: 'pointer',
-}
+const DEFAULT_COLOR = 'default'
 
 function CollectionSelect({
   collections,
@@ -43,21 +41,7 @@ function CollectionSelect({
   picked: Set<string>
   onToggle: (id: string) => void
 }) {
-  const [open, setOpen] = useState(false)
-  const rootRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const close = (event: MouseEvent | KeyboardEvent) => {
-      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !rootRef.current?.contains(event.target as Node))
-        setOpen(false)
-    }
-    document.addEventListener('mousedown', close)
-    document.addEventListener('keydown', close)
-    return () => {
-      document.removeEventListener('mousedown', close)
-      document.removeEventListener('keydown', close)
-    }
-  }, [open])
+  const baseId = useId()
   const summary =
     picked.size === collections.length
       ? 'All collections'
@@ -66,103 +50,51 @@ function CollectionSelect({
         : `${picked.size} of ${collections.length} collections`
 
   return (
-    <div ref={rootRef} style={{ position: 'relative' }}>
-      <button
-        type="button"
-        aria-haspopup="true"
-        aria-expanded={open}
-        aria-label={`Collections: ${summary}`}
-        onClick={() => setOpen(!open)}
-        style={{ ...field, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
-      >
-        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{summary}</span>
-        <ChevronDown size={12} aria-hidden="true" style={{ flexShrink: 0 }} />
-      </button>
-      {open && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 4px)',
-            left: 0,
-            zIndex: 20,
-            minWidth: '100%',
-            maxHeight: 220,
-            overflowY: 'auto',
-            padding: 6,
-            borderRadius: 10,
-            border: '1px solid var(--line)',
-            background: 'var(--bg)',
-            boxShadow: '0 12px 32px var(--shadow-soft)',
-          }}
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          data-slot="select-trigger"
+          aria-label={`Collections: ${summary}`}
+          className="flex h-7 min-w-40 cursor-pointer items-center justify-between gap-2 rounded-md border border-border bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
-          {collections.map((collection) => {
-            const on = picked.has(collection.id)
-            return (
-              <label
-                key={collection.id}
-                title={on && picked.size === 1 ? 'At least one collection stays in the export' : undefined}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  minHeight: 28,
-                  padding: '4px 8px',
-                  borderRadius: 6,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: 'var(--ink-2)',
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={on}
-                  disabled={on && picked.size === 1}
-                  onChange={() => onToggle(collection.id)}
-                  style={{ accentColor: 'var(--accent)', margin: 0 }}
-                />
-                {collection.name}
-              </label>
-            )
-          })}
-        </div>
-      )}
-    </div>
+          <span className="truncate">{summary}</span>
+          <ChevronDown className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="max-h-56">
+        {collections.map((collection) => {
+          const on = picked.has(collection.id)
+          const locked = on && picked.size === 1
+          return (
+            <label
+              key={collection.id}
+              htmlFor={`${baseId}-${collection.id}`}
+              title={locked ? 'At least one collection stays in the export' : undefined}
+              className="flex h-7 cursor-pointer items-center gap-2 rounded-md px-2 text-[11px] font-semibold whitespace-nowrap hover:bg-accent"
+            >
+              <Checkbox
+                id={`${baseId}-${collection.id}`}
+                checked={on}
+                disabled={locked}
+                onCheckedChange={() => onToggle(collection.id)}
+              />
+              {collection.name}
+            </label>
+          )
+        })}
+      </PopoverContent>
+    </Popover>
   )
 }
 
-function InfoTip({ text }: { text: string }) {
+/** One labeled setting; the explanation lives in the info tooltip. */
+export function ExportSettingRow({ title, info, children }: { title: string; info: string; children: ReactNode }) {
   return (
-    <span
-      role="img"
-      title={text}
-      aria-label={text}
-      style={{
-        width: 14,
-        height: 14,
-        borderRadius: '50%',
-        border: '1px solid var(--line-2)',
-        color: 'var(--mid)',
-        fontSize: 9,
-        fontWeight: 800,
-        display: 'grid',
-        placeItems: 'center',
-        cursor: 'help',
-        flexShrink: 0,
-      }}
-    >
-      i
-    </span>
-  )
-}
-
-function Row({ title, info, children }: { title: string; info: string; children: ReactNode }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 88 }}>
-        <span style={label}>{title}</span>
-        <InfoTip text={info} />
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="flex min-w-22 items-center gap-1">
+        <span className="text-[10px] font-bold whitespace-nowrap text-muted-foreground">{title}</span>
+        <InfoTooltip text={info} />
       </span>
       {children}
     </div>
@@ -192,42 +124,40 @@ export function ExportOutputSettings({ format, options, collections, onChange }:
   }
 
   return (
-    <div
-      style={{
-        flexShrink: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 10,
-        padding: 0,
-        background: 'var(--bg)',
-      }}
-    >
+    <div className="flex shrink-0 flex-col gap-2.5">
       {ExportFormats.supportsColorFormat(format.id) && (
-        <Row
+        <ExportSettingRow
           title="Color format"
           info="How color values are written. Default keeps what UISqueezy writes for this format (HEX, or rgba with transparency)."
         >
-          <select
-            aria-label="Color format"
-            value={colorFormat ?? ''}
-            onChange={(event) => onChange({ colorFormat: (event.target.value || null) as ExportColorFormat | null })}
-            style={field}
+          <Select
+            value={colorFormat ?? DEFAULT_COLOR}
+            onValueChange={(value) =>
+              onChange({ colorFormat: value === DEFAULT_COLOR ? null : (value as ExportColorFormat) })
+            }
           >
-            <option value="">Default</option>
-            {EXPORT_COLOR_FORMATS.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </Row>
+            <SelectTrigger aria-label="Color format">
+              <SelectValue>
+                {EXPORT_COLOR_FORMATS.find((item) => item.id === colorFormat)?.label ?? 'Default'}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={DEFAULT_COLOR}>Default</SelectItem>
+              {EXPORT_COLOR_FORMATS.map((item) => (
+                <SelectItem key={item.id} value={item.id}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </ExportSettingRow>
       )}
       {ExportFormats.supportsPrefix(format.id) && (
-        <Row
+        <ExportSettingRow
           title="Prefix"
           info="Added in front of every variable name and its references, for example acme gives --acme-color-primary."
         >
-          <input
+          <Input
             value={prefix}
             placeholder="acme"
             spellCheck={false}
@@ -238,47 +168,37 @@ export function ExportOutputSettings({ format, options, collections, onChange }:
             onKeyDown={(event) => {
               if (event.key === 'Enter') applyPrefix()
             }}
-            style={{
-              height: 26,
-              width: 160,
-              padding: '0 8px',
-              borderRadius: 7,
-              border: `1px solid ${prefixValid ? 'var(--line)' : 'var(--error)'}`,
-              background: 'var(--bg)',
-              color: 'var(--ink-2)',
-              fontSize: 11,
-              fontFamily: 'var(--font-mono)',
-              outline: 'none',
-            }}
+            className="w-40 font-mono"
           />
-          {!prefixValid && (
-            <span style={{ fontSize: 10, color: 'var(--error)' }}>Lowercase letters, digits and dashes</span>
-          )}
-        </Row>
+          {!prefixValid && <span className="text-[10px] text-destructive">Lowercase letters, digits and dashes</span>}
+        </ExportSettingRow>
       )}
       {collections && collections.length > 1 && (
-        <Row
+        <ExportSettingRow
           title="Collections"
           info="Collections to include. Tokens that point to a left-out collection get its value instead of a reference."
         >
           <CollectionSelect collections={collections} picked={picked} onToggle={toggleCollection} />
-        </Row>
+        </ExportSettingRow>
       )}
       {collections && (
-        <Row
+        <ExportSettingRow
           title="Aliases"
           info="Keep writes references between tokens (var(--…) or {…}). Resolve writes the final value of each token."
         >
-          <select
-            aria-label="Aliases"
+          <Select
             value={options.aliases ?? 'keep'}
-            onChange={(event) => onChange({ aliases: event.target.value as 'keep' | 'resolve' })}
-            style={field}
+            onValueChange={(value) => onChange({ aliases: value as 'keep' | 'resolve' })}
           >
-            <option value="keep">Keep references</option>
-            <option value="resolve">Resolve values</option>
-          </select>
-        </Row>
+            <SelectTrigger aria-label="Aliases">
+              <SelectValue>{options.aliases === 'resolve' ? 'Resolve values' : 'Keep references'}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="keep">Keep references</SelectItem>
+              <SelectItem value="resolve">Resolve values</SelectItem>
+            </SelectContent>
+          </Select>
+        </ExportSettingRow>
       )}
     </div>
   )

@@ -4,11 +4,12 @@
  * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
-
 import { FileArchive, LoaderCircle } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
+import { Button, Checkbox, InfoTooltip } from '@/components/ui'
 import { ExportFormats } from '@/shared'
 import type { ExportFormatId } from '@/types'
+import { cn } from '@/utils/cn'
 
 interface IExportBundlePanelProps {
   formats: ExportFormatId[]
@@ -20,6 +21,7 @@ interface IExportBundlePanelProps {
 /** Download several formats as one ZIP, one folder per format, with the settings of this export. */
 export function ExportBundlePanel({ formats, status, error, onDownload }: IExportBundlePanelProps) {
   const [picked, setPicked] = useState<ExportFormatId[]>(formats)
+  const baseId = useId()
   useEffect(() => setPicked(formats), [formats])
   const loading = status === 'loading'
   const allPicked = picked.length === ExportFormats.all.length
@@ -29,108 +31,50 @@ export function ExportBundlePanel({ formats, status, error, onDownload }: IExpor
   return (
     <section
       aria-label="Download as ZIP"
-      style={{
-        flexShrink: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        padding: '10px 14px 12px',
-        borderTop: '1px solid var(--line)',
-        background: 'var(--bg)',
-      }}
+      className="flex shrink-0 flex-col gap-2 border-t border-border bg-background px-3.5 pt-2.5 pb-3"
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-        <FileArchive size={14} color="var(--mid)" aria-hidden="true" />
-        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>Download as ZIP</span>
-        <span
-          role="img"
-          title="Every file of each picked format, one folder per format, with the settings of this export. Your pick is saved in this Figma file."
-          aria-label="About the ZIP download"
-          style={{
-            width: 15,
-            height: 15,
-            borderRadius: '50%',
-            border: '1px solid var(--line-2)',
-            color: 'var(--mid)',
-            fontSize: 9,
-            fontWeight: 800,
-            display: 'grid',
-            placeItems: 'center',
-            cursor: 'help',
-          }}
-        >
-          i
-        </span>
-        <span style={{ flex: 1 }} />
-        <button
-          type="button"
+      <div className="flex min-w-0 items-center gap-2">
+        <FileArchive className="size-3.5 text-muted-foreground" aria-hidden="true" />
+        <span className="text-xs font-bold text-foreground">Download as ZIP</span>
+        <InfoTooltip text="Every file of each picked format, one folder per format, with the settings of this export. Your pick is saved in this Figma file." />
+        <span className="flex-1" />
+        <Button
+          variant="link"
+          size="sm"
+          className="px-0"
           onClick={() => setPicked(allPicked ? [] : ExportFormats.all.map((format) => format.id))}
-          style={{
-            border: 'none',
-            background: 'transparent',
-            color: 'var(--accent)',
-            fontSize: 11,
-            fontWeight: 700,
-            fontFamily: 'inherit',
-            cursor: 'pointer',
-            padding: 0,
-          }}
         >
           {allPicked ? 'Clear' : 'Select all'}
-        </button>
-        <button
-          type="button"
-          className="uq-btn uq-btn-outline"
-          disabled={!picked.length || loading}
-          onClick={() => onDownload(picked)}
-          style={{ height: 30, fontSize: 12 }}
-        >
-          {loading ? (
-            <LoaderCircle size={14} className="uq-spin" aria-hidden="true" />
-          ) : (
-            <FileArchive size={14} aria-hidden="true" />
-          )}
+        </Button>
+        <Button variant="outline" disabled={!picked.length || loading} onClick={() => onDownload(picked)}>
+          {loading ? <LoaderCircle className="uq-spin" aria-hidden="true" /> : <FileArchive aria-hidden="true" />}
           {loading
             ? 'Preparing ZIP…'
             : picked.length
               ? `Download ${picked.length} format${picked.length === 1 ? '' : 's'}`
               : 'Pick a format'}
-        </button>
+        </Button>
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div className="flex flex-wrap gap-1.5">
         {ExportFormats.all.map((format) => {
           const on = picked.includes(format.id)
           return (
             <label
               key={format.id}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                height: 26,
-                padding: '0 9px',
-                borderRadius: 7,
-                border: on ? '1px solid var(--accent)' : '1px solid var(--line)',
-                background: on ? 'var(--accent-2)' : 'var(--bg)',
-                color: on ? 'var(--accent)' : 'var(--ink-2)',
-                fontSize: 11,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              htmlFor={`${baseId}-${format.id}`}
+              className={cn(
+                'flex h-6.5 cursor-pointer items-center gap-1.5 rounded-md border px-2 text-[11px] font-semibold transition-colors',
+                on ? 'border-primary bg-accent text-foreground' : 'border-border bg-background text-muted-foreground',
+              )}
             >
-              <input
-                type="checkbox"
-                checked={on}
-                onChange={() => toggle(format.id)}
-                style={{ accentColor: 'var(--accent)', margin: 0 }}
-              />
+              <Checkbox id={`${baseId}-${format.id}`} checked={on} onCheckedChange={() => toggle(format.id)} />
               {format.label}
             </label>
           )
         })}
       </div>
       {status === 'error' && error && (
-        <p role="alert" style={{ margin: 0, fontSize: 11, color: 'var(--error)' }}>
+        <p role="alert" className="text-[11px] text-destructive">
           {error}
         </p>
       )}

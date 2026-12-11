@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+export { cn } from './cn'
 export { CollectionPicker, pickSelectedCollection } from './collections'
 export { ColorGuard, isHexColor } from './color'
 export {

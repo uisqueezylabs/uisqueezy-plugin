@@ -116,10 +116,13 @@ html.figma-dark {
   color-scheme: dark;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* In a layer so the Tailwind utilities of the shadcn components (styles/tailwind.css) win. */
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 body {

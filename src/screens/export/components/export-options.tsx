@@ -5,9 +5,11 @@
  * -----------------------------------------------------------------
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
+import { Button, Checkbox, Input } from '@/components/ui'
 import { ExportFormats } from '@/shared'
 import type { IExportFormat, IExportModeAxis, IExportOptions } from '@/types'
+import { ExportSettingRow } from './export-output-settings'
 
 interface IExportOptionsProps {
   format: IExportFormat
@@ -16,11 +18,10 @@ interface IExportOptionsProps {
   onChange: (patch: Partial<IExportOptions>) => void
 }
 
-const label = { fontSize: 10, fontWeight: 700, color: 'var(--mid)', whiteSpace: 'nowrap', minWidth: 88 } as const
-
 /** Options of the chosen format: modes, Tailwind defaults, Kotlin package. Hidden when there are none. */
 export function ExportOptions({ format, axes, options, onChange }: IExportOptionsProps) {
   const [packageName, setPackageName] = useState(options.packageName)
+  const resetId = useId()
   useEffect(() => setPackageName(options.packageName), [options.packageName])
 
   const modeAxes = (axes ?? []).filter((axis) => axis.modes.length > 1)
@@ -50,108 +51,70 @@ export function ExportOptions({ format, axes, options, onChange }: IExportOption
   }
 
   return (
-    <div
-      style={{
-        flexShrink: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'flex-start',
-        gap: 10,
-        padding: 0,
-      }}
-    >
+    <div className="flex shrink-0 flex-col items-start gap-2.5">
       {showModes &&
         modeAxes.map((axis) => (
-          <div key={axis.key} style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <span style={label} title="Modes to include. The default mode is always part of the file.">
-              {axis.name}
-            </span>
+          <ExportSettingRow
+            key={axis.key}
+            title={axis.name}
+            info="Modes to include. The default mode is always part of the file."
+          >
             {axis.modes.map((mode) => {
               const key = `${axis.key}/${mode.key}`
               const on = mode.isDefault || selected.has(key)
               return (
-                <button
+                <Button
                   key={key}
-                  type="button"
+                  size="sm"
+                  variant={on ? 'default' : 'outline'}
                   aria-pressed={on}
                   disabled={mode.isDefault}
                   title={mode.isDefault ? 'Default mode, always exported' : on ? 'Leave out' : 'Include'}
+                  className="h-6 rounded-full disabled:opacity-75"
                   onClick={() => toggleMode(key)}
-                  style={{
-                    height: 24,
-                    padding: '0 9px',
-                    borderRadius: 999,
-                    border: on ? '1px solid var(--accent)' : '1px solid var(--line-2)',
-                    background: on ? 'var(--accent)' : 'var(--bg)',
-                    color: on ? 'var(--on-accent)' : 'var(--mid)',
-                    fontSize: 11,
-                    fontWeight: 700,
-                    fontFamily: 'inherit',
-                    cursor: mode.isDefault ? 'default' : 'pointer',
-                    opacity: mode.isDefault ? 0.75 : 1,
-                  }}
                 >
                   {mode.name}
-                </button>
+                </Button>
               )
             })}
-          </div>
+          </ExportSettingRow>
         ))}
-      {modeNote && <span style={{ fontSize: 11, color: 'var(--mid)' }}>{modeNote}</span>}
+      {modeNote && <span className="text-[11px] text-muted-foreground">{modeNote}</span>}
       {format.id === 'tailwind' && (
-        <label
-          title="Clears Tailwind's built-in values in the namespaces your tokens use (for example --color-*), so only your tokens remain."
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            fontSize: 11,
-            fontWeight: 600,
-            color: 'var(--ink-2)',
-            cursor: 'pointer',
-          }}
+        <ExportSettingRow
+          title="Defaults"
+          info="Clears Tailwind's built-in values in the namespaces your tokens use (for example --color-*), so only your tokens remain."
         >
-          <input
-            type="checkbox"
-            checked={options.resetDefaults}
-            onChange={(event) => onChange({ resetDefaults: event.target.checked })}
-            style={{ accentColor: 'var(--accent)', margin: 0 }}
-          />
-          Replace Tailwind defaults
-        </label>
+          <label
+            htmlFor={resetId}
+            className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-foreground"
+          >
+            <Checkbox
+              id={resetId}
+              checked={options.resetDefaults}
+              onCheckedChange={(checked) => onChange({ resetDefaults: checked === true })}
+            />
+            Replace Tailwind defaults
+          </label>
+        </ExportSettingRow>
       )}
       {format.id === 'kotlin' && (
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={label} title="Kotlin package of the generated file. Leave empty for the default.">
-            Package
-          </span>
-          <input
+        <ExportSettingRow title="Package" info="Kotlin package of the generated file. Leave empty for the default.">
+          <Input
             value={packageName}
             placeholder="com.example.tokens"
             spellCheck={false}
+            aria-label="Package"
             aria-invalid={!packageValid}
             onChange={(event) => setPackageName(event.target.value)}
             onBlur={applyPackage}
             onKeyDown={(event) => {
               if (event.key === 'Enter') applyPackage()
             }}
-            style={{
-              height: 26,
-              width: 190,
-              padding: '0 8px',
-              borderRadius: 7,
-              border: `1px solid ${packageValid ? 'var(--line)' : 'var(--error)'}`,
-              background: 'var(--bg)',
-              color: 'var(--ink-2)',
-              fontSize: 11,
-              fontFamily: 'var(--font-mono)',
-              outline: 'none',
-            }}
+            className="w-48 font-mono"
           />
-          {!packageValid && (
-            <span style={{ fontSize: 10, color: 'var(--error)' }}>Use lowercase parts like com.acme.ui</span>
-          )}
-        </label>
+          {!packageValid && <span className="text-[10px] text-destructive">Use lowercase parts like com.acme.ui</span>}
+        </ExportSettingRow>
       )}
     </div>
   )

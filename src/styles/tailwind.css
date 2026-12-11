@@ -1,0 +1,57 @@
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
+ * -----------------------------------------------------------------
+ */
+
+/*
+ * Tailwind v4 for the shadcn/ui components (src/components/ui). No preflight: the existing
+ * screens keep ui.css as their base. Colors point to the UISqueezy roles in ui.css, so
+ * Figma's dark theme (html.figma-dark) switches the components too.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@source "../";
+
+@theme inline {
+  --font-sans: var(--font);
+  --color-background: var(--bg);
+  --color-foreground: var(--text-highlighted);
+  --color-card: var(--bg);
+  --color-card-foreground: var(--text-highlighted);
+  --color-popover: var(--bg);
+  --color-popover-foreground: var(--text-highlighted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--on-primary);
+  --color-secondary: var(--bg-elevated);
+  --color-secondary-foreground: var(--text-highlighted);
+  --color-muted: var(--bg-muted);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--bg-elevated);
+  --color-accent-foreground: var(--text-highlighted);
+  --color-destructive: var(--error);
+  --color-border: var(--border);
+  --color-input: var(--border-accented);
+  --color-ring: var(--border-accented);
+  --color-new: oklch(58% 0.22 293deg);
+}
+
+/* Minimal preflight for the shadcn components only (they all carry data-slot). */
+@layer components {
+  [data-slot],
+  [data-slot]::before,
+  [data-slot]::after {
+    box-sizing: border-box;
+    border: 0 solid var(--color-border);
+    margin: 0;
+    font: inherit;
+    color: inherit;
+  }
+  button[data-slot] {
+    background: transparent;
+    padding: 0;
+  }
+}

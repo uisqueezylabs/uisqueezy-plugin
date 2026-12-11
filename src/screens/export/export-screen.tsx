@@ -9,6 +9,7 @@ import { Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Loader, Skeleton } from '@/components/loader'
 import { SignInPanel } from '@/components/sign-in-panel'
+import { Button } from '@/components/ui'
 import {
   ExportBundlePanel,
   ExportCodeWindow,
@@ -135,15 +136,10 @@ function ExportConfigureView({ axes, options, collections, onChange, onGenerate 
         }}
       >
         <span style={{ flex: 1, minWidth: 0, fontSize: 11, color: 'var(--mid)' }}>{format.description}</span>
-        <button
-          type="button"
-          className="uq-btn uq-btn-primary"
-          disabled={loadingAxes || !packageValid}
-          onClick={onGenerate}
-        >
-          <Sparkles size={14} aria-hidden="true" />
+        <Button size="lg" disabled={loadingAxes || !packageValid} onClick={onGenerate}>
+          <Sparkles aria-hidden="true" />
           Generate {format.label}
-        </button>
+        </Button>
       </div>
     </div>
   )
@@ -200,12 +196,10 @@ function ExportResultView({
             </span>
             <span style={{ maxWidth: 360, fontSize: 11, color: 'var(--text-muted)' }}>{error}</span>
             <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-              <button type="button" className="uq-btn uq-btn-outline" onClick={onBack}>
+              <Button variant="outline" onClick={onBack}>
                 Change settings
-              </button>
-              <button type="button" className="uq-btn uq-btn-primary" onClick={onRetry}>
-                Try again
-              </button>
+              </Button>
+              <Button onClick={onRetry}>Try again</Button>
             </div>
           </div>
         ) : activeFile && current ? (
