@@ -12,6 +12,7 @@ export type ExportFormatId = 'css' | 'scss' | 'less' | 'dtcg' | 'tailwind' | 'ts
 export type ExportSourceFormat =
   | 'css'
   | 'scss'
+  | 'less'
   | 'tailwind'
   | 'ts'
   | 'js'

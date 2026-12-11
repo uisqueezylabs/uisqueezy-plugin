@@ -85,10 +85,7 @@ export function useTokenExport(config: IConfig) {
 
   const applyBundleSuccess = (requestId: number, results: IExportResult[]) => {
     if (requestId !== bundleRequestRef.current) return
-    FileDownload.save(
-      ExportFiles.bundleName(config.projectName),
-      ZipArchive.build(ExportFiles.bundle(results, config.projectName)),
-    )
+    FileDownload.save(ExportFiles.bundleName(config.projectName), ZipArchive.build(ExportFiles.bundle(results)))
     setBundleStatus('idle')
   }
 

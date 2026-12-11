@@ -150,7 +150,6 @@ function ExportConfigureView({ axes, options, collections, onChange, onGenerate 
 }
 
 function ExportResultView({
-  projectName,
   options,
   result,
   status,
@@ -165,10 +164,7 @@ function ExportResultView({
   const format = ExportFormats.of(options.format)
   const current = result?.format === format.id ? result : null
   const loading = status === 'loading'
-  const files = useMemo(
-    () => (current && !loading ? ExportFiles.build(current, projectName) : []),
-    [current, loading, projectName],
-  )
+  const files = useMemo(() => (current && !loading ? ExportFiles.build(current) : []), [current, loading])
   const [picked, setPicked] = useState('main')
   const activeFile = files.find((file) => file.key === picked) ?? files[0]
   const downloads = files.filter((file) => file.role !== 'mode')

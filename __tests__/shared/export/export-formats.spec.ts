@@ -45,7 +45,7 @@ describe('ExportFormats', () => {
 
   it('builds the export path from the backend source format', () => {
     expect(ExportFormats.path('p 1', options())).toBe('/ui/variables/p%201/export?format=css')
-    expect(ExportFormats.path('p1', options({ format: 'less' }))).toBe('/ui/variables/p1/export?format=css')
+    expect(ExportFormats.path('p1', options({ format: 'less' }))).toBe('/ui/variables/p1/export?format=less')
     expect(ExportFormats.path('p1', options({ format: 'js' }), 'dts')).toBe('/ui/variables/p1/export?format=dts')
   })
 

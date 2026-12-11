@@ -39,7 +39,7 @@ const FORMATS: readonly IExportFormat[] = [
     description: 'LESS variables with the @ prefix.',
     language: 'LESS',
     file: 'tokens.less',
-    source: 'css',
+    source: 'less',
     supportsModes: true,
   },
   {
@@ -101,8 +101,16 @@ const FORMATS: readonly IExportFormat[] = [
 const PACKAGE_NAME = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/
 const PREFIX = /^[a-z][a-z0-9-]{0,31}$/
 
-const COLOR_FORMAT_SOURCES: ReadonlySet<ExportSourceFormat> = new Set(['css', 'scss', 'tailwind', 'ts', 'js', 'dts'])
-const PREFIX_SOURCES: ReadonlySet<ExportSourceFormat> = new Set(['css', 'scss'])
+const COLOR_FORMAT_SOURCES: ReadonlySet<ExportSourceFormat> = new Set([
+  'css',
+  'scss',
+  'less',
+  'tailwind',
+  'ts',
+  'js',
+  'dts',
+])
+const PREFIX_SOURCES: ReadonlySet<ExportSourceFormat> = new Set(['css', 'scss', 'less'])
 
 export const EXPORT_COLOR_FORMATS: { id: ExportColorFormat; label: string }[] = [
   { id: 'hex', label: 'HEX' },
