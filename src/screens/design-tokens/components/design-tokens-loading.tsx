@@ -101,7 +101,16 @@ export function DesignTokensLoading({ tab }: IDesignTokensLoadingProps) {
             </div>
           ))}
         </div>
-        <div style={{ position: 'absolute', inset: '48px 0 0', display: 'grid', placeItems: 'center' }}>
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 15,
+            display: 'grid',
+            placeItems: 'center',
+            pointerEvents: 'none',
+          }}
+        >
           <div
             style={{
               borderRadius: 14,
@@ -110,7 +119,7 @@ export function DesignTokensLoading({ tab }: IDesignTokensLoadingProps) {
               border: '1px solid var(--border)',
             }}
           >
-            <Loader label="Loading design tokens" caption="Collections, variables and styles from UISqueezy" />
+            <Loader label="Preparing your tokens" caption="Collections, variables and styles from UISqueezy" />
           </div>
         </div>
       </section>

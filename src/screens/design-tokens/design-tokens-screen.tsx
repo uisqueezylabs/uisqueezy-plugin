@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import { useEffect } from 'react'
+import { type CSSProperties, useEffect } from 'react'
 import { Loader } from '@/components/loader'
 import { SignInPanel } from '@/components/sign-in-panel'
 import {
@@ -21,6 +21,16 @@ import { useDesignTokensScreen } from '@/screens/design-tokens/hooks'
 import type { DesignTokensTab } from '@/screens/design-tokens/types'
 import { DesignTokensScreenText } from '@/screens/design-tokens/utils'
 import type { IDesignTokensView } from '@/types'
+
+/** Centers the loader in the plugin window, whatever its size: the loader stays still when the window is resized. */
+const CENTERED: CSSProperties = {
+  position: 'fixed',
+  inset: 0,
+  zIndex: 15,
+  display: 'grid',
+  placeItems: 'center',
+  pointerEvents: 'none',
+}
 
 interface IDesignTokensScreenProps {
   tab: DesignTokensTab
@@ -172,12 +182,13 @@ export function DesignTokensScreen({
                 position: 'absolute',
                 inset: 0,
                 zIndex: 2,
-                display: 'grid',
-                placeItems: 'center',
                 background: 'color-mix(in oklch, var(--bg) 78%, transparent)',
                 backdropFilter: 'blur(1.5px)',
               }}
-            >
+            />
+          )}
+          {status === 'loading' && (
+            <div style={CENTERED}>
               <div
                 style={{
                   borderRadius: 14,
@@ -186,7 +197,7 @@ export function DesignTokensScreen({
                   boxShadow: '0 8px 24px var(--shadow-soft)',
                 }}
               >
-                <Loader label="Refreshing design tokens" caption="Getting the latest from UISqueezy" />
+                <Loader label="Fetching the latest tokens" caption="Collections, variables and styles from UISqueezy" />
               </div>
             </div>
           )}
