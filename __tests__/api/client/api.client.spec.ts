@@ -73,6 +73,21 @@ describe('API client: requestText', () => {
     expect(http.calls[0].headers.Authorization).toBe('Bearer access-1')
   })
 
+  it("reads headers from Figma's headersObject", async () => {
+    const figmaResponse = () => {
+      const res = new Response('{}', { status: 200 }) as Response & { headersObject?: Record<string, string> }
+      Object.defineProperty(res, 'headers', { value: undefined })
+      res.headersObject = { 'x-uisqueezy-export-warnings': '4' }
+      return res
+    }
+    const { client } = setup({ 'GET /ui/variables/p1/export?format=dtcg': figmaResponse })
+
+    const response = await client.requestText('/ui/variables/p1/export?format=dtcg')
+
+    expect(response.header('X-UISqueezy-Export-Warnings')).toBe('4')
+    expect(response.header('ETag')).toBeNull()
+  })
+
   it('turns error envelopes into ApiError', async () => {
     const { client } = setup({
       'GET /ui/variables/p1/export?format=x': () => errorEnvelope(400, 'BAD_REQUEST', 'Invalid format'),

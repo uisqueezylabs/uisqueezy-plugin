@@ -62,13 +62,20 @@ export class ApiClient implements IApiClient {
     try {
       const res = await this.execute(path, init)
       if (!res.ok) throw await ApiErrorFactory.fromResponse(res)
-      return { text: await res.text(), header: (name: string) => res.headers.get(name) }
+      return { text: await res.text(), header: (name: string) => ApiClient.header(res, name) }
     } catch (error) {
       if (ReauthRequiredError.is(error) && this.options.onSessionEnded) {
         await Promise.resolve(this.options.onSessionEnded(error)).catch(() => undefined)
       }
       throw error
     }
+  }
+
+  /** Figma's fetch answers with `headersObject` (lowercase keys) instead of `Headers`. */
+  private static header(res: Response, name: string): string | null {
+    const figmaHeaders = (res as Response & { headersObject?: Record<string, string> }).headersObject
+    if (figmaHeaders) return figmaHeaders[name.toLowerCase()] ?? null
+    return res.headers?.get?.(name) ?? null
   }
 
   refresh(): Promise<IPluginSession> {

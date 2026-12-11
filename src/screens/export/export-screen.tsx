@@ -6,6 +6,7 @@
  */
 
 import { type CSSProperties, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { Loader } from '@/components/loader'
 import { SignInPanel } from '@/components/sign-in-panel'
 import { ExportFormatList, ExportOptions, ExportPreview, ExportToolbar } from '@/screens/export/components'
@@ -31,7 +32,7 @@ interface IExportScreenProps {
 const CENTERED: CSSProperties = {
   position: 'fixed',
   inset: 0,
-  zIndex: 3,
+  zIndex: 15,
   display: 'grid',
   placeItems: 'center',
   pointerEvents: 'none',
@@ -87,7 +88,6 @@ export function ExportScreen({
       <section style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
         <ExportToolbar
           format={format}
-          fileName={fileName}
           canSave={Boolean(current) && !loading}
           onCopy={() => (current ? ExportFile.copy(current.content) : false)}
           onDownload={() => current && ExportFile.download(fileName, current.content)}
@@ -148,20 +148,23 @@ export function ExportScreen({
               }}
             />
           )}
-          {(loading || (!current && status !== 'error')) && (
-            <div style={CENTERED}>
-              <div
-                style={{
-                  borderRadius: 14,
-                  background: 'var(--bg)',
-                  border: '1px solid var(--border)',
-                  boxShadow: '0 8px 24px var(--shadow-soft)',
-                }}
-              >
-                <Loader label={`Preparing ${format.label}`} caption="Rendered from your UISqueezy tokens" />
-              </div>
-            </div>
-          )}
+          {(loading || (!current && status !== 'error')) &&
+            typeof document !== 'undefined' &&
+            createPortal(
+              <div style={CENTERED}>
+                <div
+                  style={{
+                    borderRadius: 14,
+                    background: 'var(--bg)',
+                    border: '1px solid var(--border)',
+                    boxShadow: '0 8px 24px var(--shadow-soft)',
+                  }}
+                >
+                  <Loader label={`Preparing ${format.label}`} caption="Rendered from your UISqueezy tokens" />
+                </div>
+              </div>,
+              document.body,
+            )}
         </div>
       </section>
     </div>

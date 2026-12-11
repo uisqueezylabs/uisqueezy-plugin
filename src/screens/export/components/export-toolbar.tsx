@@ -10,7 +10,6 @@ import type { IExportFormat } from '@/types'
 
 interface IExportToolbarProps {
   format: IExportFormat
-  fileName: string
   canSave: boolean
   onCopy: () => boolean
   onDownload: () => void
@@ -30,7 +29,7 @@ const button = {
 } as const
 
 /** File name and the Copy / Download actions of the export screen. */
-export function ExportToolbar({ format, fileName, canSave, onCopy, onDownload }: IExportToolbarProps) {
+export function ExportToolbar({ format, canSave, onCopy, onDownload }: IExportToolbarProps) {
   const [copied, setCopied] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>()
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -76,23 +75,6 @@ export function ExportToolbar({ format, fileName, canSave, onCopy, onDownload }:
         }}
       >
         i
-      </span>
-      <span
-        title={fileName}
-        style={{
-          minWidth: 0,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          padding: '3px 8px',
-          borderRadius: 6,
-          background: 'var(--paper-3)',
-          color: 'var(--ink-2)',
-          fontSize: 10,
-          fontFamily: 'var(--font-mono)',
-        }}
-      >
-        {fileName}
       </span>
       <div style={{ flex: 1 }} />
       <button

@@ -43,6 +43,7 @@ export function ExportPreview({ content, language, warnings }: IExportPreviewPro
           fontFamily: 'var(--font-mono)',
           fontSize: 11,
           lineHeight: '18px',
+          tabSize: 2,
           padding: '10px 0',
         }}
       >
@@ -128,7 +129,7 @@ export function ExportPreview({ content, language, warnings }: IExportPreviewPro
         )}
         <div style={{ flex: 1 }} />
         <span title="UISqueezy renders this file from your project, so the CLI, MCP and web app give the same output.">
-          Same file as the CLI and MCP
+          Same as CLI and MCP
         </span>
       </div>
     </div>
