@@ -127,7 +127,11 @@ export function DesignTokensSidebar({ tab, items, activeKey, onSelect }: IDesign
         {tab === 'all' ? 'ALL TOKENS' : 'COLLECTIONS'}
       </div>
       <div style={{ flex: 1, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        {items.map(renderItem)}
+        {items.length ? (
+          items.map(renderItem)
+        ) : (
+          <div style={{ padding: '10px 8px', fontSize: 11, color: 'var(--soft)' }}>No collections yet</div>
+        )}
       </div>
     </aside>
   )

@@ -6,6 +6,7 @@
  */
 
 export { DesignTokenValue } from './design-token-value'
+export { DesignTokensEmptyState } from './design-tokens-empty-state'
 export { DesignTokensHeader } from './design-tokens-header'
 export { DesignTokensNotice } from './design-tokens-notice'
 export { DesignTokensSidebar } from './design-tokens-sidebar'

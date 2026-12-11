@@ -8,6 +8,7 @@
 import { useEffect } from 'react'
 import { SignInPanel } from '@/components/sign-in-panel'
 import {
+  DesignTokensEmptyState,
   DesignTokensHeader,
   DesignTokensNotice,
   DesignTokensSidebar,
@@ -16,10 +17,13 @@ import {
 } from '@/screens/design-tokens/components'
 import { useDesignTokensScreen } from '@/screens/design-tokens/hooks'
 import type { DesignTokensTab } from '@/screens/design-tokens/types'
+import { DesignTokensScreenText } from '@/screens/design-tokens/utils'
 import type { IDesignTokensView } from '@/types'
 
 interface IDesignTokensScreenProps {
   tab: DesignTokensTab
+  isPulling: boolean
+  onPull: () => void
   view: IDesignTokensView | null
   status: 'idle' | 'loading' | 'success' | 'error'
   error: string | null
@@ -35,6 +39,8 @@ interface IDesignTokensScreenProps {
 /** Tokens (All tokens by type) and Collections of a project on the design tokens model, as trees like the client. */
 export function DesignTokensScreen({
   tab,
+  isPulling,
+  onPull,
   view,
   status,
   error,
@@ -91,13 +97,7 @@ export function DesignTokensScreen({
     )
   }
 
-  if (!view.variableCount && !view.styleCount) {
-    return (
-      <div style={{ padding: 32, textAlign: 'center', fontSize: 12, color: 'var(--soft)' }}>
-        This project has no design tokens yet. Pull from Figma or add tokens in UISqueezy.
-      </div>
-    )
-  }
+  const empty = DesignTokensScreenText.empty(view, screen.active, screen.searching, screen.section)
 
   return (
     <div
@@ -131,7 +131,9 @@ export function DesignTokensScreen({
         />
         <DesignTokensNotice view={view} />
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-          {screen.section?.kind === 'styles' ? (
+          {empty ? (
+            <DesignTokensEmptyState {...empty} isPulling={isPulling} onPull={onPull} />
+          ) : screen.section?.kind === 'styles' ? (
             <DesignTokensStyleList
               rows={screen.styleRows}
               onToggleGroup={screen.toggleGroup}

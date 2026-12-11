@@ -24,6 +24,8 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
       <DesignTokensScreen
         key={app.screen}
         tab={app.screen === 'variables' ? 'all' : 'collections'}
+        isPulling={sync.status === 'pulling'}
+        onPull={actions.pullFromFigma}
         view={designTokens.view}
         status={designTokens.status}
         error={designTokens.error}
