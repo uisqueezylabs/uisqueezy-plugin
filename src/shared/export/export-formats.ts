@@ -139,7 +139,7 @@ export class ExportFormats {
     return axes.flatMap((axis) => axis.modes.map((mode) => `${axis.key}/${mode.key}`))
   }
 
-  /** `GET /variables/:projectId/export` with only the parameters the format takes. */
+  /** `GET /ui/variables/:projectId/export` with only the parameters the format takes. */
   static path(projectId: string, options: IExportOptions): string {
     const format = ExportFormats.of(options.format)
     const params = [`format=${format.id}`]
@@ -149,7 +149,7 @@ export class ExportFormats {
     if (format.id === 'kotlin' && packageName && ExportFormats.isPackageName(packageName)) {
       params.push(`packageName=${encodeURIComponent(packageName)}`)
     }
-    return `/variables/${encodeURIComponent(projectId)}/export?${params.join('&')}`
+    return `/ui/variables/${encodeURIComponent(projectId)}/export?${params.join('&')}`
   }
 
   /** `acme-web.tokens.json`: the project name as a file name, then the format's extension. */

@@ -59,30 +59,30 @@ describe('ExportFormats', () => {
   })
 
   it('asks for every mode by leaving modes out', () => {
-    expect(ExportFormats.path('p1', options())).toBe('/variables/p1/export?format=css')
+    expect(ExportFormats.path('p1', options())).toBe('/ui/variables/p1/export?format=css')
   })
 
   it('sends the chosen modes only to formats that take them', () => {
     expect(ExportFormats.path('p1', options({ modes: ['theme/light', 'theme/dark'] }))).toBe(
-      '/variables/p1/export?format=css&modes=theme%2Flight%2Ctheme%2Fdark',
+      '/ui/variables/p1/export?format=css&modes=theme%2Flight%2Ctheme%2Fdark',
     )
     expect(ExportFormats.path('p1', options({ format: 'dtcg', modes: ['theme/dark'] }))).toBe(
-      '/variables/p1/export?format=dtcg',
+      '/ui/variables/p1/export?format=dtcg',
     )
   })
 
   it('sends resetDefaults only for Tailwind and a valid package only for Kotlin', () => {
     expect(ExportFormats.path('p1', options({ format: 'tailwind', resetDefaults: true }))).toBe(
-      '/variables/p1/export?format=tailwind&resetDefaults=true',
+      '/ui/variables/p1/export?format=tailwind&resetDefaults=true',
     )
     expect(ExportFormats.path('p1', options({ format: 'css', resetDefaults: true }))).toBe(
-      '/variables/p1/export?format=css',
+      '/ui/variables/p1/export?format=css',
     )
     expect(ExportFormats.path('p1', options({ format: 'kotlin', packageName: ' com.acme.ui ' }))).toBe(
-      '/variables/p1/export?format=kotlin&packageName=com.acme.ui',
+      '/ui/variables/p1/export?format=kotlin&packageName=com.acme.ui',
     )
     expect(ExportFormats.path('p1', options({ format: 'kotlin', packageName: 'Com.Acme' }))).toBe(
-      '/variables/p1/export?format=kotlin',
+      '/ui/variables/p1/export?format=kotlin',
     )
   })
 

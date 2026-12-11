@@ -27,7 +27,7 @@ describe('ExportService', () => {
     await expect(new ExportService(ctx).fetchModes('p 1')).resolves.toEqual([
       { key: 'theme', name: 'Theme', modes: [] },
     ])
-    expect(request).toHaveBeenCalledWith('/variables/p%201/modes')
+    expect(request).toHaveBeenCalledWith('/ui/variables/p%201/modes')
   })
 
   it('exports the file with the warning count', async () => {
@@ -38,7 +38,7 @@ describe('ExportService', () => {
       resetDefaults: false,
       packageName: '',
     })
-    expect(requestText).toHaveBeenCalledWith('/variables/p1/export?format=dtcg')
+    expect(requestText).toHaveBeenCalledWith('/ui/variables/p1/export?format=dtcg')
     expect(result).toEqual({ format: 'dtcg', content: '{"color":{}}', warnings: 3 })
   })
 

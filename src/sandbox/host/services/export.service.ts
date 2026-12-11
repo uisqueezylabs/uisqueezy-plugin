@@ -19,7 +19,7 @@ export class ExportService {
 
   async fetchModes(projectId: string): Promise<IExportModeAxis[]> {
     const { axes } = await this.ctx.api.request<{ axes: IExportModeAxis[] }>(
-      `/variables/${encodeURIComponent(projectId)}/modes`,
+      `/ui/variables/${encodeURIComponent(projectId)}/modes`,
     )
     return axes ?? []
   }

@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-/** Formats of `GET /variables/:projectId/export`, as UISqueezy names them. */
+/** Formats of `GET /ui/variables/:projectId/export`, as UISqueezy names them. */
 export type ExportFormatId =
   | 'css'
   | 'scss'

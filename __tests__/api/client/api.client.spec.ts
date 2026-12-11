@@ -61,11 +61,11 @@ const byToken =
 describe('API client: requestText', () => {
   it('returns a file body and its headers as they are', async () => {
     const { client, http } = setup({
-      'GET /variables/p1/export?format=css': () =>
+      'GET /ui/variables/p1/export?format=css': () =>
         new Response(':root {\n}', { status: 200, headers: { 'X-UISqueezy-Export-Warnings': '2' } }),
     })
 
-    const response = await client.requestText('/variables/p1/export?format=css')
+    const response = await client.requestText('/ui/variables/p1/export?format=css')
 
     expect(response.text).toBe(':root {\n}')
     expect(response.header('X-UISqueezy-Export-Warnings')).toBe('2')
@@ -75,10 +75,10 @@ describe('API client: requestText', () => {
 
   it('turns error envelopes into ApiError', async () => {
     const { client } = setup({
-      'GET /variables/p1/export?format=x': () => errorEnvelope(400, 'BAD_REQUEST', 'Invalid format'),
+      'GET /ui/variables/p1/export?format=x': () => errorEnvelope(400, 'BAD_REQUEST', 'Invalid format'),
     })
 
-    await expect(client.requestText('/variables/p1/export?format=x')).rejects.toBeInstanceOf(ApiError)
+    await expect(client.requestText('/ui/variables/p1/export?format=x')).rejects.toBeInstanceOf(ApiError)
   })
 })
 
