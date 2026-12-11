@@ -7,6 +7,7 @@
 
 import type { PluginController } from '@/hooks'
 import { CollectionsScreen } from '@/screens/collections/collections-screen'
+import { DesignTokensScreen } from '@/screens/design-tokens/design-tokens-screen'
 import { HomeScreen } from '@/screens/home/home-screen'
 import { SettingsScreen } from '@/screens/settings/settings-screen'
 import { VariablesScreen } from '@/screens/variables/variables-screen'
@@ -16,7 +17,24 @@ interface IActiveScreenProps {
 }
 
 export function ActiveScreen({ app }: IActiveScreenProps) {
-  const { config, sync, auth, tokens, collections, actions } = app
+  const { config, sync, auth, tokens, collections, designTokens, actions } = app
+
+  if (designTokens.enabled && (app.screen === 'variables' || app.screen === 'collections')) {
+    return (
+      <DesignTokensScreen
+        view={designTokens.view}
+        status={designTokens.status}
+        error={designTokens.error}
+        fetchedAt={designTokens.fetchedAt}
+        isAuthenticated={app.isAuthenticated}
+        onSignIn={actions.signIn}
+        onLoad={designTokens.load}
+        onRefresh={designTokens.refresh}
+        onCopy={tokens.copy}
+        copiedValue={tokens.copiedValue}
+      />
+    )
+  }
 
   switch (app.screen) {
     case 'home':
@@ -26,8 +44,12 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
           status={sync.status}
           errorMessage={sync.errorMessage}
           lastSynced={sync.lastSynced}
-          tokenCount={tokens.tokenCount}
-          collectionsCount={collections.collections.length || null}
+          tokenCount={designTokens.enabled ? designTokens.count : tokens.tokenCount}
+          collectionsCount={
+            designTokens.enabled
+              ? designTokens.view?.collections.length || null
+              : collections.collections.length || null
+          }
           onSync={actions.syncToFigma}
           onPull={actions.pullFromFigma}
           onGoVariables={() => app.navigate('variables')}
@@ -84,6 +106,7 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
           authMessage={auth.authMessage}
           authError={!config.session && sync.status === 'error' ? sync.errorMessage : null}
           signInNotice={auth.signInNotice}
+          onRenewFileIdentity={designTokens.enabled ? designTokens.renewFileIdentity : undefined}
         />
       )
   }

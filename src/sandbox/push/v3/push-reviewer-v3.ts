@@ -88,9 +88,20 @@ export class PushReviewerV3 {
         if (!style || !StyleWriterV3.differsFromBaseline(style, entry.figmaBaseline)) continue
         conflicts.push({ tokenId: entry.styleId, name: entry.name, module, figmaValue: null, uisqueezyValue: null })
       }
-      const liveStyles = new Set<string>([...textStyles, ...effectStyles].map((style) => style.id))
+      const liveStyles = new Map<string, BaseStyle>([...textStyles, ...effectStyles].map((style) => [style.id, style]))
       for (const entry of manifest.deletedStylesInUISqueezy) {
-        if (!liveStyles.has(entry.figmaStyleId)) goneStyleIds.push(entry.figmaStyleId)
+        const style = liveStyles.get(entry.figmaStyleId)
+        if (!style) {
+          goneStyleIds.push(entry.figmaStyleId)
+          continue
+        }
+        deletions.push({
+          figmaVariableId: style.id,
+          name: style.name,
+          collectionName: entry.type === 'TEXT' ? 'Text styles' : 'Effect styles',
+          since: entry.since,
+          referencedBy: 0,
+        })
       }
     }
 

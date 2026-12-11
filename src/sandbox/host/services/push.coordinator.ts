@@ -74,7 +74,7 @@ export class PushCoordinator {
         return
       }
 
-      await this.finishSync(msg, await PushCoordinator.complete(context, prepared))
+      await this.finishSync(msg, await PushCoordinator.complete(context, prepared), PushCoordinator.isV3(prepared))
     } catch (err: unknown) {
       console.error('[UISqueezy] Sync error:', err)
       HostErrorReporter.report(await this.projects.explainForbidden(err, msg.projectId, 'syncToFigma'))
@@ -98,7 +98,7 @@ export class PushCoordinator {
     try {
       await this.projects.assertActionAllowed(projectId, 'syncToFigma')
       const summary = await PushCoordinator.complete(prepared.context, prepared.prepared, decisions)
-      await this.finishSync(prepared.request, summary)
+      await this.finishSync(prepared.request, summary, PushCoordinator.isV3(prepared.prepared))
     } catch (err: unknown) {
       console.error('[UISqueezy] Sync error:', err)
       HostErrorReporter.report(await this.projects.explainForbidden(err, projectId, 'syncToFigma'))
@@ -124,8 +124,8 @@ export class PushCoordinator {
   }
 
   /** After a push: refresh the token list, project and capabilities, then tell the UI. */
-  private async finishSync(request: ISyncMessage, summary: IPushSummary): Promise<void> {
-    const tokens = await this.tokens.fetchAllTokens(request.projectId).catch(() => null)
+  private async finishSync(request: ISyncMessage, summary: IPushSummary, designTokens = false): Promise<void> {
+    const tokens = designTokens ? null : await this.tokens.fetchAllTokens(request.projectId).catch(() => null)
     const projectName = tokens?.projectName || request.projectName || ''
     await this.ctx.persistConfig({
       ...(this.ctx.storedConfig || this.ctx.emptyConfig()),

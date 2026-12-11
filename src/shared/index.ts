@@ -10,6 +10,7 @@
  * Must not import sandbox (`figma`, storage, network) or `@/api`.
  */
 
+export { DesignTokensViewMapper } from './design-tokens'
 export {
   OUTDATED_ACK_MESSAGE,
   rejectionText,

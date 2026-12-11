@@ -7,6 +7,7 @@
 
 export { useAuthState } from './useAuthState'
 export { useCopyToClipboard } from './useCopyToClipboard'
+export { useDesignTokens } from './useDesignTokens'
 export { useFigmaCollections } from './useFigmaCollections'
 export { useLatest } from './useLatest'
 export type { PluginController } from './usePluginController'

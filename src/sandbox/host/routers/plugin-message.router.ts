@@ -114,6 +114,16 @@ export class PluginMessageRouter {
       return
     }
 
+    if (msg.type === 'fetch-design-tokens') {
+      await this.tokens.handleFetchDesignTokens(msg.projectId)
+      return
+    }
+
+    if (msg.type === 'renew-file-identity') {
+      this.tokens.renewFileIdentity()
+      return
+    }
+
     if (msg.type === 'fetch-module') {
       await this.tokens.handleFetchModule(msg.projectId, msg.module)
       return

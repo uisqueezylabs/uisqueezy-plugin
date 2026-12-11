@@ -144,3 +144,13 @@ describe('PushReviewerV3 styles', () => {
     expect(goneStyleIds).toEqual(['S:ee55,1:9'])
   })
 })
+
+describe('PushReviewerV3 style deletions', () => {
+  it('offers styles deleted in UISqueezy that are still in the file', async () => {
+    const { review, goneStyleIds } = await PushReviewerV3.review(manifest(), linkedFile(), linkedStyles())
+    expect(goneStyleIds).toEqual([])
+    expect(review.deletions).toContainEqual(
+      expect.objectContaining({ figmaVariableId: 'S:ee55,1:9', name: 'Old/shadow', collectionName: 'Effect styles' }),
+    )
+  })
+})

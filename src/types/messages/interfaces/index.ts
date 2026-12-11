@@ -27,6 +27,12 @@ export type {
   IProjectsSuccessMessage,
   ISaveConfigMessage,
 } from './config'
+export type {
+  IDesignTokensErrorMessage,
+  IDesignTokensSuccessMessage,
+  IFetchDesignTokensMessage,
+  IRenewFileIdentityMessage,
+} from './design-tokens'
 export type { IPullMessage, IPullSuccessMessage } from './pull'
 export type {
   ICancelMessage,

@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { DesignTokensViewMapper } from '@/shared'
 import type {
   IFigmaVariableCollectionDetail,
   IFigmaVariableCollectionSummary,
@@ -12,6 +13,8 @@ import type {
   PartialTokenResponse,
   TokenModule,
 } from '@/types'
+import { FileIdentity } from '../../figma/file-identity'
+import { PushServiceV3 } from '../../push'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
 import { uiMessenger } from '../messengers'
@@ -69,6 +72,27 @@ export class TokenService {
         message: HostErrorReporter.message(err),
       })
     }
+  }
+
+  /** Design tokens of a migrated project, read from the push manifest v3 (free, no Figma change). */
+  async handleFetchDesignTokens(projectId: string): Promise<void> {
+    try {
+      if (!this.ctx.storedConfig?.session) throw new Error('Please sign in to UISqueezy to view design tokens.')
+      const manifest = await PushServiceV3.fetchManifest(projectId, FileIdentity.ensure(), this.ctx.pushTransport)
+      uiMessenger.send({
+        type: 'design-tokens-success',
+        projectId,
+        view: DesignTokensViewMapper.fromManifest(manifest),
+      })
+    } catch (err: unknown) {
+      uiMessenger.send({ type: 'design-tokens-error', projectId, message: HostErrorReporter.message(err) })
+    }
+  }
+
+  /** Gives this file a new UISqueezy file id, so the next push writes it as a new file. */
+  renewFileIdentity(): void {
+    FileIdentity.renew()
+    figma.notify('This file is now a new file for UISqueezy. The next sync links it again.', { timeout: 3500 })
   }
 
   async handleFetchCollections(projectId: string): Promise<void> {

@@ -63,13 +63,16 @@ export class PushServiceV3 {
     const { projectId, transport, figmaApi, pendingAcks } = context
     const offeredConflicts = new Set(prepared.review.conflicts.map((item) => item.tokenId))
     const offeredDeletions = new Set(prepared.review.deletions.map((item) => item.figmaVariableId))
+    const styleIds = new Set(prepared.manifest.deletedStylesInUISqueezy.map((item) => item.figmaStyleId))
+    const chosen = decisions.deleteVariableIds.filter((id) => offeredDeletions.has(id))
 
     const applied = await ManifestApplierV3.apply(prepared.manifest, {
       projectId,
       api: figmaApi,
       fileKey: prepared.fileKey,
       overwriteTokenIds: new Set(decisions.overwriteTokenIds.filter((id) => offeredConflicts.has(id))),
-      deleteVariableIds: new Set(decisions.deleteVariableIds.filter((id) => offeredDeletions.has(id))),
+      deleteVariableIds: new Set(chosen.filter((id) => !styleIds.has(id))),
+      deleteStyleIds: new Set(chosen.filter((id) => styleIds.has(id))),
       goneVariableIds: new Set(prepared.goneVariableIds),
       styles: context.styleApi,
       goneStyleIds: new Set(prepared.goneStyleIds),
@@ -99,7 +102,10 @@ export class PushServiceV3 {
         .map((item) => ({ name: item.name, message: unsupportedText(item.reason, item.message) })),
       unsupportedCount: manifest.unsupported.length,
       unmapped: { tokens: 0, modeValues: 0 },
-      deletedInUISqueezy: Math.max(0, manifest.deletedInUISqueezy.length - applied.deleted),
+      deletedInUISqueezy: Math.max(
+        0,
+        manifest.deletedInUISqueezy.length + manifest.deletedStylesInUISqueezy.length - applied.deleted,
+      ),
       ack: outcome.state,
       charged: result?.charged === true,
       stale: result?.stale?.length ?? 0,

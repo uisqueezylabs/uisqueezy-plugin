@@ -8,6 +8,7 @@
 import {
   AccessSection,
   AccountSection,
+  FileIdentitySection,
   OrganizationSection,
   ProjectSection,
   SettingsActions,
@@ -28,6 +29,8 @@ interface ISettingsScreenProps {
   authMessage: string | null
   authError?: string | null
   signInNotice?: string | null
+  /** Set for projects on the design tokens model. */
+  onRenewFileIdentity?: () => void
 }
 
 export function SettingsScreen({
@@ -42,6 +45,7 @@ export function SettingsScreen({
   authMessage,
   authError,
   signInNotice,
+  onRenewFileIdentity,
 }: ISettingsScreenProps) {
   const state = getSettingsState(config)
 
@@ -76,6 +80,7 @@ export function SettingsScreen({
           onRemove={onRemoveProject}
         />
         {state.activeProject && config.capabilities && <AccessSection items={buildAccessItems(config.capabilities)} />}
+        {state.activeProject && onRenewFileIdentity && <FileIdentitySection onRenew={onRenewFileIdentity} />}
       </div>
 
       <SettingsActions

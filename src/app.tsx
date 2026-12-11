@@ -19,12 +19,22 @@ export default function App() {
       sidebar={
         <AppSidebar
           screen={app.screen}
-          tokenCount={app.tokens.tokenCount}
-          collectionsCount={app.collections.collections.length}
+          tokenCount={app.designTokens.enabled ? app.designTokens.count : app.tokens.tokenCount}
+          collectionsCount={
+            app.designTokens.enabled
+              ? (app.designTokens.view?.collections.length ?? 0)
+              : app.collections.collections.length
+          }
           onNavigate={app.navigate}
         />
       }
-      header={<AppHeader screen={app.screen} projectName={app.config.projectName} tokenCount={app.tokens.tokenCount} />}
+      header={
+        <AppHeader
+          screen={app.screen}
+          projectName={app.config.projectName}
+          tokenCount={app.designTokens.enabled ? app.designTokens.count : app.tokens.tokenCount}
+        />
+      }
     >
       <ActiveScreen app={app} />
     </AppShell>

@@ -8,6 +8,7 @@
 import { useState } from 'react'
 import { useAuthState } from '@/hooks/useAuthState'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
+import { useDesignTokens } from '@/hooks/useDesignTokens'
 import { useFigmaCollections } from '@/hooks/useFigmaCollections'
 import { useLatest } from '@/hooks/useLatest'
 import { usePluginMessage } from '@/hooks/usePluginMessage'
@@ -64,11 +65,13 @@ export function usePluginController() {
   const auth = useAuthState()
   const tokenModules = useTokenModules(config)
   const collections = useFigmaCollections(config)
+  const designTokens = useDesignTokens(config)
   const clipboard = useCopyToClipboard()
 
   const resetProjectData = () => {
     tokenModules.reset()
     collections.reset()
+    designTokens.reset()
   }
 
   const isActiveProject = (projectId: string) => projectId === activeProjectIdRef.current
@@ -113,6 +116,7 @@ export function usePluginController() {
         setConfig((prev) => ({ ...prev, capabilities: msg.capabilities }))
         return
       case 'pull-success':
+        designTokens.invalidate()
         sync.setPullReport(msg.report ?? null)
         sync.flashStatus('pull-success', PULL_SUCCESS_STATUS_MS)
         return
@@ -126,6 +130,14 @@ export function usePluginController() {
       case 'module-error':
         if (!isActiveProject(msg.projectId)) return
         tokenModules.applyModuleError(msg.module, msg.message)
+        return
+      case 'design-tokens-success':
+        if (!isActiveProject(msg.projectId)) return
+        designTokens.applySuccess(msg.view)
+        return
+      case 'design-tokens-error':
+        if (!isActiveProject(msg.projectId)) return
+        designTokens.applyError(msg.message)
         return
       case 'collections-success':
         if (!isActiveProject(msg.projectId)) return
@@ -152,6 +164,7 @@ export function usePluginController() {
         } else {
           tokenModules.invalidate()
         }
+        designTokens.invalidate()
         sync.markSynced()
         return
       }
@@ -207,6 +220,10 @@ export function usePluginController() {
 
   const navigate = (next: Screen) => {
     setScreen(next)
+    if (designTokens.enabled && (next === 'variables' || next === 'collections')) {
+      designTokens.load()
+      return
+    }
     if (next === 'variables') {
       tokenModules.loadModule('colors')
       collections.request()
@@ -302,6 +319,17 @@ export function usePluginController() {
       loadModule: tokenModules.loadModule,
       copiedValue: clipboard.copiedValue,
       copy: clipboard.copy,
+    },
+    designTokens: {
+      enabled: designTokens.enabled,
+      view: designTokens.view,
+      status: designTokens.status,
+      error: designTokens.error,
+      fetchedAt: designTokens.fetchedAt,
+      count: designTokens.count,
+      load: () => designTokens.load(),
+      refresh: () => designTokens.load({ force: true }),
+      renewFileIdentity: designTokens.renewFileIdentity,
     },
     collections: {
       collections: collections.collections,

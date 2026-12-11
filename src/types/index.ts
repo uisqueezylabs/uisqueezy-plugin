@@ -27,6 +27,15 @@ export type {
   TokenModel,
 } from './config'
 export type {
+  DesignTokenSyncState,
+  DesignTokenValueView,
+  DesignTokenVariableType,
+  IDesignTokenCollectionView,
+  IDesignTokenStyleView,
+  IDesignTokensView,
+  IDesignTokenVariableView,
+} from './design-tokens'
+export type {
   IAuthExpiredMessage,
   IAuthProgressMessage,
   IAuthSuccessMessage,
@@ -36,10 +45,13 @@ export type {
   ICollectionsErrorMessage,
   ICollectionsSuccessMessage,
   ICopyMessage,
+  IDesignTokensErrorMessage,
+  IDesignTokensSuccessMessage,
   IDisconnectMessage,
   IErrorMessage,
   IFetchCollectionDetailMessage,
   IFetchCollectionsMessage,
+  IFetchDesignTokensMessage,
   IFetchModuleMessage,
   IInitMessage,
   IModuleErrorMessage,
@@ -48,6 +60,7 @@ export type {
   IProjectsSuccessMessage,
   IPullMessage,
   IPullSuccessMessage,
+  IRenewFileIdentityMessage,
   ISaveConfigMessage,
   ISelectOrganizationMessage,
   ISuccessMessage,

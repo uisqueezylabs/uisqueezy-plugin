@@ -8,6 +8,7 @@
 import type { IPluginLogoutMessage, ISelectOrganizationMessage, IStartPluginLoginMessage } from './auth'
 import type { IFetchCollectionDetailMessage, IFetchCollectionsMessage } from './collections'
 import type { ISaveConfigMessage } from './config'
+import type { IFetchDesignTokensMessage, IRenewFileIdentityMessage } from './design-tokens'
 import type { IPullMessage } from './pull'
 import type { ICancelMessage, ICopyMessage, IDisconnectMessage, IResizeUIMessage } from './shell'
 import type { IPushApplyMessage, IPushCancelMessage, ISyncMessage } from './sync'
@@ -21,6 +22,8 @@ export type PluginMessage =
   | IFetchModuleMessage
   | IFetchCollectionsMessage
   | IFetchCollectionDetailMessage
+  | IFetchDesignTokensMessage
+  | IRenewFileIdentityMessage
   | IStartPluginLoginMessage
   | ISelectOrganizationMessage
   | IPluginLogoutMessage
