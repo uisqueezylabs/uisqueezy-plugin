@@ -6,6 +6,7 @@
  */
 
 import { FIGMA_PULL_V3_BODY_LIMIT, type IFigmaPullPayloadV3 } from '@contract/v3'
+import type { SyncStage } from '@/types'
 import { PullCollector } from './collector'
 import type { IPullPayload, IVariableSource } from './interfaces'
 import { FigmaPullSourceV3, type IPullSourceV3, type IPullV3Options, PullCollectorV3, PullLinksWriter } from './v3'
@@ -34,9 +35,9 @@ export class PullService {
   static async pullAndSend<T>(
     projectId: string,
     send: (payload: IPullPayload) => Promise<T>,
-    options?: { source?: IVariableSource; onProgress?: (message: string) => void },
+    options?: { source?: IVariableSource; onProgress?: (message: string, stage?: SyncStage) => void },
   ): Promise<{ count: number; response: T }> {
-    options?.onProgress?.('Reading Figma variables...')
+    options?.onProgress?.('Reading Figma variables...', 'read')
 
     const payload = await PullCollector.collect(projectId, options?.source)
     const totalCount = PullService.countPayloadVariables(payload)
@@ -49,7 +50,7 @@ export class PullService {
       throw new Error(PullService.TOO_LARGE_MESSAGE)
     }
 
-    options?.onProgress?.(`Sending ${totalCount} variables to UISqueezy...`)
+    options?.onProgress?.(`Sending ${totalCount} variables to UISqueezy...`, 'send')
     const response = await send(payload)
 
     return { count: totalCount, response }
@@ -67,9 +68,9 @@ export class PullService {
     T extends { report?: { tokenIds?: Record<string, string>; styleIds?: Record<string, string> } },
   >(
     send: (payload: IFigmaPullPayloadV3) => Promise<T>,
-    options: IPullV3Options & { source?: IPullSourceV3; onProgress?: (message: string) => void },
+    options: IPullV3Options & { source?: IPullSourceV3; onProgress?: (message: string, stage?: SyncStage) => void },
   ): Promise<{ count: number; payload: IFigmaPullPayloadV3; response: T }> {
-    options.onProgress?.('Reading Figma variables and styles...')
+    options.onProgress?.('Reading Figma variables and styles...', 'read')
     const source = options.source ?? (await FigmaPullSourceV3.load())
     const payload = await PullCollectorV3.collect(source, options)
     const count = PullCollectorV3.count(payload)
@@ -81,7 +82,7 @@ export class PullService {
       throw new Error(PullService.TOO_LARGE_V3_MESSAGE)
     }
 
-    options.onProgress?.(`Sending ${count} variables and styles to UISqueezy...`)
+    options.onProgress?.(`Sending ${count} variables and styles to UISqueezy...`, 'send')
     const response = await send(payload)
     PullLinksWriter.write(source, response?.report?.tokenIds, response?.report?.styleIds)
     return { count, payload, response }

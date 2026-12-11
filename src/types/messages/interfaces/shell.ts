@@ -10,9 +10,13 @@ export interface IErrorMessage {
   message: string
 }
 
+/** Step of a pull (read, send) or a sync (fetch, check, write, record), for the progress screen. */
+export type SyncStage = 'read' | 'send' | 'fetch' | 'check' | 'write' | 'record'
+
 export interface IProgressMessage {
   type: 'progress'
   message: string
+  stage?: SyncStage
 }
 
 export interface ICancelMessage {

@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { SyncProgressOverlay } from '@/components/sync-progress'
 import { usePluginController } from '@/hooks'
 import { ActiveScreen } from '@/layouts/active-screen'
 import { AppHeader } from '@/layouts/app-header'
@@ -36,7 +37,17 @@ export default function App() {
         />
       }
     >
-      <ActiveScreen app={app} />
+      <div style={{ position: 'relative', height: '100%' }}>
+        <ActiveScreen app={app} />
+        {app.sync.progress && (app.sync.status === 'pulling' || app.sync.status === 'syncing') && (
+          <SyncProgressOverlay
+            kind={app.sync.status === 'pulling' ? 'pull' : 'sync'}
+            message={app.sync.progress.message}
+            stage={app.sync.progress.stage}
+            startedAt={app.sync.progress.startedAt}
+          />
+        )}
+      </div>
     </AppShell>
   )
 }

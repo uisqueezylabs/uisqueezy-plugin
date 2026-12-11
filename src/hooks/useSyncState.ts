@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { IPullReportSummary, IPushReview, IPushSummary } from '@/shared'
-import type { StatusType } from '@/types'
+import type { StatusType, SyncStage } from '@/types'
 import { formatSyncTime } from '@/utils'
 
 /**
@@ -22,6 +22,7 @@ export function useSyncState() {
   const [pushSummary, setPushSummary] = useState<IPushSummary | null>(null)
   const [pushReview, setPushReview] = useState<IPushReview | null>(null)
   const [lastSynced, setLastSynced] = useState<string | null>(null)
+  const [progress, setProgress] = useState<{ message: string; stage: SyncStage | null; startedAt: number } | null>(null)
   const resetTimerRef = useRef<ReturnType<typeof setTimeout>>()
 
   useEffect(() => () => clearTimeout(resetTimerRef.current), [])
@@ -29,7 +30,13 @@ export function useSyncState() {
   const setStatus = (next: StatusType) => {
     clearTimeout(resetTimerRef.current)
     setStatusState(next)
+    if (next === 'pulling' || next === 'syncing')
+      setProgress((prev) => prev ?? { message: '', stage: null, startedAt: Date.now() })
+    else setProgress(null)
   }
+
+  const applyProgress = (message: string, stage: SyncStage | null) =>
+    setProgress((prev) => ({ message, stage: stage ?? prev?.stage ?? null, startedAt: prev?.startedAt ?? Date.now() }))
 
   const flashStatus = (next: StatusType, durationMs: number) => {
     setStatus(next)
@@ -58,6 +65,8 @@ export function useSyncState() {
     setPushReview,
     lastSynced,
     setLastSynced,
+    progress,
+    applyProgress,
     markSynced,
     clearOutcome,
   }

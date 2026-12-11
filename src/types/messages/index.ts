@@ -43,5 +43,6 @@ export type {
   ISuccessMessage,
   ISyncMessage,
   PluginMessage,
+  SyncStage,
   UIMessage,
 } from './interfaces'

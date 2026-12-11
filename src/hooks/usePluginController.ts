@@ -152,6 +152,7 @@ export function usePluginController() {
         collections.applyError(msg)
         return
       case 'progress':
+        sync.applyProgress(msg.message, msg.stage ?? null)
         return
       case 'success': {
         sync.setStatus('success')
@@ -306,6 +307,7 @@ export function usePluginController() {
       pullReport: sync.pullReport,
       pushSummary: sync.pushSummary,
       pushReview: sync.pushReview,
+      progress: sync.progress,
       dismissPullReport: () => sync.setPullReport(null),
     },
     auth: {

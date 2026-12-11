@@ -9,6 +9,7 @@
 
 import type { IFigmaPushAckV3, IFigmaPushManifestV3, IPushCollectionV3 } from '@contract/v3'
 import type { IPushConflict, IPushFailure, IPushReview } from '@/shared/push'
+import type { SyncStage } from '@/types'
 import type { IPushFigmaApi } from '../interfaces'
 import type { IPushStyleApi } from '../interfaces/style-api'
 
@@ -33,7 +34,7 @@ export interface IApplyOptionsV3 {
   deleteStyleIds?: ReadonlySet<string>
   /** `deletedStylesInUISqueezy` styles no longer in the file. */
   goneStyleIds?: ReadonlySet<string>
-  onProgress?: (message: string) => void
+  onProgress?: (message: string, stage?: SyncStage) => void
 }
 
 export interface IApplyResultV3 {

@@ -46,7 +46,7 @@ export class PullCoordinator {
             timeoutMs: PullCoordinator.TIMEOUT_MS,
           }),
         {
-          onProgress: (message) => uiMessenger.send({ type: 'progress', message }),
+          onProgress: (message, stage) => uiMessenger.send({ type: 'progress', message, stage }),
         },
       )
       await this.projects.fetchProjectsAndCapabilities(projectId).catch(() => undefined)
@@ -70,7 +70,7 @@ export class PullCoordinator {
         uisqueezyFileId: FileIdentity.ensure(),
         fileKey: figma.fileKey ?? null,
         fileName: figma.root.name,
-        onProgress: (message) => uiMessenger.send({ type: 'progress', message }),
+        onProgress: (message, stage) => uiMessenger.send({ type: 'progress', message, stage }),
       },
     )
     await this.projects.fetchProjectsAndCapabilities(projectId).catch(() => undefined)

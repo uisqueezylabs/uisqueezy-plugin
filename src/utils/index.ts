@@ -26,6 +26,8 @@ export { DateFormat, formatShortDateTime, formatSyncTime } from './date'
 export { PluginBridge, postToPlugin } from './messaging'
 export { matchesQuery, SearchQuery } from './search'
 export { capitalize, initial, plural, StringText, sentenceCase } from './string'
+export type { ISyncStep, SyncRunKind, SyncStepState } from './sync'
+export { SyncProgress } from './sync'
 export type { IModuleCacheEntry, ModuleCache, ModuleCacheStatus, ModuleSkipReason } from './tokens'
 export {
   countTokens,

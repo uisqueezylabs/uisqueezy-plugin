@@ -41,6 +41,7 @@ export type {
   IErrorMessage,
   IProgressMessage,
   IResizeUIMessage,
+  SyncStage,
 } from './shell'
 export type {
   IPushApplyMessage,

@@ -65,14 +65,14 @@ export class ManifestApplier {
       warnings,
     }
 
-    options.onProgress?.('Preparing Figma collections...')
+    options.onProgress?.('Preparing Figma collections...', 'write')
     const collections = await CollectionResolver.resolve(manifest, options, warnings)
     const locals = await api.getLocalVariables()
     const written = new Map<string, Variable>()
     const usedCollections = new Map<string, { collection: VariableCollection; key?: string }>()
 
     const variables = [...manifest.variables].sort((a, b) => a.order - b.order)
-    options.onProgress?.(`Writing ${variables.length} variables...`)
+    options.onProgress?.(`Writing ${variables.length} variables...`, 'write')
 
     for (const entry of variables) {
       const fail = (error: string) => {

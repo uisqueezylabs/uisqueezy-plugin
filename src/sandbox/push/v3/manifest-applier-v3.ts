@@ -54,7 +54,7 @@ export class ManifestApplierV3 {
       warnings,
     }
 
-    options.onProgress?.('Preparing Figma collections...')
+    options.onProgress?.('Preparing Figma collections...', 'write')
     const collections = await CollectionResolverV3.resolve(manifest, projectId, api, warnings)
     const locals = await api.getLocalVariables()
     const writer = new VariableWriterV3(
@@ -66,7 +66,7 @@ export class ManifestApplierV3 {
     const used = new Map<string, IResolvedCollectionV3>()
 
     const variables = [...manifest.variables].sort((a, b) => a.order - b.order)
-    options.onProgress?.(`Writing ${variables.length} variables...`)
+    options.onProgress?.(`Writing ${variables.length} variables...`, 'write')
 
     for (const entry of variables) {
       const fail = (error: string) => {
@@ -177,7 +177,7 @@ export class ManifestApplierV3 {
     result.ack.styleResults = styleResults
     const overwrite = options.overwriteTokenIds ?? new Set<string>()
     const writer = await StyleWriterV3.load(options.api, options.styles, written)
-    if (entries.length) options.onProgress?.(`Writing ${entries.length} styles...`)
+    if (entries.length) options.onProgress?.(`Writing ${entries.length} styles...`, 'write')
 
     for (const item of entries) {
       const { entry } = item

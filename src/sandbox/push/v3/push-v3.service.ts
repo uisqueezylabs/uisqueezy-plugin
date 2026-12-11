@@ -48,9 +48,9 @@ export class PushServiceV3 {
     const { projectId, transport, figmaApi, pendingAcks } = context
     await PushService.flushPendingAck(projectId, transport, pendingAcks).catch(() => null)
 
-    context.onProgress?.('Fetching tokens...')
+    context.onProgress?.('Fetching tokens...', 'fetch')
     const manifest = await PushServiceV3.fetchManifest(projectId, file.uisqueezyFileId, transport)
-    context.onProgress?.('Checking the Figma file...')
+    context.onProgress?.('Checking the Figma file...', 'check')
     const { review, goneVariableIds, goneStyleIds } = await PushReviewerV3.review(manifest, figmaApi, context.styleApi)
     return { manifest, review, goneVariableIds, goneStyleIds, fileKey: file.key }
   }
@@ -79,7 +79,7 @@ export class PushServiceV3 {
       onProgress: context.onProgress,
     })
 
-    context.onProgress?.('Recording the sync in UISqueezy...')
+    context.onProgress?.('Recording the sync in UISqueezy...', 'record')
     const outcome = await PushService.sendAck(projectId, applied.ack, transport, pendingAcks)
     return PushServiceV3.summarize(prepared.manifest, applied, outcome)
   }

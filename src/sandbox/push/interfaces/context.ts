@@ -7,6 +7,7 @@
 
 import type { IFigmaPushManifest } from '@contract'
 import type { IPushReview } from '@/shared/push'
+import type { SyncStage } from '@/types'
 import type { IPushFigmaApi } from './figma-api'
 import type { IPendingAckStore } from './pending-ack'
 import type { IPushStyleApi } from './style-api'
@@ -19,7 +20,7 @@ export interface IPushContext {
   /** Text and effect styles (push v3); without it styles are left alone. */
   styleApi?: IPushStyleApi
   pendingAcks: IPendingAckStore
-  onProgress?: (message: string) => void
+  onProgress?: (message: string, stage?: SyncStage) => void
 }
 
 /** A manifest checked against the file, waiting for the user's decisions (or none needed). */

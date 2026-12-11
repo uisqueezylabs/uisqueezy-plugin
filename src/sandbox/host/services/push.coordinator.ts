@@ -61,7 +61,7 @@ export class PushCoordinator {
         figmaApi: new FigmaVariablesGateway(),
         styleApi: new FigmaStylesGateway(),
         pendingAcks: figmaPendingAckStore,
-        onProgress: (message) => uiMessenger.send({ type: 'progress', message }),
+        onProgress: (message, stage) => uiMessenger.send({ type: 'progress', message, stage }),
       }
       const prepared =
         TokenModelRoute.syncVersion(capabilities) === 3
