@@ -45,3 +45,9 @@ export {
   MAX_SUMMARY_ITEMS,
   PushDefaults,
 } from './push'
+
+export {
+  DESIGN_TOKENS_SYNC_UNAVAILABLE_MESSAGE,
+  type FigmaSyncVersion,
+  TokenModelRoute,
+} from './sync'

@@ -1,0 +1,271 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://uisqueezy.com/schemas/figma-pull-payload-v3.json",
+  "title": "UISqueezy Figma pull payload (v3)",
+  "description": "POST /api/v1/plugin/pull/:projectId (ya da /figma/pull/:projectId + x-api-key) gövdesi, schemaVersion 3. Kaynak: pull-payload-v3.ts",
+  "type": "object",
+  "required": ["schemaVersion", "file", "scope", "collections", "variables"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 3 },
+    "file": {
+      "type": "object",
+      "required": ["key", "uisqueezyFileId"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "type": ["string", "null"] },
+        "uisqueezyFileId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "name": { "type": "string" }
+      }
+    },
+    "scope": { "enum": ["full", "partial"] },
+    "collections": { "type": "array", "items": { "$ref": "#/definitions/collection" } },
+    "variables": { "type": "array", "items": { "$ref": "#/definitions/variable" } },
+    "textStyles": { "type": "array", "items": { "$ref": "#/definitions/textStyle" } },
+    "effectStyles": { "type": "array", "items": { "$ref": "#/definitions/effectStyle" } }
+  },
+  "definitions": {
+    "rgba": {
+      "type": "object",
+      "required": ["r", "g", "b", "a"],
+      "additionalProperties": false,
+      "properties": {
+        "r": { "type": "number", "minimum": 0, "maximum": 1 },
+        "g": { "type": "number", "minimum": 0, "maximum": 1 },
+        "b": { "type": "number", "minimum": 0, "maximum": 1 },
+        "a": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "native": {
+      "oneOf": [
+        { "$ref": "#/definitions/rgba" },
+        { "type": "number" },
+        { "type": "string" },
+        { "type": "boolean" }
+      ]
+    },
+    "scope": {
+      "enum": [
+        "ALL_SCOPES", "TEXT_CONTENT", "CORNER_RADIUS", "WIDTH_HEIGHT", "GAP",
+        "ALL_FILLS", "FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR", "EFFECT_COLOR",
+        "STROKE_FLOAT", "EFFECT_FLOAT", "OPACITY", "COLOR_OPACITY",
+        "FONT_FAMILY", "FONT_STYLE", "FONT_WEIGHT", "FONT_SIZE", "LINE_HEIGHT",
+        "LETTER_SPACING", "PARAGRAPH_SPACING", "PARAGRAPH_INDENT"
+      ]
+    },
+    "collection": {
+      "type": "object",
+      "required": ["id", "name", "defaultModeId", "modes"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "key": { "type": "string" },
+        "name": { "type": "string" },
+        "defaultModeId": { "type": "string" },
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "additionalProperties": false,
+            "properties": { "id": { "type": "string" }, "name": { "type": "string" } }
+          }
+        },
+        "hiddenFromPublishing": { "type": "boolean" },
+        "modesLimited": { "type": "boolean" },
+        "parentCollectionId": { "type": "string" }
+      }
+    },
+    "modeValue": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["value"],
+          "additionalProperties": false,
+          "properties": { "value": { "$ref": "#/definitions/native" } }
+        },
+        {
+          "type": "object",
+          "required": ["alias", "resolvedValue"],
+          "additionalProperties": false,
+          "properties": {
+            "alias": { "type": "string", "minLength": 1 },
+            "aliasKey": { "type": "string" },
+            "resolvedValue": { "$ref": "#/definitions/native" }
+          }
+        }
+      ]
+    },
+    "variable": {
+      "type": "object",
+      "required": ["id", "collectionId", "name", "resolvedType", "scopes", "valuesByMode"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "key": { "type": "string" },
+        "collectionId": { "type": "string" },
+        "name": { "type": "string", "minLength": 1 },
+        "resolvedType": { "enum": ["COLOR", "FLOAT", "STRING", "BOOLEAN"] },
+        "scopes": { "type": "array", "items": { "$ref": "#/definitions/scope" } },
+        "codeSyntax": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "WEB": { "type": "string" }, "ANDROID": { "type": "string" }, "iOS": { "type": "string" } }
+        },
+        "description": { "type": "string" },
+        "hiddenFromPublishing": { "type": "boolean" },
+        "valuesByMode": { "type": "object", "additionalProperties": { "$ref": "#/definitions/modeValue" } },
+        "uisqueezy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "tokenId": { "type": "string" } }
+        }
+      }
+    },
+    "boundVariable": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": { "id": { "type": "string" }, "key": { "type": "string" } }
+    },
+    "styleBase": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "key": { "type": "string" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "hiddenFromPublishing": { "type": "boolean" },
+        "uisqueezy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "styleId": { "type": "string" } }
+        }
+      }
+    },
+    "textStyle": {
+      "allOf": [
+        { "$ref": "#/definitions/styleBase" },
+        {
+          "type": "object",
+          "required": ["fontName", "fontSize", "lineHeight", "letterSpacing", "paragraphSpacing", "paragraphIndent", "textCase", "textDecoration"],
+          "properties": {
+            "fontName": {
+              "type": "object",
+              "required": ["family", "style"],
+              "additionalProperties": false,
+              "properties": { "family": { "type": "string" }, "style": { "type": "string" } }
+            },
+            "fontSize": { "type": "number" },
+            "lineHeight": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": ["unit"],
+                  "additionalProperties": false,
+                  "properties": { "unit": { "const": "AUTO" } }
+                },
+                {
+                  "type": "object",
+                  "required": ["unit", "value"],
+                  "additionalProperties": false,
+                  "properties": { "unit": { "enum": ["PIXELS", "PERCENT"] }, "value": { "type": "number" } }
+                }
+              ]
+            },
+            "letterSpacing": {
+              "type": "object",
+              "required": ["unit", "value"],
+              "additionalProperties": false,
+              "properties": { "unit": { "enum": ["PIXELS", "PERCENT"] }, "value": { "type": "number" } }
+            },
+            "paragraphSpacing": { "type": "number" },
+            "paragraphIndent": { "type": "number" },
+            "textCase": { "enum": ["ORIGINAL", "UPPER", "LOWER", "TITLE", "SMALL_CAPS", "SMALL_CAPS_FORCED"] },
+            "textDecoration": { "enum": ["NONE", "UNDERLINE", "STRIKETHROUGH"] },
+            "leadingTrim": { "enum": ["NONE", "CAP_HEIGHT"] },
+            "boundVariables": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "fontFamily": { "$ref": "#/definitions/boundVariable" },
+                "fontStyle": { "$ref": "#/definitions/boundVariable" },
+                "fontWeight": { "$ref": "#/definitions/boundVariable" },
+                "fontSize": { "$ref": "#/definitions/boundVariable" },
+                "lineHeight": { "$ref": "#/definitions/boundVariable" },
+                "letterSpacing": { "$ref": "#/definitions/boundVariable" },
+                "paragraphSpacing": { "$ref": "#/definitions/boundVariable" },
+                "paragraphIndent": { "$ref": "#/definitions/boundVariable" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "effect": {
+      "type": "object",
+      "required": ["type", "visible"],
+      "properties": { "type": { "type": "string" }, "visible": { "type": "boolean" } },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "enum": ["DROP_SHADOW", "INNER_SHADOW"] } } },
+          "then": {
+            "required": ["color", "offset", "radius", "blendMode"],
+            "properties": {
+              "color": { "$ref": "#/definitions/rgba" },
+              "offset": {
+                "type": "object",
+                "required": ["x", "y"],
+                "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+              },
+              "radius": { "type": "number" },
+              "spread": { "type": "number" },
+              "blendMode": { "type": "string" },
+              "showShadowBehindNode": { "type": "boolean" },
+              "boundVariables": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "color": { "$ref": "#/definitions/boundVariable" },
+                  "radius": { "$ref": "#/definitions/boundVariable" },
+                  "spread": { "$ref": "#/definitions/boundVariable" },
+                  "offsetX": { "$ref": "#/definitions/boundVariable" },
+                  "offsetY": { "$ref": "#/definitions/boundVariable" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "enum": ["LAYER_BLUR", "BACKGROUND_BLUR"] } } },
+          "then": {
+            "required": ["radius"],
+            "properties": {
+              "radius": { "type": "number" },
+              "boundVariables": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": { "radius": { "$ref": "#/definitions/boundVariable" } }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "effectStyle": {
+      "allOf": [
+        { "$ref": "#/definitions/styleBase" },
+        {
+          "type": "object",
+          "required": ["effects"],
+          "properties": { "effects": { "type": "array", "items": { "$ref": "#/definitions/effect" } } }
+        }
+      ]
+    }
+  }
+}

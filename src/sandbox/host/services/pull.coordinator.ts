@@ -11,7 +11,7 @@ import { PullService } from '../../pull'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
 import { uiMessenger } from '../messengers'
-import type { ProjectService } from './project.service'
+import { ProjectService } from './project.service'
 import type { PushCoordinator } from './push.coordinator'
 
 /**
@@ -30,7 +30,7 @@ export class PullCoordinator {
   async run(projectId: string): Promise<void> {
     try {
       await this.push.flushPendingAckFor(projectId)
-      await this.projects.assertActionAllowed(projectId, 'pullFromFigma')
+      ProjectService.assertLegacySync(await this.projects.assertActionAllowed(projectId, 'pullFromFigma'))
       const result = await PullService.pullAndSend(
         projectId,
         (payload) =>

@@ -53,6 +53,15 @@ describe('ApiErrorFactory', () => {
     )
   })
 
+  it('explains the design tokens model conflicts (409) instead of the raw server text', () => {
+    expect(ApiErrorFactory.describe(409, { code: 'DESIGN_TOKENS_ENABLED', message: 'eski uçlar yazamaz' })).toMatch(
+      /^This project now uses the UISqueezy design tokens model\. Update the UISqueezy plugin/,
+    )
+    expect(ApiErrorFactory.describe(409, { code: 'STORE_NOT_ENABLED' })).toMatch(
+      /^This project is not on the UISqueezy design tokens model yet\./,
+    )
+  })
+
   it('builds an ApiError from a response with the shown message and the server fields', async () => {
     const res = new Response(
       JSON.stringify({

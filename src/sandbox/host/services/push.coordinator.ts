@@ -11,7 +11,7 @@ import { FigmaVariablesGateway, figmaPendingAckStore, type IPushContext, PushRev
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
 import { uiMessenger } from '../messengers'
-import type { ProjectService } from './project.service'
+import { ProjectService } from './project.service'
 import type { TokenService } from './token.service'
 
 /**
@@ -34,7 +34,7 @@ export class PushCoordinator {
   async beginSync(msg: ISyncMessage): Promise<void> {
     try {
       this.ctx.clearPendingPush()
-      await this.projects.assertActionAllowed(msg.projectId, 'syncToFigma')
+      ProjectService.assertLegacySync(await this.projects.assertActionAllowed(msg.projectId, 'syncToFigma'))
 
       await this.ctx.persistConfig({
         ...(this.ctx.storedConfig || this.ctx.emptyConfig()),
@@ -81,7 +81,7 @@ export class PushCoordinator {
       return
     }
     try {
-      await this.projects.assertActionAllowed(projectId, 'syncToFigma')
+      ProjectService.assertLegacySync(await this.projects.assertActionAllowed(projectId, 'syncToFigma'))
       const summary = await PushService.complete(prepared.context, prepared.prepared, decisions)
       await this.finishSync(prepared.request, summary)
     } catch (err: unknown) {

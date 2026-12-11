@@ -60,6 +60,15 @@ export class ApiErrorFactory {
         'Try again with fewer variables or collections.'
       )
     }
+    if (code === 'DESIGN_TOKENS_ENABLED') {
+      return (
+        'This project now uses the UISqueezy design tokens model. ' +
+        'Update the UISqueezy plugin to sync it with Figma.'
+      )
+    }
+    if (code === 'STORE_NOT_ENABLED') {
+      return 'This project is not on the UISqueezy design tokens model yet. Reload the plugin and try again.'
+    }
     if (code === 'INVALID_ID') return 'This project could not be found. Select the project again in Settings.'
     if (status === 403) return message || 'You do not have permission to do this in this project.'
     if (status === 404) return message || 'Not found. The project may have been deleted.'

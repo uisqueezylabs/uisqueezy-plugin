@@ -6,7 +6,7 @@
  */
 
 import { ApiError, ReauthRequiredError, SIGN_IN_REQUIRED_MESSAGE } from '@/api'
-import { ActionGate, type GatedAction } from '@/shared'
+import { ActionGate, DESIGN_TOKENS_SYNC_UNAVAILABLE_MESSAGE, type GatedAction, TokenModelRoute } from '@/shared'
 import type { IOrganizationSummary, IPluginCapabilities, IProjectConfig, IProjectSummary } from '@/types'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
@@ -54,10 +54,17 @@ export class ProjectService {
    * Checked on the main thread right before an action writes anything (Figma variables or
    * UISqueezy tokens): the role may have changed since the UI loaded its capabilities.
    */
-  async assertActionAllowed(projectId: string, action: GatedAction): Promise<void> {
+  async assertActionAllowed(projectId: string, action: GatedAction): Promise<IPluginCapabilities> {
     if (!this.ctx.storedConfig?.session) throw new Error(SIGN_IN_REQUIRED_MESSAGE)
-    const gate = ActionGate.forAction(await this.refreshCapabilities(projectId), action)
+    const capabilities = await this.refreshCapabilities(projectId)
+    const gate = ActionGate.forAction(capabilities, action)
     if (!gate.allowed) throw new Error(gate.message ?? 'This action is not allowed in this project.')
+    return capabilities
+  }
+
+  /** Until the v3 sync ships, a project on the design tokens model cannot sync with Figma. */
+  static assertLegacySync(capabilities: IPluginCapabilities): void {
+    if (TokenModelRoute.syncVersion(capabilities) === 3) throw new Error(DESIGN_TOKENS_SYNC_UNAVAILABLE_MESSAGE)
   }
 
   /** A 403 usually means the role changed: reload capabilities and explain with the gate message. */

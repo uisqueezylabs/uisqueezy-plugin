@@ -1,0 +1,145 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$id": "https://uisqueezy.com/schemas/figma-push-ack-v3.json",
+	"title": "UISqueezy Figma push ack (v3)",
+	"description": "POST /api/v1/plugin/push/:projectId/ack (ya da /figma/push/:projectId/ack + x-api-key) gövdesi, schemaVersion 3. Kaynak: push-manifest-v3.ts",
+	"type": "object",
+	"required": ["schemaVersion", "file", "manifestGeneratedAt", "collections", "results"],
+	"additionalProperties": false,
+	"properties": {
+		"schemaVersion": { "const": 3 },
+		"file": {
+			"type": "object",
+			"required": ["uisqueezyFileId", "key"],
+			"additionalProperties": false,
+			"properties": {
+				"uisqueezyFileId": {
+					"type": "string",
+					"pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+				},
+				"key": { "type": ["string", "null"] }
+			}
+		},
+		"manifestGeneratedAt": { "type": "string" },
+		"collections": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["collectionId", "figmaCollectionId", "modes"],
+				"additionalProperties": false,
+				"properties": {
+					"collectionId": { "type": "string" },
+					"figmaCollectionId": { "type": "string", "minLength": 1 },
+					"figmaKey": { "type": "string" },
+					"modes": {
+						"type": "object",
+						"minProperties": 1,
+						"additionalProperties": { "type": "string", "minLength": 1 }
+					}
+				}
+			}
+		},
+		"results": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["status", "tokenId"],
+				"additionalProperties": false,
+				"properties": {
+					"status": {
+						"enum": ["created", "updated", "unchanged", "failed", "skipped_conflict", "deleted"]
+					},
+					"tokenId": { "type": "string" },
+					"manifestHash": { "type": "string" },
+					"figmaVariableId": { "type": "string" },
+					"figmaKey": { "type": "string" },
+					"valuesByMode": {
+						"type": "object",
+						"additionalProperties": { "$ref": "#/definitions/pullModeValue" }
+					},
+					"error": { "type": "string" }
+				},
+				"allOf": [
+					{
+						"if": { "properties": { "status": { "enum": ["created", "updated", "unchanged"] } } },
+						"then": { "required": ["manifestHash", "figmaVariableId", "valuesByMode"] }
+					},
+					{
+						"if": { "properties": { "status": { "const": "deleted" } } },
+						"then": { "required": ["figmaVariableId"] }
+					}
+				]
+			}
+		},
+		"styleResults": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["status", "styleId"],
+				"additionalProperties": false,
+				"properties": {
+					"status": {
+						"enum": ["created", "updated", "unchanged", "failed", "skipped_conflict", "deleted"]
+					},
+					"styleId": { "type": "string" },
+					"manifestHash": { "type": "string" },
+					"figmaStyleId": { "type": "string", "minLength": 1 },
+					"figmaKey": { "type": "string" },
+					"state": { "type": "object" },
+					"error": { "type": "string" }
+				},
+				"allOf": [
+					{
+						"if": { "properties": { "status": { "enum": ["created", "updated", "unchanged"] } } },
+						"then": { "required": ["manifestHash", "figmaStyleId", "state"] }
+					},
+					{
+						"if": { "properties": { "status": { "const": "deleted" } } },
+						"then": { "required": ["figmaStyleId"] }
+					}
+				]
+			}
+		}
+	},
+	"definitions": {
+		"rgba": {
+			"type": "object",
+			"required": ["r", "g", "b", "a"],
+			"additionalProperties": false,
+			"properties": {
+				"r": { "type": "number", "minimum": 0, "maximum": 1 },
+				"g": { "type": "number", "minimum": 0, "maximum": 1 },
+				"b": { "type": "number", "minimum": 0, "maximum": 1 },
+				"a": { "type": "number", "minimum": 0, "maximum": 1 }
+			}
+		},
+		"native": {
+			"oneOf": [
+				{ "$ref": "#/definitions/rgba" },
+				{ "type": "number" },
+				{ "type": "string" },
+				{ "type": "boolean" }
+			]
+		},
+		"pullModeValue": {
+			"oneOf": [
+				{
+					"type": "object",
+					"required": ["value"],
+					"additionalProperties": false,
+					"properties": { "value": { "$ref": "#/definitions/native" } }
+				},
+				{
+					"type": "object",
+					"required": ["alias", "resolvedValue"],
+					"additionalProperties": false,
+					"properties": {
+						"alias": { "type": "string" },
+						"aliasKey": { "type": "string" },
+						"resolvedValue": { "$ref": "#/definitions/native" }
+					}
+				}
+			]
+		}
+	}
+}

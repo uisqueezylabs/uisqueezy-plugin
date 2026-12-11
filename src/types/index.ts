@@ -24,6 +24,7 @@ export type {
   IStoredConfig,
   Permission,
   PluginGateReason,
+  TokenModel,
 } from './config'
 export type {
   IAuthExpiredMessage,
