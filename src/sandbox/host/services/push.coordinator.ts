@@ -5,13 +5,23 @@
  * -----------------------------------------------------------------
  */
 
-import { type IPushDecisions, type IPushSummary, OUTDATED_ACK_MESSAGE } from '@/shared'
+import { type IPushDecisions, type IPushSummary, OUTDATED_ACK_MESSAGE, TokenModelRoute } from '@/shared'
 import type { ISyncMessage } from '@/types'
-import { FigmaVariablesGateway, figmaPendingAckStore, type IPushContext, PushReviewer, PushService } from '../../push'
+import { FileIdentity } from '../../figma'
+import {
+  FigmaVariablesGateway,
+  figmaPendingAckStore,
+  type IPreparedPush,
+  type IPreparedPushV3,
+  type IPushContext,
+  PushReviewer,
+  PushService,
+  PushServiceV3,
+} from '../../push'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
 import { uiMessenger } from '../messengers'
-import { ProjectService } from './project.service'
+import type { ProjectService } from './project.service'
 import type { TokenService } from './token.service'
 
 /**
@@ -34,7 +44,7 @@ export class PushCoordinator {
   async beginSync(msg: ISyncMessage): Promise<void> {
     try {
       this.ctx.clearPendingPush()
-      ProjectService.assertLegacySync(await this.projects.assertActionAllowed(msg.projectId, 'syncToFigma'))
+      const capabilities = await this.projects.assertActionAllowed(msg.projectId, 'syncToFigma')
 
       await this.ctx.persistConfig({
         ...(this.ctx.storedConfig || this.ctx.emptyConfig()),
@@ -51,7 +61,10 @@ export class PushCoordinator {
         pendingAcks: figmaPendingAckStore,
         onProgress: (message) => uiMessenger.send({ type: 'progress', message }),
       }
-      const prepared = await PushService.prepare(context)
+      const prepared =
+        TokenModelRoute.syncVersion(capabilities) === 3
+          ? await PushServiceV3.prepare(context, { uisqueezyFileId: FileIdentity.ensure(), key: figma.fileKey ?? null })
+          : await PushService.prepare(context)
 
       if (PushReviewer.needed(prepared.review)) {
         this.ctx.pendingPush = { context, prepared, request: msg, preparedAt: Date.now() }
@@ -59,7 +72,7 @@ export class PushCoordinator {
         return
       }
 
-      await this.finishSync(msg, await PushService.complete(context, prepared))
+      await this.finishSync(msg, await PushCoordinator.complete(context, prepared))
     } catch (err: unknown) {
       console.error('[UISqueezy] Sync error:', err)
       HostErrorReporter.report(await this.projects.explainForbidden(err, msg.projectId, 'syncToFigma'))
@@ -81,8 +94,8 @@ export class PushCoordinator {
       return
     }
     try {
-      ProjectService.assertLegacySync(await this.projects.assertActionAllowed(projectId, 'syncToFigma'))
-      const summary = await PushService.complete(prepared.context, prepared.prepared, decisions)
+      await this.projects.assertActionAllowed(projectId, 'syncToFigma')
+      const summary = await PushCoordinator.complete(prepared.context, prepared.prepared, decisions)
       await this.finishSync(prepared.request, summary)
     } catch (err: unknown) {
       console.error('[UISqueezy] Sync error:', err)
@@ -131,6 +144,20 @@ export class PushCoordinator {
       push: summary,
     })
     figma.notify(PushCoordinator.pushNotice(summary), { timeout: 2500 })
+  }
+
+  private static complete(
+    context: IPushContext,
+    prepared: IPreparedPush | IPreparedPushV3,
+    decisions?: IPushDecisions,
+  ): Promise<IPushSummary> {
+    return PushCoordinator.isV3(prepared)
+      ? PushServiceV3.complete(context, prepared, decisions)
+      : PushService.complete(context, prepared, decisions)
+  }
+
+  private static isV3(prepared: IPreparedPush | IPreparedPushV3): prepared is IPreparedPushV3 {
+    return prepared.manifest.schemaVersion === 3
   }
 
   private static pushNotice(summary: IPushSummary): string {

@@ -35,6 +35,7 @@ import type {
   IPushContext,
   IPushFigmaApi,
   IPushTransport,
+  PendingAck,
 } from './interfaces'
 import { PushReviewer } from './reviewers/push.reviewer'
 
@@ -42,7 +43,7 @@ import { PushReviewer } from './reviewers/push.reviewer'
  * Orchestrates push: fetch manifest, review, apply, ack, and pending-ack flush.
  */
 export class PushService {
-  static outdatedCount(result: IFigmaPushAckResult | undefined): number {
+  static outdatedCount(result: { rejected?: ReadonlyArray<{ code: string }> } | undefined): number {
     return (result?.rejected ?? []).filter((item) => item.code === 'OUTDATED_ACK').length
   }
 
@@ -60,12 +61,12 @@ export class PushService {
    */
   static async sendAck(
     projectId: string,
-    ack: IFigmaPushAck,
+    ack: PendingAck,
     transport: IPushTransport,
     store: IPendingAckStore,
   ): Promise<IAckOutcome> {
     try {
-      const result = await transport.request<IFigmaPushAckResult>(PushService.paths(projectId).ack, {
+      const result = await transport.request<NonNullable<IAckOutcome['result']>>(PushService.paths(projectId).ack, {
         method: 'POST',
         body: ack,
         retryOnRateLimit: false,
@@ -194,7 +195,7 @@ export class PushService {
     return { manifest: prepared.manifest, summary }
   }
 
-  private static paths(projectId: string) {
+  static paths(projectId: string) {
     return {
       manifest: `/plugin/tokens/${projectId}?schemaVersion=${FIGMA_PUSH_SCHEMA_VERSION}`,
       ack: `/plugin/push/${projectId}/ack`,

@@ -48,7 +48,7 @@ export class PullVariableMapper {
   async variable(variable: Variable, collection: VariableCollection): Promise<IPullVariableV3> {
     const valuesByMode: Record<string, PullModeValueV3> = {}
     for (const mode of collection.modes) {
-      const value = await this.modeValue(variable.valuesByMode[mode.modeId], collection.id, mode.modeId)
+      const value = await this.modeValueOf(variable.valuesByMode[mode.modeId], collection.id, mode.modeId)
       if (value) valuesByMode[mode.modeId] = value
     }
 
@@ -71,7 +71,7 @@ export class PullVariableMapper {
   }
 
   /** A mode without a usable value (missing, cycle, unreadable library target) is left out. */
-  private async modeValue(
+  async modeValueOf(
     raw: VariableValue | undefined,
     collectionId: string,
     modeId: string,

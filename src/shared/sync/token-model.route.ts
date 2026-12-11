@@ -9,9 +9,6 @@ import type { IPluginCapabilities } from '@/types'
 
 export type FigmaSyncVersion = 2 | 3
 
-export const DESIGN_TOKENS_SYNC_UNAVAILABLE_MESSAGE =
-  'This project uses the new UISqueezy design tokens model. Syncing it with Figma needs a newer version of the plugin.'
-
 /** Picks the Figma sync contract (v2 or v3) from the project's token model. */
 export class TokenModelRoute {
   static usesDesignTokens(caps: IPluginCapabilities | null | undefined): boolean {

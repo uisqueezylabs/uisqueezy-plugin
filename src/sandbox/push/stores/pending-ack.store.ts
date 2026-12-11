@@ -13,9 +13,10 @@
  * same project replaces the stored one (it describes the newer state of the same variables).
  */
 
-import { FIGMA_PUSH_SCHEMA_VERSION, type IFigmaPushAck } from '@contract'
+import { FIGMA_PUSH_SCHEMA_VERSION } from '@contract'
+import { FIGMA_PUSH_V3_SCHEMA_VERSION } from '@contract/v3'
 import { env } from '../../env'
-import type { IPendingAckStore } from '../interfaces'
+import type { IPendingAckStore, PendingAck } from '../interfaces'
 
 /**
  * Persists push acks in `figma.clientStorage` until UISqueezy accepts them.
@@ -25,18 +26,20 @@ export class PendingAckStore implements IPendingAckStore {
     return `${env.storageKey}:pending-ack:${projectId}`
   }
 
-  async load(projectId: string): Promise<IFigmaPushAck | null> {
+  async load(projectId: string): Promise<PendingAck | null> {
     try {
       const raw = await figma.clientStorage.getAsync(this.keyFor(projectId))
       if (!raw) return null
-      const parsed = JSON.parse(raw as string) as IFigmaPushAck
-      return parsed?.schemaVersion === FIGMA_PUSH_SCHEMA_VERSION && Array.isArray(parsed.results) ? parsed : null
+      const parsed = JSON.parse(raw as string) as PendingAck
+      const known =
+        parsed?.schemaVersion === FIGMA_PUSH_SCHEMA_VERSION || parsed?.schemaVersion === FIGMA_PUSH_V3_SCHEMA_VERSION
+      return known && Array.isArray(parsed.results) ? parsed : null
     } catch {
       return null
     }
   }
 
-  async save(projectId: string, ack: IFigmaPushAck): Promise<void> {
+  async save(projectId: string, ack: PendingAck): Promise<void> {
     await figma.clientStorage.setAsync(this.keyFor(projectId), JSON.stringify(ack))
   }
 

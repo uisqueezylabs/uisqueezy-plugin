@@ -8,6 +8,6 @@
 export type { IApplyOptions, IApplyResult } from './apply'
 export type { IPreparedPush, IPushContext } from './context'
 export type { IPushFigmaApi } from './figma-api'
-export type { IPendingAckStore } from './pending-ack'
+export type { IPendingAckStore, PendingAck } from './pending-ack'
 export type { IPushTransport, RequestFn } from './transport'
 export type { Rgba } from './values'

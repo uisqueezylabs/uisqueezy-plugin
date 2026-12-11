@@ -6,6 +6,7 @@
  */
 
 import type { IFigmaPushAckResult } from '@contract'
+import type { IFigmaPushAckResultV3 } from '@contract/v3'
 import type { IPushConflict, IPushFailure } from './conflict'
 
 /** `recorded`: UISqueezy has the ack. `pending_*`: Figma is written, the ack is sent again later. */
@@ -13,7 +14,7 @@ export type AckState = 'recorded' | 'pending_credits' | 'pending_retry'
 
 export interface IAckOutcome {
   state: AckState
-  result?: IFigmaPushAckResult
+  result?: IFigmaPushAckResult | IFigmaPushAckResultV3
 }
 
 /** Plain data for the UI (crosses postMessage). Lists are capped; counts are exact. */

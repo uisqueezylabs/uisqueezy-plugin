@@ -29,6 +29,7 @@ export type {
   IPushContext,
   IPushFigmaApi,
   IPushTransport,
+  PendingAck,
   RequestFn,
   Rgba,
 } from './interfaces'
@@ -36,3 +37,14 @@ export { FigmaVariablesGateway, figmaPushApi } from './providers/figma-variables
 export { PushService } from './push.service'
 export { PushReviewer } from './reviewers/push.reviewer'
 export { figmaPendingAckStore, PendingAckStore } from './stores/pending-ack.store'
+export {
+  COLLECTION_ID_DATA_KEY,
+  CollectionResolverV3,
+  type IApplyOptionsV3,
+  type IApplyResultV3,
+  type IPreparedPushV3,
+  ManifestApplierV3,
+  PushReviewerV3,
+  PushServiceV3,
+  VariableWriterV3,
+} from './v3'
