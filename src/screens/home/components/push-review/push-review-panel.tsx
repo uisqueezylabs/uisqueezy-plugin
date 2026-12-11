@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { useI18n } from '@/i18n'
 import { ConflictRow } from '@/screens/home/components/push-review/conflict-row'
 import { DeletionRow } from '@/screens/home/components/push-review/deletion-row'
 import { headStyle, sectionStyle } from '@/screens/home/components/push-review/review-styles'
@@ -12,7 +13,6 @@ import { SelectAllButton } from '@/screens/home/components/push-review/select-al
 import { usePushReview } from '@/screens/home/hooks'
 import type { IPushDecisions, IPushReview } from '@/shared'
 import { Button, Checkbox } from '@/ui'
-import { plural } from '@/utils'
 
 interface IPushReviewPanelProps {
   review: IPushReview
@@ -27,6 +27,7 @@ interface IPushReviewPanelProps {
  * own changes stay, variables deleted in UISqueezy stay.
  */
 export function PushReviewPanel({ review, onApply, onCancel, onPullFirst, canPull }: IPushReviewPanelProps) {
+  const { t, tn } = useI18n()
   const choices = usePushReview(review, onApply)
 
   return (
@@ -44,25 +45,23 @@ export function PushReviewPanel({ review, onApply, onCancel, onPullFirst, canPul
       >
         <div>
           <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.01em' }}>
-            Review before syncing
+            {t('review.title')}
           </div>
           <div style={{ marginTop: 3, fontSize: 11.5, lineHeight: 1.5, color: 'var(--mid)' }}>
-            Nothing has been written yet. {plural(review.variableCount, 'variable', 'variables')} will be synced to this
-            file; choose what happens to the ones below.
+            {tn('review.intro', review.variableCount)}
           </div>
         </div>
 
         {review.needsLinking && (
           <section style={sectionStyle}>
             <div style={{ ...headStyle, borderBottom: 'none', flexDirection: 'column', gap: 6 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>Variables from an earlier sync</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>{t('review.linkingTitle')}</div>
               <div style={{ fontSize: 11, lineHeight: 1.5, color: 'var(--mid)' }}>
-                This file has UISqueezy variables from an older plugin version that are not linked yet. Pull from Figma
-                once to link them, then sync again. Syncing now creates a second set of variables.
+                {t('review.linkingText')}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 2 }}>
                 <Button size="lg" variant="outline" style={{ height: 28 }} onClick={onPullFirst} disabled={!canPull}>
-                  Pull from Figma first
+                  {t('review.pullFirst')}
                 </Button>
                 <label
                   htmlFor="push-review-allow-unlinked"
@@ -73,7 +72,7 @@ export function PushReviewPanel({ review, onApply, onCancel, onPullFirst, canPul
                     checked={choices.allowUnlinked}
                     onCheckedChange={choices.toggleAllowUnlinked}
                   />
-                  Create a new set anyway
+                  {t('review.createAnyway')}
                 </label>
               </div>
             </div>
@@ -85,16 +84,16 @@ export function PushReviewPanel({ review, onApply, onCancel, onPullFirst, canPul
             <div style={headStyle}>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>
-                  Changed in Figma since the last sync
+                  {t('review.conflictsTitle')}
                 </div>
                 <div style={{ marginTop: 2, fontSize: 10.5, lineHeight: 1.5, color: 'var(--mid)' }}>
-                  Unticked variables keep their Figma value. Tick to replace it with the UISqueezy value.
+                  {t('review.conflictsText')}
                 </div>
               </div>
               <SelectAllButton
                 total={review.conflicts.length}
                 selected={choices.overwrite.size}
-                label="Use UISqueezy for all"
+                label={t('review.useAll')}
                 onChange={choices.setAllOverwrite}
               />
             </div>
@@ -113,16 +112,15 @@ export function PushReviewPanel({ review, onApply, onCancel, onPullFirst, canPul
           <section style={sectionStyle}>
             <div style={headStyle}>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>Deleted in UISqueezy</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>{t('review.deletionsTitle')}</div>
                 <div style={{ marginTop: 2, fontSize: 10.5, lineHeight: 1.5, color: 'var(--mid)' }}>
-                  These variables are still in this file. Tick the ones to delete from Figma; the rest stay and keep
-                  showing up here.
+                  {t('review.deletionsText')}
                 </div>
               </div>
               <SelectAllButton
                 total={review.deletions.length}
                 selected={choices.remove.size}
-                label="Delete all"
+                label={t('review.deleteAll')}
                 onChange={choices.setAllRemove}
               />
             </div>
@@ -162,15 +160,15 @@ export function PushReviewPanel({ review, onApply, onCancel, onPullFirst, canPul
           {choices.summary}
         </span>
         <Button size="lg" variant="outline" onClick={onCancel}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button
           size="lg"
           onClick={choices.apply}
           disabled={choices.blocked}
-          title={choices.blocked ? 'Pull from Figma first, or tick "Create a new set anyway".' : undefined}
+          title={choices.blocked ? t('review.blocked') : undefined}
         >
-          {choices.remove.size ? `Sync and delete ${choices.remove.size}` : 'Sync to Figma'}
+          {choices.remove.size ? t('review.syncAndDelete', { count: choices.remove.size }) : t('home.actions.sync')}
         </Button>
       </div>
     </div>

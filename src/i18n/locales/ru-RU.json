@@ -1,0 +1,246 @@
+{
+  "nav": {
+    "home": "Главная",
+    "tokens": "Токены",
+    "collections": "Коллекции",
+    "export": "Экспорт",
+    "settings": "Настройки"
+  },
+  "screens": {
+    "home": "Обзор",
+    "variables": "Токены",
+    "collections": "Коллекции",
+    "export": "Экспорт",
+    "settings": "Настройки"
+  },
+  "common": {
+    "andMore": "и ещё {{count}}",
+    "show": "Показать",
+    "hide": "Скрыть",
+    "tryAgain": "Повторить",
+    "signIn": "Войти в UISqueezy",
+    "cancel": "Отмена"
+  },
+  "plans": {
+    "FREE": "Бесплатный план",
+    "PRO": "План Pro",
+    "TEAM": "План Team",
+    "trial": "Пробный период"
+  },
+  "home": {
+    "noProject": "Проект не выбран",
+    "connectedProject": "Подключённый проект",
+    "connectedProjectAs": "Подключённый проект · {{email}}",
+    "chooseProject": "Выбрать проект",
+    "overview": "Обзор",
+    "getStarted": "С чего начать",
+    "areas": {
+      "tokens": "Токены",
+      "tokensReady": "Переменные и стили этого проекта, готовые к работе в этом файле.",
+      "tokensEmpty": "Токенов пока нет. Загрузите переменные этого файла или синхронизируйте токены проекта.",
+      "tokenCount_one": "{{count}} токен",
+      "tokenCount_few": "{{count}} токена",
+      "tokenCount_many": "{{count}} токенов",
+      "tokenCount_other": "{{count}} токена",
+      "collectionCount_one": "{{count}} коллекция",
+      "collectionCount_few": "{{count}} коллекции",
+      "collectionCount_many": "{{count}} коллекций",
+      "collectionCount_other": "{{count}} коллекции",
+      "noCollections": "Коллекций пока нет",
+      "openTokens": "Открыть токены",
+      "figma": "Синхронизация с Figma",
+      "figmaDescription": "Держите переменные этого файла и проект UISqueezy в согласии.",
+      "lastSync": "Последняя синхронизация {{time}}",
+      "notSynced": "Ещё не синхронизировано",
+      "creditsLeft_one": "Остался {{count}} кредит",
+      "creditsLeft_few": "Осталось {{count}} кредита",
+      "creditsLeft_many": "Осталось {{count}} кредитов",
+      "creditsLeft_other": "Осталось {{count}} кредита",
+      "openCollections": "Открыть коллекции",
+      "export": "Экспорт",
+      "exportDescription": "Код для ваших платформ: CSS, Tailwind, iOS, Android и другие.",
+      "formatCount_one": "{{count}} формат",
+      "formatCount_few": "{{count}} формата",
+      "formatCount_many": "{{count}} форматов",
+      "formatCount_other": "{{count}} формата",
+      "openExport": "Открыть экспорт"
+    },
+    "actions": {
+      "pull": "Загрузить из Figma",
+      "pulling": "Загрузка…",
+      "sync": "Синхронизировать с Figma",
+      "syncing": "Синхронизация…"
+    },
+    "steps": {
+      "syncText": "Создайте или обновите переменные Figma из токенов этого проекта.",
+      "pullText": "Отправьте коллекции переменных этого файла обратно в UISqueezy."
+    },
+    "signIn": {
+      "title": "Подключите UISqueezy",
+      "description": "Войдите, чтобы выбрать проект и синхронизировать его дизайн-токены с переменными Figma.",
+      "failed": "Не удалось войти. Попробуйте ещё раз."
+    },
+    "notices": {
+      "synced": "Токены синхронизированы с переменными Figma.",
+      "viewTokens": "Посмотреть токены →",
+      "pulled": "UISqueezy обновлён из Figma.",
+      "syncing": "Токены синхронизируются с Figma…",
+      "pulling": "Чтение переменных Figma…",
+      "syncFailed": "Синхронизация не удалась. Проверьте подключение в настройках.",
+      "signInHint": "Войдите в UISqueezy, чтобы видеть свои проекты, план и кредиты.",
+      "signInLink": "Войти →"
+    }
+  },
+  "settings": {
+    "title": "Настройки",
+    "description": "Ваш аккаунт, подключённый проект и этот файл Figma.",
+    "signIn": {
+      "description": "Подключите аккаунт, чтобы загрузить проекты, права, кредиты и лимиты плана."
+    },
+    "account": {
+      "label": "Аккаунт",
+      "signedIn": "Вход в UISqueezy выполнен",
+      "signOut": "Выйти"
+    },
+    "language": {
+      "label": "Язык",
+      "title": "Язык плагина",
+      "description": "Используется во всех файлах Figma на этом компьютере."
+    },
+    "organization": {
+      "label": "Организация",
+      "description": "Проекты ниже принадлежат этой организации. Переключение не завершает сеанс.",
+      "placeholder": "Выберите организацию"
+    },
+    "project": {
+      "label": "Проект",
+      "title": "Подключённый проект",
+      "description": "Проект UISqueezy, с которым синхронизируется этот файл Figma.",
+      "none": "Для этого аккаунта не найдено доступных проектов.",
+      "remove": "Убрать из этого файла",
+      "removeNamed": "Убрать {{name}}"
+    },
+    "access": {
+      "label": "Доступ",
+      "role": "Роль",
+      "plan": "План",
+      "none": "Нет",
+      "trial": "{{plan}} (пробный)",
+      "creditsToday": "Кредитов осталось сегодня"
+    },
+    "file": {
+      "label": "Этот файл Figma",
+      "title": "Дубликат файла",
+      "description": "Скопировали этот файл? Отметьте его как новый, чтобы его переменные и стили получили свои связи в UISqueezy.",
+      "renew": "Считать этот файл новым",
+      "confirm": "Считать новым файлом"
+    },
+    "actions": {
+      "save": "Сохранить",
+      "saveAndSync": "Сохранить и синхронизировать"
+    }
+  },
+  "review": {
+    "title": "Проверьте перед синхронизацией",
+    "intro_one": "Пока ничего не записано. С этим файлом будет синхронизирована {{count}} переменная; выберите, что делать с переменными ниже.",
+    "intro_few": "Пока ничего не записано. С этим файлом будут синхронизированы {{count}} переменные; выберите, что делать с переменными ниже.",
+    "intro_many": "Пока ничего не записано. С этим файлом будут синхронизированы {{count}} переменных; выберите, что делать с переменными ниже.",
+    "intro_other": "Пока ничего не записано. С этим файлом будут синхронизированы {{count}} переменной; выберите, что делать с переменными ниже.",
+    "linkingTitle": "Переменные из прошлой синхронизации",
+    "linkingText": "В этом файле есть переменные UISqueezy из старой версии плагина, которые ещё не связаны. Один раз загрузите из Figma, чтобы связать их, затем синхронизируйте снова. Синхронизация сейчас создаст второй набор переменных.",
+    "pullFirst": "Сначала загрузить из Figma",
+    "createAnyway": "Всё равно создать новый набор",
+    "conflictsTitle": "Изменено в Figma после последней синхронизации",
+    "conflictsText": "Неотмеченные переменные сохраняют значение из Figma. Отметьте, чтобы заменить его значением из UISqueezy.",
+    "useAll": "Везде использовать UISqueezy",
+    "deletionsTitle": "Удалено в UISqueezy",
+    "deletionsText": "Эти переменные всё ещё есть в файле. Отметьте те, что нужно удалить из Figma; остальные останутся и будут показываться здесь.",
+    "deleteAll": "Удалить все",
+    "clearAll": "Снять все",
+    "blocked": "Сначала загрузите из Figma или отметьте «Всё равно создать новый набор».",
+    "syncAndDelete": "Синхронизировать и удалить {{count}}",
+    "useValueFor": "Использовать значение UISqueezy для {{name}}",
+    "deleteFromFigma": "Удалить {{name}} из Figma",
+    "referencedBy_one": "На неё ссылается {{count}} переменная в этом файле.",
+    "referencedBy_few": "На неё ссылаются {{count}} переменные в этом файле.",
+    "referencedBy_many": "На неё ссылаются {{count}} переменных в этом файле.",
+    "referencedBy_other": "На неё ссылаются {{count}} переменной в этом файле.",
+    "deletedOn": "удалено {{date}}",
+    "conflictsSummary_one": "Перезаписано {{done}} из {{count}} конфликта",
+    "conflictsSummary_few": "Перезаписано {{done}} из {{count}} конфликтов",
+    "conflictsSummary_many": "Перезаписано {{done}} из {{count}} конфликтов",
+    "conflictsSummary_other": "Перезаписано {{done}} из {{count}} конфликта",
+    "deletionsSummary": "Удалено {{done}} из {{count}}"
+  },
+  "pullReport": {
+    "title": "Последняя загрузка из Figma",
+    "dismiss": "Закрыть",
+    "dismissLabel": "Закрыть отчёт о загрузке",
+    "notExpected": "Не то, что ожидали?",
+    "snapshot": "Перед этой загрузкой UISqueezy сохранил снимок. Чтобы отменить её, откройте проект в UISqueezy и восстановите снимок из истории.",
+    "stats": {
+      "changed": "Изменено",
+      "created": "Новые токены",
+      "linked": "Связано",
+      "modeAxes": "Наборы режимов"
+    },
+    "modules": {
+      "color": "Цвет",
+      "typography": "Типографика",
+      "spacing": "Отступы",
+      "size": "Размер",
+      "radii": "Скругление",
+      "shadow": "Тень",
+      "breakpoint": "Брейкпоинт",
+      "zIndex": "Z-index"
+    }
+  },
+  "pushNotices": {
+    "syncedWith": "Токены синхронизированы с переменными Figma: {{parts}}.",
+    "created": "новых: {{count}}",
+    "updated": "обновлено: {{count}}",
+    "unchanged": "без изменений: {{count}}",
+    "deleted": "удалено: {{count}}",
+    "pendingCredits": "Figma обновлена. UISqueezy запишет эту синхронизацию, когда снова появятся кредиты; плагин отправит её автоматически.",
+    "pendingRetry": "Figma обновлена, но не удалось связаться с UISqueezy, чтобы записать синхронизацию. Плагин повторит попытку при следующей синхронизации или загрузке.",
+    "failures_one": "Не удалось записать в Figma {{count}} переменную.",
+    "failures_few": "Не удалось записать в Figma {{count}} переменные.",
+    "failures_many": "Не удалось записать в Figma {{count}} переменных.",
+    "failures_other": "Не удалось записать в Figma {{count}} переменной.",
+    "conflicts_one": "{{count}} переменная изменилась в Figma после последней синхронизации и оставлена как есть. Загрузите из Figma, чтобы сохранить значение из Figma.",
+    "conflicts_few": "{{count}} переменные изменились в Figma после последней синхронизации и оставлены как есть. Загрузите из Figma, чтобы сохранить значения из Figma.",
+    "conflicts_many": "{{count}} переменных изменились в Figma после последней синхронизации и оставлены как есть. Загрузите из Figma, чтобы сохранить значения из Figma.",
+    "conflicts_other": "{{count}} переменной изменились в Figma после последней синхронизации и оставлены как есть. Загрузите из Figma, чтобы сохранить значения из Figma.",
+    "rejected_one": "UISqueezy не записал {{count}} переменную.",
+    "rejected_few": "UISqueezy не записал {{count}} переменные.",
+    "rejected_many": "UISqueezy не записал {{count}} переменных.",
+    "rejected_other": "UISqueezy не записал {{count}} переменной.",
+    "deletedInUISqueezy_one": "{{count}} переменная, удалённая в UISqueezy, остаётся в этом файле. Её можно удалить при следующей синхронизации.",
+    "deletedInUISqueezy_few": "{{count}} переменные, удалённые в UISqueezy, остаются в этом файле. Их можно удалить при следующей синхронизации.",
+    "deletedInUISqueezy_many": "{{count}} переменных, удалённых в UISqueezy, остаются в этом файле. Их можно удалить при следующей синхронизации.",
+    "deletedInUISqueezy_other": "{{count}} переменной, удалённых в UISqueezy, остаются в этом файле. Их можно удалить при следующей синхронизации.",
+    "unsupported_one": "{{count}} токен не может быть переменной Figma (например, тени) и не был отправлен.",
+    "unsupported_few": "{{count}} токена не могут быть переменными Figma (например, тени) и не были отправлены.",
+    "unsupported_many": "{{count}} токенов не могут быть переменными Figma (например, тени) и не были отправлены.",
+    "unsupported_other": "{{count}} токена не могут быть переменными Figma (например, тени) и не были отправлены.",
+    "unmappedTokens_one": "{{count}} токен",
+    "unmappedTokens_few": "{{count}} токена",
+    "unmappedTokens_many": "{{count}} токенов",
+    "unmappedTokens_other": "{{count}} токена",
+    "unmappedModeValues_one": "{{count}} значение режима",
+    "unmappedModeValues_few": "{{count}} значения режимов",
+    "unmappedModeValues_many": "{{count}} значений режимов",
+    "unmappedModeValues_other": "{{count}} значения режимов",
+    "and": "{{first}} и {{second}}",
+    "unmapped_one": "{{parts}} из импорта хранится только в UISqueezy и не отправляется в Figma.",
+    "unmapped_other": "{{parts}} из импорта хранятся только в UISqueezy и не отправляются в Figma.",
+    "stale_one": "{{count}} токен изменился в UISqueezy во время синхронизации. Синхронизируйте снова, чтобы отправить последние значения.",
+    "stale_few": "{{count}} токена изменились в UISqueezy во время синхронизации. Синхронизируйте снова, чтобы отправить последние значения.",
+    "stale_many": "{{count}} токенов изменились в UISqueezy во время синхронизации. Синхронизируйте снова, чтобы отправить последние значения.",
+    "stale_other": "{{count}} токена изменились в UISqueezy во время синхронизации. Синхронизируйте снова, чтобы отправить последние значения.",
+    "warnings_one": "{{count}} замечание по синхронизации.",
+    "warnings_few": "{{count}} замечания по синхронизации.",
+    "warnings_many": "{{count}} замечаний по синхронизации.",
+    "warnings_other": "{{count}} замечания по синхронизации."
+  }
+}

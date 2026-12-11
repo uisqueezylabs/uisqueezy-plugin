@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n'
 import { useId } from 'react'
 
 // -----------------------------------------------------------------
@@ -17,6 +18,7 @@ interface IConflictRowProps {
 }
 
 export function ConflictRow({ item, checked, onToggle }: IConflictRowProps) {
+  const { t } = useI18n()
   const id = useId()
   return (
     <label htmlFor={id} style={rowStyle}>
@@ -25,7 +27,7 @@ export function ConflictRow({ item, checked, onToggle }: IConflictRowProps) {
         checked={checked}
         onCheckedChange={onToggle}
         className="mt-0.5"
-        aria-label={`Use the UISqueezy value for ${item.name}`}
+        aria-label={t('review.useValueFor', { name: item.name })}
       />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span

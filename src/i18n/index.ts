@@ -5,15 +5,17 @@
  * -----------------------------------------------------------------
  */
 
-export { I18nContext, I18nProvider, type II18nContext } from './i18n-provider'
 export {
+  detectLocale,
+  EN,
   type ITranslate,
+  i18n,
   LOCALE_NAMES,
   LOCALES,
   type MessageKey,
   type MessageParams,
-  type Messages,
   type PluralKey,
-  Translator,
-} from './translator'
-export { useI18n } from './useI18n'
+  translatorFor,
+} from './i18n'
+export { I18nProvider } from './i18n-provider'
+export { type II18n, useI18n } from './useI18n'

@@ -5,47 +5,20 @@
  * -----------------------------------------------------------------
  */
 
-import { createContext, type ReactNode, useCallback, useMemo, useState } from 'react'
+import { type ReactNode, useEffect } from 'react'
+import { I18nextProvider } from 'react-i18next'
 import { usePluginMessage } from '@/hooks/usePluginMessage'
-import type { Locale } from '@/types'
-import { postToPlugin } from '@/utils'
-import { Translator } from './translator'
+import { detectLocale, i18n } from './i18n'
 
-export interface II18nContext {
-  locale: Locale
-  t: Translator['t']
-  tn: Translator['tn']
-  /** Switches the UI language and saves it for every Figma file on this computer. */
-  setLocale: (locale: Locale) => void
-}
-
-const fallback = new Translator('en-US')
-export const I18nContext = createContext<II18nContext>({
-  locale: 'en-US',
-  t: fallback.t,
-  tn: fallback.tn,
-  setLocale: () => {},
-})
-
-/** Holds the UI language: the one saved in Settings (sent with `init`), else the browser language. */
+/** Gives the UI the plugin's i18next instance; the language is the one saved in Settings (sent with `init`), else the browser's. */
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() =>
-    Translator.detect(typeof navigator === 'undefined' ? null : navigator.language),
-  )
-
-  usePluginMessage((message) => {
-    if (message.type === 'init' && message.locale) setLocaleState(message.locale)
-  })
-
-  const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next)
-    postToPlugin({ type: 'set-locale', locale: next })
+  useEffect(() => {
+    void i18n.changeLanguage(detectLocale(typeof navigator === 'undefined' ? null : navigator.language))
   }, [])
 
-  const value = useMemo(() => {
-    const translator = new Translator(locale)
-    return { locale, t: translator.t, tn: translator.tn, setLocale }
-  }, [locale, setLocale])
+  usePluginMessage((message) => {
+    if (message.type === 'init' && message.locale) void i18n.changeLanguage(message.locale)
+  })
 
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
+  return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
 }

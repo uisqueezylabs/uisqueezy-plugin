@@ -7,11 +7,11 @@
 
 import { capabilities, signedInConfig } from '@tests/helpers/fake-plugin-ui'
 import { describe, expect, it } from 'vitest'
-import { Translator } from '@/i18n'
+import { translatorFor } from '@/i18n'
 import { buildHomeAreas, getHomeState, planLabel } from '@/screens/home/utils/home-state'
 import { EMPTY_CONFIG } from '@/utils/config'
 
-const en = new Translator('en-US')
+const en = translatorFor('en-US')
 
 describe('getHomeState', () => {
   it('is signed out and not configured for an empty config', () => {

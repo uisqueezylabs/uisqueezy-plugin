@@ -7,11 +7,11 @@
 
 import { capabilities, signedInConfig } from '@tests/helpers/fake-plugin-ui'
 import { describe, expect, it } from 'vitest'
-import { Translator } from '@/i18n'
+import { translatorFor } from '@/i18n'
 import { buildAccessItems, getSettingsState, withSelectedProject } from '@/screens/settings/utils/settings-state'
 import { EMPTY_CONFIG } from '@/utils/config'
 
-const en = new Translator('en-US')
+const en = translatorFor('en-US')
 
 const organizations = [
   { id: 'o1', name: 'One' },

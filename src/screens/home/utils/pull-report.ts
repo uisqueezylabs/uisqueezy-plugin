@@ -5,31 +5,33 @@
  * -----------------------------------------------------------------
  */
 
+import { EN, type ITranslate } from '@/i18n'
 import type { IPullReportItem, IPullReportSection, IPullReportSummary } from '@/shared'
 import type { IStatItem } from '@/types'
 
-export const PULL_MODULE_LABELS: Record<string, string> = {
-  color: 'Color',
-  typography: 'Typography',
-  spacing: 'Spacing',
-  size: 'Size',
-  radii: 'Radius',
-  shadow: 'Shadow',
-  breakpoint: 'Breakpoint',
-  zIndex: 'Z-index',
+const PULL_MODULES = ['color', 'typography', 'spacing', 'size', 'radii', 'shadow', 'breakpoint', 'zIndex'] as const
+type PullModule = (typeof PULL_MODULES)[number]
+
+/** Module label of a pulled token (Color, Radius…); unknown modules show their raw name. */
+export function pullModuleLabel(module: string, { t }: ITranslate = EN): string {
+  return (PULL_MODULES as readonly string[]).includes(module) ? t(`pullReport.modules.${module as PullModule}`) : module
 }
 
 /** Warnings carry their own text in `module`; other sections show the module label. */
-export function pullItemModuleLabel(section: IPullReportSection, item: IPullReportItem): string {
-  return section.key === 'warnings' ? item.module : (PULL_MODULE_LABELS[item.module] ?? item.module)
+export function pullItemModuleLabel(
+  section: IPullReportSection,
+  item: IPullReportItem,
+  i18n: ITranslate = EN,
+): string {
+  return section.key === 'warnings' ? item.module : pullModuleLabel(item.module, i18n)
 }
 
-export function pullReportStats(report: IPullReportSummary): IStatItem[] {
+export function pullReportStats(report: IPullReportSummary, { t }: ITranslate = EN): IStatItem[] {
   return [
-    { label: 'Changed', value: report.updated },
-    { label: 'New tokens', value: report.counts.created },
-    { label: 'Linked', value: report.counts.linked },
-    ...(report.counts.modeAxes ? [{ label: 'Mode sets', value: report.counts.modeAxes }] : []),
+    { label: t('pullReport.stats.changed'), value: report.updated },
+    { label: t('pullReport.stats.created'), value: report.counts.created },
+    { label: t('pullReport.stats.linked'), value: report.counts.linked },
+    ...(report.counts.modeAxes ? [{ label: t('pullReport.stats.modeAxes'), value: report.counts.modeAxes }] : []),
   ]
 }
 

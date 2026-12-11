@@ -1,0 +1,214 @@
+{
+  "nav": {
+    "home": "Start",
+    "tokens": "Tokens",
+    "collections": "Collections",
+    "export": "Export",
+    "settings": "Einstellungen"
+  },
+  "screens": {
+    "home": "Übersicht",
+    "variables": "Tokens",
+    "collections": "Collections",
+    "export": "Export",
+    "settings": "Einstellungen"
+  },
+  "common": {
+    "andMore": "und {{count}} weitere",
+    "show": "Anzeigen",
+    "hide": "Ausblenden",
+    "tryAgain": "Erneut versuchen",
+    "signIn": "Bei UISqueezy anmelden",
+    "cancel": "Abbrechen"
+  },
+  "plans": {
+    "FREE": "Free-Plan",
+    "PRO": "Pro-Plan",
+    "TEAM": "Team-Plan",
+    "trial": "Testphase"
+  },
+  "home": {
+    "noProject": "Kein Projekt ausgewählt",
+    "connectedProject": "Verbundenes Projekt",
+    "connectedProjectAs": "Verbundenes Projekt · {{email}}",
+    "chooseProject": "Projekt wählen",
+    "overview": "Übersicht",
+    "getStarted": "Erste Schritte",
+    "areas": {
+      "tokens": "Tokens",
+      "tokensReady": "Variablen und Stile dieses Projekts, bereit für diese Datei.",
+      "tokensEmpty": "Noch keine Tokens. Holen Sie die Variablen dieser Datei oder synchronisieren Sie die Tokens des Projekts.",
+      "tokenCount_one": "1 Token",
+      "tokenCount_other": "{{count}} Tokens",
+      "collectionCount_one": "1 Collection",
+      "collectionCount_other": "{{count}} Collections",
+      "noCollections": "Noch keine Collections",
+      "openTokens": "Tokens öffnen",
+      "figma": "Figma-Sync",
+      "figmaDescription": "Halten Sie die Variablen dieser Datei und das UISqueezy-Projekt im Gleichklang.",
+      "lastSync": "Letzter Sync {{time}}",
+      "notSynced": "Noch nicht synchronisiert",
+      "creditsLeft_one": "1 Credit übrig",
+      "creditsLeft_other": "{{count}} Credits übrig",
+      "openCollections": "Collections öffnen",
+      "export": "Export",
+      "exportDescription": "Code für Ihre Plattformen: CSS, Tailwind, iOS, Android und mehr.",
+      "formatCount_one": "1 Format",
+      "formatCount_other": "{{count}} Formate",
+      "openExport": "Export öffnen"
+    },
+    "actions": {
+      "pull": "Aus Figma holen",
+      "pulling": "Wird geholt…",
+      "sync": "Mit Figma synchronisieren",
+      "syncing": "Wird synchronisiert…"
+    },
+    "steps": {
+      "syncText": "Figma-Variablen aus den Tokens dieses Projekts anlegen oder aktualisieren.",
+      "pullText": "Die Variablen-Collections dieser Datei an UISqueezy zurücksenden."
+    },
+    "signIn": {
+      "title": "UISqueezy verbinden",
+      "description": "Melden Sie sich an, um ein Projekt zu wählen und seine Design Tokens mit Figma-Variablen zu synchronisieren.",
+      "failed": "Anmeldung fehlgeschlagen. Bitte erneut versuchen."
+    },
+    "notices": {
+      "synced": "Tokens mit Figma-Variablen synchronisiert.",
+      "viewTokens": "Tokens ansehen →",
+      "pulled": "UISqueezy wurde aus Figma aktualisiert.",
+      "syncing": "Tokens werden mit Figma synchronisiert…",
+      "pulling": "Figma-Variablen werden gelesen…",
+      "syncFailed": "Synchronisierung fehlgeschlagen. Prüfen Sie Ihre Verbindung in den Einstellungen.",
+      "signInHint": "Melden Sie sich bei UISqueezy an, um Projekte, Plan und Credits zu sehen.",
+      "signInLink": "Anmelden →"
+    }
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "description": "Ihr Konto, das verbundene Projekt und diese Figma-Datei.",
+    "signIn": {
+      "description": "Verbinden Sie Ihr Konto, um Projekte, Berechtigungen, Credits und Planlimits zu laden."
+    },
+    "account": {
+      "label": "Konto",
+      "signedIn": "Bei UISqueezy angemeldet",
+      "signOut": "Abmelden"
+    },
+    "language": {
+      "label": "Sprache",
+      "title": "Plugin-Sprache",
+      "description": "Gilt für alle Figma-Dateien auf diesem Computer."
+    },
+    "organization": {
+      "label": "Organisation",
+      "description": "Die Projekte unten gehören zu dieser Organisation. Ein Wechsel meldet Sie nicht ab.",
+      "placeholder": "Organisation wählen"
+    },
+    "project": {
+      "label": "Projekt",
+      "title": "Verbundenes Projekt",
+      "description": "Das UISqueezy-Projekt, mit dem diese Figma-Datei synchronisiert.",
+      "none": "Für dieses Konto wurde kein zugängliches Projekt gefunden.",
+      "remove": "Aus dieser Datei entfernen",
+      "removeNamed": "{{name}} entfernen"
+    },
+    "access": {
+      "label": "Zugriff",
+      "role": "Rolle",
+      "plan": "Plan",
+      "none": "Keine",
+      "trial": "{{plan}} (Testphase)",
+      "creditsToday": "Heute übrige Credits"
+    },
+    "file": {
+      "label": "Diese Figma-Datei",
+      "title": "Duplizierte Datei",
+      "description": "Datei dupliziert? Behandeln Sie sie als neue Datei, damit ihre Variablen und Stile eigene Verknüpfungen in UISqueezy erhalten.",
+      "renew": "Diese Datei als neue Datei behandeln",
+      "confirm": "Als neue Datei behandeln"
+    },
+    "actions": {
+      "save": "Speichern",
+      "saveAndSync": "Speichern & synchronisieren"
+    }
+  },
+  "review": {
+    "title": "Vor dem Synchronisieren prüfen",
+    "intro_one": "Noch wurde nichts geschrieben. {{count}} Variable wird mit dieser Datei synchronisiert; legen Sie fest, was mit den folgenden passiert.",
+    "intro_other": "Noch wurde nichts geschrieben. {{count}} Variablen werden mit dieser Datei synchronisiert; legen Sie fest, was mit den folgenden passiert.",
+    "linkingTitle": "Variablen aus einer früheren Synchronisierung",
+    "linkingText": "Diese Datei enthält UISqueezy-Variablen aus einer älteren Plugin-Version, die noch nicht verknüpft sind. Holen Sie einmal aus Figma, um sie zu verknüpfen, und synchronisieren Sie dann erneut. Jetzt zu synchronisieren erzeugt einen zweiten Variablensatz.",
+    "pullFirst": "Zuerst aus Figma holen",
+    "createAnyway": "Trotzdem neuen Satz anlegen",
+    "conflictsTitle": "Seit der letzten Synchronisierung in Figma geändert",
+    "conflictsText": "Nicht markierte Variablen behalten ihren Figma-Wert. Markieren Sie sie, um ihn durch den UISqueezy-Wert zu ersetzen.",
+    "useAll": "Überall UISqueezy verwenden",
+    "deletionsTitle": "In UISqueezy gelöscht",
+    "deletionsText": "Diese Variablen sind noch in dieser Datei. Markieren Sie die, die aus Figma gelöscht werden sollen; die übrigen bleiben und erscheinen weiter hier.",
+    "deleteAll": "Alle löschen",
+    "clearAll": "Auswahl aufheben",
+    "blocked": "Zuerst aus Figma holen oder \"Trotzdem neuen Satz anlegen\" markieren.",
+    "syncAndDelete": "Synchronisieren und {{count}} löschen",
+    "useValueFor": "UISqueezy-Wert für {{name}} verwenden",
+    "deleteFromFigma": "{{name}} aus Figma löschen",
+    "referencedBy_one": "{{count}} Variable in dieser Datei verweist darauf.",
+    "referencedBy_other": "{{count}} Variablen in dieser Datei verweisen darauf.",
+    "deletedOn": "gelöscht am {{date}}",
+    "conflictsSummary_one": "{{done}} von {{count}} Konflikt überschrieben",
+    "conflictsSummary_other": "{{done}} von {{count}} Konflikten überschrieben",
+    "deletionsSummary": "{{done}} von {{count}} gelöscht"
+  },
+  "pullReport": {
+    "title": "Letzter Abruf aus Figma",
+    "dismiss": "Schließen",
+    "dismissLabel": "Abrufbericht schließen",
+    "notExpected": "Nicht wie erwartet?",
+    "snapshot": "UISqueezy hat vor diesem Abruf einen Snapshot gespeichert. Zum Rückgängigmachen öffnen Sie das Projekt in UISqueezy und stellen den Snapshot im Verlauf wieder her.",
+    "stats": {
+      "changed": "Geändert",
+      "created": "Neue Tokens",
+      "linked": "Verknüpft",
+      "modeAxes": "Modus-Sets"
+    },
+    "modules": {
+      "color": "Farbe",
+      "typography": "Typografie",
+      "spacing": "Abstand",
+      "size": "Größe",
+      "radii": "Radius",
+      "shadow": "Schatten",
+      "breakpoint": "Breakpoint",
+      "zIndex": "Z-Index"
+    }
+  },
+  "pushNotices": {
+    "syncedWith": "Tokens mit Figma-Variablen synchronisiert: {{parts}}.",
+    "created": "{{count}} neu",
+    "updated": "{{count}} aktualisiert",
+    "unchanged": "{{count}} unverändert",
+    "deleted": "{{count}} gelöscht",
+    "pendingCredits": "Figma ist aktualisiert. UISqueezy erfasst diese Synchronisierung, sobald wieder Credits verfügbar sind; das Plugin sendet sie automatisch.",
+    "pendingRetry": "Figma ist aktualisiert, aber UISqueezy war nicht erreichbar, um die Synchronisierung zu erfassen. Das Plugin versucht es beim nächsten Sync oder Abruf erneut.",
+    "failures_one": "{{count}} Variable konnte nicht in Figma geschrieben werden.",
+    "failures_other": "{{count}} Variablen konnten nicht in Figma geschrieben werden.",
+    "conflicts_one": "{{count}} Variable wurde seit der letzten Synchronisierung in Figma geändert und unverändert gelassen. Holen Sie aus Figma, um den Figma-Wert zu behalten.",
+    "conflicts_other": "{{count}} Variablen wurden seit der letzten Synchronisierung in Figma geändert und unverändert gelassen. Holen Sie aus Figma, um die Figma-Werte zu behalten.",
+    "rejected_one": "UISqueezy hat {{count}} Variable nicht erfasst.",
+    "rejected_other": "UISqueezy hat {{count}} Variablen nicht erfasst.",
+    "deletedInUISqueezy_one": "{{count}} in UISqueezy gelöschte Variable bleibt in dieser Datei. Sie können sie beim nächsten Sync löschen.",
+    "deletedInUISqueezy_other": "{{count}} in UISqueezy gelöschte Variablen bleiben in dieser Datei. Sie können sie beim nächsten Sync löschen.",
+    "unsupported_one": "{{count}} Token kann keine Figma-Variable sein (zum Beispiel Schatten) und wurde nicht gesendet.",
+    "unsupported_other": "{{count}} Tokens können keine Figma-Variablen sein (zum Beispiel Schatten) und wurden nicht gesendet.",
+    "unmappedTokens_one": "{{count}} Token",
+    "unmappedTokens_other": "{{count}} Tokens",
+    "unmappedModeValues_one": "{{count}} Moduswert",
+    "unmappedModeValues_other": "{{count}} Moduswerte",
+    "and": "{{first}} und {{second}}",
+    "unmapped_one": "{{parts}} aus Importen wird nur in UISqueezy gespeichert und nicht an Figma gesendet.",
+    "unmapped_other": "{{parts}} aus Importen werden nur in UISqueezy gespeichert und nicht an Figma gesendet.",
+    "stale_one": "{{count}} Token hat sich während der Synchronisierung in UISqueezy geändert. Synchronisieren Sie erneut, um die neuesten Werte zu senden.",
+    "stale_other": "{{count}} Tokens haben sich während der Synchronisierung in UISqueezy geändert. Synchronisieren Sie erneut, um die neuesten Werte zu senden.",
+    "warnings_one": "{{count}} Hinweis aus der Synchronisierung.",
+    "warnings_other": "{{count}} Hinweise aus der Synchronisierung."
+  }
+}

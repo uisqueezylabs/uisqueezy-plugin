@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { useI18n } from '@/i18n'
 import type React from 'react'
 import { useState } from 'react'
 import type { IPushNotice } from '@/screens/home/types'
@@ -17,6 +18,7 @@ const TONE_STYLE: Record<NoticeTone, React.CSSProperties> = {
 }
 
 export function Notice({ tone, text, items = [], total = items.length }: IPushNotice) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   return (
     <div className="uq-notice" style={{ ...TONE_STYLE[tone], flexDirection: 'column', alignItems: 'stretch', gap: 4 }}>
@@ -38,7 +40,7 @@ export function Notice({ tone, text, items = [], total = items.length }: IPushNo
               whiteSpace: 'nowrap',
             }}
           >
-            {open ? 'Hide' : 'Show'}
+            {open ? t('common.hide') : t('common.show')}
           </button>
         )}
       </div>

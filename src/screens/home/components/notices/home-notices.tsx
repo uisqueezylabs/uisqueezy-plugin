@@ -52,13 +52,14 @@ export function HomeNotices({
   onGoVariables,
   onSignIn,
 }: IHomeNoticesProps) {
-  const { t } = useI18n()
+  const i18n = useI18n()
+  const { t } = i18n
   return (
     <>
       {status === 'success' && (
         <div className="uq-notice uq-notice-success">
           <CheckIcon />
-          <span>{pushSummary ? pushSuccessText(pushSummary) : t('home.notices.synced')}</span>
+          <span>{pushSummary ? pushSuccessText(pushSummary, i18n) : t('home.notices.synced')}</span>
           <button type="button" onClick={onGoVariables} style={linkButtonStyle}>
             {t('home.notices.viewTokens')}
           </button>

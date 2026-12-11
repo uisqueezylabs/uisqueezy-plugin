@@ -1,0 +1,214 @@
+{
+  "nav": {
+    "home": "Home",
+    "tokens": "Tokens",
+    "collections": "Collections",
+    "export": "Export",
+    "settings": "Settings"
+  },
+  "screens": {
+    "home": "Overview",
+    "variables": "Tokens",
+    "collections": "Collections",
+    "export": "Export",
+    "settings": "Settings"
+  },
+  "common": {
+    "andMore": "and {{count}} more",
+    "show": "Show",
+    "hide": "Hide",
+    "tryAgain": "Try again",
+    "signIn": "Sign in to UISqueezy",
+    "cancel": "Cancel"
+  },
+  "plans": {
+    "FREE": "Free plan",
+    "PRO": "Pro plan",
+    "TEAM": "Team plan",
+    "trial": "Trial"
+  },
+  "home": {
+    "noProject": "No project selected",
+    "connectedProject": "Connected project",
+    "connectedProjectAs": "Connected project · {{email}}",
+    "chooseProject": "Choose project",
+    "overview": "Overview",
+    "getStarted": "Get started",
+    "areas": {
+      "tokens": "Tokens",
+      "tokensReady": "Variables and styles of this project, ready to use in this file.",
+      "tokensEmpty": "No tokens yet. Pull this file’s variables or sync the project’s tokens.",
+      "tokenCount_one": "1 token",
+      "tokenCount_other": "{{count}} tokens",
+      "collectionCount_one": "1 collection",
+      "collectionCount_other": "{{count}} collections",
+      "noCollections": "No collections yet",
+      "openTokens": "Open tokens",
+      "figma": "Figma sync",
+      "figmaDescription": "Keep this file’s variables and the UISqueezy project in step.",
+      "lastSync": "Last sync {{time}}",
+      "notSynced": "Not synced yet",
+      "creditsLeft_one": "1 credit left",
+      "creditsLeft_other": "{{count}} credits left",
+      "openCollections": "Open collections",
+      "export": "Export",
+      "exportDescription": "Code for your platforms: CSS, Tailwind, iOS, Android and more.",
+      "formatCount_one": "1 format",
+      "formatCount_other": "{{count}} formats",
+      "openExport": "Open export"
+    },
+    "actions": {
+      "pull": "Pull from Figma",
+      "pulling": "Pulling…",
+      "sync": "Sync to Figma",
+      "syncing": "Syncing…"
+    },
+    "steps": {
+      "syncText": "Create or update Figma Variables from this project’s tokens.",
+      "pullText": "Send this file’s variable collections back to UISqueezy."
+    },
+    "signIn": {
+      "title": "Connect UISqueezy",
+      "description": "Sign in to choose a project and sync its design tokens to Figma Variables.",
+      "failed": "Sign in failed. Please try again."
+    },
+    "notices": {
+      "synced": "Tokens synced to Figma Variables.",
+      "viewTokens": "View tokens →",
+      "pulled": "UISqueezy updated from Figma.",
+      "syncing": "Syncing tokens to Figma…",
+      "pulling": "Reading Figma variables…",
+      "syncFailed": "Sync failed. Check your connection in Settings.",
+      "signInHint": "Sign in to UISqueezy to see your projects, plan and credits.",
+      "signInLink": "Sign in →"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Your account, the connected project and this Figma file.",
+    "signIn": {
+      "description": "Connect your account to load projects, permissions, credits and plan limits."
+    },
+    "account": {
+      "label": "Account",
+      "signedIn": "Signed in to UISqueezy",
+      "signOut": "Sign out"
+    },
+    "language": {
+      "label": "Language",
+      "title": "Plugin language",
+      "description": "Used on every Figma file on this computer."
+    },
+    "organization": {
+      "label": "Organization",
+      "description": "Projects below are from this organization. Switching does not sign you out.",
+      "placeholder": "Select an organization"
+    },
+    "project": {
+      "label": "Project",
+      "title": "Connected project",
+      "description": "The UISqueezy project this Figma file syncs with.",
+      "none": "No project you can access was found for this account.",
+      "remove": "Remove from this file",
+      "removeNamed": "Remove {{name}}"
+    },
+    "access": {
+      "label": "Access",
+      "role": "Role",
+      "plan": "Plan",
+      "none": "None",
+      "trial": "{{plan}} trial",
+      "creditsToday": "Credits left today"
+    },
+    "file": {
+      "label": "This Figma file",
+      "title": "Duplicated file",
+      "description": "Duplicated this file? Treat it as a new file so its variables and styles get their own links in UISqueezy.",
+      "renew": "Treat this file as a new file",
+      "confirm": "Treat as new file"
+    },
+    "actions": {
+      "save": "Save",
+      "saveAndSync": "Save & sync"
+    }
+  },
+  "review": {
+    "title": "Review before syncing",
+    "intro_one": "Nothing has been written yet. {{count}} variable will be synced to this file; choose what happens to the ones below.",
+    "intro_other": "Nothing has been written yet. {{count}} variables will be synced to this file; choose what happens to the ones below.",
+    "linkingTitle": "Variables from an earlier sync",
+    "linkingText": "This file has UISqueezy variables from an older plugin version that are not linked yet. Pull from Figma once to link them, then sync again. Syncing now creates a second set of variables.",
+    "pullFirst": "Pull from Figma first",
+    "createAnyway": "Create a new set anyway",
+    "conflictsTitle": "Changed in Figma since the last sync",
+    "conflictsText": "Unticked variables keep their Figma value. Tick to replace it with the UISqueezy value.",
+    "useAll": "Use UISqueezy for all",
+    "deletionsTitle": "Deleted in UISqueezy",
+    "deletionsText": "These variables are still in this file. Tick the ones to delete from Figma; the rest stay and keep showing up here.",
+    "deleteAll": "Delete all",
+    "clearAll": "Clear all",
+    "blocked": "Pull from Figma first, or tick \"Create a new set anyway\".",
+    "syncAndDelete": "Sync and delete {{count}}",
+    "useValueFor": "Use the UISqueezy value for {{name}}",
+    "deleteFromFigma": "Delete {{name}} from Figma",
+    "referencedBy_one": "{{count}} variable refers to it in this file.",
+    "referencedBy_other": "{{count}} variables refer to it in this file.",
+    "deletedOn": "deleted {{date}}",
+    "conflictsSummary_one": "{{done}} of {{count}} conflict overwritten",
+    "conflictsSummary_other": "{{done}} of {{count}} conflicts overwritten",
+    "deletionsSummary": "{{done}} of {{count}} deleted"
+  },
+  "pullReport": {
+    "title": "Last pull from Figma",
+    "dismiss": "Dismiss",
+    "dismissLabel": "Dismiss pull report",
+    "notExpected": "Not what you expected?",
+    "snapshot": "UISqueezy saved a snapshot before this pull. To undo it, open the project in UISqueezy and restore the snapshot from History.",
+    "stats": {
+      "changed": "Changed",
+      "created": "New tokens",
+      "linked": "Linked",
+      "modeAxes": "Mode sets"
+    },
+    "modules": {
+      "color": "Color",
+      "typography": "Typography",
+      "spacing": "Spacing",
+      "size": "Size",
+      "radii": "Radius",
+      "shadow": "Shadow",
+      "breakpoint": "Breakpoint",
+      "zIndex": "Z-index"
+    }
+  },
+  "pushNotices": {
+    "syncedWith": "Tokens synced to Figma Variables: {{parts}}.",
+    "created": "{{count}} new",
+    "updated": "{{count}} updated",
+    "unchanged": "{{count}} unchanged",
+    "deleted": "{{count}} deleted",
+    "pendingCredits": "Figma is updated. UISqueezy records this sync once credits are available again; the plugin sends it automatically.",
+    "pendingRetry": "Figma is updated, but UISqueezy could not be reached to record the sync. The plugin retries on the next sync or pull.",
+    "failures_one": "{{count}} variable could not be written to Figma.",
+    "failures_other": "{{count}} variables could not be written to Figma.",
+    "conflicts_one": "{{count}} variable was changed in Figma since the last sync and left as it is. Pull from Figma to keep the Figma value.",
+    "conflicts_other": "{{count}} variables were changed in Figma since the last sync and left as they are. Pull from Figma to keep the Figma values.",
+    "rejected_one": "UISqueezy did not record {{count}} variable.",
+    "rejected_other": "UISqueezy did not record {{count}} variables.",
+    "deletedInUISqueezy_one": "{{count}} variable deleted in UISqueezy stays in this file. You can delete it on the next sync.",
+    "deletedInUISqueezy_other": "{{count}} variables deleted in UISqueezy stay in this file. You can delete them on the next sync.",
+    "unsupported_one": "{{count}} token cannot be a Figma variable (for example shadows) and was not sent.",
+    "unsupported_other": "{{count}} tokens cannot be a Figma variable (for example shadows) and were not sent.",
+    "unmappedTokens_one": "{{count}} token",
+    "unmappedTokens_other": "{{count}} tokens",
+    "unmappedModeValues_one": "{{count}} mode value",
+    "unmappedModeValues_other": "{{count}} mode values",
+    "and": "{{first}} and {{second}}",
+    "unmapped_one": "{{parts}} from imports is kept only in UISqueezy and not sent to Figma.",
+    "unmapped_other": "{{parts}} from imports are kept only in UISqueezy and not sent to Figma.",
+    "stale_one": "{{count}} token changed in UISqueezy during the sync. Sync again to send the latest values.",
+    "stale_other": "{{count}} tokens changed in UISqueezy during the sync. Sync again to send the latest values.",
+    "warnings_one": "{{count}} note from the sync.",
+    "warnings_other": "{{count}} notes from the sync."
+  }
+}

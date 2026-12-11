@@ -1,0 +1,214 @@
+{
+  "nav": {
+    "home": "Ana sayfa",
+    "tokens": "Token’lar",
+    "collections": "Collections",
+    "export": "Dışa aktar",
+    "settings": "Ayarlar"
+  },
+  "screens": {
+    "home": "Genel bakış",
+    "variables": "Token’lar",
+    "collections": "Collection’lar",
+    "export": "Dışa aktar",
+    "settings": "Ayarlar"
+  },
+  "common": {
+    "andMore": "ve {{count}} tane daha",
+    "show": "Göster",
+    "hide": "Gizle",
+    "tryAgain": "Tekrar dene",
+    "signIn": "UISqueezy’ye giriş yap",
+    "cancel": "Vazgeç"
+  },
+  "plans": {
+    "FREE": "Ücretsiz plan",
+    "PRO": "Pro plan",
+    "TEAM": "Takım planı",
+    "trial": "Deneme"
+  },
+  "home": {
+    "noProject": "Proje seçilmedi",
+    "connectedProject": "Bağlı proje",
+    "connectedProjectAs": "Bağlı proje · {{email}}",
+    "chooseProject": "Proje seç",
+    "overview": "Genel bakış",
+    "getStarted": "Başlarken",
+    "areas": {
+      "tokens": "Token’lar",
+      "tokensReady": "Bu projenin değişkenleri ve stilleri, bu dosyada kullanıma hazır.",
+      "tokensEmpty": "Henüz token yok. Bu dosyanın değişkenlerini çekin ya da projenin token’larını senkronlayın.",
+      "tokenCount_one": "1 token",
+      "tokenCount_other": "{{count}} token",
+      "collectionCount_one": "1 collection",
+      "collectionCount_other": "{{count}} collection",
+      "noCollections": "Henüz collection yok",
+      "openTokens": "Token’ları aç",
+      "figma": "Figma senkronu",
+      "figmaDescription": "Bu dosyanın değişkenlerini ve UISqueezy projesini uyumlu tutun.",
+      "lastSync": "Son senkron {{time}}",
+      "notSynced": "Henüz senkronlanmadı",
+      "creditsLeft_one": "1 kredi kaldı",
+      "creditsLeft_other": "{{count}} kredi kaldı",
+      "openCollections": "Collection’ları aç",
+      "export": "Dışa aktar",
+      "exportDescription": "Platformlarınız için kod: CSS, Tailwind, iOS, Android ve daha fazlası.",
+      "formatCount_one": "1 format",
+      "formatCount_other": "{{count}} format",
+      "openExport": "Dışa aktarmayı aç"
+    },
+    "actions": {
+      "pull": "Figma’dan çek",
+      "pulling": "Çekiliyor…",
+      "sync": "Figma’ya senkronla",
+      "syncing": "Senkronlanıyor…"
+    },
+    "steps": {
+      "syncText": "Bu projenin token’larından Figma Variables oluşturun veya güncelleyin.",
+      "pullText": "Bu dosyanın değişken collection’larını UISqueezy’ye geri gönderin."
+    },
+    "signIn": {
+      "title": "UISqueezy’ye bağlan",
+      "description": "Bir proje seçip tasarım token’larını Figma Variables’a senkronlamak için giriş yapın.",
+      "failed": "Giriş yapılamadı. Lütfen tekrar deneyin."
+    },
+    "notices": {
+      "synced": "Token’lar Figma Variables’a senkronlandı.",
+      "viewTokens": "Token’ları gör →",
+      "pulled": "UISqueezy, Figma’dan güncellendi.",
+      "syncing": "Token’lar Figma’ya senkronlanıyor…",
+      "pulling": "Figma değişkenleri okunuyor…",
+      "syncFailed": "Senkron başarısız oldu. Ayarlar’dan bağlantınızı kontrol edin.",
+      "signInHint": "Projelerinizi, planınızı ve kredilerinizi görmek için UISqueezy’ye giriş yapın.",
+      "signInLink": "Giriş yap →"
+    }
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "description": "Hesabınız, bağlı proje ve bu Figma dosyası.",
+    "signIn": {
+      "description": "Projeleri, yetkileri, kredileri ve plan limitlerini yüklemek için hesabınızı bağlayın."
+    },
+    "account": {
+      "label": "Hesap",
+      "signedIn": "UISqueezy’ye giriş yapıldı",
+      "signOut": "Çıkış yap"
+    },
+    "language": {
+      "label": "Dil",
+      "title": "Eklenti dili",
+      "description": "Bu bilgisayardaki tüm Figma dosyalarında kullanılır."
+    },
+    "organization": {
+      "label": "Organizasyon",
+      "description": "Aşağıdaki projeler bu organizasyona ait. Değiştirmek oturumunuzu kapatmaz.",
+      "placeholder": "Bir organizasyon seçin"
+    },
+    "project": {
+      "label": "Proje",
+      "title": "Bağlı proje",
+      "description": "Bu Figma dosyasının senkronlandığı UISqueezy projesi.",
+      "none": "Bu hesabın erişebildiği bir proje bulunamadı.",
+      "remove": "Bu dosyadan kaldır",
+      "removeNamed": "{{name}} projesini kaldır"
+    },
+    "access": {
+      "label": "Erişim",
+      "role": "Rol",
+      "plan": "Plan",
+      "none": "Yok",
+      "trial": "{{plan}} deneme",
+      "creditsToday": "Bugün kalan kredi"
+    },
+    "file": {
+      "label": "Bu Figma dosyası",
+      "title": "Kopyalanmış dosya",
+      "description": "Bu dosyayı kopyaladınız mı? Değişkenleri ve stilleri UISqueezy’de kendi bağlantılarını alsın diye yeni dosya olarak işaretleyin.",
+      "renew": "Bu dosyayı yeni dosya olarak işaretle",
+      "confirm": "Yeni dosya olarak işaretle"
+    },
+    "actions": {
+      "save": "Kaydet",
+      "saveAndSync": "Kaydet ve senkronla"
+    }
+  },
+  "review": {
+    "title": "Senkronlamadan önce gözden geçirin",
+    "intro_one": "Henüz hiçbir şey yazılmadı. {{count}} değişken bu dosyaya senkronlanacak; aşağıdakilere ne olacağını seçin.",
+    "intro_other": "Henüz hiçbir şey yazılmadı. {{count}} değişken bu dosyaya senkronlanacak; aşağıdakilere ne olacağını seçin.",
+    "linkingTitle": "Önceki bir senkrondan kalan değişkenler",
+    "linkingText": "Bu dosyada eski bir eklenti sürümünden kalan ve henüz bağlanmamış UISqueezy değişkenleri var. Bağlamak için bir kez Figma’dan çekin, sonra tekrar senkronlayın. Şimdi senkronlamak ikinci bir değişken seti oluşturur.",
+    "pullFirst": "Önce Figma’dan çek",
+    "createAnyway": "Yine de yeni set oluştur",
+    "conflictsTitle": "Son senkrondan beri Figma’da değişenler",
+    "conflictsText": "İşaretlenmeyen değişkenler Figma değerini korur. UISqueezy değeriyle değiştirmek için işaretleyin.",
+    "useAll": "Tümü için UISqueezy’yi kullan",
+    "deletionsTitle": "UISqueezy’de silinenler",
+    "deletionsText": "Bu değişkenler hâlâ bu dosyada. Figma’dan silinecekleri işaretleyin; diğerleri kalır ve burada görünmeye devam eder.",
+    "deleteAll": "Tümünü sil",
+    "clearAll": "Tümünü kaldır",
+    "blocked": "Önce Figma’dan çekin ya da \"Yine de yeni set oluştur\" seçeneğini işaretleyin.",
+    "syncAndDelete": "Senkronla ve {{count}} değişkeni sil",
+    "useValueFor": "{{name}} için UISqueezy değerini kullan",
+    "deleteFromFigma": "{{name}} değişkenini Figma’dan sil",
+    "referencedBy_one": "Bu dosyada {{count}} değişken buna bağlı.",
+    "referencedBy_other": "Bu dosyada {{count}} değişken buna bağlı.",
+    "deletedOn": "{{date}} tarihinde silindi",
+    "conflictsSummary_one": "{{count}} çakışmadan {{done}} tanesinin üzerine yazılacak",
+    "conflictsSummary_other": "{{count}} çakışmadan {{done}} tanesinin üzerine yazılacak",
+    "deletionsSummary": "{{count}} değişkenden {{done}} tanesi silinecek"
+  },
+  "pullReport": {
+    "title": "Figma’dan son çekme",
+    "dismiss": "Kapat",
+    "dismissLabel": "Çekme raporunu kapat",
+    "notExpected": "Beklediğiniz gibi değil mi?",
+    "snapshot": "UISqueezy bu çekmeden önce bir anlık görüntü kaydetti. Geri almak için projeyi UISqueezy’de açın ve görüntüyü Geçmiş’ten geri yükleyin.",
+    "stats": {
+      "changed": "Değişen",
+      "created": "Yeni token",
+      "linked": "Bağlanan",
+      "modeAxes": "Mod setleri"
+    },
+    "modules": {
+      "color": "Renk",
+      "typography": "Tipografi",
+      "spacing": "Boşluk",
+      "size": "Boyut",
+      "radii": "Köşe yarıçapı",
+      "shadow": "Gölge",
+      "breakpoint": "Kırılım noktası",
+      "zIndex": "Z-index"
+    }
+  },
+  "pushNotices": {
+    "syncedWith": "Token’lar Figma Variables’a senkronlandı: {{parts}}.",
+    "created": "{{count}} yeni",
+    "updated": "{{count}} güncellendi",
+    "unchanged": "{{count}} değişmedi",
+    "deleted": "{{count}} silindi",
+    "pendingCredits": "Figma güncellendi. UISqueezy bu senkronu kredi tekrar kullanılabilir olduğunda kaydeder; eklenti bunu otomatik gönderir.",
+    "pendingRetry": "Figma güncellendi, ancak senkronu kaydetmek için UISqueezy’ye ulaşılamadı. Eklenti bir sonraki senkron veya çekmede tekrar dener.",
+    "failures_one": "{{count}} değişken Figma’ya yazılamadı.",
+    "failures_other": "{{count}} değişken Figma’ya yazılamadı.",
+    "conflicts_one": "{{count}} değişken son senkrondan beri Figma’da değişti ve olduğu gibi bırakıldı. Figma değerini korumak için Figma’dan çekin.",
+    "conflicts_other": "{{count}} değişken son senkrondan beri Figma’da değişti ve olduğu gibi bırakıldı. Figma değerlerini korumak için Figma’dan çekin.",
+    "rejected_one": "UISqueezy {{count}} değişkeni kaydetmedi.",
+    "rejected_other": "UISqueezy {{count}} değişkeni kaydetmedi.",
+    "deletedInUISqueezy_one": "UISqueezy’de silinen {{count}} değişken bu dosyada kalıyor. Bir sonraki senkronda silebilirsiniz.",
+    "deletedInUISqueezy_other": "UISqueezy’de silinen {{count}} değişken bu dosyada kalıyor. Bir sonraki senkronda silebilirsiniz.",
+    "unsupported_one": "{{count}} token Figma değişkeni olamadığı için (örneğin gölgeler) gönderilmedi.",
+    "unsupported_other": "{{count}} token Figma değişkeni olamadığı için (örneğin gölgeler) gönderilmedi.",
+    "unmappedTokens_one": "{{count}} token",
+    "unmappedTokens_other": "{{count}} token",
+    "unmappedModeValues_one": "{{count}} mod değeri",
+    "unmappedModeValues_other": "{{count}} mod değeri",
+    "and": "{{first}} ve {{second}}",
+    "unmapped_one": "İçe aktarmalardan gelen {{parts}} yalnızca UISqueezy’de tutuluyor ve Figma’ya gönderilmiyor.",
+    "unmapped_other": "İçe aktarmalardan gelen {{parts}} yalnızca UISqueezy’de tutuluyor ve Figma’ya gönderilmiyor.",
+    "stale_one": "Senkron sırasında UISqueezy’de {{count}} token değişti. En son değerleri göndermek için tekrar senkronlayın.",
+    "stale_other": "Senkron sırasında UISqueezy’de {{count}} token değişti. En son değerleri göndermek için tekrar senkronlayın.",
+    "warnings_one": "Senkrondan {{count}} not.",
+    "warnings_other": "Senkrondan {{count}} not."
+  }
+}
