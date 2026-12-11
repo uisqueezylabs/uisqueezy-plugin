@@ -5,7 +5,6 @@
  * -----------------------------------------------------------------
  */
 
-import type { IDesignTokensView } from '@/types'
 import type { DesignTokensSection, IDesignTokensNavItem } from '../types'
 
 const TOKENS_TEXT =
@@ -20,13 +19,11 @@ const STYLES_TEXT =
 export class DesignTokensScreenText {
   /** Empty state of the current page, or null when it has tokens or a search is running. */
   static empty(
-    view: IDesignTokensView,
     active: IDesignTokensNavItem | null,
     searching: boolean,
     section: DesignTokensSection | null,
   ): { title: string; description: string } | null {
     if (searching || (active && active.count > 0)) return null
-    if (!view.variableCount && !view.styleCount) return { title: 'No tokens yet', description: TOKENS_TEXT }
     if (!active || !section) return { title: 'No collections yet', description: TOKENS_TEXT }
     if (section.kind === 'styles')
       return { title: `No ${STYLE_NOUNS[section.group]} styles yet`, description: STYLES_TEXT }

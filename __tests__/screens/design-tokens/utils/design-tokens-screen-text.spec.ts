@@ -21,20 +21,20 @@ const item = (key: string) =>
 describe('DesignTokensScreenText.empty', () => {
   it('names the empty page, tokens or styles', () => {
     const size = item('preset:size')
-    expect(DesignTokensScreenText.empty(view, size ?? null, false, size?.section ?? null)?.title).toBe(
+    expect(DesignTokensScreenText.empty(size ?? null, false, size?.section ?? null)?.title).toBe(
       'No tokens in Size yet',
     )
     const shadows = item('styles:shadows')
-    expect(DesignTokensScreenText.empty(view, shadows ?? null, false, shadows?.section ?? null)?.title).toBe(
+    expect(DesignTokensScreenText.empty(shadows ?? null, false, shadows?.section ?? null)?.title).toBe(
       'No shadow styles yet',
     )
   })
 
   it('is null for a page with tokens or during a search', () => {
     const colors = item('preset:colors')
-    expect(DesignTokensScreenText.empty(view, colors ?? null, false, colors?.section ?? null)).toBeNull()
+    expect(DesignTokensScreenText.empty(colors ?? null, false, colors?.section ?? null)).toBeNull()
     const size = item('preset:size')
-    expect(DesignTokensScreenText.empty(view, size ?? null, true, size?.section ?? null)).toBeNull()
+    expect(DesignTokensScreenText.empty(size ?? null, true, size?.section ?? null)).toBeNull()
   })
 
   it('covers an empty project and a project without collections', () => {
@@ -46,7 +46,8 @@ describe('DesignTokensScreenText.empty', () => {
       effectStyles: [],
     })
     const colors = DesignTokensNav.selectable(DesignTokensNav.allItems(empty))[0] ?? null
-    expect(DesignTokensScreenText.empty(empty, colors, false, colors?.section ?? null)?.title).toBe('No tokens yet')
+    expect(DesignTokensScreenText.empty(colors, false, colors?.section ?? null)?.title).toBe('No tokens in Colors yet')
+    expect(DesignTokensScreenText.empty(null, false, null)?.title).toBe('No collections yet')
     expect(DesignTokensNav.items(empty, 'collections')).toEqual([])
   })
 })

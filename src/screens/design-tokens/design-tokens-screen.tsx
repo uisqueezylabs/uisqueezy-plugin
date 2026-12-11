@@ -97,7 +97,7 @@ export function DesignTokensScreen({
     )
   }
 
-  const empty = DesignTokensScreenText.empty(view, screen.active, screen.searching, screen.section)
+  const empty = DesignTokensScreenText.empty(screen.active, screen.searching, screen.section)
 
   return (
     <div
