@@ -6,9 +6,9 @@
  */
 
 export type {
-  ExportFormatGroup,
   ExportFormatId,
-  ExportLanguage,
+  ExportSourceFormat,
+  IExportFile,
   IExportFormat,
   IExportMode,
   IExportModeAxis,

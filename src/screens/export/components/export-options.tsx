@@ -28,7 +28,7 @@ export function ExportOptions({ format, axes, options, onChange }: IExportOption
   const modeNote =
     !format.supportsModes && modeAxes.length > 0
       ? format.id === 'dtcg'
-        ? 'Carries the default mode. Pick DTCG Resolver for every mode.'
+        ? 'The project has themes. The .tokens.json file holds the default theme; the resolver file holds all themes.'
         : 'Carries every mode.'
       : null
   const packageValid = ExportFormats.isPackageName(packageName)

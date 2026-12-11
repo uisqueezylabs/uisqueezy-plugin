@@ -12,6 +12,7 @@ import type { HostContext } from '../host.context'
 import { uiMessenger } from '../messengers'
 
 const WARNINGS_HEADER = 'X-UISqueezy-Export-Warnings'
+const HAS_MODES_HEADER = 'X-UISqueezy-Has-Modes'
 
 /** Token files from UISqueezy's export endpoint: the same output as the CLI, MCP and web app. */
 export class ExportService {
@@ -25,12 +26,20 @@ export class ExportService {
   }
 
   async export(projectId: string, options: IExportOptions): Promise<IExportResult> {
-    const response = await this.ctx.api.requestText(ExportFormats.path(projectId, options))
-    return {
+    const main = await this.ctx.api.requestText(ExportFormats.path(projectId, options))
+    const result: IExportResult = {
       format: options.format,
-      content: response.text,
-      warnings: Number(response.header(WARNINGS_HEADER)) || 0,
+      content: main.text,
+      warnings: Number(main.header(WARNINGS_HEADER)) || 0,
+      hasModes: main.header(HAS_MODES_HEADER) === 'true',
     }
+    if (options.format === 'js') {
+      result.typings = (await this.ctx.api.requestText(ExportFormats.path(projectId, options, 'dts'))).text
+    }
+    if (options.format === 'dtcg' && result.hasModes) {
+      result.resolver = (await this.ctx.api.requestText(ExportFormats.path(projectId, options, 'resolver'))).text
+    }
+    return result
   }
 
   async handleFetchModes(projectId: string): Promise<void> {

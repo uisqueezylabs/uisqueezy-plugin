@@ -37,9 +37,9 @@ export type {
   IDesignTokenVariableView,
 } from './design-tokens'
 export type {
-  ExportFormatGroup,
   ExportFormatId,
-  ExportLanguage,
+  ExportSourceFormat,
+  IExportFile,
   IExportFormat,
   IExportMode,
   IExportModeAxis,

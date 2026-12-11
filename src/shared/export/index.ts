@@ -5,4 +5,5 @@
  * -----------------------------------------------------------------
  */
 
+export { ExportFiles } from './export-files'
 export { ExportFormats } from './export-formats'

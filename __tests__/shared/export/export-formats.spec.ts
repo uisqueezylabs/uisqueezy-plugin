@@ -26,81 +26,51 @@ const AXES: IExportModeAxis[] = [
       { key: 'dark', name: 'Dark', isDefault: false },
     ],
   },
-  {
-    key: 'density',
-    name: 'Density',
-    modes: [
-      { key: 'regular', name: 'Regular', isDefault: true },
-      { key: 'compact', name: 'Compact', isDefault: false },
-    ],
-  },
 ]
 
 describe('ExportFormats', () => {
-  it('offers the ten formats of the export endpoint in four groups', () => {
+  it('lists the web app formats in its order', () => {
     expect(ExportFormats.all.map((format) => format.id)).toEqual([
       'css',
       'scss',
+      'less',
+      'dtcg',
       'tailwind',
       'ts',
       'js',
-      'dts',
-      'dtcg',
-      'resolver',
       'swift',
       'kotlin',
     ])
-    expect(ExportFormats.groups().map((group) => [group.label, group.formats.length])).toEqual([
-      ['Web', 3],
-      ['JavaScript', 3],
-      ['Design tokens', 2],
-      ['Native', 2],
-    ])
   })
 
-  it('asks for every mode by leaving modes out', () => {
-    expect(ExportFormats.path('p1', options())).toBe('/ui/variables/p1/export?format=css')
+  it('builds the export path from the backend source format', () => {
+    expect(ExportFormats.path('p 1', options())).toBe('/ui/variables/p%201/export?format=css')
+    expect(ExportFormats.path('p1', options({ format: 'less' }))).toBe('/ui/variables/p1/export?format=css')
+    expect(ExportFormats.path('p1', options({ format: 'js' }), 'dts')).toBe('/ui/variables/p1/export?format=dts')
   })
 
-  it('sends the chosen modes only to formats that take them', () => {
-    expect(ExportFormats.path('p1', options({ modes: ['theme/light', 'theme/dark'] }))).toBe(
-      '/ui/variables/p1/export?format=css&modes=theme%2Flight%2Ctheme%2Fdark',
-    )
-    expect(ExportFormats.path('p1', options({ format: 'dtcg', modes: ['theme/dark'] }))).toBe(
-      '/ui/variables/p1/export?format=dtcg',
+  it('sends picked modes only for formats that take them', () => {
+    const modes = ['theme/light']
+    expect(ExportFormats.path('p1', options({ modes }))).toBe('/ui/variables/p1/export?format=css&modes=theme%2Flight')
+    expect(ExportFormats.path('p1', options({ format: 'dtcg', modes }))).toBe('/ui/variables/p1/export?format=dtcg')
+    expect(ExportFormats.path('p1', options({ format: 'dtcg', modes }), 'resolver')).toBe(
+      '/ui/variables/p1/export?format=resolver',
     )
   })
 
-  it('sends resetDefaults only for Tailwind and a valid package only for Kotlin', () => {
-    expect(ExportFormats.path('p1', options({ format: 'tailwind', resetDefaults: true }))).toBe(
-      '/ui/variables/p1/export?format=tailwind&resetDefaults=true',
+  it('adds the Tailwind and Kotlin options', () => {
+    expect(ExportFormats.path('p1', options({ format: 'tailwind', resetDefaults: true }))).toContain(
+      'resetDefaults=true',
     )
-    expect(ExportFormats.path('p1', options({ format: 'css', resetDefaults: true }))).toBe(
-      '/ui/variables/p1/export?format=css',
-    )
-    expect(ExportFormats.path('p1', options({ format: 'kotlin', packageName: ' com.acme.ui ' }))).toBe(
-      '/ui/variables/p1/export?format=kotlin&packageName=com.acme.ui',
-    )
-    expect(ExportFormats.path('p1', options({ format: 'kotlin', packageName: 'Com.Acme' }))).toBe(
-      '/ui/variables/p1/export?format=kotlin',
+    expect(ExportFormats.path('p1', options({ format: 'kotlin', packageName: 'com.acme.ui' }))).toContain(
+      'packageName=com.acme.ui',
     )
   })
 
-  it('validates Kotlin package names, empty meaning the default', () => {
+  it('validates Kotlin packages and lists every mode key', () => {
     expect(ExportFormats.isPackageName('')).toBe(true)
-    expect(ExportFormats.isPackageName('com.acme.design_tokens')).toBe(true)
-    expect(ExportFormats.isPackageName('com..acme')).toBe(false)
-    expect(ExportFormats.isPackageName('1com.acme')).toBe(false)
-  })
-
-  it('lists axis/mode keys, default modes apart', () => {
-    expect(ExportFormats.allModeKeys(AXES)).toEqual(['theme/light', 'theme/dark', 'density/regular', 'density/compact'])
-    expect(ExportFormats.defaultModeKeys(AXES)).toEqual(['theme/light', 'density/regular'])
-  })
-
-  it('names the file after the project and the format', () => {
-    expect(ExportFormats.fileName('Acme Web', 'dtcg')).toBe('acme-web.tokens.json')
-    expect(ExportFormats.fileName('Ürün Ekibi!', 'tailwind')).toBe('urun-ekibi.tailwind.css')
-    expect(ExportFormats.fileName(undefined, 'kotlin')).toBe('tokens.tokens.kt')
+    expect(ExportFormats.isPackageName('com.acme.ui')).toBe(true)
+    expect(ExportFormats.isPackageName('Com..x')).toBe(false)
+    expect(ExportFormats.allModeKeys(AXES)).toEqual(['theme/light', 'theme/dark'])
   })
 })

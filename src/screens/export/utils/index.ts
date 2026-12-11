@@ -5,5 +5,5 @@
  * -----------------------------------------------------------------
  */
 
+export { type CodePartKind, ExportCodeLines, type ICodePart } from './export-code-lines'
 export { ExportFile, PREVIEW_LINE_LIMIT } from './export-file'
-export { ExportHighlighter, type HighlightKind, type IHighlightSegment } from './export-highlighter'

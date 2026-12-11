@@ -5,13 +5,18 @@
  * -----------------------------------------------------------------
  */
 
-import { type CSSProperties, useEffect } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useMemo, useState } from 'react'
 import { Loader } from '@/components/loader'
 import { SignInPanel } from '@/components/sign-in-panel'
-import { ExportFormatList, ExportOptions, ExportPreview, ExportToolbar } from '@/screens/export/components'
+import {
+  ExportCodeWindow,
+  ExportFileExplorer,
+  ExportFormatList,
+  ExportOptions,
+  ExportToolbar,
+} from '@/screens/export/components'
 import { ExportFile } from '@/screens/export/utils'
-import { ExportFormats } from '@/shared'
+import { ExportFiles, ExportFormats } from '@/shared'
 import type { IExportModeAxis, IExportOptions, IExportResult } from '@/types'
 
 interface IExportScreenProps {
@@ -27,15 +32,6 @@ interface IExportScreenProps {
   onOpen: () => void
   onChange: (patch: Partial<IExportOptions>) => void
   onRetry: () => void
-}
-
-const CENTERED: CSSProperties = {
-  position: 'fixed',
-  inset: 0,
-  zIndex: 15,
-  display: 'grid',
-  placeItems: 'center',
-  pointerEvents: 'none',
 }
 
 /** Token files rendered by UISqueezy for every platform: pick a format, preview, copy or download. */
@@ -57,6 +53,15 @@ export function ExportScreen({
     if (isAuthenticated && stale) onOpen()
   }, [isAuthenticated, stale, onOpen])
 
+  const format = ExportFormats.of(options.format)
+  const current = result?.format === format.id ? result : null
+  const loading = status === 'loading'
+  const files = useMemo(() => (current ? ExportFiles.build(current, projectName) : []), [current, projectName])
+  const [picked, setPicked] = useState({ format: format.id, key: 'main' })
+  const activeKey = picked.format === format.id ? picked.key : 'main'
+  const activeFile = files.find((file) => file.key === activeKey) ?? files[0]
+  const downloads = files.filter((file) => file.role !== 'mode')
+
   if (!isAuthenticated) {
     return (
       <SignInPanel
@@ -67,11 +72,6 @@ export function ExportScreen({
       />
     )
   }
-
-  const format = ExportFormats.of(options.format)
-  const fileName = ExportFormats.fileName(projectName, format.id)
-  const current = result?.format === format.id ? result : null
-  const loading = status === 'loading'
 
   return (
     <div
@@ -89,8 +89,10 @@ export function ExportScreen({
         <ExportToolbar
           format={format}
           canSave={Boolean(current) && !loading}
-          onCopy={() => (current ? ExportFile.copy(current.content) : false)}
-          onDownload={() => current && ExportFile.download(fileName, current.content)}
+          onCopy={() => (activeFile ? ExportFile.copy(activeFile.content) : false)}
+          onDownload={() => {
+            for (const file of downloads) ExportFile.download(file.name, file.content)
+          }}
         />
         <ExportOptions format={format} axes={axes} options={options} onChange={onChange} />
         <div aria-busy={loading} style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
@@ -133,7 +135,26 @@ export function ExportScreen({
               </button>
             </div>
           ) : current ? (
-            <ExportPreview content={current.content} language={format.language} warnings={current.warnings} />
+            activeFile && (
+              <div
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  display: 'grid',
+                  gridTemplateColumns: files.length > 1 ? 'minmax(150px, 28%) minmax(0, 1fr)' : 'minmax(0, 1fr)',
+                }}
+              >
+                {files.length > 1 && (
+                  <ExportFileExplorer
+                    files={files}
+                    activeKey={activeFile.key}
+                    folderName={format.id === 'dtcg' ? 'resolver' : 'modes'}
+                    onSelect={(key) => setPicked({ format: format.id, key })}
+                  />
+                )}
+                <ExportCodeWindow file={activeFile} warnings={current.warnings} />
+              </div>
+            )
           ) : (
             <div style={{ flex: 1, background: 'var(--bg-muted)' }} />
           )}
@@ -148,23 +169,30 @@ export function ExportScreen({
               }}
             />
           )}
-          {(loading || (!current && status !== 'error')) &&
-            typeof document !== 'undefined' &&
-            createPortal(
-              <div style={CENTERED}>
-                <div
-                  style={{
-                    borderRadius: 14,
-                    background: 'var(--bg)',
-                    border: '1px solid var(--border)',
-                    boxShadow: '0 8px 24px var(--shadow-soft)',
-                  }}
-                >
-                  <Loader label={`Preparing ${format.label}`} caption="Rendered from your UISqueezy tokens" />
-                </div>
-              </div>,
-              document.body,
-            )}
+          {(loading || (!current && status !== 'error')) && (
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                zIndex: 3,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                pointerEvents: 'none',
+              }}
+            >
+              <div
+                style={{
+                  borderRadius: 14,
+                  background: 'var(--bg)',
+                  border: '1px solid var(--border)',
+                  boxShadow: '0 8px 24px var(--shadow-soft)',
+                }}
+              >
+                <Loader label={`Preparing ${format.label}`} caption="Generated from your UISqueezy tokens" />
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </div>

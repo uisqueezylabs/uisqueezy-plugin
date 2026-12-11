@@ -5,8 +5,11 @@
  * -----------------------------------------------------------------
  */
 
-/** Formats of `GET /ui/variables/:projectId/export`, as UISqueezy names them. */
-export type ExportFormatId =
+/** Formats of the web app's export page; LESS is built from the CSS export, JavaScript ships its .d.ts. */
+export type ExportFormatId = 'css' | 'scss' | 'less' | 'dtcg' | 'tailwind' | 'ts' | 'js' | 'swift' | 'kotlin'
+
+/** Formats of `GET /ui/variables/:projectId/export`. */
+export type ExportSourceFormat =
   | 'css'
   | 'scss'
   | 'tailwind'
@@ -18,19 +21,16 @@ export type ExportFormatId =
   | 'swift'
   | 'kotlin'
 
-export type ExportFormatGroup = 'web' | 'javascript' | 'tokens' | 'native'
-
-export type ExportLanguage = 'css' | 'scss' | 'ts' | 'js' | 'json' | 'swift' | 'kotlin'
-
 export interface IExportFormat {
   id: ExportFormatId
   label: string
-  group: ExportFormatGroup
-  /** File name suffix after the project name, e.g. `tokens.json`. */
-  extension: string
-  language: ExportLanguage
   description: string
-  /** Accepts the `modes` parameter; the other formats always carry the default mode or every mode. */
+  /** Name shown in the code window's status bar. */
+  language: string
+  /** Name of the main file. */
+  file: string
+  source: ExportSourceFormat
+  /** Accepts the `modes` parameter. */
   supportsModes: boolean
 }
 
@@ -54,9 +54,24 @@ export interface IExportOptions {
   packageName: string
 }
 
+/** What UISqueezy sent for one format: the main file and the files that come with it. */
 export interface IExportResult {
   format: ExportFormatId
   content: string
   /** Tokens the format skipped or converted. */
   warnings: number
+  hasModes: boolean
+  /** JavaScript: the .d.ts file. */
+  typings?: string
+  /** DTCG with modes: the resolver file that carries every mode. */
+  resolver?: string
+}
+
+export interface IExportFile {
+  key: string
+  name: string
+  content: string
+  /** Main file (downloaded), companion (downloaded with it) or a per-mode file shown in the modes folder. */
+  role: 'main' | 'companion' | 'mode'
+  language: string
 }

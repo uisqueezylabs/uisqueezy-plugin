@@ -5,7 +5,8 @@
  * -----------------------------------------------------------------
  */
 
+export { CODE_COLORS, ExportCodeWindow } from './export-code-window'
+export { ExportFileExplorer } from './export-file-explorer'
 export { ExportFormatList } from './export-format-list'
 export { ExportOptions } from './export-options'
-export { ExportPreview } from './export-preview'
 export { ExportToolbar } from './export-toolbar'
