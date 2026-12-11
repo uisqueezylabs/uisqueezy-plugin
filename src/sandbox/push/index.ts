@@ -28,11 +28,13 @@ export type {
   IPreparedPush,
   IPushContext,
   IPushFigmaApi,
+  IPushStyleApi,
   IPushTransport,
   PendingAck,
   RequestFn,
   Rgba,
 } from './interfaces'
+export { FigmaStylesGateway } from './providers/figma-styles.gateway'
 export { FigmaVariablesGateway, figmaPushApi } from './providers/figma-variables.gateway'
 export { PushService } from './push.service'
 export { PushReviewer } from './reviewers/push.reviewer'
@@ -46,5 +48,6 @@ export {
   ManifestApplierV3,
   PushReviewerV3,
   PushServiceV3,
+  StyleWriterV3,
   VariableWriterV3,
 } from './v3'

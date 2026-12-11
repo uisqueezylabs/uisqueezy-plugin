@@ -51,8 +51,8 @@ export class PushServiceV3 {
     context.onProgress?.('Fetching tokens...')
     const manifest = await PushServiceV3.fetchManifest(projectId, file.uisqueezyFileId, transport)
     context.onProgress?.('Checking the Figma file...')
-    const { review, goneVariableIds } = await PushReviewerV3.review(manifest, figmaApi)
-    return { manifest, review, goneVariableIds, fileKey: file.key }
+    const { review, goneVariableIds, goneStyleIds } = await PushReviewerV3.review(manifest, figmaApi, context.styleApi)
+    return { manifest, review, goneVariableIds, goneStyleIds, fileKey: file.key }
   }
 
   static async complete(
@@ -71,6 +71,8 @@ export class PushServiceV3 {
       overwriteTokenIds: new Set(decisions.overwriteTokenIds.filter((id) => offeredConflicts.has(id))),
       deleteVariableIds: new Set(decisions.deleteVariableIds.filter((id) => offeredDeletions.has(id))),
       goneVariableIds: new Set(prepared.goneVariableIds),
+      styles: context.styleApi,
+      goneStyleIds: new Set(prepared.goneStyleIds),
       onProgress: context.onProgress,
     })
 

@@ -15,12 +15,20 @@
  *   that variable. A variable Figma changed since the last sync (`figmaBaseline`) is skipped as
  *   `skipped_conflict` unless the user chose to overwrite it.
  * - Deleted in UISqueezy: removed only on the user's request; already gone ones are acked deleted.
- * - Styles (textStyles / effectStyles) are not written yet; the ack leaves their links alone.
+ * - Text and effect styles after the variables, bound to them (StyleWriterV3). Without a style API
+ *   the ack has no `styleResults`, so UISqueezy leaves the style links alone.
  */
 
-import { FIGMA_PUSH_V3_SCHEMA_VERSION, type IFigmaPushManifestV3, type PushAckStatusV3 } from '@contract/v3'
+import {
+  FIGMA_PUSH_V3_SCHEMA_VERSION,
+  type IFigmaPushManifestV3,
+  type IPushEffectStyleV3,
+  type IPushTextStyleV3,
+  type PushAckStatusV3,
+} from '@contract/v3'
 import { CollectionResolverV3 } from './collection-resolver-v3'
 import type { IApplyOptionsV3, IApplyResultV3, IResolvedCollectionV3 } from './push-v3.types'
+import { StyleWriterV3 } from './style-writer-v3'
 import { VariableWriterV3 } from './variable-writer-v3'
 
 export class ManifestApplierV3 {
@@ -144,11 +152,107 @@ export class ManifestApplierV3 {
     }
 
     await ManifestApplierV3.applyDeletions(manifest, options, result)
+    await ManifestApplierV3.applyStyles(manifest, options, result, written)
     result.ack.collections = [...collections.values()]
       .filter((item) => used.has(item.manifest.id) || item.manifest.figmaCollectionId !== item.collection.id)
       .filter((item) => item.modeIds.size > 0)
       .map((item) => CollectionResolverV3.toAck(item))
     return result
+  }
+
+  private static async applyStyles(
+    manifest: IFigmaPushManifestV3,
+    options: IApplyOptionsV3,
+    result: IApplyResultV3,
+    written: ReadonlyMap<string, Variable>,
+  ): Promise<void> {
+    if (!options.styles) return
+    const entries: Array<{ kind: 'TEXT'; entry: IPushTextStyleV3 } | { kind: 'EFFECT'; entry: IPushEffectStyleV3 }> = [
+      ...[...manifest.textStyles].sort((a, b) => a.order - b.order).map((entry) => ({ kind: 'TEXT' as const, entry })),
+      ...[...manifest.effectStyles]
+        .sort((a, b) => a.order - b.order)
+        .map((entry) => ({ kind: 'EFFECT' as const, entry })),
+    ]
+    const styleResults: NonNullable<IApplyResultV3['ack']['styleResults']> = []
+    result.ack.styleResults = styleResults
+    const overwrite = options.overwriteTokenIds ?? new Set<string>()
+    const writer = await StyleWriterV3.load(options.api, options.styles, written)
+    if (entries.length) options.onProgress?.(`Writing ${entries.length} styles...`)
+
+    for (const item of entries) {
+      const { entry } = item
+      const module = item.kind === 'TEXT' ? 'TEXT_STYLE' : 'EFFECT_STYLE'
+      const fail = (error: string) => {
+        result.failures.push({ tokenId: entry.styleId, name: entry.name, error })
+        styleResults.push({ status: 'failed', styleId: entry.styleId, manifestHash: entry.manifestHash, error })
+      }
+      try {
+        const firstPush = manifest.file.firstPushToFile
+        let style: TextStyle | EffectStyle | undefined =
+          item.kind === 'TEXT' ? writer.findText(item.entry, firstPush) : writer.findEffect(item.entry, firstPush)
+        const created = !style
+        if (
+          !created &&
+          style &&
+          !overwrite.has(entry.styleId) &&
+          StyleWriterV3.differsFromBaseline(style, entry.figmaBaseline)
+        ) {
+          result.conflicts.push({ tokenId: entry.styleId, name: entry.name, module })
+          styleResults.push({
+            status: 'skipped_conflict',
+            styleId: entry.styleId,
+            manifestHash: entry.manifestHash,
+            figmaStyleId: style.id,
+          })
+          continue
+        }
+        const before = style ? JSON.stringify(StyleWriterV3.stateOf(style)) : null
+        if (item.kind === 'TEXT') {
+          const text = (style as TextStyle | undefined) ?? options.styles.createTextStyle()
+          style = text
+          await writer.writeText(text, item.entry, options.projectId, result.warnings)
+        } else {
+          const effect = (style as EffectStyle | undefined) ?? options.styles.createEffectStyle()
+          style = effect
+          await writer.writeEffect(effect, item.entry, options.projectId, result.warnings)
+        }
+        const state = StyleWriterV3.stateOf(style)
+        const status: PushAckStatusV3 = created ? 'created' : before !== JSON.stringify(state) ? 'updated' : 'unchanged'
+        if (status === 'created') result.created++
+        else if (status === 'updated') result.updated++
+        else result.unchanged++
+        styleResults.push({
+          status,
+          styleId: entry.styleId,
+          manifestHash: entry.manifestHash,
+          figmaStyleId: style.id,
+          ...(style.key ? { figmaKey: style.key } : {}),
+          state,
+        })
+      } catch (error) {
+        fail(error instanceof Error ? error.message : String(error))
+      }
+    }
+
+    const remove = options.deleteStyleIds ?? new Set<string>()
+    const gone = options.goneStyleIds ?? new Set<string>()
+    const locals: BaseStyle[] = [
+      ...(await options.styles.getLocalTextStyles()),
+      ...(await options.styles.getLocalEffectStyles()),
+    ]
+    for (const entry of manifest.deletedStylesInUISqueezy) {
+      const id = entry.figmaStyleId
+      if (!gone.has(id) && !remove.has(id)) continue
+      try {
+        if (!gone.has(id)) locals.find((style) => style.id === id)?.remove()
+        result.deleted++
+        styleResults.push({ status: 'deleted', styleId: entry.styleId, figmaStyleId: id })
+      } catch (error) {
+        result.warnings.push(
+          `A style deleted in UISqueezy could not be removed from Figma (${error instanceof Error ? error.message : String(error)}).`,
+        )
+      }
+    }
   }
 
   private static async applyDeletions(

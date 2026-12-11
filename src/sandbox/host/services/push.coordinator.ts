@@ -9,6 +9,7 @@ import { type IPushDecisions, type IPushSummary, OUTDATED_ACK_MESSAGE, TokenMode
 import type { ISyncMessage } from '@/types'
 import { FileIdentity } from '../../figma'
 import {
+  FigmaStylesGateway,
   FigmaVariablesGateway,
   figmaPendingAckStore,
   type IPreparedPush,
@@ -58,6 +59,7 @@ export class PushCoordinator {
         projectId: msg.projectId,
         transport: this.ctx.pushTransport,
         figmaApi: new FigmaVariablesGateway(),
+        styleApi: new FigmaStylesGateway(),
         pendingAcks: figmaPendingAckStore,
         onProgress: (message) => uiMessenger.send({ type: 'progress', message }),
       }

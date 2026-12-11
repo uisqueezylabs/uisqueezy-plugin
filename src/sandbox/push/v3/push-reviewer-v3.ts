@@ -12,6 +12,8 @@ import type { IConflictReviewItem, IDeletionReviewItem, IPushReview } from '@/sh
 import { VariableAliasGuard } from '../../pull/guards/variable-alias.guard'
 import { VariableValueCodec } from '../codecs/variable-value.codec'
 import type { IPushFigmaApi } from '../interfaces'
+import type { IPushStyleApi } from '../interfaces/style-api'
+import { StyleWriterV3 } from './style-writer-v3'
 import { VariableWriterV3 } from './variable-writer-v3'
 
 /** What a push v3 would do that needs the user first, found without writing anything. */
@@ -19,7 +21,8 @@ export class PushReviewerV3 {
   static async review(
     manifest: IFigmaPushManifestV3,
     api: IPushFigmaApi,
-  ): Promise<{ review: IPushReview; goneVariableIds: string[] }> {
+    styles?: IPushStyleApi,
+  ): Promise<{ review: IPushReview; goneVariableIds: string[]; goneStyleIds: string[] }> {
     const locals = await api.getLocalVariables()
     const collections = await api.getLocalCollections()
     const live = new Map(locals.map((variable) => [variable.id, variable]))
@@ -64,6 +67,33 @@ export class PushReviewerV3 {
       })
     }
 
+    const goneStyleIds: string[] = []
+    if (styles) {
+      const textStyles = await styles.getLocalTextStyles()
+      const effectStyles = await styles.getLocalEffectStyles()
+      const firstPush = manifest.file.firstPushToFile
+      const styleEntries = [
+        ...manifest.textStyles.map((entry) => ({
+          entry,
+          style: StyleWriterV3.find(textStyles, entry, firstPush),
+          module: 'TEXT_STYLE',
+        })),
+        ...manifest.effectStyles.map((entry) => ({
+          entry,
+          style: StyleWriterV3.find(effectStyles, entry, firstPush),
+          module: 'EFFECT_STYLE',
+        })),
+      ]
+      for (const { entry, style, module } of styleEntries) {
+        if (!style || !StyleWriterV3.differsFromBaseline(style, entry.figmaBaseline)) continue
+        conflicts.push({ tokenId: entry.styleId, name: entry.name, module, figmaValue: null, uisqueezyValue: null })
+      }
+      const liveStyles = new Set<string>([...textStyles, ...effectStyles].map((style) => style.id))
+      for (const entry of manifest.deletedStylesInUISqueezy) {
+        if (!liveStyles.has(entry.figmaStyleId)) goneStyleIds.push(entry.figmaStyleId)
+      }
+    }
+
     return {
       review: {
         projectId: manifest.projectId,
@@ -73,6 +103,7 @@ export class PushReviewerV3 {
         variableCount: manifest.variables.length,
       },
       goneVariableIds,
+      goneStyleIds,
     }
   }
 

@@ -9,12 +9,15 @@ import type { IFigmaPushManifest } from '@contract'
 import type { IPushReview } from '@/shared/push'
 import type { IPushFigmaApi } from './figma-api'
 import type { IPendingAckStore } from './pending-ack'
+import type { IPushStyleApi } from './style-api'
 import type { IPushTransport } from './transport'
 
 export interface IPushContext {
   projectId: string
   transport: IPushTransport
   figmaApi: IPushFigmaApi
+  /** Text and effect styles (push v3); without it styles are left alone. */
+  styleApi?: IPushStyleApi
   pendingAcks: IPendingAckStore
   onProgress?: (message: string) => void
 }

@@ -10,11 +10,13 @@
 import type { IFigmaPushAckV3, IFigmaPushManifestV3, IPushCollectionV3 } from '@contract/v3'
 import type { IPushConflict, IPushFailure, IPushReview } from '@/shared/push'
 import type { IPushFigmaApi } from '../interfaces'
+import type { IPushStyleApi } from '../interfaces/style-api'
 
 export interface IPreparedPushV3 {
   manifest: IFigmaPushManifestV3
   review: IPushReview
   goneVariableIds: string[]
+  goneStyleIds: string[]
   fileKey: string | null
 }
 
@@ -25,6 +27,12 @@ export interface IApplyOptionsV3 {
   overwriteTokenIds?: ReadonlySet<string>
   deleteVariableIds?: ReadonlySet<string>
   goneVariableIds?: ReadonlySet<string>
+  /** Without it styles are not written and the ack carries no `styleResults`. */
+  styles?: IPushStyleApi
+  /** `deletedStylesInUISqueezy` styles (Figma ids) the user chose to remove. */
+  deleteStyleIds?: ReadonlySet<string>
+  /** `deletedStylesInUISqueezy` styles no longer in the file. */
+  goneStyleIds?: ReadonlySet<string>
   onProgress?: (message: string) => void
 }
 
