@@ -29,6 +29,15 @@ export default function App() {
           onNavigate={app.navigate}
         />
       }
+      overlay={
+        app.sync.progress && (app.sync.status === 'pulling' || app.sync.status === 'syncing') ? (
+          <SyncProgressOverlay
+            kind={app.sync.status === 'pulling' ? 'pull' : 'sync'}
+            message={app.sync.progress.message}
+            stage={app.sync.progress.stage}
+          />
+        ) : null
+      }
       header={
         <AppHeader
           screen={app.screen}
@@ -37,17 +46,7 @@ export default function App() {
         />
       }
     >
-      <div style={{ position: 'relative', height: '100%' }}>
-        <ActiveScreen app={app} />
-        {app.sync.progress && (app.sync.status === 'pulling' || app.sync.status === 'syncing') && (
-          <SyncProgressOverlay
-            kind={app.sync.status === 'pulling' ? 'pull' : 'sync'}
-            message={app.sync.progress.message}
-            stage={app.sync.progress.stage}
-            startedAt={app.sync.progress.startedAt}
-          />
-        )}
-      </div>
+      <ActiveScreen app={app} />
     </AppShell>
   )
 }

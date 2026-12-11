@@ -274,3 +274,18 @@ textarea {
     transform: none;
   }
 }
+
+@keyframes uq-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes uq-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}

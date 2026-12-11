@@ -10,6 +10,7 @@ import { SignInPanel } from '@/components/sign-in-panel'
 import {
   DesignTokensEmptyState,
   DesignTokensHeader,
+  DesignTokensLoading,
   DesignTokensNotice,
   DesignTokensSidebar,
   DesignTokensStyleList,
@@ -69,30 +70,60 @@ export function DesignTokensScreen({
     )
   }
 
+  if (!view && !error) return <DesignTokensLoading tab={tab} />
+
   if (!view) {
     return (
-      <div style={{ padding: 32, textAlign: 'center', fontSize: 12, color: error ? 'var(--accent)' : 'var(--soft)' }}>
-        {error ? error : 'Loading design tokens...'}
-        {error && (
-          <div style={{ marginTop: 12 }}>
-            <button
-              type="button"
-              onClick={onRefresh}
-              style={{
-                height: 30,
-                padding: '0 12px',
-                border: '1px solid var(--line)',
-                borderRadius: 8,
-                background: 'var(--bg)',
-                color: 'var(--ink-2)',
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-              }}
-            >
-              Try again
-            </button>
-          </div>
-        )}
+      <div
+        role="alert"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 8,
+          padding: '48px 24px',
+          textAlign: 'center',
+        }}
+      >
+        <span
+          aria-hidden="true"
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 10,
+            display: 'grid',
+            placeItems: 'center',
+            background: 'var(--error-bg)',
+            color: 'var(--error)',
+            fontSize: 16,
+            fontWeight: 800,
+          }}
+        >
+          !
+        </span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-highlighted)' }}>
+          Design tokens could not be loaded
+        </span>
+        <span style={{ maxWidth: 360, fontSize: 11, color: 'var(--text-muted)' }}>{error}</span>
+        <button
+          type="button"
+          onClick={onRefresh}
+          style={{
+            marginTop: 6,
+            height: 30,
+            padding: '0 14px',
+            border: 'none',
+            borderRadius: 'var(--radius-md)',
+            background: 'var(--primary)',
+            color: 'var(--on-primary)',
+            fontSize: 12,
+            fontWeight: 700,
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+          }}
+        >
+          Try again
+        </button>
       </div>
     )
   }

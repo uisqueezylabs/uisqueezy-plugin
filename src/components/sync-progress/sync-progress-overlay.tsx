@@ -5,7 +5,6 @@
  * -----------------------------------------------------------------
  */
 
-import { useEffect, useState } from 'react'
 import { Logo } from '@/components/icons'
 import type { SyncStage } from '@/types'
 import { type ISyncStep, SyncProgress, type SyncRunKind } from '@/utils'
@@ -14,7 +13,6 @@ interface ISyncProgressOverlayProps {
   kind: SyncRunKind
   message: string
   stage: SyncStage | null
-  startedAt: number
 }
 
 const WIDTH = 384
@@ -102,13 +100,7 @@ function StepIcon({ state }: { state: ISyncStep['state'] }) {
 }
 
 /** Full-panel progress screen while a pull or a sync runs: the flow between the file and UISqueezy and its steps. */
-export function SyncProgressOverlay({ kind, message, stage, startedAt }: ISyncProgressOverlayProps) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 500)
-    return () => clearInterval(timer)
-  }, [])
-
+export function SyncProgressOverlay({ kind, message, stage }: ISyncProgressOverlayProps) {
   const steps = SyncProgress.steps(kind, stage)
   const ratio = SyncProgress.ratio(steps)
   const count = SyncProgress.countOf(message)
@@ -144,43 +136,7 @@ export function SyncProgressOverlay({ kind, message, stage, startedAt }: ISyncPr
           overflow: 'hidden',
         }}
       >
-        <div style={{ padding: '16px 18px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              height: 20,
-              padding: '0 8px',
-              borderRadius: 999,
-              background: 'var(--bg-elevated)',
-              fontSize: 9,
-              fontWeight: 800,
-              letterSpacing: '0.08em',
-              color: 'var(--text-highlighted)',
-            }}
-          >
-            <span style={{ position: 'relative', width: 6, height: 6 }}>
-              <span
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  borderRadius: 6,
-                  background: 'var(--success)',
-                  animation: 'uq-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite',
-                }}
-              />
-              <span style={{ position: 'absolute', inset: 0, borderRadius: 6, background: 'var(--success)' }} />
-            </span>
-            LIVE
-          </span>
-          <span style={{ flex: 1 }} />
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--text-muted)' }}>
-            {SyncProgress.elapsed(now - startedAt)}
-          </span>
-        </div>
-
-        <div style={{ padding: '10px 18px 0' }}>
+        <div style={{ padding: '18px 18px 0' }}>
           <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-highlighted)' }}>
             {isPull ? 'Pulling from Figma' : 'Syncing to Figma'}
           </div>

@@ -22,11 +22,10 @@ describe('SyncProgress', () => {
     expect(states('pull', 'write')).toEqual(['read:active', 'send:pending'])
   })
 
-  it('reports the share done, the count in a message and the elapsed time', () => {
+  it('reports the share done, and the count in a message', () => {
     expect(SyncProgress.ratio(SyncProgress.steps('sync', 'write'))).toBeCloseTo(2.5 / 4)
     expect(SyncProgress.countOf('Writing 52 variables...')).toBe('52 variables')
     expect(SyncProgress.countOf('Sending 1141 variables and styles to UISqueezy...')).toBe('1141 variables and styles')
     expect(SyncProgress.countOf('Checking the Figma file...')).toBeNull()
-    expect(SyncProgress.elapsed(65_400)).toBe('1:05')
   })
 })

@@ -13,9 +13,11 @@ interface IAppShellProps {
   sidebar: React.ReactNode
   header: React.ReactNode
   children: React.ReactNode
+  /** Covers the whole plugin, sidebar included, while it is set (pull and sync progress). */
+  overlay?: React.ReactNode
 }
 
-export function AppShell({ sidebar, header, children }: IAppShellProps) {
+export function AppShell({ sidebar, header, children, overlay }: IAppShellProps) {
   return (
     <div
       style={{
@@ -38,6 +40,7 @@ export function AppShell({ sidebar, header, children }: IAppShellProps) {
       </div>
       <PluginResizeHandle corner="left" />
       <PluginResizeHandle corner="right" />
+      {overlay}
     </div>
   )
 }
