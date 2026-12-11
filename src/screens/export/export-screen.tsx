@@ -14,6 +14,7 @@ import {
   ExportCodeWindow,
   ExportFileExplorer,
   ExportFormatGrid,
+  ExportHealthPanel,
   ExportOptions,
   ExportOutputSettings,
   ExportStepCard,
@@ -21,7 +22,15 @@ import {
 } from '@/screens/export/components'
 import { ExportFile } from '@/screens/export/utils'
 import { ExportFiles, ExportFormats } from '@/shared'
-import type { ExportFormatId, IExportFormat, IExportModeAxis, IExportOptions, IExportResult } from '@/types'
+import type {
+  ExportFormatId,
+  IExportFormat,
+  IExportModeAxis,
+  IExportOptions,
+  IExportResult,
+  ITokenHealthIssue,
+  ITokenHealthReport,
+} from '@/types'
 import { Button } from '@/ui'
 
 interface IExportScreenProps {
@@ -37,6 +46,9 @@ interface IExportScreenProps {
   bundleFormats: ExportFormatId[]
   /** UISqueezy collections of a design tokens project; null on the legacy model. */
   collections: { id: string; name: string }[] | null
+  /** Health check of a design tokens project; null on the legacy model or while the tokens load. */
+  health: ITokenHealthReport | null
+  onShowToken: (issue: ITokenHealthIssue) => void
   bundleStatus: 'idle' | 'loading' | 'error'
   bundleError: string | null
   onSignIn: () => void
@@ -75,7 +87,15 @@ function hasFormatOptions(format: IExportFormat, axes: IExportModeAxis[] | null)
   return themed || format.id === 'tailwind' || format.id === 'kotlin'
 }
 
-function ExportConfigureView({ axes, options, collections, onChange, onGenerate }: IExportScreenProps) {
+function ExportConfigureView({
+  axes,
+  options,
+  collections,
+  health,
+  onShowToken,
+  onChange,
+  onGenerate,
+}: IExportScreenProps) {
   const format = ExportFormats.of(options.format)
   const loadingAxes = axes === null
   const hasOutput =
@@ -96,6 +116,7 @@ function ExportConfigureView({ axes, options, collections, onChange, onGenerate 
           gap: 12,
         }}
       >
+        {health && <ExportHealthPanel report={health} onShowToken={onShowToken} />}
         <ExportStepCard step={1} title="Choose a format" subtitle="The platform your tokens are going to" done>
           <ExportFormatGrid active={format.id} onSelect={(id) => onChange({ format: id })} />
         </ExportStepCard>

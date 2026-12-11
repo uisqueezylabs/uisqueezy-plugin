@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useAuthState } from '@/hooks/useAuthState'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useDesignTokens } from '@/hooks/useDesignTokens'
@@ -16,8 +16,8 @@ import { useSyncState } from '@/hooks/useSyncState'
 import { useTokenExport } from '@/hooks/useTokenExport'
 import { useTokenModules } from '@/hooks/useTokenModules'
 import type { IPushDecisions } from '@/shared'
-import { ActionGate } from '@/shared'
-import type { IConfig, ISaveConfigMessage, ISyncMessage, Screen, UIMessage } from '@/types'
+import { ActionGate, TokenHealth } from '@/shared'
+import type { IConfig, IDesignTokenFocus, ISaveConfigMessage, ISyncMessage, Screen, UIMessage } from '@/types'
 import {
   applyInitMessage,
   applyProjectsMessage,
@@ -59,6 +59,7 @@ function syncMessage(config: IConfig): ISyncMessage {
  */
 export function usePluginController() {
   const [screen, setScreen] = useState<Screen>('home')
+  const [tokenFocus, setTokenFocus] = useState<IDesignTokenFocus | null>(null)
   const [config, setConfig] = useState<IConfig>(EMPTY_CONFIG)
   const activeProjectIdRef = useLatest(config.projectId)
 
@@ -67,6 +68,7 @@ export function usePluginController() {
   const tokenModules = useTokenModules(config)
   const collections = useFigmaCollections(config)
   const designTokens = useDesignTokens(config)
+  const health = useMemo(() => (designTokens.view ? TokenHealth.check(designTokens.view) : null), [designTokens.view])
   const exporter = useTokenExport(config)
   const clipboard = useCopyToClipboard()
 
@@ -246,6 +248,7 @@ export function usePluginController() {
 
   const navigate = (next: Screen) => {
     setScreen(next)
+    setTokenFocus(null)
     if (next === 'export') {
       if (designTokens.enabled) designTokens.load()
       return
@@ -361,6 +364,12 @@ export function usePluginController() {
       load: () => designTokens.load(),
       refresh: () => designTokens.load({ force: true }),
       renewFileIdentity: designTokens.renewFileIdentity,
+      health,
+      focus: tokenFocus,
+      showToken: (focus: IDesignTokenFocus) => {
+        navigate('collections')
+        setTokenFocus(focus)
+      },
     },
     exports: {
       axes: exporter.axes,

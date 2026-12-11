@@ -10,7 +10,7 @@
  * Must not import sandbox (`figma`, storage, network) or `@/api`.
  */
 
-export { DesignTokensViewMapper } from './design-tokens'
+export { DesignTokensViewMapper, TokenHealth } from './design-tokens'
 export { EXPORT_COLOR_FORMATS, ExportFiles, ExportFormats } from './export'
 export {
   OUTDATED_ACK_MESSAGE,

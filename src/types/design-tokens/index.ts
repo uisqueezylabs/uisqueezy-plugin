@@ -11,7 +11,12 @@ export type {
   DesignTokenValueView,
   DesignTokenVariableType,
   IDesignTokenCollectionView,
+  IDesignTokenFocus,
   IDesignTokenStyleView,
   IDesignTokensView,
   IDesignTokenVariableView,
+  ITokenHealthIssue,
+  ITokenHealthReport,
+  TokenHealthCheck,
+  TokenHealthSeverity,
 } from './interfaces'

@@ -32,9 +32,14 @@ export type {
   DesignTokenValueView,
   DesignTokenVariableType,
   IDesignTokenCollectionView,
+  IDesignTokenFocus,
   IDesignTokenStyleView,
   IDesignTokensView,
   IDesignTokenVariableView,
+  ITokenHealthIssue,
+  ITokenHealthReport,
+  TokenHealthCheck,
+  TokenHealthSeverity,
 } from './design-tokens'
 export type {
   ExportColorFormat,

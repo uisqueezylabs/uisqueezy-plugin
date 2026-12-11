@@ -5,12 +5,14 @@
  * -----------------------------------------------------------------
  */
 
+export type { ITokenHealthIssue, ITokenHealthReport, TokenHealthCheck, TokenHealthSeverity } from './health'
 export type {
   DesignTokenStyleGroup,
   DesignTokenSyncState,
   DesignTokenValueView,
   DesignTokenVariableType,
   IDesignTokenCollectionView,
+  IDesignTokenFocus,
   IDesignTokenStyleView,
   IDesignTokensView,
   IDesignTokenVariableView,

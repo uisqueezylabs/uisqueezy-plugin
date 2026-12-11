@@ -6,3 +6,4 @@
  */
 
 export { DesignTokensViewMapper } from './design-tokens-view.mapper'
+export { TokenHealth } from './token-health'

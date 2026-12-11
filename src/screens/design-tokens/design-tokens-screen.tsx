@@ -20,7 +20,7 @@ import {
 import { useDesignTokensScreen } from '@/screens/design-tokens/hooks'
 import type { DesignTokensTab } from '@/screens/design-tokens/types'
 import { DesignTokensScreenText } from '@/screens/design-tokens/utils'
-import type { IDesignTokensView } from '@/types'
+import type { IDesignTokenFocus, IDesignTokensView } from '@/types'
 
 /** Centers the loader in the plugin window, whatever its size: the loader stays still when the window is resized. */
 const CENTERED: CSSProperties = {
@@ -46,6 +46,8 @@ interface IDesignTokensScreenProps {
   onRefresh: () => void
   onCopy: (value: string) => void
   copiedValue: string | null
+  /** Token to open on, from the export health check. */
+  focus?: IDesignTokenFocus | null
 }
 
 /** Tokens (All tokens by type) and Collections of a project on the design tokens model, as trees like the client. */
@@ -63,8 +65,9 @@ export function DesignTokensScreen({
   onRefresh,
   onCopy,
   copiedValue,
+  focus = null,
 }: IDesignTokensScreenProps) {
-  const screen = useDesignTokensScreen(view, tab)
+  const screen = useDesignTokensScreen(view, tab, focus)
 
   useEffect(() => {
     if (isAuthenticated && status === 'idle') onLoad()

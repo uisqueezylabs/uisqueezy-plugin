@@ -23,7 +23,7 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
   if (designTokens.enabled && (app.screen === 'variables' || app.screen === 'collections')) {
     return (
       <DesignTokensScreen
-        key={app.screen}
+        key={`${app.screen}:${designTokens.focus?.collectionId ?? ''}:${designTokens.focus?.name ?? ''}`}
         tab={app.screen === 'variables' ? 'all' : 'collections'}
         isPulling={sync.status === 'pulling'}
         onPull={actions.pullFromFigma}
@@ -37,6 +37,7 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
         onRefresh={designTokens.refresh}
         onCopy={tokens.copy}
         copiedValue={tokens.copiedValue}
+        focus={designTokens.focus}
       />
     )
   }
@@ -61,6 +62,10 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
                 [])
               : null
           }
+          health={designTokens.enabled ? designTokens.health : null}
+          onShowToken={(issue) => {
+            if (issue.collectionId) designTokens.showToken({ collectionId: issue.collectionId, name: issue.name })
+          }}
           bundleStatus={exports.bundleStatus}
           bundleError={exports.bundleError}
           onDownloadBundle={exports.downloadBundle}

@@ -6,7 +6,7 @@
  */
 
 import { useMemo, useState } from 'react'
-import type { IDesignTokenStyleView, IDesignTokensView, IDesignTokenVariableView } from '@/types'
+import type { IDesignTokenFocus, IDesignTokenStyleView, IDesignTokensView, IDesignTokenVariableView } from '@/types'
 import type { DesignTokensTab, DesignTokensTreeRow, IDesignTokensNavItem } from '../types'
 import { DesignTokensNav } from '../utils/design-tokens-nav'
 import { DesignTokensTree } from '../utils/design-tokens-tree'
@@ -16,9 +16,15 @@ const split = (name: string) => name.split('/')
 const ALL_OPEN: ReadonlySet<string> = new Set()
 
 /** Page selection, search, open groups and mode choice of the design tokens screen. */
-export function useDesignTokensScreen(view: IDesignTokensView | null, tab: DesignTokensTab) {
-  const [selectedKey, setSelectedKey] = useState<string | null>(null)
-  const [query, setQuery] = useState('')
+export function useDesignTokensScreen(
+  view: IDesignTokensView | null,
+  tab: DesignTokensTab,
+  focus: IDesignTokenFocus | null = null,
+) {
+  const [selectedKey, setSelectedKey] = useState<string | null>(
+    focus && tab === 'collections' ? `collection:${focus.collectionId}` : null,
+  )
+  const [query, setQuery] = useState(focus?.name ?? '')
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set())
   const [modeByCollection, setModeByCollection] = useState<Record<string, string>>({})
 

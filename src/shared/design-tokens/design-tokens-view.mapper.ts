@@ -95,6 +95,8 @@ export class DesignTokensViewMapper {
       return {
         kind: 'alias',
         text: target ? target.name : resolved.text,
+        aliasTokenId: value.aliasTokenId,
+        ...(target ? {} : { broken: true }),
         ...(resolved.kind === 'color' ? { css: resolved.css } : {}),
       }
     }

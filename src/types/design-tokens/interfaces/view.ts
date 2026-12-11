@@ -9,7 +9,15 @@
 export type DesignTokenValueView =
   | { kind: 'color'; text: string; css: string }
   | { kind: 'number' | 'string' | 'boolean'; text: string }
-  | { kind: 'alias'; text: string; css?: string }
+  | {
+      kind: 'alias'
+      text: string
+      css?: string
+      /** Token the alias points to. */
+      aliasTokenId: string
+      /** The target is not in the project any more. */
+      broken?: boolean
+    }
   | { kind: 'empty'; text: string }
 
 /** `new`: not in this Figma file yet. `changed`: changed in UISqueezy since the last sync. */
@@ -70,4 +78,10 @@ export interface IDesignTokensView {
   deletedInUISqueezy: number
   variableCount: number
   styleCount: number
+}
+
+/** Token the design tokens screen opens on: its collection, with the search set to its name. */
+export interface IDesignTokenFocus {
+  collectionId: string
+  name: string
 }
