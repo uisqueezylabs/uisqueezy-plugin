@@ -5,4 +5,5 @@
  * -----------------------------------------------------------------
  */
 
-export type { DesignTokensSection, IDesignTokensNavItem } from './nav-item'
+export type { DesignTokensSection, DesignTokensTab, IDesignTokensNavItem } from './nav-item'
+export type { DesignTokensTreeRow, IDesignTokensTreeGroupRow, IDesignTokensTreeLeafRow } from './tree-row'

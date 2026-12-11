@@ -6,6 +6,7 @@
  */
 
 export type {
+  DesignTokenStyleGroup,
   DesignTokenSyncState,
   DesignTokenValueView,
   DesignTokenVariableType,

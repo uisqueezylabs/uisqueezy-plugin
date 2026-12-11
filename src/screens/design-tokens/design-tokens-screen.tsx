@@ -15,9 +15,11 @@ import {
   DesignTokensVariableTable,
 } from '@/screens/design-tokens/components'
 import { useDesignTokensScreen } from '@/screens/design-tokens/hooks'
+import type { DesignTokensTab } from '@/screens/design-tokens/types'
 import type { IDesignTokensView } from '@/types'
 
 interface IDesignTokensScreenProps {
+  tab: DesignTokensTab
   view: IDesignTokensView | null
   status: 'idle' | 'loading' | 'success' | 'error'
   error: string | null
@@ -30,8 +32,9 @@ interface IDesignTokensScreenProps {
   copiedValue: string | null
 }
 
-/** Tokens and Collections of a project on the design tokens model: collections, modes, variables and styles. */
+/** Tokens (All tokens by type) and Collections of a project on the design tokens model, as trees like the client. */
 export function DesignTokensScreen({
+  tab,
   view,
   status,
   error,
@@ -43,7 +46,7 @@ export function DesignTokensScreen({
   onCopy,
   copiedValue,
 }: IDesignTokensScreenProps) {
-  const screen = useDesignTokensScreen(view)
+  const screen = useDesignTokensScreen(view, tab)
 
   useEffect(() => {
     if (isAuthenticated && status === 'idle') onLoad()
@@ -88,7 +91,7 @@ export function DesignTokensScreen({
     )
   }
 
-  if (!screen.items.length) {
+  if (!view.variableCount && !view.styleCount) {
     return (
       <div style={{ padding: 32, textAlign: 'center', fontSize: 12, color: 'var(--soft)' }}>
         This project has no design tokens yet. Pull from Figma or add tokens in UISqueezy.
@@ -107,7 +110,12 @@ export function DesignTokensScreen({
         overflow: 'hidden',
       }}
     >
-      <DesignTokensSidebar items={screen.items} activeKey={screen.active?.key ?? null} onSelect={screen.select} />
+      <DesignTokensSidebar
+        tab={tab}
+        items={screen.items}
+        activeKey={screen.active?.key ?? null}
+        onSelect={screen.select}
+      />
       <section style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
         <DesignTokensHeader
           title={screen.active?.label ?? ''}
@@ -123,15 +131,21 @@ export function DesignTokensScreen({
         />
         <DesignTokensNotice view={view} />
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-          {screen.collection ? (
-            <DesignTokensVariableTable
-              variables={screen.variables}
-              modeId={screen.modeId}
+          {screen.section?.kind === 'styles' ? (
+            <DesignTokensStyleList
+              rows={screen.styleRows}
+              onToggleGroup={screen.toggleGroup}
               onCopy={onCopy}
               copiedValue={copiedValue}
             />
           ) : (
-            <DesignTokensStyleList styles={screen.styles} onCopy={onCopy} copiedValue={copiedValue} />
+            <DesignTokensVariableTable
+              rows={screen.variableRows}
+              modeOf={screen.modeOf}
+              onToggleGroup={screen.toggleGroup}
+              onCopy={onCopy}
+              copiedValue={copiedValue}
+            />
           )}
         </div>
       </section>

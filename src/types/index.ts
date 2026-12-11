@@ -27,6 +27,7 @@ export type {
   TokenModel,
 } from './config'
 export type {
+  DesignTokenStyleGroup,
   DesignTokenSyncState,
   DesignTokenValueView,
   DesignTokenVariableType,

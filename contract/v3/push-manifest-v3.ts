@@ -74,6 +74,8 @@ export interface IPushVariableV3 {
 	resolvedType: ResolvedType;
 	/** Saklanan scope'lar aynen; plugin Figma'ya yazar (boş dizi: hiçbir seçicide görünmez). */
 	scopes: VariableScope[];
+	/** UISqueezy etiketleri (z-index, breakpoint…): plugin token sayfalarını client ile aynı ayırır. Figma'ya yazılmaz. */
+	tags?: string[];
 	codeSyntax: ICodeSyntax;
 	description: string;
 	hiddenFromPublishing: boolean;

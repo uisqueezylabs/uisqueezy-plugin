@@ -6,3 +6,4 @@
  */
 
 export { DesignTokensNav } from './design-tokens-nav'
+export { DesignTokensTree } from './design-tokens-tree'

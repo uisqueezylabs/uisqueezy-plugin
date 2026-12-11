@@ -5,16 +5,101 @@
  * -----------------------------------------------------------------
  */
 
-import type { IDesignTokensNavItem } from '../types'
+import { useState } from 'react'
+import type { DesignTokensTab, IDesignTokensNavItem } from '../types'
 
 interface IDesignTokensSidebarProps {
+  tab: DesignTokensTab
   items: IDesignTokensNavItem[]
   activeKey: string | null
   onSelect: (key: string) => void
 }
 
-export function DesignTokensSidebar({ items, activeKey, onSelect }: IDesignTokensSidebarProps) {
-  const firstStyleKey = items.find((item, index) => index > 0 && item.section.kind !== 'collection')?.key
+/** Pages of the design tokens screen: All tokens by type, or the collections. */
+export function DesignTokensSidebar({ tab, items, activeKey, onSelect }: IDesignTokensSidebarProps) {
+  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
+  const toggle = (key: string) =>
+    setClosed((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+
+  const renderItem = (item: IDesignTokensNavItem) => {
+    const isGroup = !item.section
+    const open = isGroup && !closed.has(item.key)
+    const active = item.key === activeKey
+    return (
+      <div key={item.key}>
+        <button
+          type="button"
+          aria-expanded={isGroup ? open : undefined}
+          onClick={() => (isGroup ? toggle(item.key) : onSelect(item.key))}
+          style={{
+            width: '100%',
+            minHeight: item.hint ? 38 : 30,
+            border: 'none',
+            borderRadius: 7,
+            background: active ? 'var(--accent-2)' : 'transparent',
+            color: active ? 'var(--accent)' : 'var(--ink-2)',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: `4px 8px 4px ${10 + item.depth * 14}px`,
+            textAlign: 'left',
+            fontFamily: 'inherit',
+          }}
+        >
+          <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+            <span
+              style={{
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                fontSize: 12,
+                fontWeight: active ? 700 : 600,
+              }}
+            >
+              {item.label}
+            </span>
+            {item.hint && <span style={{ fontSize: 10, color: 'var(--soft)', fontWeight: 600 }}>{item.hint}</span>}
+          </span>
+          {isGroup ? (
+            <svg
+              width="10"
+              height="10"
+              viewBox="0 0 10 10"
+              aria-hidden="true"
+              style={{ flexShrink: 0, transform: open ? 'rotate(-90deg)' : 'rotate(90deg)' }}
+            >
+              <path d="M3.5 2 6.5 5 3.5 8" fill="none" stroke="var(--mid)" strokeWidth="1.4" strokeLinecap="round" />
+            </svg>
+          ) : (
+            <span
+              style={{
+                flexShrink: 0,
+                minWidth: 20,
+                padding: '1px 6px',
+                borderRadius: 999,
+                background: active ? 'var(--accent)' : item.count ? 'var(--paper-3)' : 'transparent',
+                border: item.count || active ? 'none' : '1px solid var(--paper-3)',
+                color: active ? 'var(--bg)' : item.count ? 'var(--ink-2)' : 'var(--soft)',
+                fontSize: 10,
+                fontWeight: 700,
+                textAlign: 'center',
+              }}
+            >
+              {item.count}
+            </span>
+          )}
+        </button>
+        {open && item.children?.map(renderItem)}
+      </div>
+    )
+  }
+
   return (
     <aside
       style={{
@@ -39,62 +124,10 @@ export function DesignTokensSidebar({ items, activeKey, onSelect }: IDesignToken
           letterSpacing: '0.02em',
         }}
       >
-        COLLECTIONS
+        {tab === 'all' ? 'ALL TOKENS' : 'COLLECTIONS'}
       </div>
-      <div style={{ flex: 1, overflowY: 'auto', padding: 8 }}>
-        {items.map((item) => {
-          const active = item.key === activeKey
-          const isStyle = item.section.kind !== 'collection'
-          return (
-            <button
-              type="button"
-              key={item.key}
-              onClick={() => onSelect(item.key)}
-              style={{
-                width: '100%',
-                minHeight: 38,
-                border: 'none',
-                borderRadius: 7,
-                marginTop: item.key === firstStyleKey ? 10 : 0,
-                background: active ? 'var(--accent-2)' : 'transparent',
-                color: active ? 'var(--accent)' : 'var(--ink-2)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                padding: '4px 10px',
-                textAlign: 'left',
-                fontFamily: 'inherit',
-              }}
-            >
-              <span
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: isStyle ? 10 : 2,
-                  border: active ? 'none' : '1.5px solid var(--mid)',
-                  background: active ? 'var(--accent)' : 'transparent',
-                  flexShrink: 0,
-                }}
-              />
-              <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                <span
-                  style={{
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                    fontSize: 12,
-                    fontWeight: active ? 700 : 600,
-                  }}
-                >
-                  {item.label}
-                </span>
-                {item.hint && <span style={{ fontSize: 10, color: 'var(--soft)', fontWeight: 600 }}>{item.hint}</span>}
-              </span>
-              <span style={{ color: 'var(--soft)', fontSize: 11, fontWeight: 700, flexShrink: 0 }}>{item.count}</span>
-            </button>
-          )
-        })}
+      <div style={{ flex: 1, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {items.map(renderItem)}
       </div>
     </aside>
   )

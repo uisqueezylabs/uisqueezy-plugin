@@ -6,49 +6,109 @@
  */
 
 import { useMemo, useState } from 'react'
-import type { IDesignTokenCollectionView, IDesignTokensView } from '@/types'
-import type { IDesignTokensNavItem } from '../types'
+import type { IDesignTokenStyleView, IDesignTokensView, IDesignTokenVariableView } from '@/types'
+import type { DesignTokensTab, DesignTokensTreeRow, IDesignTokensNavItem } from '../types'
 import { DesignTokensNav } from '../utils/design-tokens-nav'
+import { DesignTokensTree } from '../utils/design-tokens-tree'
 
-/** Selection, search and mode choice of the design tokens screen. */
-export function useDesignTokensScreen(view: IDesignTokensView | null) {
+const split = (name: string) => name.split('/')
+
+const ALL_OPEN: ReadonlySet<string> = new Set()
+
+/** Page selection, search, open groups and mode choice of the design tokens screen. */
+export function useDesignTokensScreen(view: IDesignTokensView | null, tab: DesignTokensTab) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [query, setQuery] = useState('')
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set())
   const [modeByCollection, setModeByCollection] = useState<Record<string, string>>({})
 
-  const items = useMemo(() => DesignTokensNav.items(view), [view])
-  const active: IDesignTokensNavItem | null = items.find((item) => item.key === selectedKey) ?? items[0] ?? null
+  const items = useMemo(() => DesignTokensNav.items(view, tab), [view, tab])
+  const selectable = useMemo(() => DesignTokensNav.selectable(items), [items])
+  const active: IDesignTokensNavItem | null =
+    selectable.find((item) => item.key === selectedKey) ??
+    selectable.find((item) => item.count > 0) ??
+    selectable[0] ??
+    null
   const section = active?.section ?? null
 
-  const collection: IDesignTokenCollectionView | null =
+  const collection =
     section?.kind === 'collection' ? (view?.collections.find((item) => item.id === section.collectionId) ?? null) : null
-  const modeId = collection
-    ? (collection.modes.find((mode) => mode.id === modeByCollection[collection.id])?.id ??
-      collection.modes[0]?.id ??
-      null)
-    : null
+  const modeOf = (collectionId: string): string | null => {
+    const owner = view?.collections.find((item) => item.id === collectionId)
+    if (!owner) return null
+    return owner.modes.find((mode) => mode.id === modeByCollection[owner.id])?.id ?? owner.modes[0]?.id ?? null
+  }
+  const collectionNames = useMemo(() => new Map((view?.collections ?? []).map((item) => [item.id, item.name])), [view])
+
+  const searching = query.trim().length > 0
+  const openGroups = searching ? ALL_OPEN : collapsed
 
   const variables = useMemo(
-    () => (collection ? DesignTokensNav.variables(collection.variables, query) : []),
-    [collection, query],
+    () =>
+      view && section && section.kind !== 'styles'
+        ? DesignTokensNav.variables(DesignTokensNav.sectionVariables(view, section), query)
+        : [],
+    [view, section, query],
   )
-  const styles = useMemo(() => {
-    if (!view || !section || section.kind === 'collection') return []
-    return DesignTokensNav.styles(section.kind === 'text-styles' ? view.textStyles : view.effectStyles, query)
-  }, [view, section, query])
+  const styles = useMemo(
+    () =>
+      view && section?.kind === 'styles'
+        ? DesignTokensNav.styles(DesignTokensNav.groupStyles(view, section.group), query)
+        : [],
+    [view, section, query],
+  )
+
+  const variableRows: DesignTokensTreeRow<IDesignTokenVariableView>[] = useMemo(
+    () =>
+      DesignTokensTree.rows(
+        variables,
+        (variable) =>
+          tab === 'all'
+            ? [collectionNames.get(variable.collectionId) ?? '', ...split(variable.name)]
+            : split(variable.name),
+        (variable) => `${variable.tokenId}:${variable.collectionId}`,
+        openGroups,
+      ),
+    [variables, tab, collectionNames, openGroups],
+  )
+  const styleRows: DesignTokensTreeRow<IDesignTokenStyleView>[] = useMemo(
+    () =>
+      DesignTokensTree.rows(
+        styles,
+        (style) => split(style.name),
+        (style) => style.styleId,
+        openGroups,
+      ),
+    [styles, openGroups],
+  )
 
   return {
     items,
     active,
+    section,
     collection,
-    modeId,
+    modeId: collection ? modeOf(collection.id) : null,
+    modeOf,
     variables,
     styles,
+    variableRows,
+    styleRows,
+    searching,
     query,
     setQuery,
     select: (key: string) => {
       setSelectedKey(key)
       setQuery('')
+      setCollapsed(new Set())
+    },
+    toggleGroup: (key: string) => {
+      if (searching) return
+      setCollapsed((prev) => {
+        const next = new Set(prev)
+        if (next.has(key)) next.delete(key)
+        else next.add(key)
+        return next
+      })
     },
     selectMode: (nextModeId: string) => {
       if (!collection) return

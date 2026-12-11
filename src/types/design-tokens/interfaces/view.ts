@@ -15,14 +15,19 @@ export type DesignTokenValueView =
 /** `new`: not in this Figma file yet. `changed`: changed in UISqueezy since the last sync. */
 export type DesignTokenSyncState = 'new' | 'changed' | 'unchanged'
 
+export type DesignTokenStyleGroup = 'typography' | 'shadows' | 'blurs'
+
 export type DesignTokenVariableType = 'COLOR' | 'FLOAT' | 'STRING' | 'BOOLEAN'
 
 export interface IDesignTokenVariableView {
   tokenId: string
+  collectionId: string
   name: string
   type: DesignTokenVariableType
   description: string
   scopes: string[]
+  /** UISqueezy tags (z-index, breakpoint): they decide the token pages like in the client. */
+  tags: string[]
   syncState: DesignTokenSyncState
   /** Design tokens mode id → value. */
   values: Record<string, DesignTokenValueView>
@@ -42,6 +47,8 @@ export interface IDesignTokenCollectionView {
 export interface IDesignTokenStyleView {
   styleId: string
   kind: 'TEXT' | 'EFFECT'
+  /** Page of the style: effect styles with only shadows are Shadows, the rest Blurs (same rule as the client). */
+  group: DesignTokenStyleGroup
   name: string
   description: string
   syncState: DesignTokenSyncState

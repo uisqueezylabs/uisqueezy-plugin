@@ -24,6 +24,8 @@ import { unsupportedText } from '../messages'
 
 type Rgba = { r: number; g: number; b: number; a?: number }
 
+const isShadow = (effect: { type: string }) => effect.type === 'DROP_SHADOW' || effect.type === 'INNER_SHADOW'
+
 /** Builds the plugin's design tokens screens from a push manifest v3 (what UISqueezy has now). */
 export class DesignTokensViewMapper {
   static fromManifest(manifest: IFigmaPushManifestV3): IDesignTokensView {
@@ -70,10 +72,12 @@ export class DesignTokensViewMapper {
     }
     return {
       tokenId: variable.tokenId,
+      collectionId: variable.collectionId,
       name: variable.name,
       type: variable.resolvedType,
       description: variable.description,
       scopes: [...variable.scopes],
+      tags: [...(variable.tags ?? [])],
       syncState: variable.syncState,
       values,
       ...(variable.originalValue ? { originalValue: variable.originalValue } : {}),
@@ -136,6 +140,7 @@ export class DesignTokensViewMapper {
     return {
       styleId: style.styleId,
       kind: 'TEXT',
+      group: 'typography',
       name: style.name,
       description: style.description,
       syncState: style.syncState,
@@ -177,6 +182,7 @@ export class DesignTokensViewMapper {
     return {
       styleId: style.styleId,
       kind: 'EFFECT',
+      group: style.effects.filter((effect) => effect.visible).every(isShadow) ? 'shadows' : 'blurs',
       name: style.name,
       description: style.description,
       syncState: style.syncState,

@@ -22,6 +22,8 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
   if (designTokens.enabled && (app.screen === 'variables' || app.screen === 'collections')) {
     return (
       <DesignTokensScreen
+        key={app.screen}
+        tab={app.screen === 'variables' ? 'all' : 'collections'}
         view={designTokens.view}
         status={designTokens.status}
         error={designTokens.error}
