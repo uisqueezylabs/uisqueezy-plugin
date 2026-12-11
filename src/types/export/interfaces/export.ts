@@ -46,12 +46,22 @@ export interface IExportModeAxis {
   modes: IExportMode[]
 }
 
+export type ExportColorFormat = 'hex' | 'rgb' | 'hsl' | 'oklch' | 'p3'
+
 export interface IExportOptions {
   format: ExportFormatId
   /** Selected `axis/mode` keys; null exports every mode. */
   modes: string[] | null
   resetDefaults: boolean
   packageName: string
+  /** Color values written in this format; unset keeps UISqueezy's default. */
+  colorFormat?: ExportColorFormat | null
+  /** Name prefix for CSS, SCSS and LESS variables. */
+  prefix?: string
+  /** UISqueezy collection ids; null exports every collection (design tokens projects only). */
+  collections?: string[] | null
+  /** `resolve` writes values instead of references (design tokens projects only). */
+  aliases?: 'keep' | 'resolve'
 }
 
 /** What UISqueezy sent for one format: the main file and the files that come with it. */

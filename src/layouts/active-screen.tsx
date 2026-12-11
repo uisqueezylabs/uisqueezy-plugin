@@ -54,6 +54,12 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
           error={exports.error}
           stale={exports.stale}
           bundleFormats={exports.bundleFormats}
+          collections={
+            designTokens.enabled
+              ? (designTokens.view?.collections.map((collection) => ({ id: collection.id, name: collection.name })) ??
+                [])
+              : null
+          }
           bundleStatus={exports.bundleStatus}
           bundleError={exports.bundleError}
           onDownloadBundle={exports.downloadBundle}

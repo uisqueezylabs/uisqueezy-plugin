@@ -246,7 +246,10 @@ export function usePluginController() {
 
   const navigate = (next: Screen) => {
     setScreen(next)
-    if (next === 'export') return
+    if (next === 'export') {
+      if (designTokens.enabled) designTokens.load()
+      return
+    }
     if (designTokens.enabled && (next === 'variables' || next === 'collections')) {
       designTokens.load()
       return

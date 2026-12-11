@@ -37,6 +37,7 @@ export type {
   IDesignTokenVariableView,
 } from './design-tokens'
 export type {
+  ExportColorFormat,
   ExportFormatId,
   ExportSourceFormat,
   IExportFile,

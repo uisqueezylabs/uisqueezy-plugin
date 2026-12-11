@@ -14,6 +14,7 @@ import {
   ExportFileExplorer,
   ExportFormatList,
   ExportOptions,
+  ExportOutputSettings,
   ExportToolbar,
 } from '@/screens/export/components'
 import { ExportFile } from '@/screens/export/utils'
@@ -30,6 +31,8 @@ interface IExportScreenProps {
   error: string | null
   stale: boolean
   bundleFormats: ExportFormatId[]
+  /** UISqueezy collections of a design tokens project; null on the legacy model. */
+  collections: { id: string; name: string }[] | null
   bundleStatus: 'idle' | 'loading' | 'error'
   bundleError: string | null
   onSignIn: () => void
@@ -50,6 +53,7 @@ export function ExportScreen({
   error,
   stale,
   bundleFormats,
+  collections,
   bundleStatus,
   bundleError,
   onSignIn,
@@ -70,6 +74,12 @@ export function ExportScreen({
   const activeKey = picked.format === format.id ? picked.key : 'main'
   const activeFile = files.find((file) => file.key === activeKey) ?? files[0]
   const downloads = files.filter((file) => file.role !== 'mode')
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const hasSettings =
+    ExportFormats.supportsColorFormat(format.id) || ExportFormats.supportsPrefix(format.id) || collections !== null
+  const customized = Boolean(
+    options.colorFormat || options.prefix || options.collections?.length || options.aliases === 'resolve',
+  )
 
   if (!isAuthenticated) {
     return (
@@ -103,6 +113,44 @@ export function ExportScreen({
             for (const file of downloads) ExportFile.download(file.name, file.content)
           }}
         >
+          {hasSettings && (
+            <button
+              type="button"
+              aria-expanded={settingsOpen}
+              title={customized ? 'Output settings (changed)' : 'Output settings'}
+              onClick={() => setSettingsOpen(!settingsOpen)}
+              style={{
+                position: 'relative',
+                height: 30,
+                padding: '0 12px',
+                borderRadius: 8,
+                border: '1px solid var(--line)',
+                background: settingsOpen ? 'var(--paper-2)' : 'var(--bg)',
+                color: 'var(--ink-2)',
+                fontSize: 12,
+                fontWeight: 700,
+                fontFamily: 'inherit',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2.5 4.5h11M2.5 11.5h11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                <circle cx="6" cy="4.5" r="1.8" fill="var(--bg)" stroke="currentColor" strokeWidth="1.5" />
+                <circle cx="10" cy="11.5" r="1.8" fill="var(--bg)" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+              Settings
+              {customized && (
+                <span
+                  aria-hidden="true"
+                  style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)' }}
+                />
+              )}
+            </button>
+          )}
           <ExportBundleMenu
             formats={bundleFormats}
             status={bundleStatus}
@@ -112,6 +160,9 @@ export function ExportScreen({
           />
         </ExportToolbar>
         <ExportOptions format={format} axes={axes} options={options} onChange={onChange} />
+        {settingsOpen && hasSettings && (
+          <ExportOutputSettings format={format} options={options} collections={collections} onChange={onChange} />
+        )}
         <div aria-busy={loading} style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
           {status === 'error' ? (
             <div

@@ -6,4 +6,4 @@
  */
 
 export { ExportFiles } from './export-files'
-export { ExportFormats } from './export-formats'
+export { EXPORT_COLOR_FORMATS, ExportFormats } from './export-formats'

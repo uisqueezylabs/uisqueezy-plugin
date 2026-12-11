@@ -6,6 +6,7 @@
  */
 
 export type {
+  ExportColorFormat,
   ExportFormatId,
   ExportSourceFormat,
   IExportFile,

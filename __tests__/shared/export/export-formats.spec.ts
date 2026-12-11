@@ -73,4 +73,30 @@ describe('ExportFormats', () => {
     expect(ExportFormats.isPackageName('Com..x')).toBe(false)
     expect(ExportFormats.allModeKeys(AXES)).toEqual(['theme/light', 'theme/dark'])
   })
+
+  it('adds the output settings only where the format takes them', () => {
+    const settings = {
+      colorFormat: 'oklch' as const,
+      prefix: 'acme-',
+      collections: ['c1', 'c2'],
+      aliases: 'resolve' as const,
+    }
+    expect(ExportFormats.path('p1', options(settings))).toBe(
+      '/ui/variables/p1/export?format=css&colorFormat=oklch&prefix=acme&collections=c1%2Cc2&aliases=resolve',
+    )
+    expect(ExportFormats.path('p1', options({ ...settings, format: 'kotlin' }))).toBe(
+      '/ui/variables/p1/export?format=kotlin&collections=c1%2Cc2&aliases=resolve',
+    )
+    expect(ExportFormats.path('p1', options({ ...settings, format: 'js' }), 'dts')).toContain('colorFormat=oklch')
+    expect(ExportFormats.path('p1', options({ prefix: '9x' }))).toBe('/ui/variables/p1/export?format=css')
+  })
+
+  it('knows which formats take a color format or a prefix', () => {
+    expect(ExportFormats.supportsColorFormat('less')).toBe(true)
+    expect(ExportFormats.supportsColorFormat('swift')).toBe(false)
+    expect(ExportFormats.supportsPrefix('scss')).toBe(true)
+    expect(ExportFormats.supportsPrefix('tailwind')).toBe(false)
+    expect(ExportFormats.isPrefix('acme-ui')).toBe(true)
+    expect(ExportFormats.isPrefix('Acme')).toBe(false)
+  })
 })

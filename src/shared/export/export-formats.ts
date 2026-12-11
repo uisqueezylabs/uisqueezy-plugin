@@ -5,7 +5,14 @@
  * -----------------------------------------------------------------
  */
 
-import type { ExportFormatId, ExportSourceFormat, IExportFormat, IExportModeAxis, IExportOptions } from '@/types'
+import type {
+  ExportColorFormat,
+  ExportFormatId,
+  ExportSourceFormat,
+  IExportFormat,
+  IExportModeAxis,
+  IExportOptions,
+} from '@/types'
 
 const FORMATS: readonly IExportFormat[] = [
   {
@@ -92,6 +99,18 @@ const FORMATS: readonly IExportFormat[] = [
 ]
 
 const PACKAGE_NAME = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/
+const PREFIX = /^[a-z][a-z0-9-]{0,31}$/
+
+const COLOR_FORMAT_SOURCES: ReadonlySet<ExportSourceFormat> = new Set(['css', 'scss', 'tailwind', 'ts', 'js', 'dts'])
+const PREFIX_SOURCES: ReadonlySet<ExportSourceFormat> = new Set(['css', 'scss'])
+
+export const EXPORT_COLOR_FORMATS: { id: ExportColorFormat; label: string }[] = [
+  { id: 'hex', label: 'HEX' },
+  { id: 'rgb', label: 'RGB' },
+  { id: 'hsl', label: 'HSL' },
+  { id: 'oklch', label: 'OKLCH' },
+  { id: 'p3', label: 'Display P3' },
+]
 
 /** The formats of the web app's export page and how the plugin asks UISqueezy for them. */
 export class ExportFormats {
@@ -104,6 +123,20 @@ export class ExportFormats {
   /** Empty (the server default) or a valid Kotlin package. */
   static isPackageName(value: string): boolean {
     return value.trim() === '' || PACKAGE_NAME.test(value.trim())
+  }
+
+  /** Empty (no prefix) or lowercase letters, digits and dashes starting with a letter. */
+  static isPrefix(value: string): boolean {
+    const prefix = value.trim().replace(/-+$/, '')
+    return prefix === '' || PREFIX.test(prefix)
+  }
+
+  static supportsColorFormat(format: ExportFormatId): boolean {
+    return COLOR_FORMAT_SOURCES.has(ExportFormats.of(format).source)
+  }
+
+  static supportsPrefix(format: ExportFormatId): boolean {
+    return PREFIX_SOURCES.has(ExportFormats.of(format).source)
   }
 
   static allModeKeys(axes: IExportModeAxis[]): string[] {
@@ -126,6 +159,11 @@ export class ExportFormats {
     if (source === 'kotlin' && packageName && ExportFormats.isPackageName(packageName)) {
       params.push(`packageName=${encodeURIComponent(packageName)}`)
     }
+    if (options.colorFormat && COLOR_FORMAT_SOURCES.has(source)) params.push(`colorFormat=${options.colorFormat}`)
+    const prefix = (options.prefix ?? '').trim().replace(/-+$/, '')
+    if (prefix && PREFIX_SOURCES.has(source) && PREFIX.test(prefix)) params.push(`prefix=${prefix}`)
+    if (options.collections?.length) params.push(`collections=${encodeURIComponent(options.collections.join(','))}`)
+    if (options.aliases === 'resolve') params.push('aliases=resolve')
     return `/ui/variables/${encodeURIComponent(projectId)}/export?${params.join('&')}`
   }
 }
