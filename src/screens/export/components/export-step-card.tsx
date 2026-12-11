@@ -21,7 +21,7 @@ interface IExportStepCardProps {
 export function ExportStepCard({ step, title, subtitle, done = false, aside, children }: IExportStepCardProps) {
   return (
     <Card>
-      <CardHeader className="uq-dots">
+      <CardHeader className="uq-card-grid">
         <span
           aria-hidden="true"
           className={cn(

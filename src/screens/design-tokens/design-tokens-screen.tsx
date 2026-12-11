@@ -149,6 +149,7 @@ export function DesignTokensScreen({
       style={{
         display: 'grid',
         gridTemplateColumns: 'minmax(184px, 22%) minmax(0, 1fr)',
+        gridTemplateRows: 'minmax(0, 1fr)',
         height: '100%',
         minHeight: 0,
         background: 'var(--bg)',

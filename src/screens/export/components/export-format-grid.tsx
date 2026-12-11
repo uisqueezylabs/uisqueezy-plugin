@@ -59,16 +59,12 @@ export function ExportFormatGrid({ active, onSelect }: IExportFormatGridProps) {
                 </>
               )}
             </span>
-            <span aria-hidden="true" className="uq-orbit">
-              <span className="uq-orbit-ring uq-orbit-ring-lg" />
-              <span className="uq-orbit-ring uq-orbit-ring-md" />
-              <span className="uq-orbit-disc">
-                {logo ? (
-                  <img src={logo} alt="" width={24} height={24} style={{ objectFit: 'contain' }} />
-                ) : (
-                  <Braces size={22} color="var(--ink)" />
-                )}
-              </span>
+            <span aria-hidden="true" className="uq-export-card-logo">
+              {logo ? (
+                <img src={logo} alt="" width={22} height={22} style={{ objectFit: 'contain' }} />
+              ) : (
+                <Braces size={20} color="var(--ink)" />
+              )}
             </span>
           </button>
         )

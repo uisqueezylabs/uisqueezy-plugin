@@ -128,7 +128,7 @@ export function ExportHealthPanel({ report, onShowToken }: IExportHealthPanelPro
 
   return (
     <Card>
-      <CardHeader className={cn('uq-dots', !(open && total > 0) && 'rounded-b-xl border-b-0')}>
+      <CardHeader className={cn('uq-card-grid', !(open && total > 0) && 'rounded-b-xl border-b-0')}>
         <span
           aria-hidden="true"
           className={cn(

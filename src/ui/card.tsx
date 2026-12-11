@@ -24,7 +24,7 @@ export function CardHeader({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="card-header"
-      className={cn('flex items-center gap-2.5 rounded-t-xl border-b border-border bg-muted px-3.5 py-2.5', className)}
+      className={cn('flex items-center gap-2.5 rounded-t-xl border-b border-border px-3.5 py-2.5', className)}
       {...props}
     />
   )

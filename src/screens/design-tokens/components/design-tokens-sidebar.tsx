@@ -106,6 +106,7 @@ export function DesignTokensSidebar({ tab, items, activeKey, onSelect }: IDesign
         display: 'flex',
         flexDirection: 'column',
         minWidth: 0,
+        minHeight: 0,
       }}
     >
       <div
@@ -124,7 +125,17 @@ export function DesignTokensSidebar({ tab, items, activeKey, onSelect }: IDesign
       >
         {tab === 'all' ? 'ALL TOKENS' : 'COLLECTIONS'}
       </div>
-      <div style={{ flex: 1, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <div
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          padding: 8,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 2,
+        }}
+      >
         {items.length ? (
           items.map(renderItem)
         ) : (

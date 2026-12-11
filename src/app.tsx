@@ -40,13 +40,7 @@ export default function App() {
             />
           ) : null
         }
-        header={
-          <AppHeader
-            screen={app.screen}
-            projectName={app.config.projectName}
-            tokenCount={app.designTokens.enabled ? app.designTokens.count : app.tokens.tokenCount}
-          />
-        }
+        header={<AppHeader screen={app.screen} projectName={app.config.projectName} />}
       >
         <ActiveScreen app={app} />
       </AppShell>
