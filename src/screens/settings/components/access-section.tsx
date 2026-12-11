@@ -6,6 +6,7 @@
  */
 
 import { PageSection } from '@/components/page'
+import { useI18n } from '@/i18n'
 import type { IStatItem } from '@/types'
 
 interface IAccessSectionProps {
@@ -13,8 +14,9 @@ interface IAccessSectionProps {
 }
 
 export function AccessSection({ items }: IAccessSectionProps) {
+  const { t } = useI18n()
   return (
-    <PageSection label="Access">
+    <PageSection label={t('settings.access.label')}>
       <dl>
         {items.map((item) => (
           <div key={item.label} className="uq-row uq-row-inline">

@@ -7,6 +7,7 @@
 
 import { CollectionsIcon, ExportIcon, HomeIcon, Logo, SettingsIcon, VariablesIcon } from '@/components/icons'
 import { NavItem } from '@/components/nav-item'
+import { useI18n } from '@/i18n'
 import type { Screen } from '@/types'
 
 interface IAppSidebarProps {
@@ -17,6 +18,7 @@ interface IAppSidebarProps {
 }
 
 export function AppSidebar({ screen, tokenCount, collectionsCount, onNavigate }: IAppSidebarProps) {
+  const { t } = useI18n()
   return (
     <div
       style={{
@@ -36,27 +38,27 @@ export function AppSidebar({ screen, tokenCount, collectionsCount, onNavigate }:
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
         <NavItem
           icon={<HomeIcon active={screen === 'home'} />}
-          label="Home"
+          label={t('nav.home')}
           active={screen === 'home'}
           onClick={() => onNavigate('home')}
         />
         <NavItem
           icon={<VariablesIcon active={screen === 'variables'} />}
-          label="Tokens"
+          label={t('nav.tokens')}
           active={screen === 'variables'}
           onClick={() => onNavigate('variables')}
           badge={tokenCount || undefined}
         />
         <NavItem
           icon={<CollectionsIcon active={screen === 'collections'} />}
-          label="Collections"
+          label={t('nav.collections')}
           active={screen === 'collections'}
           onClick={() => onNavigate('collections')}
           badge={collectionsCount || undefined}
         />
         <NavItem
           icon={<ExportIcon active={screen === 'export'} />}
-          label="Export"
+          label={t('nav.export')}
           active={screen === 'export'}
           onClick={() => onNavigate('export')}
         />
@@ -64,7 +66,7 @@ export function AppSidebar({ screen, tokenCount, collectionsCount, onNavigate }:
       <div style={{ flex: 1 }} />
       <NavItem
         icon={<SettingsIcon active={screen === 'settings'} />}
-        label="Settings"
+        label={t('nav.settings')}
         active={screen === 'settings'}
         onClick={() => onNavigate('settings')}
       />

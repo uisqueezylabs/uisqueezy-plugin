@@ -11,7 +11,7 @@ import type { ISaveConfigMessage } from './config'
 import type { IFetchDesignTokensMessage, IRenewFileIdentityMessage } from './design-tokens'
 import type { IFetchExportModesMessage, IRunExportBundleMessage, IRunExportMessage } from './export'
 import type { IPullMessage } from './pull'
-import type { ICancelMessage, ICopyMessage, IDisconnectMessage, IResizeUIMessage } from './shell'
+import type { ICancelMessage, ICopyMessage, IDisconnectMessage, IResizeUIMessage, ISetLocaleMessage } from './shell'
 import type { IPushApplyMessage, IPushCancelMessage, ISyncMessage } from './sync'
 import type { IFetchModuleMessage } from './tokens'
 
@@ -36,3 +36,4 @@ export type PluginMessage =
   | ISaveConfigMessage
   | IDisconnectMessage
   | IResizeUIMessage
+  | ISetLocaleMessage

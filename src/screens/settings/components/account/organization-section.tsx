@@ -6,6 +6,7 @@
  */
 
 import { PageSection, SettingRow } from '@/components/page'
+import { useI18n } from '@/i18n'
 import type { IOrganizationSummary } from '@/types'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui'
 
@@ -16,15 +17,13 @@ interface IOrganizationSectionProps {
 }
 
 export function OrganizationSection({ organizations, organizationId, onSelect }: IOrganizationSectionProps) {
+  const { t } = useI18n()
   return (
-    <PageSection label="Organization">
-      <SettingRow
-        title="Organization"
-        description="Projects below are from this organization. Switching does not sign you out."
-      >
+    <PageSection label={t('settings.organization.label')}>
+      <SettingRow title={t('settings.organization.label')} description={t('settings.organization.description')}>
         <Select value={organizationId || undefined} onValueChange={onSelect}>
-          <SelectTrigger aria-label="Organization" className="h-9 w-full text-xs">
-            <SelectValue placeholder="Select an organization">
+          <SelectTrigger aria-label={t('settings.organization.label')} className="h-9 w-full text-xs">
+            <SelectValue placeholder={t('settings.organization.placeholder')}>
               {organizations.find((org) => org.id === organizationId)?.name}
             </SelectValue>
           </SelectTrigger>

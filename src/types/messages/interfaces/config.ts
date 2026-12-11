@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import type { Locale } from '@/types/ui'
 import type {
   IOrganizationSummary,
   IPluginCapabilities,
@@ -40,6 +41,8 @@ export interface IInitMessage {
   organizationId?: string
   /** One-off note for the sign in card, e.g. after a stored project API key was removed. */
   notice?: string
+  /** Language saved in Settings; missing → the UI follows the browser language. */
+  locale?: Locale | null
 }
 
 export interface ISaveConfigMessage {

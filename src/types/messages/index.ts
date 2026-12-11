@@ -47,6 +47,7 @@ export type {
   ISaveConfigMessage,
   ISelectOrganizationMessage,
   ISessionEndedMessage,
+  ISetLocaleMessage,
   IStartPluginLoginMessage,
   ISuccessMessage,
   ISyncMessage,

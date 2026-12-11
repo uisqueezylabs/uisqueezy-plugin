@@ -6,6 +6,7 @@
  */
 
 import { PullIcon, Spinner, SyncIcon } from '@/components/icons'
+import { useI18n } from '@/i18n'
 import type { IHomeState } from '@/screens/home/types'
 import { Button } from '@/ui'
 
@@ -16,6 +17,7 @@ interface IHomeActionsProps {
 }
 
 export function HomeActions({ state, onPull, onSync }: IHomeActionsProps) {
+  const { t } = useI18n()
   return (
     <div
       style={{
@@ -36,11 +38,11 @@ export function HomeActions({ state, onPull, onSync }: IHomeActionsProps) {
         title={state.pullGate.message ?? undefined}
       >
         {state.isPulling ? <Spinner /> : <PullIcon />}
-        {state.isPulling ? 'Pulling…' : 'Pull from Figma'}
+        {state.isPulling ? t('home.actions.pulling') : t('home.actions.pull')}
       </Button>
       <Button size="lg" onClick={onSync} disabled={state.disableSync} title={state.syncGate.message ?? undefined}>
         {state.isSyncing ? <Spinner /> : <SyncIcon />}
-        {state.isSyncing ? 'Syncing…' : 'Sync to Figma'}
+        {state.isSyncing ? t('home.actions.syncing') : t('home.actions.sync')}
       </Button>
     </div>
   )

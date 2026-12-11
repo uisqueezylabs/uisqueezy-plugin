@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { useI18n } from '@/i18n'
 import type { ISettingsState } from '@/screens/settings/types'
 import { Button } from '@/ui'
 
@@ -16,6 +17,7 @@ interface ISettingsActionsProps {
 }
 
 export function SettingsActions({ state, hasProject, onSave, onSaveAndSync }: ISettingsActionsProps) {
+  const { t } = useI18n()
   const title = state.syncGate.message ?? undefined
   return (
     <div
@@ -30,11 +32,11 @@ export function SettingsActions({ state, hasProject, onSave, onSaveAndSync }: IS
     >
       {state.saveOnly ? (
         <Button size="lg" onClick={onSave} disabled={!hasProject} title={title}>
-          Save
+          {t('settings.actions.save')}
         </Button>
       ) : (
         <Button size="lg" onClick={onSaveAndSync} disabled={!state.canSync} title={title}>
-          Save &amp; sync
+          {t('settings.actions.saveAndSync')}
         </Button>
       )}
     </div>

@@ -5,15 +5,8 @@
  * -----------------------------------------------------------------
  */
 
+import { useI18n } from '@/i18n'
 import type { Screen } from '@/types'
-
-const SCREEN_TITLES: Record<Screen, string> = {
-  home: 'Overview',
-  variables: 'Tokens',
-  collections: 'Collections',
-  export: 'Export',
-  settings: 'Settings',
-}
 
 interface IAppHeaderProps {
   screen: Screen
@@ -21,6 +14,7 @@ interface IAppHeaderProps {
 }
 
 export function AppHeader({ screen, projectName }: IAppHeaderProps) {
+  const { t } = useI18n()
   return (
     <div
       style={{
@@ -41,7 +35,7 @@ export function AppHeader({ screen, projectName }: IAppHeaderProps) {
             <span style={{ color: 'var(--soft)' }}>/</span>
           </>
         )}
-        <span style={{ fontWeight: 700, color: 'var(--ink)' }}>{SCREEN_TITLES[screen]}</span>
+        <span style={{ fontWeight: 700, color: 'var(--ink)' }}>{t(`screens.${screen}`)}</span>
       </span>
     </div>
   )

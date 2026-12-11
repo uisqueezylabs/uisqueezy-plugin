@@ -6,6 +6,7 @@
  */
 
 import { X } from 'lucide-react'
+import { useI18n } from '@/i18n'
 import type { IProjectSummary } from '@/types'
 import { Button } from '@/ui'
 
@@ -17,6 +18,7 @@ interface IProjectOptionProps {
 }
 
 export function ProjectOption({ project, active, onSelect, onRemove }: IProjectOptionProps) {
+  const { t } = useI18n()
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
       <button
@@ -71,8 +73,8 @@ export function ProjectOption({ project, active, onSelect, onRemove }: IProjectO
       <Button
         size="lg"
         variant="outline"
-        title="Remove from this file"
-        aria-label={`Remove ${project.name}`}
+        title={t('settings.project.remove')}
+        aria-label={t('settings.project.removeNamed', { name: project.name })}
         onClick={onRemove}
         style={{ width: 36, height: 36, padding: 0, color: 'var(--mid)' }}
       >

@@ -20,6 +20,7 @@ import { ProjectService } from './services/project.service'
 import { PullCoordinator } from './services/pull.coordinator'
 import { PushCoordinator } from './services/push.coordinator'
 import { TokenService } from './services/token.service'
+import { localeStore } from './stores/locale.store'
 import { uiSizeStore } from './stores/ui-size.store'
 
 declare const __html__: string
@@ -116,6 +117,7 @@ export class PluginHost {
       organizations: this.ctx.storedConfig?.organizations || [],
       organizationId:
         this.ctx.storedConfig?.organizationId || this.ctx.storedConfig?.session?.user?.organizationId || '',
+      locale: await localeStore.load(),
       ...(removedApiKey && !this.ctx.storedConfig?.session ? { notice: PluginHost.LEGACY_KEY_REMOVED_NOTICE } : {}),
     })
   }

@@ -5,11 +5,10 @@
  * -----------------------------------------------------------------
  */
 
+import type { ITranslate } from '@/i18n'
 import type { IHomeAreas, IHomeState } from '@/screens/home/types'
 import { ActionGate } from '@/shared'
 import type { IConfig, IPluginCapabilities, StatusType } from '@/types'
-
-export const PLAN_LABEL: Record<string, string> = { FREE: 'Free plan', PRO: 'Pro plan', TEAM: 'Team plan' }
 
 /** Busy, sign-in and permission flags the Home screen renders from. */
 export function getHomeState(config: IConfig, status: StatusType): IHomeState {
@@ -36,8 +35,11 @@ export function getHomeState(config: IConfig, status: StatusType): IHomeState {
   }
 }
 
-export function planLabel(caps: IPluginCapabilities): string {
-  return caps.isTrialActive ? 'Trial' : (PLAN_LABEL[caps.planType] ?? caps.planType)
+export function planLabel(caps: IPluginCapabilities, { t }: ITranslate): string {
+  if (caps.isTrialActive) return t('plans.trial')
+  return caps.planType === 'FREE' || caps.planType === 'PRO' || caps.planType === 'TEAM'
+    ? t(`plans.${caps.planType}`)
+    : caps.planType
 }
 
 export interface IHomeAreasInput {
@@ -49,42 +51,43 @@ export interface IHomeAreasInput {
 }
 
 /** Summary and status lines of the Home area cards (Tokens, Figma sync, Export). */
-export function buildHomeAreas({
-  tokenCount,
-  collectionsCount,
-  capabilities,
-  lastSynced,
-  formatCount,
-}: IHomeAreasInput): IHomeAreas {
+export function buildHomeAreas(
+  { tokenCount, collectionsCount, capabilities, lastSynced, formatCount }: IHomeAreasInput,
+  i18n: ITranslate,
+): IHomeAreas {
+  const { t, tn } = i18n
   const freePlan = capabilities?.planType === 'FREE' && !capabilities.isTrialActive
   return {
     tokens: {
-      description: tokenCount
-        ? 'Variables and styles of this project, ready to use in this file.'
-        : 'No tokens yet. Pull this file’s variables or sync the project’s tokens.',
+      description: tokenCount ? t('home.areas.tokensReady') : t('home.areas.tokensEmpty'),
       statuses: [
-        { label: tokenCount === 1 ? '1 token' : `${tokenCount} tokens`, on: tokenCount > 0 },
+        { label: tn('home.areas.tokenCount', tokenCount), on: tokenCount > 0 },
         collectionsCount
-          ? { label: collectionsCount === 1 ? '1 collection' : `${collectionsCount} collections`, on: true }
-          : { label: 'No collections yet', on: false },
+          ? { label: tn('home.areas.collectionCount', collectionsCount), on: true }
+          : { label: t('home.areas.noCollections'), on: false },
       ],
     },
     figma: {
-      description: 'Keep this file’s variables and the UISqueezy project in step.',
+      description: t('home.areas.figmaDescription'),
       statuses: [
-        lastSynced ? { label: `Last sync ${lastSynced}`, on: true } : { label: 'Not synced yet', on: false },
+        lastSynced
+          ? { label: t('home.areas.lastSync', { time: lastSynced }), on: true }
+          : { label: t('home.areas.notSynced'), on: false },
         ...(capabilities
           ? [
               freePlan
-                ? { label: `${capabilities.credits.balance} credits left`, on: capabilities.credits.balance > 0 }
-                : { label: planLabel(capabilities), on: true },
+                ? {
+                    label: tn('home.areas.creditsLeft', capabilities.credits.balance),
+                    on: capabilities.credits.balance > 0,
+                  }
+                : { label: planLabel(capabilities, i18n), on: true },
             ]
           : []),
       ],
     },
     export: {
-      description: 'Code for your platforms: CSS, Tailwind, iOS, Android and more.',
-      statuses: [{ label: `${formatCount} formats`, on: tokenCount > 0 }],
+      description: t('home.areas.exportDescription'),
+      statuses: [{ label: tn('home.areas.formatCount', formatCount), on: tokenCount > 0 }],
     },
   }
 }

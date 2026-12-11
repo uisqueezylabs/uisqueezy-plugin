@@ -7,6 +7,7 @@
 
 import { useState } from 'react'
 import { PageSection, SettingRow } from '@/components/page'
+import { useI18n } from '@/i18n'
 import { Button } from '@/ui'
 
 interface IFileIdentitySectionProps {
@@ -18,14 +19,12 @@ interface IFileIdentitySectionProps {
  * one set of links. Renewing gives this file its own id; the next sync links it from scratch.
  */
 export function FileIdentitySection({ onRenew }: IFileIdentitySectionProps) {
+  const { t } = useI18n()
   const [confirming, setConfirming] = useState(false)
 
   return (
-    <PageSection label="This Figma file">
-      <SettingRow
-        title="Duplicated file"
-        description="Duplicated this file? Treat it as a new file so its variables and styles get their own links in UISqueezy."
-      >
+    <PageSection label={t('settings.file.label')}>
+      <SettingRow title={t('settings.file.title')} description={t('settings.file.description')}>
         {confirming ? (
           <div style={{ display: 'flex', gap: 8 }}>
             <Button
@@ -34,15 +33,15 @@ export function FileIdentitySection({ onRenew }: IFileIdentitySectionProps) {
                 setConfirming(false)
               }}
             >
-              Treat as new file
+              {t('settings.file.confirm')}
             </Button>
             <Button variant="outline" onClick={() => setConfirming(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
           </div>
         ) : (
           <Button variant="outline" onClick={() => setConfirming(true)}>
-            Treat this file as a new file
+            {t('settings.file.renew')}
           </Button>
         )}
       </SettingRow>

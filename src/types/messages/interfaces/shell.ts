@@ -5,6 +5,8 @@
  * -----------------------------------------------------------------
  */
 
+import type { Locale } from '@/types/ui'
+
 export interface IErrorMessage {
   type: 'error'
   message: string
@@ -30,6 +32,12 @@ export interface ICopyMessage {
 
 export interface IDisconnectMessage {
   type: 'disconnect'
+}
+
+/** Saves the language picked in Settings for every Figma file on this computer. */
+export interface ISetLocaleMessage {
+  type: 'set-locale'
+  locale: Locale
 }
 
 export interface IResizeUIMessage {

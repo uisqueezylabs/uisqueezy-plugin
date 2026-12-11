@@ -7,10 +7,12 @@
 
 import { Avatar } from '@/components/avatar'
 import { PageFrame, PageHeader } from '@/components/page'
+import { useI18n } from '@/i18n'
 import {
   AccessSection,
   AccountSection,
   FileIdentitySection,
+  LanguageSection,
   OrganizationSection,
   ProjectSection,
   SettingsActions,
@@ -49,6 +51,8 @@ export function SettingsScreen({
   signInNotice,
   onRenewFileIdentity,
 }: ISettingsScreenProps) {
+  const i18n = useI18n()
+  const { t } = i18n
   const state = getSettingsState(config)
 
   const selectProject = (projectId: string) => {
@@ -77,10 +81,11 @@ export function SettingsScreen({
     >
       <PageHeader
         leading={<Avatar name={state.user?.name || state.user?.email} size={40} fontSize={16} round />}
-        title="Settings"
-        description="Your account, the connected project and this Figma file."
+        title={t('settings.title')}
+        description={t('settings.description')}
       />
       <AccountSection user={state.user} onLogout={onLogout} />
+      <LanguageSection />
       {state.organizations.length > 1 && (
         <OrganizationSection
           organizations={state.organizations}
@@ -94,7 +99,9 @@ export function SettingsScreen({
         onSelect={selectProject}
         onRemove={onRemoveProject}
       />
-      {state.activeProject && config.capabilities && <AccessSection items={buildAccessItems(config.capabilities)} />}
+      {state.activeProject && config.capabilities && (
+        <AccessSection items={buildAccessItems(config.capabilities, i18n)} />
+      )}
       {state.activeProject && onRenewFileIdentity && <FileIdentitySection onRenew={onRenewFileIdentity} />}
     </PageFrame>
   )

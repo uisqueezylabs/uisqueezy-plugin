@@ -6,7 +6,7 @@
  */
 
 export type { IHomeAreasInput } from './home-state'
-export { buildHomeAreas, getHomeState, PLAN_LABEL, planLabel } from './home-state'
+export { buildHomeAreas, getHomeState, planLabel } from './home-state'
 export { PULL_MODULE_LABELS, pullItemModuleLabel, pullReportStats, pullSectionTotal } from './pull-report'
 export { buildPushNotices, pushSuccessText } from './push-notices'
 export { formatDeletedSince, reviewSummaryText, toggleId } from './push-review'

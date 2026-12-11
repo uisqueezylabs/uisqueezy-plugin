@@ -16,6 +16,7 @@ import type { ProjectService } from '../services/project.service'
 import type { PullCoordinator } from '../services/pull.coordinator'
 import type { PushCoordinator } from '../services/push.coordinator'
 import type { TokenService } from '../services/token.service'
+import { localeStore } from '../stores/locale.store'
 import { uiSizeStore } from '../stores/ui-size.store'
 
 /**
@@ -37,6 +38,11 @@ export class PluginMessageRouter {
       const size = uiSizeStore.normalize({ width: msg.width, height: msg.height })
       figma.ui.resize(size.width, size.height)
       if (msg.persist) await uiSizeStore.save(size)
+      return
+    }
+
+    if (msg.type === 'set-locale') {
+      await localeStore.save(msg.locale)
       return
     }
 

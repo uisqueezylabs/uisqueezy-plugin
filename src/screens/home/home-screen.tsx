@@ -8,6 +8,7 @@ import { type ReactNode, useMemo } from 'react'
 import { Avatar } from '@/components/avatar'
 import { CollectionsIcon, ExportIcon, VariablesIcon } from '@/components/icons'
 import { AreaCard, PageFrame, PageHeader, PageSection } from '@/components/page'
+import { useI18n } from '@/i18n'
 import { GettingStarted, HomeActions, HomeNotices, PushReviewPanel, SignInCard } from '@/screens/home/components'
 import { buildHomeAreas, getHomeState, planLabel } from '@/screens/home/utils'
 import type { IPullReportSummary, IPushDecisions, IPushReview, IPushSummary } from '@/shared'
@@ -63,6 +64,8 @@ export function HomeScreen({
   onApplyPush,
   onCancelPush,
 }: IHomeScreenProps) {
+  const i18n = useI18n()
+  const { t } = i18n
   const state = useMemo(() => getHomeState(config, status), [config, status])
 
   if (!state.isSignedIn && !state.isConfigured) {
@@ -89,52 +92,55 @@ export function HomeScreen({
     )
   }
 
-  const areas = buildHomeAreas({
-    tokenCount,
-    collectionsCount,
-    capabilities: config.capabilities,
-    lastSynced,
-    formatCount: ExportFormats.all.length,
-  })
+  const areas = buildHomeAreas(
+    {
+      tokenCount,
+      collectionsCount,
+      capabilities: config.capabilities,
+      lastSynced,
+      formatCount: ExportFormats.all.length,
+    },
+    i18n,
+  )
   const email = config.session?.user.email
 
   return (
     <PageFrame footer={state.isConfigured ? <HomeActions state={state} onPull={onPull} onSync={onSync} /> : undefined}>
       <PageHeader
         leading={<Avatar name={state.projectName || 'UISqueezy'} size={40} fontSize={16} />}
-        title={state.isConfigured ? state.projectName : 'No project selected'}
-        description={email ? `Connected project · ${email}` : 'Connected project'}
+        title={state.isConfigured ? state.projectName : t('home.noProject')}
+        description={email ? t('home.connectedProjectAs', { email }) : t('home.connectedProject')}
         actions={
           <>
-            {config.capabilities && <Badge variant="outline">{planLabel(config.capabilities)}</Badge>}
+            {config.capabilities && <Badge variant="outline">{planLabel(config.capabilities, i18n)}</Badge>}
             {!state.isConfigured && (
               <Button variant="outline" onClick={onGoSettings}>
-                Choose project
+                {t('home.chooseProject')}
               </Button>
             )}
           </>
         }
       />
       {state.isConfigured && (
-        <PageSection label="Overview">
+        <PageSection label={t('home.overview')}>
           <div className="uq-area-grid">
             <AreaCard
-              title="Tokens"
+              title={t('home.areas.tokens')}
               icon={<VariablesIcon active={false} />}
               {...areas.tokens}
-              action={{ label: 'Open tokens', onClick: onGoVariables }}
+              action={{ label: t('home.areas.openTokens'), onClick: onGoVariables }}
             />
             <AreaCard
-              title="Figma sync"
+              title={t('home.areas.figma')}
               icon={<CollectionsIcon active={false} />}
               {...areas.figma}
-              action={{ label: 'Open collections', onClick: onGoCollections }}
+              action={{ label: t('home.areas.openCollections'), onClick: onGoCollections }}
             />
             <AreaCard
-              title="Export"
+              title={t('home.areas.export')}
               icon={<ExportIcon active={false} />}
               {...areas.export}
-              action={{ label: 'Open export', onClick: onGoExport }}
+              action={{ label: t('home.areas.openExport'), onClick: onGoExport }}
             />
           </div>
         </PageSection>
@@ -155,7 +161,7 @@ export function HomeScreen({
         />
       </HomeNoticesSection>
       {state.isConfigured && status === 'idle' && !lastSynced && (
-        <PageSection label="Get started">
+        <PageSection label={t('home.getStarted')}>
           <div style={{ padding: '16px 18px 18px' }}>
             <GettingStarted />
           </div>

@@ -7,6 +7,7 @@
 
 import type React from 'react'
 import { Logo } from '@/components/icons'
+import { LanguageSelect } from '@/components/language-select'
 import { Button } from '@/ui'
 
 interface ISignInPanelProps {
@@ -55,6 +56,9 @@ export function SignInPanel({ title, description, notice, actionLabel, onAction 
         <Button size="lg" style={{ marginTop: 16, width: '100%' }} onClick={onAction}>
           {actionLabel}
         </Button>
+        <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center' }}>
+          <LanguageSelect className="w-40 border-transparent bg-transparent shadow-none" />
+        </div>
       </div>
     </div>
   )

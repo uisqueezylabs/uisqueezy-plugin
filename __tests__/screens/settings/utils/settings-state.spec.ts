@@ -7,8 +7,11 @@
 
 import { capabilities, signedInConfig } from '@tests/helpers/fake-plugin-ui'
 import { describe, expect, it } from 'vitest'
+import { Translator } from '@/i18n'
 import { buildAccessItems, getSettingsState, withSelectedProject } from '@/screens/settings/utils/settings-state'
 import { EMPTY_CONFIG } from '@/utils/config'
+
+const en = new Translator('en-US')
 
 const organizations = [
   { id: 'o1', name: 'One' },
@@ -75,7 +78,7 @@ describe('withSelectedProject', () => {
 
 describe('buildAccessItems', () => {
   it('shows role, plan and credits on a free plan', () => {
-    expect(buildAccessItems(capabilities())).toEqual([
+    expect(buildAccessItems(capabilities(), en)).toEqual([
       { label: 'Role', value: 'Editor' },
       { label: 'Plan', value: 'Free' },
       { label: 'Credits left today', value: '50' },
@@ -83,7 +86,7 @@ describe('buildAccessItems', () => {
   })
 
   it('marks a trial and hides credits during it', () => {
-    expect(buildAccessItems({ ...capabilities(), planType: 'PRO', isTrialActive: true, role: null })).toEqual([
+    expect(buildAccessItems({ ...capabilities(), planType: 'PRO', isTrialActive: true, role: null }, en)).toEqual([
       { label: 'Role', value: 'None' },
       { label: 'Plan', value: 'Pro trial' },
     ])

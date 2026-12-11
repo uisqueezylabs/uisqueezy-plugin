@@ -6,6 +6,7 @@
  */
 
 import { PageSection, SettingRow } from '@/components/page'
+import { useI18n } from '@/i18n'
 import { ProjectOption } from '@/screens/settings/components/project/project-option'
 import type { IProjectSummary } from '@/types'
 
@@ -17,13 +18,18 @@ interface IProjectSectionProps {
 }
 
 export function ProjectSection({ projects, selectedProjectId, onSelect, onRemove }: IProjectSectionProps) {
+  const { t } = useI18n()
   return (
-    <PageSection label="Project">
-      <SettingRow title="Connected project" description="The UISqueezy project this Figma file syncs with.">
+    <PageSection label={t('settings.project.label')}>
+      <SettingRow title={t('settings.project.title')} description={t('settings.project.description')}>
         {projects.length === 0 ? (
-          <div className="uq-notice">No project you can access was found for this account.</div>
+          <div className="uq-notice">{t('settings.project.none')}</div>
         ) : (
-          <div role="radiogroup" aria-label="Project" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div
+            role="radiogroup"
+            aria-label={t('settings.project.label')}
+            style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
+          >
             {projects.map((project) => (
               <ProjectOption
                 key={project.id}

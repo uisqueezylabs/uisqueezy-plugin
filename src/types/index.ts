@@ -102,4 +102,4 @@ export type {
   PartialTokenResponse,
   TokenModule,
 } from './tokens'
-export type { IStatItem, NoticeTone, Screen, StatusType } from './ui'
+export type { IStatItem, Locale, NoticeTone, Screen, StatusType } from './ui'

@@ -51,6 +51,7 @@ export type {
   IErrorMessage,
   IProgressMessage,
   IResizeUIMessage,
+  ISetLocaleMessage,
   SyncStage,
 } from './shell'
 export type {

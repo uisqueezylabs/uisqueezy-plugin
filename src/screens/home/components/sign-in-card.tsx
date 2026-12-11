@@ -7,6 +7,7 @@
 
 import { AlertIcon, InfoIcon, Spinner } from '@/components/icons'
 import { SignInPanel } from '@/components/sign-in-panel'
+import { useI18n } from '@/i18n'
 import type { StatusType } from '@/types'
 
 interface ISignInCardProps {
@@ -18,6 +19,7 @@ interface ISignInCardProps {
 }
 
 export function SignInCard({ status, errorMessage, authMessage, signInNotice, onSignIn }: ISignInCardProps) {
+  const { t } = useI18n()
   const notice = authMessage ? (
     <div className="uq-notice" style={{ marginTop: 14, justifyContent: 'center' }}>
       <Spinner />
@@ -26,7 +28,7 @@ export function SignInCard({ status, errorMessage, authMessage, signInNotice, on
   ) : status === 'error' ? (
     <div className="uq-notice uq-notice-error" style={{ marginTop: 14, textAlign: 'left' }}>
       <AlertIcon />
-      <span>{errorMessage || 'Sign in failed. Please try again.'}</span>
+      <span>{errorMessage || t('home.signIn.failed')}</span>
     </div>
   ) : (
     signInNotice && (
@@ -39,10 +41,10 @@ export function SignInCard({ status, errorMessage, authMessage, signInNotice, on
 
   return (
     <SignInPanel
-      title="Connect UISqueezy"
-      description="Sign in to choose a project and sync its design tokens to Figma Variables."
+      title={t('home.signIn.title')}
+      description={t('home.signIn.description')}
       notice={notice}
-      actionLabel={status === 'error' && !authMessage ? 'Try again' : 'Sign in to UISqueezy'}
+      actionLabel={status === 'error' && !authMessage ? t('common.tryAgain') : t('common.signIn')}
       onAction={onSignIn}
     />
   )

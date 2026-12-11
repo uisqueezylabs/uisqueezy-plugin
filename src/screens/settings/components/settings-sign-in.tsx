@@ -6,6 +6,7 @@
  */
 
 import { SignInPanel } from '@/components/sign-in-panel'
+import { useI18n } from '@/i18n'
 
 interface ISettingsSignInProps {
   authMessage: string | null
@@ -15,6 +16,7 @@ interface ISettingsSignInProps {
 }
 
 export function SettingsSignIn({ authMessage, authError, signInNotice, onSignIn }: ISettingsSignInProps) {
+  const { t } = useI18n()
   const notice = authMessage ? (
     <div className="uq-notice" style={{ marginTop: 14, justifyContent: 'center' }}>
       {authMessage}
@@ -33,10 +35,10 @@ export function SettingsSignIn({ authMessage, authError, signInNotice, onSignIn 
 
   return (
     <SignInPanel
-      title="Sign in to UISqueezy"
-      description="Connect your account to load projects, permissions, credits and plan limits."
+      title={t('common.signIn')}
+      description={t('settings.signIn.description')}
       notice={notice}
-      actionLabel="Sign in to UISqueezy"
+      actionLabel={t('common.signIn')}
       onAction={onSignIn}
     />
   )
