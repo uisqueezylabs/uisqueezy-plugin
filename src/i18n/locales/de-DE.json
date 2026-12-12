@@ -108,8 +108,30 @@
       "connectTitle": "Mit UISqueezy synchronisieren und teilen",
       "connectDescription": "Alles oben funktioniert ohne Konto. Melde dich an, um Tokens zwischen UISqueezy und Figma zu synchronisieren, im Team daran zu arbeiten, ihren Verlauf zu behalten und sie per CLI und MCP im Code zu nutzen.",
       "linkTitle": "Diese Datei mit einem Projekt verbinden",
-      "linkDescription": "Du bist angemeldet. Wähle ein UISqueezy-Projekt, mit dem die Tokens dieser Datei synchronisiert werden.",
-      "locked": "Braucht ein UISqueezy-Projekt. Klicken zum Verbinden."
+      "linkDescription": "Angemeldet. Erstellen Sie aus dieser Datei ein UISqueezy-Projekt (ihre Tokens kommen mit dem ersten Pull dorthin) oder verknüpfen Sie sie mit einem vorhandenen Projekt.",
+      "locked": "Braucht ein UISqueezy-Projekt. Klicken zum Verbinden.",
+      "bandText": "Diese Datei ist mit keinem UISqueezy-Projekt verknüpft. Sie sehen die Tokens der Datei selbst.",
+      "bandAction": "Mit einem Projekt verknüpfen",
+      "createProject": "Projekt für diese Datei erstellen",
+      "pickProject": "Vorhandenes Projekt wählen"
+    },
+    "diff": {
+      "label": "Figma und UISqueezy",
+      "failed": "Diese Datei konnte nicht mit dem Projekt verglichen werden.",
+      "firstPullTitle": "Tokens dieser Datei an das Projekt senden",
+      "firstPullDescription_one": "Das Projekt hat noch keine Tokens. Pull fügt die 1 Variable dieser Datei zu UISqueezy hinzu.",
+      "firstPullDescription_other": "Das Projekt hat noch keine Tokens. Pull fügt die {{count}} Variablen dieser Datei zu UISqueezy hinzu.",
+      "firstPullAction": "Aus Figma pullen",
+      "same": "Diese Datei und das Projekt haben dieselben Variablen.",
+      "total_one": "1 Unterschied",
+      "total_other": "{{count}} Unterschiede",
+      "changed_one": "1 Variable hat einen anderen Wert",
+      "changed_other": "{{count}} Variablen haben andere Werte",
+      "onlyInFigma_one": "1 Variable nur in Figma",
+      "onlyInFigma_other": "{{count}} Variablen nur in Figma",
+      "onlyInUISqueezy_one": "1 Variable nur in UISqueezy",
+      "onlyInUISqueezy_other": "{{count}} Variablen nur in UISqueezy",
+      "hint": "Pull sendet die Änderungen der Datei an UISqueezy; Sync schreibt die Tokens des Projekts in die Datei. Konflikte prüfen Sie, bevor etwas geschrieben wird."
     }
   },
   "settings": {

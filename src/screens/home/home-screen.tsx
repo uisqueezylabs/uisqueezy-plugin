@@ -9,9 +9,16 @@ import { Avatar } from '@/components/avatar'
 import { CollectionsIcon, ExportIcon, VariablesIcon } from '@/components/icons'
 import { AreaCard, PageFrame, PageHeader, PageSection } from '@/components/page'
 import { useI18n } from '@/i18n'
-import { GettingStarted, HomeActions, HomeNotices, LocalHome, PushReviewPanel } from '@/screens/home/components'
+import {
+  GettingStarted,
+  HomeActions,
+  HomeNotices,
+  LocalHome,
+  PushReviewPanel,
+  SyncDiffPanel,
+} from '@/screens/home/components'
 import { buildHomeAreas, getHomeState, planLabel } from '@/screens/home/utils'
-import type { IPullReportSummary, IPushDecisions, IPushReview, IPushSummary } from '@/shared'
+import type { IPullReportSummary, IPushDecisions, IPushReview, IPushSummary, ISyncDiff } from '@/shared'
 import { ExportFormats } from '@/shared'
 import type { DesignTokenSource, IConfig, IDesignTokensView, ITokenHealthReport, StatusType } from '@/types'
 import { Badge, Button } from '@/ui'
@@ -44,6 +51,15 @@ interface IHomeScreenProps {
   pushReview: IPushReview | null
   onApplyPush: (decisions: IPushDecisions) => void
   onCancelPush: () => void
+  /** Creates a project for an unlinked file (signed in). */
+  onCreateProject?: (name: string) => void
+  projectCreation?: { creating: boolean; error: string | null }
+  /** How the file and a linked design tokens project differ; null for other projects. */
+  syncDiff?: {
+    diff: ISyncDiff | null
+    status: 'idle' | 'loading' | 'success' | 'error'
+    error: string | null
+  } | null
 }
 
 export function HomeScreen({
@@ -71,6 +87,9 @@ export function HomeScreen({
   pushReview,
   onApplyPush,
   onCancelPush,
+  syncDiff = null,
+  onCreateProject,
+  projectCreation,
 }: IHomeScreenProps) {
   const i18n = useI18n()
   const { t } = i18n
@@ -88,6 +107,9 @@ export function HomeScreen({
         signInNotice={signInNotice}
         onSignIn={onSignIn}
         onChooseProject={onGoSettings}
+        onCreateProject={onCreateProject}
+        isCreatingProject={projectCreation?.creating}
+        createProjectError={projectCreation?.error}
         onGoVariables={onGoVariables}
         onGoExport={onGoExport}
       />
@@ -159,6 +181,16 @@ export function HomeScreen({
           </div>
         </PageSection>
       )}
+      {state.isConfigured && syncDiff && (
+        <SyncDiffPanel
+          diff={syncDiff.diff}
+          status={syncDiff.status}
+          error={syncDiff.error}
+          canPull={state.pullGate.allowed}
+          isPulling={status === 'pulling'}
+          onPull={onPull}
+        />
+      )}
       <HomeNoticesSection>
         <HomeNotices
           status={status}
@@ -174,7 +206,7 @@ export function HomeScreen({
           onSignIn={onSignIn}
         />
       </HomeNoticesSection>
-      {state.isConfigured && status === 'idle' && !lastSynced && (
+      {state.isConfigured && !syncDiff && status === 'idle' && !lastSynced && (
         <PageSection label={t('home.getStarted')}>
           <div style={{ padding: '16px 18px 18px' }}>
             <GettingStarted />

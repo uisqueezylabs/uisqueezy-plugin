@@ -24,3 +24,9 @@ export const PLUGIN_DATA_KEYS = {
  * Push clears it once every mode fits again.
  */
 export const MODES_LIMITED_DATA_KEY = 'uisqueezy.modesLimited'
+
+/**
+ * Collection pluginData: the UISqueezy project a push v2 wrote the collection for. Read when the
+ * file has no project link yet (see FileLink).
+ */
+export const COLLECTION_PROJECT_DATA_KEY = 'uisqueezy.projectId'

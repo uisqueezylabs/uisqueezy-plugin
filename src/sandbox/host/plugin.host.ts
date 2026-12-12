@@ -10,6 +10,7 @@
 import { CURRENT, i18n } from '@/i18n/i18n'
 import type { PluginMessage } from '@/types'
 import { env } from '../env'
+import { FileLink } from '../figma'
 import { configStore } from '../storage'
 import { HostErrorReporter } from './errors/host-error.reporter'
 import { HostContext } from './host.context'
@@ -83,10 +84,12 @@ export class PluginHost {
     this.ctx.storedConfig = await configStore.loadConfig()
     if (removedApiKey) await this.ctx.persistConfig(this.ctx.storedConfig || this.ctx.emptyConfig())
 
+    let commandProjectId: string | undefined
     if (figma.command) {
       try {
         const data = JSON.parse(figma.command) as { projectId?: string; projectName?: string }
         if (data.projectId) {
+          commandProjectId = data.projectId
           const projectName = data.projectName || this.ctx.storedConfig?.projectName || ''
           await this.ctx.persistConfig({
             ...(this.ctx.storedConfig || this.ctx.emptyConfig()),
@@ -100,20 +103,21 @@ export class PluginHost {
 
     if (this.ctx.storedConfig?.session) {
       try {
-        await this.projects.fetchProjectsAndCapabilities(
-          this.ctx.storedConfig.activeProjectId || this.ctx.storedConfig.projectId,
-        )
+        await this.projects.fetchProjectsAndCapabilities(commandProjectId)
       } catch (err) {
         HostErrorReporter.report(err)
       }
     }
-    void this.push.flushPendingAckFor(this.ctx.storedConfig?.activeProjectId || this.ctx.storedConfig?.projectId || '')
+    // Projects could not be loaded: only the project this file is linked to counts
+    const storedProjectId = this.ctx.storedConfig?.activeProjectId || this.ctx.storedConfig?.projectId || ''
+    const projectId = storedProjectId && storedProjectId === FileLink.read() ? storedProjectId : ''
+    void this.push.flushPendingAckFor(projectId)
 
     uiMessenger.send({
       type: 'init',
-      projectId: this.ctx.storedConfig?.projectId || '',
-      projectName: this.ctx.storedConfig?.projectName || '',
-      activeProjectId: this.ctx.storedConfig?.activeProjectId || this.ctx.storedConfig?.projectId || '',
+      projectId,
+      projectName: projectId ? this.ctx.storedConfig?.projectName || '' : '',
+      activeProjectId: projectId,
       projects: this.ctx.storedConfig?.projects || [],
       session: this.ctx.storedConfig?.session || null,
       availableProjects: this.ctx.storedConfig?.availableProjects || [],

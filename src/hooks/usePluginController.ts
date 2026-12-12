@@ -5,13 +5,14 @@
  * -----------------------------------------------------------------
  */
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useAuthState } from '@/hooks/useAuthState'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useDesignTokens } from '@/hooks/useDesignTokens'
 import { useFigmaCollections } from '@/hooks/useFigmaCollections'
 import { useLatest } from '@/hooks/useLatest'
 import { usePluginMessage } from '@/hooks/usePluginMessage'
+import { useSyncDiff } from '@/hooks/useSyncDiff'
 import { useSyncState } from '@/hooks/useSyncState'
 import { useTokenExport } from '@/hooks/useTokenExport'
 import { useTokenModules } from '@/hooks/useTokenModules'
@@ -71,6 +72,9 @@ export function usePluginController() {
   const designTokens = useDesignTokens(config)
   const health = useMemo(() => (designTokens.view ? TokenHealth.check(designTokens.view) : null), [designTokens.view])
   const exporter = useTokenExport(config)
+  const syncDiff = useSyncDiff(config)
+  const [creatingProject, setCreatingProject] = useState(false)
+  const [createProjectError, setCreateProjectError] = useState<string | null>(null)
   const clipboard = useCopyToClipboard()
 
   const resetProjectData = () => {
@@ -78,6 +82,7 @@ export function usePluginController() {
     collections.reset()
     designTokens.reset()
     exporter.reset()
+    syncDiff.reset()
   }
 
   const isActiveProject = (projectId: string) => projectId === activeProjectIdRef.current
@@ -119,12 +124,23 @@ export function usePluginController() {
         setConfig((prev) => applyProjectsMessage(prev, msg))
         collections.reset()
         return
+      case 'create-project-success':
+        setCreatingProject(false)
+        setCreateProjectError(null)
+        resetProjectData()
+        setScreen('home')
+        return
+      case 'create-project-error':
+        setCreatingProject(false)
+        setCreateProjectError(msg.message)
+        return
       case 'capabilities-success':
         setConfig((prev) => ({ ...prev, capabilities: msg.capabilities }))
         return
       case 'pull-success':
         designTokens.invalidate()
         exporter.invalidate()
+        syncDiff.invalidate()
         sync.setPullReport(msg.report ?? null)
         sync.flashStatus('pull-success', PULL_SUCCESS_STATUS_MS)
         return
@@ -162,6 +178,12 @@ export function usePluginController() {
       case 'export-error':
         if (!isActiveProject(msg.projectId)) return
         exporter.applyError(msg.requestId, msg.message)
+        return
+      case 'sync-diff-success':
+        syncDiff.applySuccess(msg.diff)
+        return
+      case 'sync-diff-error':
+        syncDiff.applyError(msg.projectId, msg.message)
         return
       case 'local-export-source':
         exporter.applyLocalSource(msg)
@@ -201,6 +223,7 @@ export function usePluginController() {
         }
         designTokens.invalidate()
         exporter.invalidate()
+        syncDiff.invalidate()
         sync.markSynced()
         return
       }
@@ -214,6 +237,12 @@ export function usePluginController() {
   }
 
   usePluginMessage(handleMessage)
+
+  // Home of a linked design tokens project shows how the file and the project differ
+  // biome-ignore lint/correctness/useExhaustiveDependencies: load only reads the latest state
+  useEffect(() => {
+    if (screen === 'home' && syncDiff.enabled && syncDiff.status === 'idle') syncDiff.load()
+  }, [screen, syncDiff.enabled, syncDiff.status, config.projectId])
 
   const startSync = (nextConfig: IConfig) => {
     sync.setStatus('syncing')
@@ -294,9 +323,19 @@ export function usePluginController() {
     const nextConfig = selectProject(config, projectId)
     if (!nextConfig) return
 
+    // Linking a file that was not linked: Home shows the first pull and how the two differ
+    if (!config.projectId) setScreen('home')
     setConfig(nextConfig)
     resetProjectData()
     postToPlugin(saveConfigMessage(nextConfig))
+  }
+
+  /** A new, empty design tokens project for the open file; the file is linked to it. */
+  const createProject = (name: string) => {
+    if (creatingProject || !config.session) return
+    setCreatingProject(true)
+    setCreateProjectError(null)
+    postToPlugin({ type: 'create-project', name })
   }
 
   const switchOrganization = (organizationId: string) => {
@@ -311,11 +350,7 @@ export function usePluginController() {
     const nextConfig = removeProject(config, projectId)
     setConfig(nextConfig)
     resetProjectData()
-
-    if (!nextConfig.projectId) {
-      postToPlugin({ type: 'disconnect' })
-      return
-    }
+    // An empty project unlinks the file: it shows its own tokens again
     postToPlugin(saveConfigMessage(nextConfig))
   }
 
@@ -381,6 +416,16 @@ export function usePluginController() {
         setTokenFocus(focus)
       },
     },
+    projectCreation: {
+      creating: creatingProject,
+      error: createProjectError,
+    },
+    syncDiff: {
+      enabled: syncDiff.enabled,
+      diff: syncDiff.diff,
+      status: syncDiff.status,
+      error: syncDiff.error,
+    },
     exports: {
       axes: exporter.axes,
       options: exporter.options,
@@ -409,6 +454,7 @@ export function usePluginController() {
       select: collections.select,
     },
     actions: {
+      createProject,
       syncToFigma,
       pullFromFigma,
       applyPush,

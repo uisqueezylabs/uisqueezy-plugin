@@ -46,6 +46,7 @@ export {
   type IPushFailure,
   type IPushReview,
   type IPushSummary,
+  type ISyncDiff,
   KEEP_EVERYTHING,
   linkFirstMessage,
   MAX_SUMMARY_ITEMS,

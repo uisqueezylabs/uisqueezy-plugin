@@ -17,6 +17,7 @@ export type {
   IPushFailure,
   IPushReview,
   IPushSummary,
+  ISyncDiff,
 } from './interfaces'
 export { PushDefaults }
 

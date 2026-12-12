@@ -23,6 +23,9 @@ export type {
 } from './collections'
 export type {
   ICapabilitiesSuccessMessage,
+  ICreateProjectErrorMessage,
+  ICreateProjectMessage,
+  ICreateProjectSuccessMessage,
   IInitMessage,
   IProjectsSuccessMessage,
   ISaveConfigMessage,
@@ -59,10 +62,13 @@ export type {
   SyncStage,
 } from './shell'
 export type {
+  IFetchSyncDiffMessage,
   IPushApplyMessage,
   IPushCancelMessage,
   IPushReviewMessage,
   ISuccessMessage,
+  ISyncDiffErrorMessage,
+  ISyncDiffSuccessMessage,
   ISyncMessage,
 } from './sync'
 export type { PluginMessage } from './to-plugin'

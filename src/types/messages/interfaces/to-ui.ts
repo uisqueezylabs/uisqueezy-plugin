@@ -11,7 +11,13 @@ import type {
   ICollectionsErrorMessage,
   ICollectionsSuccessMessage,
 } from './collections'
-import type { ICapabilitiesSuccessMessage, IInitMessage, IProjectsSuccessMessage } from './config'
+import type {
+  ICapabilitiesSuccessMessage,
+  ICreateProjectErrorMessage,
+  ICreateProjectSuccessMessage,
+  IInitMessage,
+  IProjectsSuccessMessage,
+} from './config'
 import type { IDesignTokensErrorMessage, IDesignTokensSuccessMessage } from './design-tokens'
 import type {
   IExportBundleErrorMessage,
@@ -24,7 +30,7 @@ import type {
 } from './export'
 import type { IPullSuccessMessage } from './pull'
 import type { IErrorMessage, IProgressMessage } from './shell'
-import type { IPushReviewMessage, ISuccessMessage } from './sync'
+import type { IPushReviewMessage, ISuccessMessage, ISyncDiffErrorMessage, ISyncDiffSuccessMessage } from './sync'
 import type { IModuleErrorMessage, IModuleSuccessMessage } from './tokens'
 
 export type UIMessage =
@@ -44,6 +50,8 @@ export type UIMessage =
   | IExportErrorMessage
   | ILocalExportSourceMessage
   | ILocalExportErrorMessage
+  | ISyncDiffSuccessMessage
+  | ISyncDiffErrorMessage
   | IErrorMessage
   | IProgressMessage
   | IAuthProgressMessage
@@ -52,5 +60,7 @@ export type UIMessage =
   | ISessionEndedMessage
   | IPushReviewMessage
   | IProjectsSuccessMessage
+  | ICreateProjectSuccessMessage
+  | ICreateProjectErrorMessage
   | ICapabilitiesSuccessMessage
   | IInitMessage

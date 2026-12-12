@@ -162,14 +162,86 @@ describe('usePluginController', () => {
     expect(result.current.sync.errorMessage).toBe('Signed out elsewhere')
   })
 
-  it('disconnects when the last saved project is removed', () => {
+  it('unlinks the file, and stays signed in, when its project is removed', () => {
     const { result, posted } = setup()
-    sendToUI({ type: 'auth-success', session: session(), projects: [{ id: 'p1', name: 'Project p1' }] })
+    sendToUI({
+      type: 'auth-success',
+      session: session(),
+      projects: [{ id: 'p1', name: 'Project p1' }],
+      activeProjectId: 'p1',
+    })
 
     act(() => result.current.actions.forgetProject('p1'))
 
     expect(result.current.config.projectId).toBe('')
-    expect(withoutFileReads(posted).slice(-1)[0]).toEqual({ type: 'disconnect' })
+    expect(result.current.isAuthenticated).toBe(true)
+    expect(withoutFileReads(posted).slice(-1)[0]).toMatchObject({ type: 'save-config', projectId: '' })
+  })
+
+  it('stays unlinked after sign in when the file is not linked', () => {
+    const { result } = setup()
+    sendToUI({ type: 'auth-success', session: session(), projects: [{ id: 'p1', name: 'Project p1' }] })
+
+    expect(result.current.config.projectId).toBe('')
+    expect(result.current.designTokens.source).toBe('figma')
+  })
+
+  it('compares the file with a linked design tokens project on Home', () => {
+    const { result, posted } = setup()
+    sendToUI({
+      type: 'auth-success',
+      session: session(),
+      projects: [{ id: 'p1', name: 'Project p1' }],
+      activeProjectId: 'p1',
+      capabilities: { ...capabilities('p1'), tokenModel: 'design-tokens' },
+    })
+
+    expect(posted).toContainEqual({ type: 'fetch-sync-diff', projectId: 'p1' })
+    expect(result.current.syncDiff.status).toBe('loading')
+
+    const diff = { projectId: 'p1', changed: 2, onlyInFigma: 1, onlyInUISqueezy: 0, figmaCount: 5, uisqueezyCount: 4 }
+    sendToUI({ type: 'sync-diff-success', projectId: 'p1', diff })
+    expect(result.current.syncDiff.diff).toEqual(diff)
+
+    // Another project's answer does not count
+    sendToUI({ type: 'sync-diff-error', projectId: 'p2', message: 'nope' })
+    expect(result.current.syncDiff.status).toBe('success')
+  })
+
+  it('does not compare legacy projects', () => {
+    const { posted } = setup()
+    signIn()
+
+    expect(posted.some((msg) => (msg as { type: string }).type === 'fetch-sync-diff')).toBe(false)
+  })
+
+  it('creates a project for the open file and goes Home when it is ready', () => {
+    const { result, posted } = setup()
+    sendToUI({ type: 'auth-success', session: session(), projects: [{ id: 'p1', name: 'Project p1' }] })
+    act(() => result.current.navigate('variables'))
+
+    act(() => result.current.actions.createProject('Marketing site'))
+    act(() => result.current.actions.createProject('Marketing site'))
+
+    expect(posted.filter((msg) => (msg as { type: string }).type === 'create-project')).toEqual([
+      { type: 'create-project', name: 'Marketing site' },
+    ])
+    expect(result.current.projectCreation.creating).toBe(true)
+
+    sendToUI({ type: 'create-project-success', projectId: 'p9', projectName: 'Marketing site' })
+
+    expect(result.current.projectCreation).toEqual({ creating: false, error: null })
+    expect(result.current.screen).toBe('home')
+  })
+
+  it('shows why a project could not be created', () => {
+    const { result } = setup()
+    sendToUI({ type: 'auth-success', session: session(), projects: [] })
+
+    act(() => result.current.actions.createProject('Site'))
+    sendToUI({ type: 'create-project-error', message: 'Plan limit reached' })
+
+    expect(result.current.projectCreation).toEqual({ creating: false, error: 'Plan limit reached' })
   })
 
   it('resets everything on sign out', () => {

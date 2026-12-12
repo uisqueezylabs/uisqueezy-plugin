@@ -5,10 +5,10 @@
  * -----------------------------------------------------------------
  */
 
-import { MODES_LIMITED_DATA_KEY } from '../../figma'
+import { COLLECTION_PROJECT_DATA_KEY, MODES_LIMITED_DATA_KEY } from '../../figma'
 
 export const COLLECTION_DATA_KEYS = {
-  projectId: 'uisqueezy.projectId',
+  projectId: COLLECTION_PROJECT_DATA_KEY,
   collectionKey: 'uisqueezy.collectionKey',
   modesLimited: MODES_LIMITED_DATA_KEY,
 } as const

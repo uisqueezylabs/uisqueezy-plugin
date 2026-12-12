@@ -49,5 +49,6 @@ export {
   PushReviewerV3,
   PushServiceV3,
   StyleWriterV3,
+  SyncDiff,
   VariableWriterV3,
 } from './v3'

@@ -26,6 +26,10 @@ interface ILocalHomeProps {
   signInNotice: string | null
   onSignIn: () => void
   onChooseProject: () => void
+  /** Signed in: a new project for this file, named after it. */
+  onCreateProject?: (name: string) => void
+  isCreatingProject?: boolean
+  createProjectError?: string | null
   onGoVariables: () => void
   onGoExport: () => void
 }
@@ -88,10 +92,36 @@ export function LocalHome(props: ILocalHomeProps) {
                 {isSignedIn ? t('home.local.linkDescription') : t('home.local.connectDescription')}
               </p>
             </div>
-            <Button size="lg" onClick={connect} disabled={!!props.authMessage}>
-              {isSignedIn ? t('home.chooseProject') : t('common.signIn')}
-            </Button>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {isSignedIn && props.onCreateProject && (
+                <Button
+                  size="lg"
+                  onClick={() => props.onCreateProject?.(view?.fileName || fileName)}
+                  disabled={props.isCreatingProject}
+                >
+                  {props.isCreatingProject && <Spinner />}
+                  {t('home.local.createProject')}
+                </Button>
+              )}
+              <Button
+                size="lg"
+                variant={isSignedIn && props.onCreateProject ? 'outline' : 'default'}
+                onClick={connect}
+                disabled={!!props.authMessage || props.isCreatingProject}
+              >
+                {isSignedIn ? t('home.local.pickProject') : t('common.signIn')}
+              </Button>
+            </div>
           </div>
+          {isSignedIn && props.createProjectError && (
+            <div
+              className="uq-notice"
+              role="alert"
+              style={{ borderColor: 'var(--error-border)', background: 'var(--error-bg)', color: 'var(--error)' }}
+            >
+              {props.createProjectError}
+            </div>
+          )}
           <ConnectNotice {...props} />
         </div>
       </PageSection>

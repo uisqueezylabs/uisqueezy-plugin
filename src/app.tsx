@@ -11,6 +11,7 @@ import { ActiveScreen } from '@/layouts/active-screen'
 import { AppHeader } from '@/layouts/app-header'
 import { AppShell } from '@/layouts/app-shell'
 import { AppSidebar } from '@/layouts/app-sidebar'
+import { LinkFileBand } from '@/layouts/link-file-band'
 import { TooltipProvider } from '@/ui'
 
 export default function App() {
@@ -41,6 +42,14 @@ export default function App() {
           ) : null
         }
         header={<AppHeader screen={app.screen} projectName={app.config.projectName} />}
+        band={
+          app.isAuthenticated &&
+          app.designTokens.source === 'figma' &&
+          app.screen !== 'home' &&
+          app.screen !== 'settings' ? (
+            <LinkFileBand onLink={() => app.navigate('settings')} />
+          ) : null
+        }
       >
         <ActiveScreen app={app} />
       </AppShell>

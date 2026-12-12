@@ -16,7 +16,7 @@ import type {
 } from '@/types'
 import { FileIdentity } from '../../figma/file-identity'
 import { FigmaPullSourceV3, PullCollectorV3 } from '../../pull'
-import { PushServiceV3 } from '../../push'
+import { PushServiceV3, SyncDiff } from '../../push'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
 import { uiMessenger } from '../messengers'
@@ -88,6 +88,25 @@ export class TokenService {
       })
     } catch (err: unknown) {
       uiMessenger.send({ type: 'design-tokens-error', projectId, message: HostErrorReporter.message(err) })
+    }
+  }
+
+  /**
+   * How the open file and its linked project differ: the push manifest v3 (free) against the
+   * file read in place. Nothing is written to the file or to UISqueezy.
+   */
+  async handleFetchSyncDiff(projectId: string): Promise<void> {
+    try {
+      if (!this.ctx.storedConfig?.session) throw new Error(CURRENT.t('messages.host.signInTokens'))
+      const uisqueezyFileId = FileIdentity.ensure()
+      const manifest = await PushServiceV3.fetchManifest(projectId, uisqueezyFileId, this.ctx.pushTransport)
+      const payload = await PullCollectorV3.collect(await FigmaPullSourceV3.load(), {
+        uisqueezyFileId,
+        fileName: figma.root.name,
+      })
+      uiMessenger.send({ type: 'sync-diff-success', projectId, diff: SyncDiff.compare(manifest, payload) })
+    } catch (err: unknown) {
+      uiMessenger.send({ type: 'sync-diff-error', projectId, message: HostErrorReporter.message(err) })
     }
   }
 

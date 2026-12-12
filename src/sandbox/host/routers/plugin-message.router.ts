@@ -9,6 +9,7 @@
 
 import { i18n } from '@/i18n/i18n'
 import type { PluginMessage } from '@/types'
+import { FileLink } from '../../figma'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
 import type { AuthService } from '../services/auth.service'
@@ -98,9 +99,15 @@ export class PluginMessageRouter {
         projects,
       })
 
+      if (!msg.projectId) FileLink.clear()
       if (this.ctx.storedConfig?.session && msg.projectId) {
         await this.projects.fetchProjectsAndCapabilities(msg.projectId).catch((err) => HostErrorReporter.report(err))
       }
+      return
+    }
+
+    if (msg.type === 'create-project') {
+      await this.projects.createProject(msg.name.trim())
       return
     }
 
@@ -136,6 +143,11 @@ export class PluginMessageRouter {
 
     if (msg.type === 'run-export-bundle') {
       await this.exports.handleExportBundle(msg.projectId, msg.requestId, msg.options, msg.formats)
+      return
+    }
+
+    if (msg.type === 'fetch-sync-diff') {
+      await this.tokens.handleFetchSyncDiff(msg.projectId)
       return
     }
 

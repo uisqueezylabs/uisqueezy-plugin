@@ -6,5 +6,6 @@
  */
 
 export type { IPushConflict, IPushFailure } from './conflict'
+export type { ISyncDiff } from './diff'
 export type { IConflictReviewItem, IDeletionReviewItem, IPushDecisions, IPushReview } from './review'
 export type { AckState, IAckOutcome, IPushSummary } from './summary'

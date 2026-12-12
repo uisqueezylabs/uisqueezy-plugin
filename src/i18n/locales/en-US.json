@@ -108,8 +108,30 @@
       "connectTitle": "Sync and share with UISqueezy",
       "connectDescription": "Everything above works without an account. Sign in to sync tokens between UISqueezy and Figma, work on them as a team, keep their history and use them from code with the CLI and MCP.",
       "linkTitle": "Link this file to a project",
-      "linkDescription": "You are signed in. Choose a UISqueezy project to sync this file’s tokens with.",
-      "locked": "Needs a UISqueezy project. Click to connect."
+      "linkDescription": "Signed in. Create a UISqueezy project from this file (its tokens go there with the first pull), or link it to a project you already have.",
+      "locked": "Needs a UISqueezy project. Click to connect.",
+      "bandText": "This file is not linked to a UISqueezy project. You see the file’s own tokens.",
+      "bandAction": "Link to a project",
+      "createProject": "Create a project for this file",
+      "pickProject": "Pick an existing project"
+    },
+    "diff": {
+      "label": "Figma and UISqueezy",
+      "failed": "Could not compare this file with the project.",
+      "firstPullTitle": "Send this file’s tokens to the project",
+      "firstPullDescription_one": "The project has no tokens yet. Pull adds the 1 variable of this file to UISqueezy.",
+      "firstPullDescription_other": "The project has no tokens yet. Pull adds the {{count}} variables of this file to UISqueezy.",
+      "firstPullAction": "Pull from Figma",
+      "same": "This file and the project have the same variables.",
+      "total_one": "1 difference",
+      "total_other": "{{count}} differences",
+      "changed_one": "1 variable has a different value",
+      "changed_other": "{{count}} variables have different values",
+      "onlyInFigma_one": "1 variable only in Figma",
+      "onlyInFigma_other": "{{count}} variables only in Figma",
+      "onlyInUISqueezy_one": "1 variable only in UISqueezy",
+      "onlyInUISqueezy_other": "{{count}} variables only in UISqueezy",
+      "hint": "Pull sends the file’s changes to UISqueezy; Sync writes the project’s tokens to the file. You review conflicts before anything is written."
     }
   },
   "settings": {

@@ -20,6 +20,11 @@ export interface IStoredConfig {
   /** Organization picked in the plugin; empty → the one the session was authorized for. */
   organizationId?: string
   organizations?: IOrganizationSummary[]
+  /**
+   * The project the user last worked in. Files are linked one by one (FileLink); this only links
+   * a file that was already synced before links were kept per file.
+   */
+  lastProjectId?: string
 }
 
 export interface IConfig {

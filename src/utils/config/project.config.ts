@@ -54,12 +54,12 @@ export class ProjectConfig {
     const savedProjects = msg.projects?.filter((project) =>
       availableProjects.some((item) => item.id === project.projectId),
     )
-    const activeProject =
-      availableProjects.find((project) => project.id === (msg.activeProjectId || msg.projectId)) || availableProjects[0]
+    // The project this file is linked to; a file that is not linked has none
+    const activeProject = availableProjects.find((project) => project.id === (msg.activeProjectId || msg.projectId))
 
     return {
       ...prev,
-      projectId: activeProject?.id || msg.projectId || prev.projectId,
+      projectId: activeProject?.id || msg.projectId || '',
       projectName: activeProject?.name || msg.projectName || '',
       activeProjectId: activeProject?.id || msg.activeProjectId || msg.projectId || '',
       projects: savedProjects?.length ? savedProjects : ProjectConfig.toSaved(availableProjects),
@@ -73,7 +73,9 @@ export class ProjectConfig {
 
   static applyProjects(prev: IConfig, msg: IAuthSuccessMessage | IProjectsSuccessMessage): IConfig {
     const projects = ProjectConfig.filterAccessible(msg.projects)
-    const activeProject = projects.find((project) => project.id === msg.activeProjectId) || projects[0]
+    const activeProject = msg.activeProjectId
+      ? projects.find((project) => project.id === msg.activeProjectId)
+      : undefined
 
     return {
       ...prev,
@@ -117,18 +119,19 @@ export class ProjectConfig {
   }
 
   /** Removes a saved project and activates the first remaining one; capabilities are kept only if they belong to it. */
+  /** Drops a project from the list; removing the file's project unlinks the file. */
   static remove(config: IConfig, projectId: string): IConfig {
     const projects = config.projects.filter((project) => project.projectId !== projectId)
-    const nextProject = projects[0]
+    const unlinks = config.projectId === projectId
 
     return {
-      projectId: nextProject?.projectId || '',
-      projectName: nextProject?.projectName || '',
-      activeProjectId: nextProject?.projectId || '',
+      ...config,
+      projectId: unlinks ? '' : config.projectId,
+      projectName: unlinks ? '' : config.projectName,
+      activeProjectId: unlinks ? '' : config.activeProjectId,
       projects,
-      session: config.session,
       availableProjects: config.availableProjects.filter((project) => project.id !== projectId),
-      capabilities: config.capabilities?.projectId === nextProject?.projectId ? config.capabilities : null,
+      capabilities: unlinks ? null : config.capabilities,
     }
   }
 

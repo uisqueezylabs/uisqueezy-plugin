@@ -52,3 +52,20 @@ export interface ISaveConfigMessage {
   activeProjectId?: string
   projects?: IProjectConfig[]
 }
+
+/** Creates an empty design tokens project for the open file and links the file to it. */
+export interface ICreateProjectMessage {
+  type: 'create-project'
+  name: string
+}
+
+export interface ICreateProjectSuccessMessage {
+  type: 'create-project-success'
+  projectId: string
+  projectName: string
+}
+
+export interface ICreateProjectErrorMessage {
+  type: 'create-project-error'
+  message: string
+}

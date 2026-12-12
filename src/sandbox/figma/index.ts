@@ -6,5 +6,6 @@
  */
 
 export { FileIdentity, type IPluginDataNode } from './file-identity'
-export { MODES_LIMITED_DATA_KEY, PLUGIN_DATA_KEYS } from './plugin-data.constants'
+export { FileLink } from './file-link'
+export { COLLECTION_PROJECT_DATA_KEY, MODES_LIMITED_DATA_KEY, PLUGIN_DATA_KEYS } from './plugin-data.constants'
 export { PullFormatReader } from './pull-format.reader'

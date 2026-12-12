@@ -108,6 +108,9 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
           pushReview={sync.pushReview}
           onApplyPush={actions.applyPush}
           onCancelPush={actions.cancelPush}
+          syncDiff={app.syncDiff.enabled ? app.syncDiff : null}
+          onCreateProject={actions.createProject}
+          projectCreation={app.projectCreation}
         />
       )
     case 'variables':

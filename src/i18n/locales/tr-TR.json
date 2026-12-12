@@ -108,8 +108,30 @@
       "connectTitle": "UISqueezy ile senkronla ve paylaş",
       "connectDescription": "Yukarıdakilerin hepsi hesap olmadan çalışır. Giriş yaparak token’ları UISqueezy ile Figma arasında senkronlayabilir, ekipçe çalışabilir, geçmişini tutabilir ve CLI ile MCP üzerinden koddan kullanabilirsiniz.",
       "linkTitle": "Bu dosyayı bir projeye bağla",
-      "linkDescription": "Giriş yaptınız. Bu dosyanın token’larını senkronlamak için bir UISqueezy projesi seçin.",
-      "locked": "UISqueezy projesi gerekir. Bağlanmak için tıklayın."
+      "linkDescription": "Giriş yaptınız. Bu dosyadan bir UISqueezy projesi oluşturun (token’ları ilk pull ile oraya gider) ya da dosyayı var olan bir projeye bağlayın.",
+      "locked": "UISqueezy projesi gerekir. Bağlanmak için tıklayın.",
+      "bandText": "Bu dosya bir UISqueezy projesine bağlı değil. Dosyanın kendi token’larını görüyorsunuz.",
+      "bandAction": "Bir projeye bağla",
+      "createProject": "Bu dosya için proje oluştur",
+      "pickProject": "Mevcut bir proje seç"
+    },
+    "diff": {
+      "label": "Figma ve UISqueezy",
+      "failed": "Bu dosya projeyle karşılaştırılamadı.",
+      "firstPullTitle": "Bu dosyanın token’larını projeye gönder",
+      "firstPullDescription_one": "Projede henüz token yok. Pull bu dosyadaki 1 variable’ı UISqueezy’ye ekler.",
+      "firstPullDescription_other": "Projede henüz token yok. Pull bu dosyadaki {{count}} variable’ı UISqueezy’ye ekler.",
+      "firstPullAction": "Figma’dan pull et",
+      "same": "Bu dosya ile projedeki variable’lar aynı.",
+      "total_one": "1 fark",
+      "total_other": "{{count}} fark",
+      "changed_one": "1 variable’ın değeri farklı",
+      "changed_other": "{{count}} variable’ın değeri farklı",
+      "onlyInFigma_one": "1 variable yalnız Figma’da",
+      "onlyInFigma_other": "{{count}} variable yalnız Figma’da",
+      "onlyInUISqueezy_one": "1 variable yalnız UISqueezy’de",
+      "onlyInUISqueezy_other": "{{count}} variable yalnız UISqueezy’de",
+      "hint": "Pull dosyadaki değişiklikleri UISqueezy’ye gönderir; Sync projedeki token’ları dosyaya yazar. Bir şey yazılmadan önce çakışmaları siz incelersiniz."
     }
   },
   "settings": {
