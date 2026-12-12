@@ -402,6 +402,54 @@
         "unsupported": "UISqueezy’nin Figma değişkenlerine yazamadığı değerler.",
         "duplicate-value": "Aynı değere sahip üç ya da daha fazla renk token’ı. Hepsini tek bir token’a bağlamak onları uyumlu tutar."
       }
+    },
+    "handoff": {
+      "open": "Geliştiriciye teslim",
+      "openHint": "Bu token’ları CLI, bir MCP istemcisi ya da API ile çekin",
+      "title": "Geliştiriciye teslim",
+      "description": "Kodu UISqueezy ile senkron tutun: aynı dosyalar, doğrudan projeden.",
+      "close": "Kapat",
+      "copy": "Kopyala",
+      "noProject": {
+        "title": "Bir UISqueezy projesi bağlayın",
+        "signedOut": "CLI, MCP ve API token’ları bir UISqueezy projesinden okur. Teslim etmek için giriş yapın ve bu dosyayı bir projeye bağlayın.",
+        "linked": "CLI, MCP ve API token’ları bir UISqueezy projesinden okur. Teslim etmek için bu dosyayı Ana sayfadan bir projeye bağlayın.",
+        "signIn": "Giriş yap"
+      },
+      "cli": {
+        "intro": "Bu dosyaları bir repoya yazın ve yerelde ya da CI’da güncel tutun.",
+        "tokenTitle": "Erişim token’ı oluşturun",
+        "tokenInfo": "export:read yetkili bir proje erişim token’ı. Commit’lenen bir dosyada değil, ortam değişkeninde saklayın.",
+        "tokenLink": "UISqueezy’de token oluştur",
+        "configTitle": "Ayar dosyasını ekleyin",
+        "configInfo": "Repo kökünde uisqueezy.config.json olarak kaydedin. Yollar bu dosyaya göredir, istediğiniz gibi değiştirebilirsiniz.",
+        "runTitle": "Kurun ve çekin",
+        "runInfo": "Değişmeyen dosyalar yeniden indirilmez.",
+        "check": "CI’da commit’lenen dosyalar güncel değilse build’i durdurun:",
+        "gaps": "CLI {{settings}} için UISqueezy’nin varsayılanını yazar. Bu ayarları korumak için API’yi kullanın.",
+        "gap": {
+          "colorFormat": "renk formatı",
+          "prefix": "önek",
+          "collections": "collection seçimi",
+          "aliases": "alias’lar"
+        },
+        "unsupported": "CLI henüz {{format}} yazmıyor. Bu formatı API sekmesinden indirebilirsiniz."
+      },
+      "mcp": {
+        "intro": "Bir AI asistanının projenin token’larını doğrudan UISqueezy’den okumasını sağlayın.",
+        "keyTitle": "MCP anahtarı oluşturun",
+        "keyInfo": "mcp:read yetkili bir anahtar. Ortam değişkeninde saklayın.",
+        "keyLink": "UISqueezy’de anahtar oluştur",
+        "clientTitle": "UISqueezy’yi istemcinize ekleyin",
+        "fileHint": "Bunu {{file}} dosyasına ekleyin.",
+        "commandHint": "Bu komutu bir terminalde çalıştırın."
+      },
+      "api": {
+        "intro": "Bu dosyayı aynı ayarlarla herhangi bir script’ten indirin.",
+        "urlTitle": "Export adresi",
+        "urlInfo": "Token’ın Bearer header’ı olarak gönderildiği bir GET isteği. Adres bu export’un format ve ayarlarını taşır.",
+        "curlTitle": "Örnek istek"
+      }
     }
   },
   "designTokens": {

@@ -11,7 +11,15 @@
  */
 
 export { DesignTokensViewMapper, FIGMA_FILE_SOURCE_ID, LocalManifestBuilder, TokenHealth } from './design-tokens'
-export { EXPORT_COLOR_FORMATS, ExportFiles, ExportFormats } from './export'
+export {
+  DeveloperHandoff,
+  EXPORT_COLOR_FORMATS,
+  ExportFiles,
+  ExportFormats,
+  type HandoffCliGap,
+  type HandoffMcpClient,
+  type IHandoff,
+} from './export'
 export {
   outdatedAckMessage,
   rejectionText,

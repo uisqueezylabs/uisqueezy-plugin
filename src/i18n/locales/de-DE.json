@@ -402,6 +402,54 @@
         "unsupported": "Werte, die UISqueezy nicht in Figma-Variablen schreiben kann.",
         "duplicate-value": "Drei oder mehr Farb-Tokens mit demselben Wert. Verweise auf ein Token halten sie synchron."
       }
+    },
+    "handoff": {
+      "open": "Übergabe an Entwickler",
+      "openHint": "Diese Tokens mit der CLI, einem MCP-Client oder der API abrufen",
+      "title": "Übergabe an Entwickler",
+      "description": "Code mit UISqueezy synchron halten: dieselben Dateien, direkt aus dem Projekt.",
+      "close": "Schließen",
+      "copy": "Kopieren",
+      "noProject": {
+        "title": "UISqueezy-Projekt verbinden",
+        "signedOut": "CLI, MCP und API lesen die Tokens aus einem UISqueezy-Projekt. Melde dich an und verknüpfe diese Datei mit einem Projekt, um sie zu übergeben.",
+        "linked": "CLI, MCP und API lesen die Tokens aus einem UISqueezy-Projekt. Verknüpfe diese Datei auf der Startseite mit einem Projekt, um sie zu übergeben.",
+        "signIn": "Anmelden"
+      },
+      "cli": {
+        "intro": "Schreibe diese Dateien in ein Repository und halte sie lokal oder in der CI aktuell.",
+        "tokenTitle": "Zugriffstoken erstellen",
+        "tokenInfo": "Ein Projekt-Zugriffstoken mit dem Scope export:read. Bewahre es in einer Umgebungsvariable auf, nie in einer committeten Datei.",
+        "tokenLink": "Token in UISqueezy erstellen",
+        "configTitle": "Konfiguration hinzufügen",
+        "configInfo": "Speichere sie als uisqueezy.config.json im Repository-Stamm. Pfade sind relativ zu dieser Datei und frei änderbar.",
+        "runTitle": "Installieren und abrufen",
+        "runInfo": "Unveränderte Dateien werden nicht erneut geladen.",
+        "check": "In der CI den Build abbrechen, wenn committete Dateien veraltet sind:",
+        "gaps": "Die CLI schreibt für {{settings}} den UISqueezy-Standard. Nutze die API, um diese Einstellungen zu behalten.",
+        "gap": {
+          "colorFormat": "Farbformat",
+          "prefix": "Präfix",
+          "collections": "Collections",
+          "aliases": "Aliase"
+        },
+        "unsupported": "Die CLI schreibt {{format}} noch nicht. Lade dieses Format im Tab API herunter."
+      },
+      "mcp": {
+        "intro": "Lass einen KI-Assistenten die Tokens des Projekts direkt aus UISqueezy lesen.",
+        "keyTitle": "MCP-Schlüssel erstellen",
+        "keyInfo": "Ein Schlüssel mit dem Scope mcp:read. Bewahre ihn in einer Umgebungsvariable auf.",
+        "keyLink": "Schlüssel in UISqueezy erstellen",
+        "clientTitle": "UISqueezy zum Client hinzufügen",
+        "fileHint": "Füge dies zu {{file}} hinzu.",
+        "commandHint": "Führe diesen Befehl in einem Terminal aus."
+      },
+      "api": {
+        "intro": "Lade genau diese Datei mit diesen Einstellungen aus jedem Skript herunter.",
+        "urlTitle": "Export-Adresse",
+        "urlInfo": "GET-Anfrage mit dem Token als Bearer-Header. Die Adresse enthält Format und Einstellungen dieses Exports.",
+        "curlTitle": "Beispielanfrage"
+      }
     }
   },
   "designTokens": {

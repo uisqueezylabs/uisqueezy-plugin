@@ -50,6 +50,10 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
       return (
         <ExportScreen
           projectName={config.projectName}
+          projectId={
+            app.isAuthenticated && designTokens.source !== 'figma' && config.projectId ? config.projectId : null
+          }
+          signedIn={app.isAuthenticated}
           canExport={app.isAuthenticated || designTokens.source === 'figma'}
           fromFigma={designTokens.source === 'figma'}
           axes={exports.axes}

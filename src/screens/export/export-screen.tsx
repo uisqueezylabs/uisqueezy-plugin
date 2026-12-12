@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import { Sparkles } from 'lucide-react'
+import { Sparkles, SquareTerminal } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Loader, Skeleton } from '@/components/loader'
 import { SignInPanel } from '@/components/sign-in-panel'
@@ -15,14 +15,15 @@ import {
   ExportCodeWindow,
   ExportFileExplorer,
   ExportFormatGrid,
+  ExportHandoffSheet,
   ExportHealthPanel,
   ExportOptions,
   ExportOutputSettings,
   ExportStepCard,
   ExportToolbar,
 } from '@/screens/export/components'
-import { ExportFile } from '@/screens/export/utils'
-import { ExportFiles, ExportFormats } from '@/shared'
+import { ExportFile, HANDOFF_ENV } from '@/screens/export/utils'
+import { DeveloperHandoff, ExportFiles, ExportFormats } from '@/shared'
 import type {
   ExportFormatId,
   IExportFormat,
@@ -32,10 +33,13 @@ import type {
   ITokenHealthIssue,
   ITokenHealthReport,
 } from '@/types'
-import { Button } from '@/ui'
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@/ui'
 
 interface IExportScreenProps {
   projectName?: string
+  /** UISqueezy project the files come from; null when they are made from the open Figma file. */
+  projectId: string | null
+  signedIn: boolean
   /** Signed in, or reading the open Figma file (no UISqueezy project): the plugin renders the files. */
   canExport: boolean
   /** The files are made from the open Figma file, not from a UISqueezy project. */
@@ -176,6 +180,10 @@ function ExportConfigureView({
 
 function ExportResultView({
   fromFigma,
+  projectId,
+  projectName,
+  signedIn,
+  onSignIn,
   options,
   result,
   status,
@@ -195,6 +203,21 @@ function ExportResultView({
   const [picked, setPicked] = useState('main')
   const activeFile = files.find((file) => file.key === picked) ?? files[0]
   const downloads = files.filter((file) => file.role !== 'mode')
+  const [handoffOpen, setHandoffOpen] = useState(false)
+  const hasModes = current?.hasModes ?? false
+  const handoff = useMemo(
+    () =>
+      projectId
+        ? DeveloperHandoff.build({
+            ...HANDOFF_ENV,
+            projectId,
+            projectName: projectName || 'tokens',
+            options,
+            hasModes,
+          })
+        : null,
+    [projectId, projectName, options, hasModes],
+  )
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, background: 'var(--bg)' }}>
@@ -206,6 +229,24 @@ function ExportResultView({
         onDownload={() => {
           for (const file of downloads) ExportFile.download(file.name, file.content)
         }}
+      >
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="outline" onClick={() => setHandoffOpen(true)} aria-label={t('export.handoff.open')}>
+              <SquareTerminal aria-hidden="true" />
+              <span className="max-[899px]:hidden">{t('export.handoff.open')}</span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t('export.handoff.openHint')}</TooltipContent>
+        </Tooltip>
+      </ExportToolbar>
+      <ExportHandoffSheet
+        open={handoffOpen}
+        onOpenChange={setHandoffOpen}
+        format={format}
+        handoff={handoff}
+        signedIn={signedIn}
+        onSignIn={onSignIn}
       />
       <div aria-busy={loading} style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
         {status === 'error' ? (

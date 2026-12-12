@@ -402,6 +402,54 @@
         "unsupported": "Values UISqueezy cannot write to Figma variables.",
         "duplicate-value": "Three or more color tokens with the same value. Pointing them to one token keeps them in step."
       }
+    },
+    "handoff": {
+      "open": "Developer handoff",
+      "openHint": "Pull these tokens with the CLI, an MCP client or the API",
+      "title": "Developer handoff",
+      "description": "Keep code in sync with UISqueezy: the same files, pulled from the project.",
+      "close": "Close",
+      "copy": "Copy",
+      "noProject": {
+        "title": "Connect a UISqueezy project",
+        "signedOut": "The CLI, MCP and API read the tokens from a UISqueezy project. Sign in and link this file to a project to hand them off.",
+        "linked": "The CLI, MCP and API read the tokens from a UISqueezy project. Link this file to a project from Home to hand them off.",
+        "signIn": "Sign in"
+      },
+      "cli": {
+        "intro": "Write these files into a repository and keep them up to date, locally or in CI.",
+        "tokenTitle": "Create an access token",
+        "tokenInfo": "A project access token with the export:read scope. Keep it in an environment variable, never in a file you commit.",
+        "tokenLink": "Create a token in UISqueezy",
+        "configTitle": "Add the config",
+        "configInfo": "Save it as uisqueezy.config.json in the repository root. Paths are relative to this file; change them as you like.",
+        "runTitle": "Install and pull",
+        "runInfo": "Unchanged files are not downloaded again.",
+        "check": "In CI, fail the build when committed files are out of date:",
+        "gaps": "The CLI writes UISqueezy’s default for {{settings}}. Use the API to keep these settings.",
+        "gap": {
+          "colorFormat": "color format",
+          "prefix": "prefix",
+          "collections": "collections",
+          "aliases": "aliases"
+        },
+        "unsupported": "The CLI does not write {{format}} yet. Use the API tab to download this format."
+      },
+      "mcp": {
+        "intro": "Let an AI assistant read the project’s tokens directly from UISqueezy.",
+        "keyTitle": "Create an MCP key",
+        "keyInfo": "A key with the mcp:read scope. Keep it in an environment variable.",
+        "keyLink": "Create a key in UISqueezy",
+        "clientTitle": "Add UISqueezy to your client",
+        "fileHint": "Add this to {{file}}.",
+        "commandHint": "Run this command in a terminal."
+      },
+      "api": {
+        "intro": "Download this exact file with these settings from any script.",
+        "urlTitle": "Export address",
+        "urlInfo": "GET request with the token as a Bearer header. The address carries the format and settings of this export.",
+        "curlTitle": "Example request"
+      }
     }
   },
   "designTokens": {
