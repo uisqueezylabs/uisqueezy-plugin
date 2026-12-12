@@ -180,10 +180,11 @@ export function DesignTokensScreen({
           source={source}
           onRefresh={onRefresh}
           onNewToken={
-            editable
+            editable && screen.section?.kind !== 'styles'
               ? () => {
                   const target = screen.collection ?? view.collections[0]
-                  if (target) editor.openNew(target)
+                  const preset = screen.section?.kind === 'preset' ? screen.section.preset : null
+                  if (target) editor.openNew(target, preset)
                 }
               : undefined
           }

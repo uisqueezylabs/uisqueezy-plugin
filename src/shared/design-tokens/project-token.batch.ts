@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import type { IBatchRequest, VariableValue } from '@contract/v3'
+import { type IBatchRequest, PRESETS, type PresetKey, type VariableScope, type VariableValue } from '@contract/v3'
 import { ColorFormat } from '@/shared/export/renderers/color.format'
 import type { ITokenDraft, TokenDraftValue } from '@/types'
 
@@ -24,12 +24,22 @@ export class ProjectTokenBatch {
       Object.entries(draft.values).map(([modeId, value]) => [modeId, ProjectTokenBatch.value(value)]),
     )
     if (!draft.variableId) {
+      const unitHint = draft.preset ? PRESETS[draft.preset as PresetKey]?.defaults.unitHint : undefined
       return {
         operations: [
           {
             op: 'create',
             ref: NEW_TOKEN_REF,
-            data: { collectionId: draft.collectionId, name, resolvedType: draft.type, description, valuesByMode },
+            data: {
+              collectionId: draft.collectionId,
+              name,
+              resolvedType: draft.type,
+              description,
+              valuesByMode,
+              ...(draft.scopes ? { scopes: draft.scopes as VariableScope[] } : {}),
+              ...(draft.tags ? { tags: draft.tags } : {}),
+              ...(unitHint ? { unitHint } : {}),
+            },
           },
         ],
       }

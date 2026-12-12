@@ -53,6 +53,7 @@ export class LocalTokenWriter {
       const collection = await figma.variables.getVariableCollectionByIdAsync(draft.collectionId)
       if (!collection) throw new Error(CURRENT.t('messages.localToken.collectionMissing'))
       variable = figma.variables.createVariable(name, collection, draft.type)
+      if (draft.scopes && draft.type !== 'BOOLEAN') variable.scopes = draft.scopes as VariableScope[]
     }
     const description = draft.description.trim()
     if (variable.description !== description) variable.description = description

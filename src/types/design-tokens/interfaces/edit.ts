@@ -25,6 +25,14 @@ export interface ITokenDraft {
   description: string
   /** Figma mode id → value. */
   values: Record<string, TokenDraftValue>
+  /**
+   * New tokens only: Figma scopes and UISqueezy tags of the page the token is created on (Font size →
+   * FONT_SIZE), so it shows on that page. Missing: Figma's default.
+   */
+  scopes?: string[]
+  tags?: string[]
+  /** New tokens only: the page the token is created on; its type can't be changed then. */
+  preset?: string
 }
 
 /** Fields the editor shows an error under: `name`, `description` or `value:<modeId>`. */

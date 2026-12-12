@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import type { PresetKey } from '@contract/v3'
 import { useRef, useState } from 'react'
 import { usePluginMessage } from '@/hooks/usePluginMessage'
 import { useI18n } from '@/i18n'
@@ -32,7 +33,8 @@ export interface ITokenEditor {
   /** UISqueezy refused the delete because other tokens reference it: ask to delete anyway. */
   referenced: boolean
   canSave: boolean
-  openNew: (collection: IDesignTokenCollectionView) => void
+  /** `preset`: the token page it is created on (type, scopes and tags of that page). */
+  openNew: (collection: IDesignTokenCollectionView, preset?: PresetKey | null) => void
   openEdit: (variable: IDesignTokenVariableView) => void
   close: () => void
   update: (draft: ITokenDraft) => void
@@ -116,7 +118,7 @@ export function useTokenEditor(
     confirmingDelete,
     referenced,
     canSave: Boolean(draft) && changed && busy === null,
-    openNew: (collection) => start(TokenDraft.empty(collection)),
+    openNew: (collection, preset = null) => start(TokenDraft.empty(collection, preset)),
     openEdit: (variable) => {
       const collection = view?.collections.find((item) => item.id === variable.collectionId)
       if (collection) start(TokenDraft.fromView(variable, collection))

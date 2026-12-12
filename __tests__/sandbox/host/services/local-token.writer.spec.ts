@@ -74,6 +74,19 @@ describe('LocalTokenWriter', () => {
     expect(notes).toEqual(['Token created'])
   })
 
+  it("gives a token created on a page that page's scopes", async () => {
+    await LocalTokenWriter.save('r6', {
+      collectionId: collection.id,
+      name: 'radius/md',
+      type: 'FLOAT',
+      description: '',
+      values: { m1: { kind: 'number', text: '8' } },
+      preset: 'radius',
+      scopes: ['CORNER_RADIUS'],
+    })
+    expect((file.byName('radius/md') as Variable).scopes).toEqual(['CORNER_RADIUS'])
+  })
+
   it('renames and updates an existing token', async () => {
     const draft: ITokenDraft = {
       variableId: brand.id,

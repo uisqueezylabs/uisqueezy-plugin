@@ -146,7 +146,7 @@ export function TokenEditor({ editor, view, access }: ITokenEditorProps) {
             </Field>
 
             {editor.isNew && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className={draft.preset ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-2 gap-3'}>
                 <Field
                   id="local-token-collection"
                   label={t('designTokens.editor.collection')}
@@ -171,27 +171,31 @@ export function TokenEditor({ editor, view, access }: ITokenEditorProps) {
                     </SelectContent>
                   </Select>
                 </Field>
-                <Field
-                  id="local-token-type"
-                  label={t('designTokens.editor.type')}
-                  info={t('designTokens.editor.typeInfo')}
-                >
-                  <Select
-                    value={draft.type}
-                    onValueChange={(next) => editor.update(TokenDraft.withType(draft, next as DesignTokenVariableType))}
+                {!draft.preset && (
+                  <Field
+                    id="local-token-type"
+                    label={t('designTokens.editor.type')}
+                    info={t('designTokens.editor.typeInfo')}
                   >
-                    <SelectTrigger id="local-token-type" className="h-8 w-full">
-                      <SelectValue>{t(`designTokens.types.${draft.type}`)}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {TYPES.map((item) => (
-                        <SelectItem key={item} value={item}>
-                          {t(`designTokens.types.${item}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
+                    <Select
+                      value={draft.type}
+                      onValueChange={(next) =>
+                        editor.update(TokenDraft.withType(draft, next as DesignTokenVariableType))
+                      }
+                    >
+                      <SelectTrigger id="local-token-type" className="h-8 w-full">
+                        <SelectValue>{t(`designTokens.types.${draft.type}`)}</SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TYPES.map((item) => (
+                          <SelectItem key={item} value={item}>
+                            {t(`designTokens.types.${item}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                )}
               </div>
             )}
 

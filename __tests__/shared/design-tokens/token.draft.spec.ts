@@ -73,6 +73,20 @@ describe('TokenDraft', () => {
     })
   })
 
+  it('takes the type, scopes and tags of the page a token is created on', () => {
+    expect(TokenDraft.empty(primitives, 'fontSize')).toMatchObject({
+      type: 'FLOAT',
+      preset: 'fontSize',
+      scopes: ['FONT_SIZE'],
+      values: { m1: { kind: 'number', text: '0' } },
+    })
+    expect(TokenDraft.empty(primitives, 'zIndex')).toMatchObject({ scopes: [], tags: ['z-index'] })
+    expect(TokenDraft.empty(primitives, 'options').type).toBe('BOOLEAN')
+    const typed = TokenDraft.withType(TokenDraft.empty(primitives, 'fontSize'), 'STRING')
+    expect(typed.scopes).toBeUndefined()
+    expect(typed.preset).toBeUndefined()
+  })
+
   it('reads a token from the view: own values, references, empty and broken values', () => {
     expect(TokenDraft.fromView(brand, primitives).values).toEqual({
       m1: { kind: 'color', text: '#FF0000' },

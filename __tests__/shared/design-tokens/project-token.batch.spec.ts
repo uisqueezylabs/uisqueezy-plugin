@@ -38,6 +38,19 @@ describe('ProjectTokenBatch', () => {
     })
   })
 
+  it('creates a token from a page with its scopes, tags and unit', () => {
+    const batch = ProjectTokenBatch.save({
+      collectionId: 'c1',
+      name: 'font/size/md',
+      type: 'FLOAT',
+      description: '',
+      values: { m1: { kind: 'number', text: '16' } },
+      preset: 'fontSize',
+      scopes: ['FONT_SIZE'],
+    })
+    expect(batch.operations[0]).toMatchObject({ op: 'create', data: { scopes: ['FONT_SIZE'], unitHint: 'px' } })
+  })
+
   it('updates name and description, then sets each mode value', () => {
     const batch = ProjectTokenBatch.save({
       variableId: 'v2',

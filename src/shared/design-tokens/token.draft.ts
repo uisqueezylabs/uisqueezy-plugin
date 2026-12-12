@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { PRESETS, type PresetKey } from '@contract/v3'
 import type { ITranslate } from '@/i18n/i18n'
 import { ColorFormat } from '@/shared/export/renderers/color.format'
 import type {
@@ -37,13 +38,23 @@ export class TokenDraft {
     return { kind: 'string', text: '' }
   }
 
-  static empty(collection: IDesignTokenCollectionView, type: DesignTokenVariableType = 'COLOR'): ITokenDraft {
+  /** A new token; created from a token page (Font size) it takes that page's type, scopes and tags. */
+  static empty(collection: IDesignTokenCollectionView, preset: PresetKey | null = null): ITokenDraft {
+    const definition = preset ? PRESETS[preset] : null
+    const type: DesignTokenVariableType = definition?.resolvedType ?? 'COLOR'
     return {
       collectionId: collection.id,
       name: '',
       type,
       description: '',
       values: Object.fromEntries(collection.modes.map((mode) => [mode.id, TokenDraft.defaultValue(type)])),
+      ...(definition && preset
+        ? {
+            preset,
+            scopes: [...definition.defaults.scopes],
+            ...(definition.defaults.tags ? { tags: [...definition.defaults.tags] } : {}),
+          }
+        : {}),
     }
   }
 
@@ -74,10 +85,11 @@ export class TokenDraft {
   /** Same draft with another type: own values reset to the type default, references dropped. */
   static withType(draft: ITokenDraft, type: DesignTokenVariableType): ITokenDraft {
     if (draft.type === type) return draft
+    const { scopes: _scopes, tags: _tags, preset: _preset, ...rest } = draft
     return {
-      ...draft,
+      ...rest,
       type,
-      values: Object.fromEntries(Object.keys(draft.values).map((id) => [id, TokenDraft.defaultValue(type)])),
+      values: Object.fromEntries(Object.keys(rest.values).map((id) => [id, TokenDraft.defaultValue(type)])),
     }
   }
 
