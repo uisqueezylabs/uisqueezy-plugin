@@ -14,7 +14,8 @@
       "!**/pnpm-lock.yaml",
       "!**/contract",
       "!**/__tests__/**/__fixtures__",
-      "!**/__tests__/fixtures"
+      "!**/__tests__/fixtures",
+      "!**/.changeset/*.md"
     ]
   },
   "formatter": {
