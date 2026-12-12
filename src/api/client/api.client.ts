@@ -12,6 +12,7 @@ import { ApiErrorFactory } from '@/api/http/api-error.factory'
 import { HttpTransport } from '@/api/http/http.transport'
 import { ResponseEnvelope } from '@/api/http/response.envelope'
 import { SessionManager } from '@/api/session/session.manager'
+import { CURRENT } from '@/i18n/i18n'
 import type { IPluginSession } from '@/types'
 
 /**
@@ -47,7 +48,7 @@ export class ApiClient implements IApiClient {
       try {
         return ResponseEnvelope.unwrap<T>(JSON.parse(text))
       } catch {
-        throw new ApiError(res.status, 'UISqueezy sent an unexpected response. Try again.')
+        throw new ApiError(res.status, CURRENT.t('messages.api.unexpected'))
       }
     } catch (error) {
       if (ReauthRequiredError.is(error) && this.options.onSessionEnded) {

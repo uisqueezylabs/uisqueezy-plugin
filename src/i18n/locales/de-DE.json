@@ -531,7 +531,11 @@
       "server": "UISqueezy hat gerade Probleme. Versuche es in einer Minute erneut.",
       "failed": "Anfrage fehlgeschlagen (HTTP {{status}}).",
       "creditsNeeded": "Nicht genug Credits: Diese Aktion braucht {{required}}, du hast {{balance}}. Warte, bis deine Credits zurückgesetzt werden, oder upgrade deinen Plan in UISqueezy.",
-      "credits": "Nicht genug Credits für diese Aktion. Warte, bis deine Credits zurückgesetzt werden, oder upgrade deinen Plan in UISqueezy."
+      "credits": "Nicht genug Credits für diese Aktion. Warte, bis deine Credits zurückgesetzt werden, oder upgrade deinen Plan in UISqueezy.",
+      "unexpected": "UISqueezy hat eine unerwartete Antwort gesendet. Versuche es erneut.",
+      "network": "UISqueezy ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+      "sessionEnded": "Deine UISqueezy-Sitzung ist beendet. Bitte melde dich erneut an.",
+      "signInRequired": "Bitte melde dich zuerst bei UISqueezy an."
     },
     "gate": {
       "syncWithoutCredits": "Gerade nicht genug Credits, um eine Synchronisierung in UISqueezy zu speichern. Die Synchronisierung aktualisiert diese Figma-Datei trotzdem; UISqueezy speichert sie, sobald Credits verfügbar sind.",
@@ -661,6 +665,14 @@
       "layerBlur": "Ebenenunschärfe",
       "backgroundBlur": "Hintergrundunschärfe",
       "none": "Keine Effekte"
+    },
+    "auth": {
+      "waiting": "Warte auf Bestätigung im Browser…",
+      "reconnecting": "Verbindung unterbrochen. Warte weiter auf Bestätigung im Browser…",
+      "expired": "Die Anmeldung ist abgelaufen. Bitte versuche es erneut.",
+      "consumed": "Diese Anmeldung wurde bereits verwendet. Bitte melde dich erneut an.",
+      "unexpected": "UISqueezy hat eine unerwartete Anmeldeantwort gesendet. Versuche es erneut.",
+      "incomplete": "UISqueezy hat eine unvollständige Anmeldeantwort gesendet. Bitte melde dich erneut an."
     }
   }
 }

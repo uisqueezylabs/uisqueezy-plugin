@@ -531,7 +531,11 @@
       "server": "UISqueezy is having trouble right now. Try again in a minute.",
       "failed": "Request failed (HTTP {{status}}).",
       "creditsNeeded": "Not enough credits: this action needs {{required}}, you have {{balance}}. Wait for your credits to reset or upgrade your plan in UISqueezy.",
-      "credits": "Not enough credits for this action. Wait for your credits to reset or upgrade your plan in UISqueezy."
+      "credits": "Not enough credits for this action. Wait for your credits to reset or upgrade your plan in UISqueezy.",
+      "unexpected": "UISqueezy sent an unexpected response. Try again.",
+      "network": "Could not reach UISqueezy. Check your connection and try again.",
+      "sessionEnded": "Your UISqueezy session has ended. Please sign in again.",
+      "signInRequired": "Please sign in to UISqueezy first."
     },
     "gate": {
       "syncWithoutCredits": "Not enough credits to record a sync in UISqueezy right now. Sync still updates this Figma file; UISqueezy records it once credits are available.",
@@ -661,6 +665,14 @@
       "layerBlur": "Layer blur",
       "backgroundBlur": "Background blur",
       "none": "No effects"
+    },
+    "auth": {
+      "waiting": "Waiting for browser approval…",
+      "reconnecting": "Connection lost. Still waiting for browser approval…",
+      "expired": "Sign in expired. Please try again.",
+      "consumed": "This sign in was already used. Please sign in again.",
+      "unexpected": "UISqueezy sent an unexpected sign in response. Try again.",
+      "incomplete": "UISqueezy sent an incomplete sign in response. Please sign in again."
     }
   }
 }

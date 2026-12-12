@@ -15,6 +15,7 @@ import { ApiError } from '@/api/errors/api.error'
 import { ApiErrorFactory } from '@/api/http/api-error.factory'
 import { HttpTransport } from '@/api/http/http.transport'
 import { ResponseEnvelope } from '@/api/http/response.envelope'
+import { CURRENT } from '@/i18n/i18n'
 import type { IPluginSession } from '@/types'
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
@@ -32,13 +33,24 @@ export class DeviceLoginFlow {
   static readonly POLL_TIMEOUT_MS = 15_000
   static readonly DEFAULT_LIFETIME_MS = 10 * 60 * 1000
 
+  /** Sign-in progress and outcome texts, in the plugin's language when read. */
   static readonly MESSAGES = {
-    opening: 'Opening UISqueezy sign in...',
-    waiting: 'Waiting for browser approval...',
-    reconnecting: 'Connection lost. Still waiting for browser approval...',
-    expired: 'Sign in expired. Please try again.',
-    consumed: 'This sign in was already used. Please sign in again.',
-  } as const
+    get opening() {
+      return CURRENT.t('common.openingSignIn')
+    },
+    get waiting() {
+      return CURRENT.t('messages.auth.waiting')
+    },
+    get reconnecting() {
+      return CURRENT.t('messages.auth.reconnecting')
+    },
+    get expired() {
+      return CURRENT.t('messages.auth.expired')
+    },
+    get consumed() {
+      return CURRENT.t('messages.auth.consumed')
+    },
+  }
 
   private readonly transport: HttpTransport
   private readonly now: () => number
@@ -113,7 +125,7 @@ export class DeviceLoginFlow {
     if (!res.ok) throw await ApiErrorFactory.fromResponse(res)
     const created = ResponseEnvelope.unwrap<ICreatedLoginSession>(await res.json())
     if (!created?.sessionId || !created.verificationUrl) {
-      throw new ApiError(502, 'UISqueezy sent an unexpected sign in response. Try again.')
+      throw new ApiError(502, CURRENT.t('messages.auth.unexpected'))
     }
     return created
   }
@@ -124,7 +136,7 @@ export class DeviceLoginFlow {
 
   private static toSession(poll: ILoginPollResponse): IPluginSession {
     if (!poll.accessToken || !poll.refreshToken || !poll.user) {
-      throw new ApiError(502, 'UISqueezy sent an incomplete sign in response. Please sign in again.')
+      throw new ApiError(502, CURRENT.t('messages.auth.incomplete'))
     }
     return { accessToken: poll.accessToken, refreshToken: poll.refreshToken, user: poll.user }
   }

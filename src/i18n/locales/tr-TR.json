@@ -531,7 +531,11 @@
       "server": "UISqueezy şu an sorun yaşıyor. Bir dakika sonra tekrar dene.",
       "failed": "İstek başarısız oldu (HTTP {{status}}).",
       "creditsNeeded": "Yeterli kredi yok: bu işlem {{required}} kredi istiyor, sende {{balance}} var. Kredilerinin yenilenmesini bekle ya da UISqueezy’de planını yükselt.",
-      "credits": "Bu işlem için yeterli kredi yok. Kredilerinin yenilenmesini bekle ya da UISqueezy’de planını yükselt."
+      "credits": "Bu işlem için yeterli kredi yok. Kredilerinin yenilenmesini bekle ya da UISqueezy’de planını yükselt.",
+      "unexpected": "UISqueezy beklenmeyen bir yanıt gönderdi. Tekrar deneyin.",
+      "network": "UISqueezy’ye ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+      "sessionEnded": "UISqueezy oturumunuz sona erdi. Lütfen yeniden giriş yapın.",
+      "signInRequired": "Lütfen önce UISqueezy’ye giriş yapın."
     },
     "gate": {
       "syncWithoutCredits": "Şu an UISqueezy’de senkronu kaydetmeye yetecek kredi yok. Senkron yine de bu Figma dosyasını günceller; UISqueezy krediler gelince kaydeder.",
@@ -661,6 +665,14 @@
       "layerBlur": "Katman bulanıklığı",
       "backgroundBlur": "Arka plan bulanıklığı",
       "none": "Efekt yok"
+    },
+    "auth": {
+      "waiting": "Tarayıcıdan onay bekleniyor…",
+      "reconnecting": "Bağlantı koptu. Tarayıcıdan onay hâlâ bekleniyor…",
+      "expired": "Girişin süresi doldu. Lütfen tekrar deneyin.",
+      "consumed": "Bu giriş zaten kullanıldı. Lütfen yeniden giriş yapın.",
+      "unexpected": "UISqueezy beklenmeyen bir giriş yanıtı gönderdi. Tekrar deneyin.",
+      "incomplete": "UISqueezy eksik bir giriş yanıtı gönderdi. Lütfen yeniden giriş yapın."
     }
   }
 }

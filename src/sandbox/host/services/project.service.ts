@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import { ApiError, ReauthRequiredError, SIGN_IN_REQUIRED_MESSAGE } from '@/api'
+import { ApiError, ReauthRequiredError } from '@/api'
 import { CURRENT } from '@/i18n/i18n'
 import { ActionGate, type GatedAction } from '@/shared'
 import type { IOrganizationSummary, IPluginCapabilities, IProjectConfig, IProjectSummary } from '@/types'
@@ -57,7 +57,7 @@ export class ProjectService {
    * UISqueezy tokens): the role may have changed since the UI loaded its capabilities.
    */
   async assertActionAllowed(projectId: string, action: GatedAction): Promise<IPluginCapabilities> {
-    if (!this.ctx.storedConfig?.session) throw new Error(SIGN_IN_REQUIRED_MESSAGE)
+    if (!this.ctx.storedConfig?.session) throw new Error(ReauthRequiredError.SIGN_IN_REQUIRED)
     const capabilities = await this.refreshCapabilities(projectId)
     const gate = ActionGate.forAction(capabilities, action)
     if (!gate.allowed) throw new Error(gate.message ?? CURRENT.t('messages.gate.notAllowed'))
@@ -157,7 +157,7 @@ export class ProjectService {
    */
   async createProject(name: string): Promise<void> {
     try {
-      if (!this.ctx.storedConfig?.session) throw new Error(SIGN_IN_REQUIRED_MESSAGE)
+      if (!this.ctx.storedConfig?.session) throw new Error(ReauthRequiredError.SIGN_IN_REQUIRED)
       const project = await this.ctx.api.request<IProjectSummary>('/plugin/projects', {
         method: 'POST',
         body: { name },

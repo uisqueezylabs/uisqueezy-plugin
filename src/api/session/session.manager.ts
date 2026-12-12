@@ -13,6 +13,7 @@ import type { HttpTransport } from '@/api/http/http.transport'
 import { Jwt } from '@/api/http/jwt'
 import { ResponseEnvelope } from '@/api/http/response.envelope'
 import type { ISessionStore } from '@/api/session/interfaces/store'
+import { CURRENT } from '@/i18n/i18n'
 import type { IPluginSession } from '@/types'
 
 /**
@@ -107,7 +108,7 @@ export class SessionManager {
     if (!res.ok) throw await ApiErrorFactory.fromResponse(res)
 
     const pair = ResponseEnvelope.readTokenPair(await res.json().catch(() => null))
-    if (!pair) throw new ApiError(502, 'UISqueezy sent an unexpected sign in response. Try again.')
+    if (!pair) throw new ApiError(502, CURRENT.t('messages.auth.unexpected'))
 
     const next: IPluginSession = { ...current, accessToken: pair.accessToken, refreshToken: pair.refreshToken }
     await this.store.write(next)
