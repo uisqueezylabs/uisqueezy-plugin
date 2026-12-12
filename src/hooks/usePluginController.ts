@@ -163,6 +163,12 @@ export function usePluginController() {
         if (!isActiveProject(msg.projectId)) return
         exporter.applyError(msg.requestId, msg.message)
         return
+      case 'local-export-source':
+        exporter.applyLocalSource(msg)
+        return
+      case 'local-export-error':
+        exporter.applyLocalError(msg.purpose, msg.requestId, msg.message)
+        return
       case 'design-tokens-error':
         if (msg.projectId !== designTokensKeyRef.current) return
         designTokens.applyError(msg.message)

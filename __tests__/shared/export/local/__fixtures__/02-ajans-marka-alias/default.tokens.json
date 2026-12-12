@@ -1,0 +1,1755 @@
+{
+  "color": {
+    "core": {
+      "blue": {
+        "50": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9255,
+              0.949,
+              0.9922
+            ],
+            "hex": "#ecf2fd"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:1",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/blue/50"
+            }
+          }
+        },
+        "100": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8157,
+              0.8706,
+              0.9843
+            ],
+            "hex": "#d0defb"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:2",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/blue/100"
+            }
+          }
+        },
+        "200": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6353,
+              0.7373,
+              0.9647
+            ],
+            "hex": "#a2bcf6"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:3",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/blue/200"
+            }
+          }
+        },
+        "300": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4157,
+              0.5843,
+              0.9451
+            ],
+            "hex": "#6a95f1"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:4",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/blue/300"
+            }
+          }
+        },
+        "400": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1961,
+              0.4275,
+              0.9255
+            ],
+            "hex": "#326dec"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:5",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/blue/400"
+            }
+          }
+        },
+        "500": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0784,
+              0.3137,
+              0.8235
+            ],
+            "hex": "#1450d2"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:6",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/blue/500"
+            }
+          }
+        },
+        "600": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0588,
+              0.2431,
+              0.6392
+            ],
+            "hex": "#0f3ea3"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:7",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/blue/600"
+            }
+          }
+        },
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0431,
+              0.1804,
+              0.4745
+            ],
+            "hex": "#0b2e79"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:8",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/blue/700"
+            }
+          }
+        },
+        "800": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0314,
+              0.1255,
+              0.3294
+            ],
+            "hex": "#082054"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:9",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/blue/800"
+            }
+          }
+        },
+        "900": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0196,
+              0.0784,
+              0.2
+            ],
+            "hex": "#051433"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:10",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/blue/900"
+            }
+          }
+        }
+      },
+      "orange": {
+        "50": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9961,
+              0.9529,
+              0.9216
+            ],
+            "hex": "#fef3eb"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:11",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/orange/50"
+            }
+          }
+        },
+        "100": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9961,
+              0.8824,
+              0.8039
+            ],
+            "hex": "#fee1cd"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:12",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/orange/100"
+            }
+          }
+        },
+        "200": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9882,
+              0.7686,
+              0.6118
+            ],
+            "hex": "#fcc49c"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:13",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/orange/200"
+            }
+          }
+        },
+        "300": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9843,
+              0.6275,
+              0.3765
+            ],
+            "hex": "#fba060"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:14",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/orange/300"
+            }
+          }
+        },
+        "400": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9765,
+              0.4902,
+              0.1412
+            ],
+            "hex": "#f97d24"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:15",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/orange/400"
+            }
+          }
+        },
+        "500": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8784,
+              0.3804,
+              0.0235
+            ],
+            "hex": "#e06106"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:16",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/orange/500"
+            }
+          }
+        },
+        "600": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6824,
+              0.2941,
+              0.0157
+            ],
+            "hex": "#ae4b04"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:17",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/orange/600"
+            }
+          }
+        },
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5059,
+              0.2196,
+              0.0118
+            ],
+            "hex": "#813803"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:18",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/orange/700"
+            }
+          }
+        },
+        "800": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3529,
+              0.1529,
+              0.0078
+            ],
+            "hex": "#5a2702"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:19",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/orange/800"
+            }
+          }
+        },
+        "900": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2157,
+              0.0941,
+              0.0039
+            ],
+            "hex": "#371801"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:20",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/orange/900"
+            }
+          }
+        }
+      },
+      "gray": {
+        "50": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9569,
+              0.9569,
+              0.9647
+            ],
+            "hex": "#f4f4f6"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:21",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/gray/50"
+            }
+          }
+        },
+        "100": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8863,
+              0.8941,
+              0.9137
+            ],
+            "hex": "#e2e4e9"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:22",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/gray/100"
+            }
+          }
+        },
+        "200": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7765,
+              0.7922,
+              0.8235
+            ],
+            "hex": "#c6cad2"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:23",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/gray/200"
+            }
+          }
+        },
+        "300": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6431,
+              0.6667,
+              0.7176
+            ],
+            "hex": "#a4aab7"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:24",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/gray/300"
+            }
+          }
+        },
+        "400": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5059,
+              0.5412,
+              0.6118
+            ],
+            "hex": "#818a9c"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:25",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/gray/400"
+            }
+          }
+        },
+        "500": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3961,
+              0.4314,
+              0.5059
+            ],
+            "hex": "#656e81"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:26",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/gray/500"
+            }
+          }
+        },
+        "600": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3098,
+              0.3373,
+              0.3922
+            ],
+            "hex": "#4f5664"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:27",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/gray/600"
+            }
+          }
+        },
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2275,
+              0.251,
+              0.2902
+            ],
+            "hex": "#3a404a"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:28",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/gray/700"
+            }
+          }
+        },
+        "800": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1569,
+              0.1725,
+              0.2
+            ],
+            "hex": "#282c33"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:29",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/gray/800"
+            }
+          }
+        },
+        "900": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.098,
+              0.1059,
+              0.1216
+            ],
+            "hex": "#191b1f"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:30",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/gray/900"
+            }
+          }
+        }
+      },
+      "green": {
+        "50": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9333,
+              0.9882,
+              0.9529
+            ],
+            "hex": "#eefcf3"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:31",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/green/50"
+            }
+          }
+        },
+        "100": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8314,
+              0.9686,
+              0.8824
+            ],
+            "hex": "#d4f7e1"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:32",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/green/100"
+            }
+          }
+        },
+        "200": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6588,
+              0.9412,
+              0.7608
+            ],
+            "hex": "#a8f0c2"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:33",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/green/200"
+            }
+          }
+        },
+        "300": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4549,
+              0.9059,
+              0.6196
+            ],
+            "hex": "#74e79e"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:34",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/green/300"
+            }
+          }
+        },
+        "400": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.251,
+              0.8667,
+              0.4784
+            ],
+            "hex": "#40dd7a"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:35",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/green/400"
+            }
+          }
+        },
+        "500": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1333,
+              0.7647,
+              0.3647
+            ],
+            "hex": "#22c35d"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:36",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/green/500"
+            }
+          }
+        },
+        "600": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1059,
+              0.5961,
+              0.2863
+            ],
+            "hex": "#1b9849"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:37",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/green/600"
+            }
+          }
+        },
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0784,
+              0.4431,
+              0.2118
+            ],
+            "hex": "#147136"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:38",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/green/700"
+            }
+          }
+        },
+        "800": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0549,
+              0.3059,
+              0.1451
+            ],
+            "hex": "#0e4e25"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:39",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/green/800"
+            }
+          }
+        },
+        "900": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0314,
+              0.1882,
+              0.0902
+            ],
+            "hex": "#083017"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:40",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/green/900"
+            }
+          }
+        }
+      },
+      "red": {
+        "50": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9882,
+              0.9294,
+              0.9294
+            ],
+            "hex": "#fceded"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:41",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/red/50"
+            }
+          }
+        },
+        "100": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9765,
+              0.8235,
+              0.8235
+            ],
+            "hex": "#f9d2d2"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:42",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/red/100"
+            }
+          }
+        },
+        "200": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.949,
+              0.651,
+              0.651
+            ],
+            "hex": "#f2a6a6"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:43",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/red/200"
+            }
+          }
+        },
+        "300": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9216,
+              0.4392,
+              0.4392
+            ],
+            "hex": "#eb7070"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:44",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/red/300"
+            }
+          }
+        },
+        "400": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8902,
+              0.2314,
+              0.2314
+            ],
+            "hex": "#e33b3b"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:45",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/red/400"
+            }
+          }
+        },
+        "500": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7882,
+              0.1137,
+              0.1137
+            ],
+            "hex": "#c91d1d"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:46",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/red/500"
+            }
+          }
+        },
+        "600": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6118,
+              0.0863,
+              0.0863
+            ],
+            "hex": "#9c1616"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:47",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/red/600"
+            }
+          }
+        },
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4549,
+              0.0667,
+              0.0667
+            ],
+            "hex": "#741111"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:48",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/red/700"
+            }
+          }
+        },
+        "800": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3137,
+              0.0431,
+              0.0431
+            ],
+            "hex": "#500b0b"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:49",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/red/800"
+            }
+          }
+        },
+        "900": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1922,
+              0.0275,
+              0.0275
+            ],
+            "hex": "#310707"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:50",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/red/900"
+            }
+          }
+        }
+      },
+      "amber": {
+        "50": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9961,
+              0.9686,
+              0.9216
+            ],
+            "hex": "#fef7eb"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:51",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/amber/50"
+            }
+          }
+        },
+        "100": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9922,
+              0.9255,
+              0.8078
+            ],
+            "hex": "#fdecce"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:52",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/amber/100"
+            }
+          }
+        },
+        "200": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9843,
+              0.851,
+              0.6157
+            ],
+            "hex": "#fbd99d"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:53",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/amber/200"
+            }
+          }
+        },
+        "300": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9725,
+              0.7569,
+              0.3843
+            ],
+            "hex": "#f8c162"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:54",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/amber/300"
+            }
+          }
+        },
+        "400": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9647,
+              0.6667,
+              0.1569
+            ],
+            "hex": "#f6aa28"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:55",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/amber/400"
+            }
+          }
+        },
+        "500": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8627,
+              0.5608,
+              0.0353
+            ],
+            "hex": "#dc8f09"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:56",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/amber/500"
+            }
+          }
+        },
+        "600": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6706,
+              0.4353,
+              0.0275
+            ],
+            "hex": "#ab6f07"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:57",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/amber/600"
+            }
+          }
+        },
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.498,
+              0.3255,
+              0.0196
+            ],
+            "hex": "#7f5305"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:58",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/amber/700"
+            }
+          }
+        },
+        "800": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3451,
+              0.2235,
+              0.0157
+            ],
+            "hex": "#583904"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:59",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/amber/800"
+            }
+          }
+        },
+        "900": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2118,
+              0.1373,
+              0.0078
+            ],
+            "hex": "#362302"
+          },
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:60",
+              "source": "custom",
+              "module": "color",
+              "path": "color/core/amber/900"
+            }
+          }
+        }
+      }
+    },
+    "semantic": {
+      "brand": {
+        "primary": {
+          "$type": "color",
+          "$value": "{color.core.blue.600}",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:61",
+              "source": "custom",
+              "module": "color",
+              "path": "color/semantic/brand/primary"
+            }
+          }
+        },
+        "primary-hover": {
+          "$type": "color",
+          "$value": "{color.core.blue.700}",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:62",
+              "source": "custom",
+              "module": "color",
+              "path": "color/semantic/brand/primary-hover"
+            }
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": "{color.core.orange.500}",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:63",
+              "source": "custom",
+              "module": "color",
+              "path": "color/semantic/brand/secondary"
+            }
+          }
+        }
+      },
+      "bg": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.core.gray.50}",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:64",
+              "source": "custom",
+              "module": "color",
+              "path": "color/semantic/bg/default"
+            }
+          }
+        },
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.core.gray.100}",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:65",
+              "source": "custom",
+              "module": "color",
+              "path": "color/semantic/bg/subtle"
+            }
+          }
+        }
+      },
+      "text": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.core.gray.900}",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:66",
+              "source": "custom",
+              "module": "color",
+              "path": "color/semantic/text/default"
+            }
+          }
+        },
+        "muted": {
+          "$type": "color",
+          "$value": "{color.core.gray.600}",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:67",
+              "source": "custom",
+              "module": "color",
+              "path": "color/semantic/text/muted"
+            }
+          }
+        }
+      },
+      "border": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.core.gray.200}",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:68",
+              "source": "custom",
+              "module": "color",
+              "path": "color/semantic/border/default"
+            }
+          }
+        }
+      },
+      "feedback": {
+        "success": {
+          "$type": "color",
+          "$value": "{color.core.green.600}",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:69",
+              "source": "custom",
+              "module": "color",
+              "path": "color/semantic/feedback/success"
+            }
+          }
+        },
+        "warning": {
+          "$type": "color",
+          "$value": "{color.core.amber.500}",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:70",
+              "source": "custom",
+              "module": "color",
+              "path": "color/semantic/feedback/warning"
+            }
+          }
+        },
+        "danger": {
+          "$type": "color",
+          "$value": "{color.core.red.600}",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:71",
+              "source": "custom",
+              "module": "color",
+              "path": "color/semantic/feedback/danger"
+            }
+          }
+        }
+      }
+    },
+    "component": {
+      "button": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.semantic.brand.primary}",
+          "$description": "alias zinciri: component → semantic → core",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:72",
+              "source": "custom",
+              "module": "color",
+              "path": "color/component/button/bg"
+            }
+          }
+        },
+        "bg-hover": {
+          "$type": "color",
+          "$value": "{color.semantic.brand.primary-hover}",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:73",
+              "source": "custom",
+              "module": "color",
+              "path": "color/component/button/bg-hover"
+            }
+          }
+        }
+      },
+      "input": {
+        "border": {
+          "$type": "color",
+          "$value": "{color.semantic.border.default}",
+          "$extensions": {
+            "com.uisqueezy": {
+              "id": "VariableID:402:74",
+              "source": "custom",
+              "module": "color",
+              "path": "color/component/input/border"
+            }
+          }
+        }
+      }
+    }
+  },
+  "spacing": {
+    "none": {
+      "$type": "dimension",
+      "$value": "{dimension.core.0}",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:402:89",
+          "source": "custom",
+          "module": "spacing",
+          "path": "spacing/none"
+        }
+      }
+    },
+    "xs": {
+      "$type": "dimension",
+      "$value": "{dimension.core.4}",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:402:90",
+          "source": "custom",
+          "module": "spacing",
+          "path": "spacing/xs"
+        }
+      }
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "{dimension.core.8}",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:402:91",
+          "source": "custom",
+          "module": "spacing",
+          "path": "spacing/sm"
+        }
+      }
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "{dimension.core.16}",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:402:92",
+          "source": "custom",
+          "module": "spacing",
+          "path": "spacing/md"
+        }
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "{dimension.core.24}",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:402:93",
+          "source": "custom",
+          "module": "spacing",
+          "path": "spacing/lg"
+        }
+      }
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "{dimension.core.32}",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:402:94",
+          "source": "custom",
+          "module": "spacing",
+          "path": "spacing/xl"
+        }
+      }
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": "{dimension.core.48}",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:402:95",
+          "source": "custom",
+          "module": "spacing",
+          "path": "spacing/2xl"
+        }
+      }
+    }
+  },
+  "dimension": {
+    "core": {
+      "0": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:75",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/0"
+          }
+        }
+      },
+      "2": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:76",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/2"
+          }
+        }
+      },
+      "4": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:77",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/4"
+          }
+        }
+      },
+      "8": {
+        "$type": "dimension",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:78",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/8"
+          }
+        }
+      },
+      "12": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:79",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/12"
+          }
+        }
+      },
+      "16": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:80",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/16"
+          }
+        }
+      },
+      "20": {
+        "$type": "dimension",
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:81",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/20"
+          }
+        }
+      },
+      "24": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:82",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/24"
+          }
+        }
+      },
+      "32": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:83",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/32"
+          }
+        }
+      },
+      "40": {
+        "$type": "dimension",
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:84",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/40"
+          }
+        }
+      },
+      "48": {
+        "$type": "dimension",
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:85",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/48"
+          }
+        }
+      },
+      "64": {
+        "$type": "dimension",
+        "$value": {
+          "value": 64,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:86",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/64"
+          }
+        }
+      },
+      "80": {
+        "$type": "dimension",
+        "$value": {
+          "value": 80,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:87",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/80"
+          }
+        }
+      },
+      "96": {
+        "$type": "dimension",
+        "$value": {
+          "value": 96,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:402:88",
+            "source": "custom",
+            "module": "size",
+            "path": "dimension/core/96"
+          }
+        }
+      }
+    }
+  },
+  "radius": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "{dimension.core.4}",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:402:96",
+          "source": "custom",
+          "module": "radii",
+          "path": "radius/sm"
+        }
+      }
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "{dimension.core.8}",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:402:97",
+          "source": "custom",
+          "module": "radii",
+          "path": "radius/md"
+        }
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "{dimension.core.12}",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:402:98",
+          "source": "custom",
+          "module": "radii",
+          "path": "radius/lg"
+        }
+      }
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "{dimension.core.16}",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:402:99",
+          "source": "custom",
+          "module": "radii",
+          "path": "radius/xl"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+[
+ {
+  "name": "default"
+ },
+ {
+  "name": "prefix-ds",
+  "prefix": "ds",
+  "formats": [
+   "css",
+   "scss",
+   "less"
+  ]
+ },
+ {
+  "name": "reset",
+  "resetDefaults": true,
+  "formats": [
+   "tailwind"
+  ]
+ },
+ {
+  "name": "package",
+  "packageName": "com.acme.tokens",
+  "formats": [
+   "kotlin"
+  ]
+ }
+]

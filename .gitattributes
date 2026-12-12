@@ -1,0 +1,2 @@
+# Golden export files are compared byte for byte: keep their LF line endings on every OS.
+__tests__/**/__fixtures__/** text eol=lf

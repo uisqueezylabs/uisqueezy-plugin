@@ -1,0 +1,94 @@
+[
+ {
+  "name": "default"
+ },
+ {
+  "name": "color-rgb",
+  "colorFormat": "rgb",
+  "formats": [
+   "css",
+   "scss",
+   "less",
+   "tailwind",
+   "ts",
+   "js",
+   "dts"
+  ]
+ },
+ {
+  "name": "color-hsl",
+  "colorFormat": "hsl",
+  "formats": [
+   "css",
+   "scss",
+   "less",
+   "tailwind",
+   "ts",
+   "js",
+   "dts"
+  ]
+ },
+ {
+  "name": "color-oklch",
+  "colorFormat": "oklch",
+  "formats": [
+   "css",
+   "scss",
+   "less",
+   "tailwind",
+   "ts",
+   "js",
+   "dts"
+  ]
+ },
+ {
+  "name": "color-p3",
+  "colorFormat": "p3",
+  "formats": [
+   "css",
+   "scss",
+   "less",
+   "tailwind",
+   "ts",
+   "js",
+   "dts"
+  ]
+ },
+ {
+  "name": "modes-none",
+  "modes": [
+   "theme/light"
+  ],
+  "formats": [
+   "css",
+   "scss",
+   "less",
+   "tailwind",
+   "ts",
+   "js",
+   "dts",
+   "swift",
+   "kotlin"
+  ]
+ },
+ {
+  "name": "resolve",
+  "resolveAliases": true
+ },
+ {
+  "name": "prefix-ds",
+  "prefix": "ds",
+  "formats": [
+   "css",
+   "scss",
+   "less"
+  ]
+ },
+ {
+  "name": "reset",
+  "resetDefaults": true,
+  "formats": [
+   "tailwind"
+  ]
+ }
+]

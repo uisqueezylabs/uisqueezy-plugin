@@ -46,7 +46,8 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
       return (
         <ExportScreen
           projectName={config.projectName}
-          isAuthenticated={app.isAuthenticated}
+          canExport={app.isAuthenticated || designTokens.source === 'figma'}
+          fromFigma={designTokens.source === 'figma'}
           axes={exports.axes}
           options={exports.options}
           result={exports.result}

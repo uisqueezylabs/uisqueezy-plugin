@@ -6,7 +6,15 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/release", "!**/node_modules", "!**/pnpm-lock.yaml", "!**/contract"]
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/release",
+      "!**/node_modules",
+      "!**/pnpm-lock.yaml",
+      "!**/contract",
+      "!**/__tests__/**/__fixtures__"
+    ]
   },
   "formatter": {
     "enabled": true,

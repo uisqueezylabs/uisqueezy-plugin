@@ -258,6 +258,7 @@
     "generate": "{{format}} oluştur",
     "generating": "{{format}} oluşturuluyor",
     "generatingCaption": "UISqueezy token’larından",
+    "generatingCaptionFigma": "Bu Figma dosyasındaki değişkenlerden",
     "error": {
       "title": "{{format}} dosyası oluşturulamadı",
       "changeSettings": "Ayarları değiştir",

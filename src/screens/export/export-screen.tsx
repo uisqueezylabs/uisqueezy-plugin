@@ -36,7 +36,10 @@ import { Button } from '@/ui'
 
 interface IExportScreenProps {
   projectName?: string
-  isAuthenticated: boolean
+  /** Signed in, or reading the open Figma file (no UISqueezy project): the plugin renders the files. */
+  canExport: boolean
+  /** The files are made from the open Figma file, not from a UISqueezy project. */
+  fromFigma: boolean
   axes: IExportModeAxis[] | null
   options: IExportOptions
   result: IExportResult | null
@@ -61,16 +64,16 @@ interface IExportScreenProps {
   onDownloadBundle: (formats: ExportFormatId[]) => void
 }
 
-/** Token files rendered by UISqueezy: pick a format, set it up, generate, then copy or download. */
+/** Token files: pick a format, set it up, generate, then copy or download. */
 export function ExportScreen(props: IExportScreenProps) {
   const { t } = useI18n()
-  const { isAuthenticated, stale, onOpen, onSignIn, stage } = props
+  const { canExport, stale, onOpen, onSignIn, stage } = props
 
   useEffect(() => {
-    if (isAuthenticated && stale) onOpen()
-  }, [isAuthenticated, stale, onOpen])
+    if (canExport && stale) onOpen()
+  }, [canExport, stale, onOpen])
 
-  if (!isAuthenticated) {
+  if (!canExport) {
     return (
       <SignInPanel
         title={t('export.signIn.title')}
@@ -172,6 +175,7 @@ function ExportConfigureView({
 }
 
 function ExportResultView({
+  fromFigma,
   options,
   result,
   status,
@@ -259,7 +263,10 @@ function ExportResultView({
               background: 'var(--bg-muted)',
             }}
           >
-            <Loader label={t('export.generating', { format: format.label })} caption={t('export.generatingCaption')} />
+            <Loader
+              label={t('export.generating', { format: format.label })}
+              caption={t(fromFigma ? 'export.generatingCaptionFigma' : 'export.generatingCaption')}
+            />
           </div>
         )}
       </div>

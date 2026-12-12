@@ -1,0 +1,346 @@
+{
+  "renk": {
+    "kırmızı-çiçek": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7843,
+          0.0627,
+          0.1804
+        ],
+        "hex": "#c8102e"
+      },
+      "$description": "Türkçe karakterli grup ve ad",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:604:1",
+          "source": "custom",
+          "module": "color",
+          "path": "renk/kırmızı-çiçek"
+        }
+      }
+    },
+    "Büyük Harf ve Boşluk": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1176,
+          0.1608,
+          0.2314
+        ],
+        "hex": "#1e293b"
+      },
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:604:2",
+          "source": "custom",
+          "module": "color",
+          "path": "renk/Büyük Harf ve Boşluk"
+        }
+      }
+    },
+    "şeffaf": {
+      "yarım": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "hex": "#000000",
+          "alpha": 0.502
+        },
+        "$description": "alpha 0.5",
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:604:3",
+            "source": "custom",
+            "module": "color",
+            "path": "renk/şeffaf/yarım"
+          }
+        }
+      },
+      "tam": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#ffffff",
+          "alpha": 0
+        },
+        "$description": "alpha 0, tamamen şeffaf",
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:604:4",
+            "source": "custom",
+            "module": "color",
+            "path": "renk/şeffaf/tam"
+          }
+        }
+      }
+    },
+    "ton": {
+      "5": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9608,
+            0.9608,
+            0.9608
+          ],
+          "hex": "#f5f5f5"
+        },
+        "$description": "'05' ile çakışabilecek ad",
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:604:6",
+            "source": "custom",
+            "module": "color",
+            "path": "renk/ton/5"
+          }
+        }
+      },
+      "05": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9804,
+            0.9804,
+            0.9804
+          ],
+          "hex": "#fafafa"
+        },
+        "$description": "başında sıfır olan ton adı",
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:604:5",
+            "source": "custom",
+            "module": "color",
+            "path": "renk/ton/05"
+          }
+        }
+      },
+      "80-a60": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1098,
+            0.1098,
+            0.1176
+          ],
+          "hex": "#1c1c1e",
+          "alpha": 0.6
+        },
+        "$extensions": {
+          "com.uisqueezy": {
+            "id": "VariableID:604:7",
+            "source": "custom",
+            "module": "color",
+            "path": "renk/ton/80-a60"
+          }
+        }
+      }
+    },
+    "cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-son": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2,
+          0.2549,
+          0.3333
+        ],
+        "hex": "#334155"
+      },
+      "$description": "çok uzun ad (>100 karakter)",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:604:8",
+          "source": "custom",
+          "module": "color",
+          "path": "renk/cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-son"
+        }
+      }
+    },
+    "kapsamsiz": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3882,
+          0.4,
+          0.9451
+        ],
+        "hex": "#6366f1"
+      },
+      "$description": "scope boş: hiçbir seçicide görünmez",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:604:9",
+          "source": "custom",
+          "module": "color",
+          "path": "renk/kapsamsiz"
+        }
+      }
+    },
+    "yayinlanmayan": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6588,
+          0.3333,
+          0.9686
+        ],
+        "hex": "#a855f7"
+      },
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:604:10",
+          "source": "custom",
+          "module": "color",
+          "path": "renk/yayinlanmayan"
+        }
+      }
+    }
+  },
+  "alias": {
+    "zincir-1": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7843,
+          0.0627,
+          0.1804
+        ],
+        "hex": "#c8102e"
+      },
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:604:22",
+          "source": "custom",
+          "module": "color",
+          "path": "alias/zincir-1"
+        }
+      }
+    },
+    "zincir-2": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7843,
+          0.0627,
+          0.1804
+        ],
+        "hex": "#c8102e"
+      },
+      "$description": "alias'ın alias'ı",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:604:23",
+          "source": "custom",
+          "module": "color",
+          "path": "alias/zincir-2"
+        }
+      }
+    }
+  },
+  "kök-seviye-token": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0549,
+        0.6471,
+        0.9137
+      ],
+      "hex": "#0ea5e9"
+    },
+    "$description": "grupsuz, kök seviyede",
+    "$extensions": {
+      "com.uisqueezy": {
+        "id": "VariableID:604:26",
+        "source": "custom",
+        "module": "color",
+        "path": "kök-seviye-token"
+      }
+    }
+  },
+  "sayi": {
+    "negatif": {
+      "$type": "number",
+      "$value": -1,
+      "$description": "z-index gibi negatif değer",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:604:11",
+          "source": "custom",
+          "module": "size",
+          "path": "sayi/negatif"
+        }
+      }
+    },
+    "sifir": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:604:12",
+          "source": "custom",
+          "module": "size",
+          "path": "sayi/sifir"
+        }
+      }
+    },
+    "ondalik": {
+      "$type": "number",
+      "$value": 0.125,
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:604:13",
+          "source": "custom",
+          "module": "size",
+          "path": "sayi/ondalik"
+        }
+      }
+    },
+    "cok-buyuk": {
+      "$type": "number",
+      "$value": 999999,
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:604:14",
+          "source": "custom",
+          "module": "size",
+          "path": "sayi/cok-buyuk"
+        }
+      }
+    },
+    "kapsamsiz": {
+      "$type": "number",
+      "$value": 42,
+      "$description": "scopes alanı hiç yok",
+      "$extensions": {
+        "com.uisqueezy": {
+          "id": "VariableID:604:15",
+          "source": "custom",
+          "module": "size",
+          "path": "sayi/kapsamsiz"
+        }
+      }
+    }
+  }
+}

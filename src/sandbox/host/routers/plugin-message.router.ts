@@ -139,6 +139,11 @@ export class PluginMessageRouter {
       return
     }
 
+    if (msg.type === 'fetch-local-export') {
+      await this.exports.handleFetchLocal(msg.requestId, msg.purpose, msg.formats)
+      return
+    }
+
     if (msg.type === 'fetch-design-tokens') {
       if (msg.source === 'figma') await this.tokens.handleFetchLocalDesignTokens()
       else await this.tokens.handleFetchDesignTokens(msg.projectId)

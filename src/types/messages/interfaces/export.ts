@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import type { IFigmaPullPayloadV3 } from '@contract/v3'
 import type { ExportFormatId, IExportModeAxis, IExportOptions, IExportResult } from '../../export'
 
 export interface IFetchExportModesMessage {
@@ -61,5 +62,34 @@ export interface IExportBundleErrorMessage {
   type: 'export-bundle-error'
   projectId: string
   requestId: number
+  message: string
+}
+
+/** What a local export (no UISqueezy project) asks the open file for. */
+export type LocalExportPurpose = 'modes' | 'export' | 'bundle'
+
+/** Reads the open Figma file for an export made in the plugin. */
+export interface IFetchLocalExportMessage {
+  type: 'fetch-local-export'
+  requestId: number
+  purpose: LocalExportPurpose
+  /** `bundle`: the picked formats, saved for the next time. */
+  formats?: ExportFormatId[]
+}
+
+export interface ILocalExportSourceMessage {
+  type: 'local-export-source'
+  requestId: number
+  purpose: LocalExportPurpose
+  payload: IFigmaPullPayloadV3
+  fileName: string
+  /** Formats last zipped in this Figma file, or null when none was saved. */
+  bundleFormats: ExportFormatId[] | null
+}
+
+export interface ILocalExportErrorMessage {
+  type: 'local-export-error'
+  requestId: number
+  purpose: LocalExportPurpose
   message: string
 }

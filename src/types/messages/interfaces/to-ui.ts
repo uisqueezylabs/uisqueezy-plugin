@@ -19,6 +19,8 @@ import type {
   IExportErrorMessage,
   IExportModesSuccessMessage,
   IExportSuccessMessage,
+  ILocalExportErrorMessage,
+  ILocalExportSourceMessage,
 } from './export'
 import type { IPullSuccessMessage } from './pull'
 import type { IErrorMessage, IProgressMessage } from './shell'
@@ -40,6 +42,8 @@ export type UIMessage =
   | IExportBundleSuccessMessage
   | IExportBundleErrorMessage
   | IExportErrorMessage
+  | ILocalExportSourceMessage
+  | ILocalExportErrorMessage
   | IErrorMessage
   | IProgressMessage
   | IAuthProgressMessage

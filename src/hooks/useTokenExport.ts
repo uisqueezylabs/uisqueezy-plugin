@@ -6,8 +6,18 @@
  */
 
 import { useRef, useState } from 'react'
-import { ExportFiles } from '@/shared'
-import type { ExportFormatId, IConfig, IExportModeAxis, IExportOptions, IExportResult } from '@/types'
+import { designTokenSourceOf } from '@/hooks/useDesignTokens'
+import { ExportFiles, ExportFormats } from '@/shared'
+import { LocalExporter } from '@/shared/export/local'
+import type {
+  ExportFormatId,
+  IConfig,
+  IExportModeAxis,
+  IExportOptions,
+  IExportResult,
+  ILocalExportSourceMessage,
+  LocalExportPurpose,
+} from '@/types'
 import { FileDownload, postToPlugin, ZipArchive } from '@/utils'
 
 type TokenExportStatus = 'idle' | 'loading' | 'success' | 'error'
@@ -20,8 +30,13 @@ const DEFAULT_BUNDLE: ExportFormatId[] = ['css', 'tailwind', 'ts', 'dtcg']
 
 const DEFAULT_OPTIONS: IExportOptions = { format: 'css', modes: null, resetDefaults: false, packageName: '' }
 
-/** Export screen state: mode axes, the chosen options and, once generated, the file UISqueezy rendered for them. */
+/**
+ * Export screen state: mode axes, the chosen options and, once generated, the file rendered for
+ * them. A linked project renders on UISqueezy; without one (the open Figma file) the plugin
+ * renders the same files itself, from the file's variables read again for every export.
+ */
 export function useTokenExport(config: IConfig) {
+  const local = designTokenSourceOf(config) === 'figma'
   const [axes, setAxes] = useState<IExportModeAxis[] | null>(null)
   const [options, setOptions] = useState<IExportOptions>(DEFAULT_OPTIONS)
   const [result, setResult] = useState<IExportResult | null>(null)
@@ -34,17 +49,31 @@ export function useTokenExport(config: IConfig) {
   const [bundleStatus, setBundleStatus] = useState<ExportBundleStatus>('idle')
   const [bundleError, setBundleError] = useState<string | null>(null)
   const bundleRequestRef = useRef(0)
+  const localNameRef = useRef<string | null>(null)
+  const localBundleRef = useRef<ExportFormatId[]>([])
+
+  const fetchLocal = (requestId: number, purpose: LocalExportPurpose, formats?: ExportFormatId[]) =>
+    postToPlugin({ type: 'fetch-local-export', requestId, purpose, ...(formats ? { formats } : {}) })
 
   const run = (next: IExportOptions) => {
-    if (!config.session || !config.projectId) return
+    if (!local && (!config.session || !config.projectId)) return
     requestIdRef.current += 1
     setStatus('loading')
     setError(null)
     setStale(false)
+    if (local) {
+      fetchLocal(requestIdRef.current, 'export')
+      return
+    }
     postToPlugin({ type: 'run-export', projectId: config.projectId, requestId: requestIdRef.current, options: next })
   }
 
   const open = () => {
+    if (local) {
+      if (axes === null) fetchLocal(0, 'modes')
+      setStale(false)
+      return
+    }
     if (!config.session || !config.projectId) return
     if (axes === null) postToPlugin({ type: 'fetch-export-modes', projectId: config.projectId })
     setStale(false)
@@ -69,11 +98,16 @@ export function useTokenExport(config: IConfig) {
   }
 
   const downloadBundle = (formats: ExportFormatId[]) => {
-    if (!config.session || !config.projectId || !formats.length) return
+    if (!formats.length || (!local && (!config.session || !config.projectId))) return
     bundleRequestRef.current += 1
     setBundleFormats(formats)
     setBundleStatus('loading')
     setBundleError(null)
+    if (local) {
+      localBundleRef.current = formats
+      fetchLocal(bundleRequestRef.current, 'bundle', formats)
+      return
+    }
     postToPlugin({
       type: 'run-export-bundle',
       projectId: config.projectId,
@@ -85,7 +119,8 @@ export function useTokenExport(config: IConfig) {
 
   const applyBundleSuccess = (requestId: number, results: IExportResult[]) => {
     if (requestId !== bundleRequestRef.current) return
-    FileDownload.save(ExportFiles.bundleName(config.projectName), ZipArchive.build(ExportFiles.bundle(results)))
+    const name = local ? (localNameRef.current ?? undefined) : config.projectName
+    FileDownload.save(ExportFiles.bundleName(name), ZipArchive.build(ExportFiles.bundle(results)))
     setBundleStatus('idle')
   }
 
@@ -109,6 +144,37 @@ export function useTokenExport(config: IConfig) {
     if (requestId !== requestIdRef.current) return
     setStatus('error')
     setError(message)
+  }
+
+  /** The open file, read for a local export: its modes, then the file or the ZIP that was asked for. */
+  const applyLocalSource = (msg: ILocalExportSourceMessage) => {
+    localNameRef.current = msg.fileName
+    const isCurrent =
+      msg.purpose === 'modes' ||
+      (msg.purpose === 'export' ? msg.requestId === requestIdRef.current : msg.requestId === bundleRequestRef.current)
+    if (!isCurrent) return
+    try {
+      const exporter = new LocalExporter(msg.payload, { name: msg.fileName })
+      applyModes(exporter.axes(), axes === null ? msg.bundleFormats : null)
+      if (msg.purpose === 'export') applySuccess(msg.requestId, exporter.export(options))
+      if (msg.purpose === 'bundle')
+        applyBundleSuccess(
+          msg.requestId,
+          exporter.bundle(
+            options,
+            localBundleRef.current,
+            ExportFormats.all.map((format) => format.id),
+          ),
+        )
+    } catch (err: unknown) {
+      applyLocalError(msg.purpose, msg.requestId, err instanceof Error ? err.message : String(err))
+    }
+  }
+
+  const applyLocalError = (purpose: LocalExportPurpose, requestId: number, message: string) => {
+    if (purpose === 'modes') applyError(null, message)
+    else if (purpose === 'export') applyError(requestId, message)
+    else applyBundleError(requestId, message)
   }
 
   /** Tokens changed (sync or pull): back to the settings, the next export is generated again. */
@@ -158,6 +224,8 @@ export function useTokenExport(config: IConfig) {
     applyModes,
     applySuccess,
     applyError,
+    applyLocalSource,
+    applyLocalError,
     invalidate,
     reset,
   }

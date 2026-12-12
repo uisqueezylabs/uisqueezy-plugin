@@ -40,8 +40,12 @@ export type {
   IExportModesSuccessMessage,
   IExportSuccessMessage,
   IFetchExportModesMessage,
+  IFetchLocalExportMessage,
+  ILocalExportErrorMessage,
+  ILocalExportSourceMessage,
   IRunExportBundleMessage,
   IRunExportMessage,
+  LocalExportPurpose,
 } from './export'
 export type { IPullMessage, IPullSuccessMessage } from './pull'
 export type {

@@ -258,6 +258,7 @@
     "generate": "Generate {{format}}",
     "generating": "Generating {{format}}",
     "generatingCaption": "From your UISqueezy tokens",
+    "generatingCaptionFigma": "From the variables in this Figma file",
     "error": {
       "title": "The {{format}} file could not be created",
       "changeSettings": "Change settings",

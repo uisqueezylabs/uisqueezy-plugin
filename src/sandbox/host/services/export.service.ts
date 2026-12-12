@@ -7,7 +7,9 @@
 
 import { CURRENT } from '@/i18n/i18n'
 import { ExportFormats } from '@/shared'
-import type { ExportFormatId, IExportModeAxis, IExportOptions, IExportResult } from '@/types'
+import type { ExportFormatId, IExportModeAxis, IExportOptions, IExportResult, LocalExportPurpose } from '@/types'
+import { FileIdentity } from '../../figma/file-identity'
+import { FigmaPullSourceV3, PullCollectorV3 } from '../../pull'
 import { ExportBundleStore } from '../../storage'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
@@ -88,6 +90,34 @@ export class ExportService {
       uiMessenger.send({ type: 'export-bundle-success', projectId, requestId, results })
     } catch (err: unknown) {
       uiMessenger.send({ type: 'export-bundle-error', projectId, requestId, message: HostErrorReporter.message(err) })
+    }
+  }
+
+  /**
+   * The open file's variables and styles for an export made in the plugin (no UISqueezy project):
+   * the UI renders the files, since its renderers sort names the same way as UISqueezy's.
+   */
+  async handleFetchLocal(requestId: number, purpose: LocalExportPurpose, formats?: ExportFormatId[]): Promise<void> {
+    try {
+      if (purpose === 'bundle') {
+        if (!formats?.length) throw new Error(CURRENT.t('messages.host.pickFormat'))
+        ExportBundleStore.write(formats)
+      }
+      const source = await FigmaPullSourceV3.load()
+      const payload = await PullCollectorV3.collect(source, {
+        uisqueezyFileId: FileIdentity.read() ?? '',
+        fileName: figma.root.name,
+      })
+      uiMessenger.send({
+        type: 'local-export-source',
+        requestId,
+        purpose,
+        payload,
+        fileName: figma.root.name,
+        bundleFormats: ExportBundleStore.read(),
+      })
+    } catch (err: unknown) {
+      uiMessenger.send({ type: 'local-export-error', requestId, purpose, message: HostErrorReporter.message(err) })
     }
   }
 

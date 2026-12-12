@@ -296,6 +296,7 @@
     "generate": "Создать {{format}}",
     "generating": "Создаём {{format}}",
     "generatingCaption": "Из ваших токенов UISqueezy",
+    "generatingCaptionFigma": "Из переменных этого файла Figma",
     "error": {
       "title": "Не удалось создать файл {{format}}",
       "changeSettings": "Изменить настройки",
