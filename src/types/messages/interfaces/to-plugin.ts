@@ -8,7 +8,12 @@
 import type { IPluginLogoutMessage, ISelectOrganizationMessage, IStartPluginLoginMessage } from './auth'
 import type { IFetchCollectionDetailMessage, IFetchCollectionsMessage } from './collections'
 import type { ICreateProjectMessage, ISaveConfigMessage } from './config'
-import type { IFetchDesignTokensMessage, IRenewFileIdentityMessage } from './design-tokens'
+import type {
+  IDeleteLocalTokenMessage,
+  IFetchDesignTokensMessage,
+  IRenewFileIdentityMessage,
+  ISaveLocalTokenMessage,
+} from './design-tokens'
 import type { IFetchDevNamesMessage } from './dev-mode'
 import type {
   IFetchExportModesMessage,
@@ -30,6 +35,8 @@ export type PluginMessage =
   | IFetchCollectionsMessage
   | IFetchCollectionDetailMessage
   | IFetchDesignTokensMessage
+  | ISaveLocalTokenMessage
+  | IDeleteLocalTokenMessage
   | IFetchDevNamesMessage
   | IRenewFileIdentityMessage
   | IFetchExportModesMessage

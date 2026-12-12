@@ -6,3 +6,4 @@
  */
 
 export { useDesignTokensScreen } from './useDesignTokensScreen'
+export { type ILocalTokenEditor, useLocalTokenEditor } from './useLocalTokenEditor'

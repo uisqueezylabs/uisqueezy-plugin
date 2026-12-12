@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import type { IDesignTokensView } from '../../design-tokens'
+import type { IDesignTokensView, ILocalTokenDraft } from '../../design-tokens'
 
 /** `source: 'figma'` reads the open Figma file (no sign-in); the answer then carries `FIGMA_FILE_SOURCE_ID`. */
 export interface IFetchDesignTokensMessage {
@@ -29,5 +29,32 @@ export interface IDesignTokensSuccessMessage {
 export interface IDesignTokensErrorMessage {
   type: 'design-tokens-error'
   projectId: string
+  message: string
+}
+
+/** Creates or updates a token in the open Figma file (local mode). */
+export interface ISaveLocalTokenMessage {
+  type: 'save-local-token'
+  requestId: string
+  draft: ILocalTokenDraft
+}
+
+/** Deletes a token from the open Figma file (local mode). */
+export interface IDeleteLocalTokenMessage {
+  type: 'delete-local-token'
+  requestId: string
+  variableId: string
+}
+
+export interface ILocalTokenDoneMessage {
+  type: 'local-token-done'
+  requestId: string
+  /** The saved token; missing after a delete. */
+  variableId?: string
+}
+
+export interface ILocalTokenErrorMessage {
+  type: 'local-token-error'
+  requestId: string
   message: string
 }

@@ -15,6 +15,7 @@ import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
 import type { AuthService } from '../services/auth.service'
 import type { ExportService } from '../services/export.service'
+import { LocalTokenWriter } from '../services/local-token.writer'
 import type { ProjectService } from '../services/project.service'
 import type { PullCoordinator } from '../services/pull.coordinator'
 import type { PushCoordinator } from '../services/push.coordinator'
@@ -160,6 +161,16 @@ export class PluginMessageRouter {
     if (msg.type === 'fetch-design-tokens') {
       if (msg.source === 'figma') await this.tokens.handleFetchLocalDesignTokens()
       else await this.tokens.handleFetchDesignTokens(msg.projectId)
+      return
+    }
+
+    if (msg.type === 'save-local-token') {
+      await LocalTokenWriter.save(msg.requestId, msg.draft)
+      return
+    }
+
+    if (msg.type === 'delete-local-token') {
+      await LocalTokenWriter.remove(msg.requestId, msg.variableId)
       return
     }
 

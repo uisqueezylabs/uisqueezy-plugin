@@ -498,7 +498,53 @@
     "sourceFile": "Figma dosyası",
     "sourceFileInfo": "Bu Figma dosyasından okunuyor. Bir UISqueezy projesinin token’larını görmek için giriş yapın.",
     "emptyTokensFile": "Design token’lar tasarım sisteminizin adlandırılmış değerleridir: renkler, boyutlar, fontlar gibi. Figma’nın Variables panelinden variable oluşturduğunuzda burada görünür.",
-    "emptyStylesFile": "Style’lar birden fazla değeri birleştirir; örneğin bir text style’ın fontu, boyutu ve satır yüksekliği. Figma’da text veya effect style oluşturduğunuzda burada görünür."
+    "emptyStylesFile": "Style’lar birden fazla değeri birleştirir; örneğin bir text style’ın fontu, boyutu ve satır yüksekliği. Figma’da text veya effect style oluşturduğunuzda burada görünür.",
+    "editor": {
+      "newToken": "Yeni token",
+      "titleNew": "Yeni {{type}} token",
+      "titleEdit": "{{type}} token’ı düzenle",
+      "subtitle": "Doğrudan bu Figma dosyasına kaydedilir. Figma’da Ctrl/⌘ Z ile geri alabilirsin.",
+      "name": "Ad",
+      "nameInfo": "Token’ları gruplamak için / kullan, örneğin color/primary/500. Nokta ve süslü parantez kullanılamaz.",
+      "namePlaceholder": "color/primary/500",
+      "collection": "Collection",
+      "collectionInfo": "Token’ın bulunduğu Figma collection’ı. Token’ın hangi modlar için değer alacağını belirler.",
+      "type": "Tür",
+      "typeInfo": "Token’ın tuttuğu değerin türü. Yalnızca token oluşturulurken seçilebilir.",
+      "values": "Değerler",
+      "valuesInfo": "Her mod için bir değer. Değer elle yazılır; referans aynı türdeki başka bir token’a bağlanır ve onun değişikliklerini izler.",
+      "own": "Değer",
+      "reference": "Referans",
+      "referencePlaceholder": "Token seç",
+      "noReferences": "Henüz başka {{type}} token yok",
+      "description": "Açıklama",
+      "descriptionInfo": "Figma’da ve export’larda tasarımcılara ve geliştiricilere gösterilir.",
+      "descriptionPlaceholder": "Token ne için kullanılıyor (isteğe bağlı)",
+      "save": "Kaydet",
+      "create": "Token oluştur",
+      "saving": "Kaydediliyor…",
+      "cancel": "Vazgeç",
+      "delete": "Sil",
+      "deleteTitle": "Bu token silinsin mi?",
+      "deleteText": "Onu kullanan katmanlar ve token’lar mevcut değerini korur. Figma’da geri alabilirsin.",
+      "deleteConfirm": "Token’ı sil",
+      "deleting": "Siliniyor…",
+      "close": "Kapat",
+      "saved": "Token kaydedildi",
+      "created": "Token oluşturuldu",
+      "deleted": "Token silindi",
+      "noCollections": "Önce Figma’da bir collection oluştur, sonra token’ları buradan ekle.",
+      "errors": {
+        "nameEmpty": "Bir ad gir.",
+        "nameChars": "Adlarda nokta veya süslü parantez olamaz.",
+        "nameGroups": "Gruplar boş olamaz: fazla / işaretini kaldır.",
+        "nameTaken": "Bu collection’da aynı adda bir token zaten var.",
+        "aliasSelf": "Bir token kendisine referans veremez.",
+        "aliasMissing": "Referans verilecek token’ı seç.",
+        "color": "Bir renk gir: hex, rgb() veya oklch().",
+        "number": "Bir sayı gir."
+      }
+    }
   },
   "sync": {
     "today": "Bugün {{time}}",
@@ -674,6 +720,12 @@
       "consumed": "Bu giriş zaten kullanıldı. Lütfen yeniden giriş yapın.",
       "unexpected": "UISqueezy beklenmeyen bir giriş yanıtı gönderdi. Tekrar deneyin.",
       "incomplete": "UISqueezy eksik bir giriş yanıtı gönderdi. Lütfen yeniden giriş yapın."
+    },
+    "localToken": {
+      "missing": "Bu token artık dosyada yok. Yenileyip tekrar dene.",
+      "collectionMissing": "Bu collection artık dosyada yok. Yenileyip tekrar dene.",
+      "aliasMissing": "Referans verilen token artık dosyada yok.",
+      "color": "\"{{value}}\" bir renk değil."
     }
   },
   "devMode": {

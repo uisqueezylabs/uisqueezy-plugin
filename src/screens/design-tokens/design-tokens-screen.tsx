@@ -16,8 +16,9 @@ import {
   DesignTokensSidebar,
   DesignTokensStyleList,
   DesignTokensVariableTable,
+  LocalTokenEditor,
 } from '@/screens/design-tokens/components'
-import { useDesignTokensScreen } from '@/screens/design-tokens/hooks'
+import { useDesignTokensScreen, useLocalTokenEditor } from '@/screens/design-tokens/hooks'
 import type { DesignTokensTab } from '@/screens/design-tokens/types'
 import { DesignTokensScreenText } from '@/screens/design-tokens/utils'
 import type { DesignTokenSource, IDesignTokenFocus, IDesignTokensView } from '@/types'
@@ -51,6 +52,8 @@ interface IDesignTokensScreenProps {
   focus?: IDesignTokenFocus | null
   /** Variables read so far from the open file. */
   progress?: { done: number; total: number } | null
+  /** Reads the open file again after the token editor changed it (no loader). */
+  onReload?: () => void
 }
 
 /** Tokens (All tokens by type) and Collections of a project on the design tokens model, as trees like the client. */
@@ -69,10 +72,13 @@ export function DesignTokensScreen({
   copiedValue,
   focus = null,
   progress = null,
+  onReload,
 }: IDesignTokensScreenProps) {
   const i18n = useI18n()
   const { t } = i18n
   const screen = useDesignTokensScreen(view, tab, focus)
+  const editable = source === 'figma' && Boolean(onReload)
+  const editor = useLocalTokenEditor(view, () => onReload?.())
 
   useEffect(() => {
     if (status === 'idle') onLoad()
@@ -170,6 +176,15 @@ export function DesignTokensScreen({
           error={error}
           source={source}
           onRefresh={onRefresh}
+          onNewToken={
+            editable
+              ? () => {
+                  const target = screen.collection ?? view.collections[0]
+                  if (target) editor.openNew(target)
+                }
+              : undefined
+          }
+          newTokenBlocked={view.collections.length ? null : t('designTokens.editor.noCollections')}
         />
         <DesignTokensNotice view={view} />
         <div
@@ -221,10 +236,12 @@ export function DesignTokensScreen({
               onToggleGroup={screen.toggleGroup}
               onCopy={onCopy}
               copiedValue={copiedValue}
+              onEdit={editable ? editor.openEdit : undefined}
             />
           )}
         </div>
       </section>
+      {editable && <LocalTokenEditor editor={editor} view={view} />}
     </div>
   )
 }

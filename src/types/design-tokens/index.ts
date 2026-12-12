@@ -16,8 +16,11 @@ export type {
   IDesignTokenStyleView,
   IDesignTokensView,
   IDesignTokenVariableView,
+  ILocalTokenDraft,
   ITokenHealthIssue,
   ITokenHealthReport,
+  LocalTokenErrors,
+  LocalTokenValue,
   TokenHealthCheck,
   TokenHealthSeverity,
 } from './interfaces'

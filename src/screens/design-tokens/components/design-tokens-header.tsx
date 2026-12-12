@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import { RefreshCw } from 'lucide-react'
+import { Plus, RefreshCw } from 'lucide-react'
 import { useI18n } from '@/i18n'
 import type { DesignTokenSource } from '@/types'
 import {
@@ -36,6 +36,10 @@ interface IDesignTokensHeaderProps {
   /** Names where refresh reads from. */
   source: DesignTokenSource
   onRefresh: () => void
+  /** Opens the token editor: only for the open Figma file. */
+  onNewToken?: () => void
+  /** Why a new token can't be added yet (no collection in the file). */
+  newTokenBlocked?: string | null
 }
 
 export function DesignTokensHeader({
@@ -50,6 +54,8 @@ export function DesignTokensHeader({
   error,
   source,
   onRefresh,
+  onNewToken,
+  newTokenBlocked = null,
 }: IDesignTokensHeaderProps) {
   const refreshLabel = source === 'figma' ? 'designTokens.refreshFile' : 'designTokens.refresh'
   const { t, locale } = useI18n()
@@ -151,6 +157,25 @@ export function DesignTokensHeader({
         placeholder={t('designTokens.search')}
         style={{ width: 'clamp(150px, 28vw, 280px)' }}
       />
+      {onNewToken && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex shrink-0">
+              <Button
+                size="sm"
+                className="h-7.5 max-[899px]:w-7.5 max-[899px]:px-0"
+                aria-label={t('designTokens.editor.newToken')}
+                disabled={Boolean(newTokenBlocked)}
+                onClick={onNewToken}
+              >
+                <Plus aria-hidden="true" />
+                <span className="max-[899px]:hidden">{t('designTokens.editor.newToken')}</span>
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{newTokenBlocked ?? t('designTokens.editor.newToken')}</TooltipContent>
+        </Tooltip>
+      )}
     </div>
   )
 }

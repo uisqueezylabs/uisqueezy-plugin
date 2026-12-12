@@ -447,6 +447,7 @@ export function usePluginController() {
       progress: designTokens.progress,
       load: () => designTokens.load(),
       refresh: () => designTokens.load({ force: true }),
+      reload: () => designTokens.load({ force: true, quiet: true }),
       renewFileIdentity: designTokens.renewFileIdentity,
       health,
       focus: tokenFocus,

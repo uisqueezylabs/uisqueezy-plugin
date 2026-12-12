@@ -35,6 +35,7 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
         progress={designTokens.progress}
         onLoad={designTokens.load}
         onRefresh={designTokens.refresh}
+        onReload={designTokens.reload}
         onCopy={tokens.copy}
         copiedValue={tokens.copiedValue}
         focus={designTokens.focus}

@@ -22,6 +22,8 @@ const WRITES = new Set<PluginMessage['type']>([
   'pull',
   'create-project',
   'renew-file-identity',
+  'save-local-token',
+  'delete-local-token',
   'save-config',
   'start-plugin-login',
   'select-organization',

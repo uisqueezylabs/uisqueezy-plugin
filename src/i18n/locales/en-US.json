@@ -498,7 +498,53 @@
     "sourceFile": "Figma file",
     "sourceFileInfo": "Read from this Figma file. Sign in to see the tokens of a UISqueezy project.",
     "emptyTokensFile": "Design tokens are the named values of your design system, such as colors, sizes and fonts. Create variables in Figma’s Variables panel and they show up here.",
-    "emptyStylesFile": "Styles combine several values, like a text style’s font, size and line height. Create text or effect styles in Figma and they show up here."
+    "emptyStylesFile": "Styles combine several values, like a text style’s font, size and line height. Create text or effect styles in Figma and they show up here.",
+    "editor": {
+      "newToken": "New token",
+      "titleNew": "New {{type}} token",
+      "titleEdit": "Edit {{type}} token",
+      "subtitle": "Saved straight to this Figma file. Undo in Figma with Ctrl/⌘ Z.",
+      "name": "Name",
+      "nameInfo": "Use / to group tokens, like color/primary/500. Dots and curly braces are not allowed.",
+      "namePlaceholder": "color/primary/500",
+      "collection": "Collection",
+      "collectionInfo": "The Figma collection the token belongs to. It sets which modes the token has values for.",
+      "type": "Type",
+      "typeInfo": "The kind of value the token holds. It can only be chosen when the token is created.",
+      "values": "Values",
+      "valuesInfo": "One value per mode. A value is written by hand; a reference points to another token of the same type and follows its changes.",
+      "own": "Value",
+      "reference": "Reference",
+      "referencePlaceholder": "Choose a token",
+      "noReferences": "No other {{type}} tokens yet",
+      "description": "Description",
+      "descriptionInfo": "Shown to designers and developers in Figma and in exports.",
+      "descriptionPlaceholder": "What the token is for (optional)",
+      "save": "Save",
+      "create": "Create token",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleteTitle": "Delete this token?",
+      "deleteText": "Layers and tokens that use it will keep their current value. You can undo it in Figma.",
+      "deleteConfirm": "Delete token",
+      "deleting": "Deleting…",
+      "close": "Close",
+      "saved": "Token saved",
+      "created": "Token created",
+      "deleted": "Token deleted",
+      "noCollections": "Create a collection in Figma first, then add tokens here.",
+      "errors": {
+        "nameEmpty": "Enter a name.",
+        "nameChars": "Names can't contain dots or curly braces.",
+        "nameGroups": "Groups can't be empty: remove the extra /.",
+        "nameTaken": "This collection already has a token with this name.",
+        "aliasSelf": "A token can't reference itself.",
+        "aliasMissing": "Choose a token to reference.",
+        "color": "Enter a color: hex, rgb() or oklch().",
+        "number": "Enter a number."
+      }
+    }
   },
   "sync": {
     "today": "Today at {{time}}",
@@ -674,6 +720,12 @@
       "consumed": "This sign in was already used. Please sign in again.",
       "unexpected": "UISqueezy sent an unexpected sign in response. Try again.",
       "incomplete": "UISqueezy sent an incomplete sign in response. Please sign in again."
+    },
+    "localToken": {
+      "missing": "This token is no longer in the file. Refresh and try again.",
+      "collectionMissing": "This collection is no longer in the file. Refresh and try again.",
+      "aliasMissing": "The referenced token is no longer in the file.",
+      "color": "\"{{value}}\" is not a color."
     }
   },
   "devMode": {

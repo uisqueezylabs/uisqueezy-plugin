@@ -21,6 +21,8 @@ interface IDesignTokensVariableTableProps {
   onToggleGroup: (key: string) => void
   onCopy: (value: string) => void
   copiedValue: string | null
+  /** Opens the token editor (open Figma file); without it a click copies the name. */
+  onEdit?: (variable: IDesignTokenVariableView) => void
 }
 
 /** Tokens as a tree of their "/" groups, like the client tables. */
@@ -30,6 +32,7 @@ export function DesignTokensVariableTable({
   onToggleGroup,
   onCopy,
   copiedValue,
+  onEdit,
 }: IDesignTokensVariableTableProps) {
   const { t } = useI18n()
   if (!rows.length) {
@@ -73,8 +76,8 @@ export function DesignTokensVariableTable({
           <button
             type="button"
             key={row.key}
-            title={variable.description || t('designTokens.copy', { name: variable.name })}
-            onClick={() => onCopy(variable.name)}
+            title={variable.description || (onEdit ? variable.name : t('designTokens.copy', { name: variable.name }))}
+            onClick={() => (onEdit ? onEdit(variable) : onCopy(variable.name))}
             style={{
               width: '100%',
               display: 'grid',

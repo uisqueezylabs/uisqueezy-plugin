@@ -18,7 +18,12 @@ import type {
   IInitMessage,
   IProjectsSuccessMessage,
 } from './config'
-import type { IDesignTokensErrorMessage, IDesignTokensSuccessMessage } from './design-tokens'
+import type {
+  IDesignTokensErrorMessage,
+  IDesignTokensSuccessMessage,
+  ILocalTokenDoneMessage,
+  ILocalTokenErrorMessage,
+} from './design-tokens'
 import type { IDevNamesSuccessMessage, IInspectSelectionMessage } from './dev-mode'
 import type {
   IExportBundleErrorMessage,
@@ -44,6 +49,8 @@ export type UIMessage =
   | ICollectionsErrorMessage
   | IDesignTokensSuccessMessage
   | IDesignTokensErrorMessage
+  | ILocalTokenDoneMessage
+  | ILocalTokenErrorMessage
   | IInspectSelectionMessage
   | IDevNamesSuccessMessage
   | IExportModesSuccessMessage

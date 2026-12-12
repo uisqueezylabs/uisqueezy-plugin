@@ -498,7 +498,53 @@
     "sourceFile": "Figma-Datei",
     "sourceFileInfo": "Aus dieser Figma-Datei gelesen. Melde dich an, um die Tokens eines UISqueezy-Projekts zu sehen.",
     "emptyTokensFile": "Design Tokens sind die benannten Werte deines Designsystems, etwa Farben, Größen und Schriften. Lege Variablen im Variables-Panel von Figma an, dann erscheinen sie hier.",
-    "emptyStylesFile": "Styles fassen mehrere Werte zusammen, etwa Schrift, Größe und Zeilenhöhe eines Text-Styles. Lege Text- oder Effekt-Styles in Figma an, dann erscheinen sie hier."
+    "emptyStylesFile": "Styles fassen mehrere Werte zusammen, etwa Schrift, Größe und Zeilenhöhe eines Text-Styles. Lege Text- oder Effekt-Styles in Figma an, dann erscheinen sie hier.",
+    "editor": {
+      "newToken": "Neues Token",
+      "titleNew": "Neues {{type}}-Token",
+      "titleEdit": "{{type}}-Token bearbeiten",
+      "subtitle": "Wird direkt in dieser Figma-Datei gespeichert. In Figma mit Strg/⌘ Z rückgängig machen.",
+      "name": "Name",
+      "nameInfo": "Mit / gruppierst du Tokens, z. B. color/primary/500. Punkte und geschweifte Klammern sind nicht erlaubt.",
+      "namePlaceholder": "color/primary/500",
+      "collection": "Collection",
+      "collectionInfo": "Die Figma-Collection des Tokens. Sie legt fest, für welche Modi das Token Werte hat.",
+      "type": "Typ",
+      "typeInfo": "Die Art des Werts. Kann nur beim Erstellen gewählt werden.",
+      "values": "Werte",
+      "valuesInfo": "Ein Wert pro Modus. Ein Wert wird von Hand eingegeben; eine Referenz verweist auf ein anderes Token desselben Typs und folgt dessen Änderungen.",
+      "own": "Wert",
+      "reference": "Referenz",
+      "referencePlaceholder": "Token wählen",
+      "noReferences": "Noch keine anderen {{type}}-Tokens",
+      "description": "Beschreibung",
+      "descriptionInfo": "Wird Designern und Entwicklern in Figma und in Exporten angezeigt.",
+      "descriptionPlaceholder": "Wofür das Token gedacht ist (optional)",
+      "save": "Speichern",
+      "create": "Token erstellen",
+      "saving": "Wird gespeichert…",
+      "cancel": "Abbrechen",
+      "delete": "Löschen",
+      "deleteTitle": "Dieses Token löschen?",
+      "deleteText": "Ebenen und Tokens, die es nutzen, behalten ihren aktuellen Wert. Du kannst es in Figma rückgängig machen.",
+      "deleteConfirm": "Token löschen",
+      "deleting": "Wird gelöscht…",
+      "close": "Schließen",
+      "saved": "Token gespeichert",
+      "created": "Token erstellt",
+      "deleted": "Token gelöscht",
+      "noCollections": "Lege zuerst in Figma eine Collection an und füge dann hier Tokens hinzu.",
+      "errors": {
+        "nameEmpty": "Gib einen Namen ein.",
+        "nameChars": "Namen dürfen keine Punkte oder geschweiften Klammern enthalten.",
+        "nameGroups": "Gruppen dürfen nicht leer sein: entferne das überzählige /.",
+        "nameTaken": "In dieser Collection gibt es bereits ein Token mit diesem Namen.",
+        "aliasSelf": "Ein Token kann nicht auf sich selbst verweisen.",
+        "aliasMissing": "Wähle ein Token als Referenz.",
+        "color": "Gib eine Farbe ein: Hex, rgb() oder oklch().",
+        "number": "Gib eine Zahl ein."
+      }
+    }
   },
   "sync": {
     "today": "Heute um {{time}}",
@@ -674,6 +720,12 @@
       "consumed": "Diese Anmeldung wurde bereits verwendet. Bitte melde dich erneut an.",
       "unexpected": "UISqueezy hat eine unerwartete Anmeldeantwort gesendet. Versuche es erneut.",
       "incomplete": "UISqueezy hat eine unvollständige Anmeldeantwort gesendet. Bitte melde dich erneut an."
+    },
+    "localToken": {
+      "missing": "Dieses Token ist nicht mehr in der Datei. Aktualisiere und versuche es erneut.",
+      "collectionMissing": "Diese Collection ist nicht mehr in der Datei. Aktualisiere und versuche es erneut.",
+      "aliasMissing": "Das referenzierte Token ist nicht mehr in der Datei.",
+      "color": "„{{value}}“ ist keine Farbe."
     }
   },
   "devMode": {

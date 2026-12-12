@@ -31,10 +31,14 @@ export type {
   ISaveConfigMessage,
 } from './config'
 export type {
+  IDeleteLocalTokenMessage,
   IDesignTokensErrorMessage,
   IDesignTokensSuccessMessage,
   IFetchDesignTokensMessage,
+  ILocalTokenDoneMessage,
+  ILocalTokenErrorMessage,
   IRenewFileIdentityMessage,
+  ISaveLocalTokenMessage,
 } from './design-tokens'
 export type { IDevNamesSuccessMessage, IFetchDevNamesMessage, IInspectSelectionMessage } from './dev-mode'
 export type {
