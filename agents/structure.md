@@ -9,7 +9,9 @@ src/                      App root; alias `@/`
   main.tsx                UI iframe entry; renders <App />
   ui/                     shadcn/ui components (Button, Select, ...), import from @/ui
   code.ts                 Figma sandbox entry (no React); built to dist/code.js
-  app.tsx                 Root component: calls usePluginController and lays out the shell
+  app.tsx                 Root component: providers + AppRouter
+  routes/                 React Router (memory history): RoutePaths, APP_ROUTES, AppRouter, RootLayout
+    screens/              One route component per screen (`home-route.tsx`): reads usePlugin(), renders the screen
   screens/                One folder per screen
     variables/
       variables-screen.tsx  The screen component
@@ -19,7 +21,7 @@ src/                      App root; alias `@/`
       hooks/                Hooks used only by this screen (useVariablesScreen.ts)
       utils/                Pure functions used only by this screen
       types/                Types of this screen, one file per subject, index.ts barrel
-  layouts/                App shell: AppShell, AppSidebar, AppHeader, ActiveScreen
+  layouts/                App shell: AppShell, AppSidebar, AppHeader, DevModeShell
   components/             Reusable, screen-independent UI (buttons, icons, nav items)
   hooks/                  Global hooks used across the app (usePluginController, usePluginMessage)
   utils/                  Global pure helpers (`@/utils`); NestJS-style domains + static classes; no React, no `parent`/`window` except messaging/
@@ -52,7 +54,7 @@ contract/                 Backend wire contract at repo root (partly generated);
 
 ## Rules
 
-- Each screen has its own folder, `screens/<screen>/`, with `<name>-screen.tsx` at its root. It is rendered only by `layouts/active-screen.tsx`.
+- Each screen has its own folder, `screens/<screen>/`, with `<name>-screen.tsx` at its root. It is rendered only by its route component in `routes/screens/`; the route table is `routes/app-routes.tsx` and paths come from `RoutePaths`, never a string literal.
 - Code that only one screen uses stays inside that screen's folder: components in `screens/<screen>/components/`, hooks in `screens/<screen>/hooks/`, pure functions in `screens/<screen>/utils/`, types in `screens/<screen>/types/`. Create these subfolders only when the screen needs them.
 - `src/components/` holds only reusable, screen-independent components (a button, an icon, a nav item). Do not put screen-specific components there.
 - `src/hooks/` holds only global hooks: app state, sandbox messaging and generic helpers (`useLatest`, `useCopyToClipboard`). A hook that serves one screen goes in that screen's `hooks/`.

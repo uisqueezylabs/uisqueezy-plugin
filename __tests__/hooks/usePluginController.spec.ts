@@ -10,6 +10,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { session } from '@tests/helpers/fake-api'
 import { capabilities, sendToUI, stubPluginBridge } from '@tests/helpers/fake-plugin-ui'
+import { withRouter } from '@tests/helpers/router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { usePluginController } from '@/hooks/usePluginController'
 import { FIGMA_FILE_SOURCE_ID, type IPushDecisions, type IPushReview } from '@/shared'
@@ -33,7 +34,7 @@ const color = { hex: '#fff', number: 50, hsl: { h: 0, s: 0, l: 100 } }
 function setup() {
   const posted = stubPluginBridge()
   vi.spyOn(console, 'log').mockImplementation(() => undefined)
-  const hook = renderHook(() => usePluginController())
+  const hook = renderHook(() => usePluginController(), { wrapper: withRouter() })
   return { posted, ...hook }
 }
 
@@ -96,6 +97,28 @@ describe('usePluginController', () => {
     expect(result.current.screen).toBe('variables')
     expect(posted).toContainEqual({ type: 'fetch-module', projectId: 'p1', module: 'colors' })
     expect(posted).toContainEqual({ type: 'fetch-collections', projectId: 'p1' })
+  })
+
+  it('opens Collections on one token and forgets it on the next screen', () => {
+    const { result } = setup()
+
+    act(() => result.current.designTokens.showToken({ collectionId: 'c1', name: 'brand' }))
+    expect(result.current.screen).toBe('collections')
+    expect(result.current.designTokens.focus).toEqual({ collectionId: 'c1', name: 'brand' })
+
+    act(() => result.current.navigate('variables'))
+    expect(result.current.designTokens.focus).toBeNull()
+  })
+
+  it('reads the screen data again when the same screen opens again', () => {
+    const { result, posted } = setup()
+    signIn()
+    const asked = () => posted.filter((msg) => (msg as { type?: string }).type === 'fetch-collections').length
+
+    act(() => result.current.navigate('collections'))
+    const first = asked()
+    act(() => result.current.navigate('collections'))
+    expect(asked()).toBe(first + 1)
   })
 
   it('starts a sync with the active project saved', () => {
