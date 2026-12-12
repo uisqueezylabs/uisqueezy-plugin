@@ -2,25 +2,26 @@
 
 ## Figma Release Notes
 
-UISqueezy Plugin v1.1.0 supports UISqueezy projects on the new design tokens model. Pull from Figma and Sync to Figma now carry your collections, modes, variables, text styles and effect styles exactly as Figma has them.
+UISqueezy Plugin v1.1.0 works in any Figma file, with or without an account. Browse and edit your variables, check their health, export code for every platform and hand it off to developers, now in Dev Mode too.
 
 ## What's New
 
-- Design tokens projects: when a UISqueezy project uses the new design tokens model, the plugin syncs it with the new format automatically. Projects on the current model keep working as before.
-- Pull from Figma sends collections, modes, variables (with aliases, scopes, code syntax, descriptions and publishing settings), text styles and effect styles as they are in Figma.
-- Sync to Figma writes variables and styles back the same way. Text and effect styles are bound to their variables, and a variable created in the same sync can be used as an alias or a style binding right away.
-- The Tokens and Collections screens show the project's collections, modes, variables and styles. Pick a mode to see its values; items not yet in the file or changed in UISqueezy are marked.
-- Settings: "Treat this file as a new file" for duplicated Figma files, so the copy gets its own links in UISqueezy.
+- No account needed: open the plugin in any file to see its variables and styles, sorted into pages like Colors, Typography, Spacing and Radius.
+- Edit tokens in Figma: create, rename, change values or references per mode, and delete tokens from the plugin.
+- Export: CSS, SCSS, LESS, Tailwind CSS v4, TypeScript, JavaScript with types, DTCG, Swift and Kotlin. Pick modes, color format, prefix and collections, preview the code, copy it, download it or get several formats in one ZIP.
+- Developer handoff: a ready CLI config, MCP setup for AI editors and the export API address for the same files.
+- Dev Mode: select a layer to see the tokens and styles it uses with their code names, browse all tokens, and get token code in Figma's code panel.
+- Token health: broken or circular aliases, missing mode values, duplicate names and names that clash in code, with a link to each token.
+- Languages: English, Turkish, German and Russian.
 
 ## Improvements
 
-- Changes made in Figma since the last sync, for variables and styles, are shown for review before Sync to Figma overwrites them.
-- Variables and styles deleted in UISqueezy are removed from the Figma file only when you choose to.
-- A text style whose font is not available in Figma is skipped with a message; the rest of the sync continues.
-- A sync that could not be recorded in UISqueezy is sent again later, for the new format too.
+- With a UISqueezy project, Pull from Figma and Sync to Figma carry collections, modes, variables, text styles and effect styles exactly as Figma has them, and changes made in Figma are shown for review before they are overwritten.
+- Home and Settings are redesigned to match the UISqueezy web app, with clearer navigation and smoother scrolling.
+- A clearer progress screen while pulling and syncing.
 
 ## Copy For Figma Publish
 
-UISqueezy Plugin v1.1.0 supports projects on UISqueezy's new design tokens model: Pull from Figma and Sync to Figma carry collections, modes, variables, text styles and effect styles exactly as Figma has them, with aliases, scopes, code syntax and style bindings.
+Design tokens, right in Figma. UISqueezy works in any file without an account: browse your variables and styles, edit tokens, check token health and export code for CSS, Tailwind, iOS, Android and more.
 
-The Tokens and Collections screens show your collections, modes, variables and styles, Figma-side changes are reviewed before they are overwritten, and duplicated files can be treated as new files.
+Hand the files off to developers with a ready CLI config, MCP setup and API address, inspect tokens in Dev Mode, and sync with a UISqueezy project when your team is ready. Available in English, Turkish, German and Russian.

@@ -4,7 +4,14 @@
 
 ### Minor Changes
 
-- Support for UISqueezy projects on the new design tokens model. Pull from Figma sends collections, modes, variables, text styles and effect styles exactly as Figma has them, and Sync to Figma writes them back the same way: values, aliases, scopes, code syntax and descriptions, plus text and effect styles bound to their variables. Changes made in Figma since the last sync are shown for review before they are overwritten. The Tokens and Collections screens show the project's collections, modes, variables and styles, and Settings can treat a duplicated Figma file as a new file. Projects on the current model keep working as before.
+- Works in any Figma file without an account: browse the file's variables and styles sorted into pages like Colors, Typography and Dimensions, create, edit and delete tokens, check token health and export code. Signing in adds Pull from Figma and Sync to Figma with a UISqueezy project.
+- Export to CSS, SCSS, LESS, Tailwind CSS v4, TypeScript, JavaScript with types, DTCG, Swift and Kotlin, with mode, color format, prefix, collection and alias settings, a code preview, copy, download and a ZIP with several formats.
+- Developer handoff: a ready CLI config, MCP setup for AI editors and the export API address for the tokens on screen.
+- Dev Mode: inspect the tokens and styles a layer uses, browse every token with its code name, and see tokens in Figma's code panel.
+- Token health: broken or circular aliases, missing mode values, duplicate names and names that clash in code, each with a link to the token.
+- Support for UISqueezy projects on the new design tokens model: collections, modes, variables, text styles and effect styles sync exactly as Figma has them, and Figma-side changes are shown for review before they are overwritten.
+- English, Turkish, German and Russian, chosen in Settings.
+- Refreshed Home, Settings and navigation, matching the UISqueezy web app.
 
 ## 1.0.25
 
