@@ -8,6 +8,7 @@
 import { type CSSProperties, useEffect } from 'react'
 import { Loader } from '@/components/loader'
 import { SignInPanel } from '@/components/sign-in-panel'
+import { useI18n } from '@/i18n'
 import {
   DesignTokensEmptyState,
   DesignTokensHeader,
@@ -67,6 +68,8 @@ export function DesignTokensScreen({
   copiedValue,
   focus = null,
 }: IDesignTokensScreenProps) {
+  const i18n = useI18n()
+  const { t } = i18n
   const screen = useDesignTokensScreen(view, tab, focus)
 
   useEffect(() => {
@@ -76,9 +79,9 @@ export function DesignTokensScreen({
   if (!isAuthenticated) {
     return (
       <SignInPanel
-        title="Sign in to see your tokens"
-        description="Your UISqueezy design tokens show up here after you sign in."
-        actionLabel="Sign in to UISqueezy"
+        title={t('designTokens.signInTitle')}
+        description={t('designTokens.signInDescription')}
+        actionLabel={t('designTokens.signInAction')}
         onAction={onSignIn}
       />
     )
@@ -116,7 +119,7 @@ export function DesignTokensScreen({
           !
         </span>
         <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-highlighted)' }}>
-          Design tokens could not be loaded
+          {t('designTokens.loadFailedTitle')}
         </span>
         <span style={{ maxWidth: 360, fontSize: 11, color: 'var(--text-muted)' }}>{error}</span>
         <button
@@ -136,13 +139,13 @@ export function DesignTokensScreen({
             fontFamily: 'inherit',
           }}
         >
-          Try again
+          {t('designTokens.tryAgain')}
         </button>
       </div>
     )
   }
 
-  const empty = DesignTokensScreenText.empty(screen.active, screen.searching, screen.section)
+  const empty = DesignTokensScreenText.empty(screen.active, screen.searching, screen.section, i18n)
 
   return (
     <div
@@ -201,7 +204,7 @@ export function DesignTokensScreen({
                   boxShadow: '0 8px 24px var(--shadow-soft)',
                 }}
               >
-                <Loader label="Fetching the latest tokens" caption="Collections, variables and styles from UISqueezy" />
+                <Loader label={t('designTokens.fetching')} caption={t('designTokens.loaderCaption')} />
               </div>
             </div>
           )}

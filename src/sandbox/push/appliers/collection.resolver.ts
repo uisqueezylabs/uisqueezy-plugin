@@ -8,6 +8,7 @@
 /// <reference types="@figma/plugin-typings" />
 
 import type { IFigmaPushAck, IFigmaPushManifest } from '@contract'
+import { CURRENT } from '@/i18n/i18n'
 import type { IApplyOptions } from '../interfaces'
 import { COLLECTION_DATA_KEYS } from './applier.constants'
 import type { IResolvedCollection } from './applier.types'
@@ -68,7 +69,11 @@ export class CollectionResolver {
             modeId = collection.addMode(mode.name)
           } catch (error) {
             warnings.push(
-              `Mode "${mode.name}" could not be added to "${collection.name}" (${CollectionResolver.errorText(error)}). Its values were not written.`,
+              CURRENT.t('messages.push.modeFailed', {
+                mode: mode.name,
+                collection: collection.name,
+                error: CollectionResolver.errorText(error),
+              }),
             )
             limited = true
             continue

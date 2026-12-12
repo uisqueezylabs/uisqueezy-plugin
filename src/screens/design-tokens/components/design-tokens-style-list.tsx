@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { useI18n } from '@/i18n'
 import type { IDesignTokenStyleView } from '@/types'
 import type { DesignTokensTreeRow } from '../types'
 import { DesignTokensTreeGroup, treeIndent } from './design-tokens-tree-group'
@@ -19,8 +20,13 @@ interface IDesignTokensStyleListProps {
 
 /** Text and effect styles as a tree of their "/" groups. */
 export function DesignTokensStyleList({ rows, onToggleGroup, onCopy, copiedValue }: IDesignTokensStyleListProps) {
+  const { t } = useI18n()
   if (!rows.length) {
-    return <div style={{ padding: 24, fontSize: 12, color: 'var(--soft)', textAlign: 'center' }}>No styles found.</div>
+    return (
+      <div style={{ padding: 24, fontSize: 12, color: 'var(--soft)', textAlign: 'center' }}>
+        {t('designTokens.noStyles')}
+      </div>
+    )
   }
   return (
     <div>
@@ -35,7 +41,7 @@ export function DesignTokensStyleList({ rows, onToggleGroup, onCopy, copiedValue
           <button
             type="button"
             key={row.key}
-            title={style.description || `Copy ${style.name}`}
+            title={style.description || t('designTokens.copy', { name: style.name })}
             onClick={() => onCopy(style.name)}
             style={{
               width: '100%',

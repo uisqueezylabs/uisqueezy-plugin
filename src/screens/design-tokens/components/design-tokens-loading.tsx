@@ -6,6 +6,7 @@
  */
 
 import { Loader, Skeleton } from '@/components/loader'
+import { useI18n } from '@/i18n'
 import type { DesignTokensTab } from '../types'
 
 const SIDEBAR_ROWS = [
@@ -26,6 +27,7 @@ interface IDesignTokensLoadingProps {
 
 /** First load of the design tokens screen: the screen's shape with shimmering rows and the loader. */
 export function DesignTokensLoading({ tab }: IDesignTokensLoadingProps) {
+  const { t } = useI18n()
   return (
     <div
       style={{
@@ -120,7 +122,7 @@ export function DesignTokensLoading({ tab }: IDesignTokensLoadingProps) {
               border: '1px solid var(--border)',
             }}
           >
-            <Loader label="Preparing your tokens" caption="Collections, variables and styles from UISqueezy" />
+            <Loader label={t('designTokens.preparing')} caption={t('designTokens.loaderCaption')} />
           </div>
         </div>
       </section>

@@ -8,7 +8,7 @@
 import { pushSummary } from '@tests/helpers/push'
 import { describe, expect, it } from 'vitest'
 import { buildPushNotices, pushSuccessText } from '@/screens/home/utils/push-notices'
-import { OUTDATED_ACK_MESSAGE } from '@/shared'
+import { outdatedAckMessage } from '@/shared'
 
 describe('pushSuccessText', () => {
   it('lists the non-zero counts', () => {
@@ -70,7 +70,7 @@ describe('buildPushNotices', () => {
 
     expect(notices.map((notice) => notice.text)).toEqual([
       'UISqueezy did not record 1 variable.',
-      OUTDATED_ACK_MESSAGE,
+      outdatedAckMessage(),
       '1 variable deleted in UISqueezy stays in this file. You can delete it on the next sync.',
       '1 token from imports is kept only in UISqueezy and not sent to Figma.',
       '2 tokens changed in UISqueezy during the sync. Sync again to send the latest values.',

@@ -7,6 +7,7 @@
 
 import { ChevronRight, File, Folder } from 'lucide-react'
 import { useState } from 'react'
+import { useI18n } from '@/i18n'
 import type { IExportFile } from '@/types'
 import { CODE_COLORS } from './export-code-window'
 
@@ -38,13 +39,14 @@ const name = { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis
 
 /** Generated files of the export, with per-mode files in a folder like the web app's explorer. */
 export function ExportFileExplorer({ files, activeKey, folderName, onSelect }: IExportFileExplorerProps) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(true)
   const top = files.filter((file) => file.role !== 'mode')
   const modes = files.filter((file) => file.role === 'mode')
 
   return (
     <nav
-      aria-label="Generated files"
+      aria-label={t('export.files.generated')}
       style={{
         minHeight: 0,
         overflowY: 'auto',
@@ -52,7 +54,7 @@ export function ExportFileExplorer({ files, activeKey, folderName, onSelect }: I
         borderRight: `1px solid ${CODE_COLORS.border}`,
       }}
     >
-      <p style={{ padding: '12px 12px 6px', fontSize: 11, color: CODE_COLORS.muted }}>Generated files</p>
+      <p style={{ padding: '12px 12px 6px', fontSize: 11, color: CODE_COLORS.muted }}>{t('export.files.generated')}</p>
       <div style={{ padding: '0 6px 10px' }}>
         {top.map((file) => (
           <button

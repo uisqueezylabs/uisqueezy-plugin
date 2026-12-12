@@ -26,6 +26,7 @@ import {
   type IPushTextStyleV3,
   type PushAckStatusV3,
 } from '@contract/v3'
+import { CURRENT } from '@/i18n/i18n'
 import { CollectionResolverV3 } from './collection-resolver-v3'
 import type { IApplyOptionsV3, IApplyResultV3, IResolvedCollectionV3 } from './push-v3.types'
 import { StyleWriterV3 } from './style-writer-v3'
@@ -54,7 +55,7 @@ export class ManifestApplierV3 {
       warnings,
     }
 
-    options.onProgress?.('Preparing Figma collections...', 'write')
+    options.onProgress?.(CURRENT.t('messages.push.preparingCollections'), 'write')
     const collections = await CollectionResolverV3.resolve(manifest, projectId, api, warnings)
     const locals = await api.getLocalVariables()
     const writer = new VariableWriterV3(
@@ -66,7 +67,7 @@ export class ManifestApplierV3 {
     const used = new Map<string, IResolvedCollectionV3>()
 
     const variables = [...manifest.variables].sort((a, b) => a.order - b.order)
-    options.onProgress?.(`Writing ${variables.length} variables...`, 'write')
+    options.onProgress?.(CURRENT.tn('messages.push.writingVariables', variables.length), 'write')
 
     for (const entry of variables) {
       const fail = (error: string) => {
@@ -75,7 +76,7 @@ export class ManifestApplierV3 {
       }
       const target = collections.get(entry.collectionId)
       if (!target) {
-        fail(`Unknown collection "${entry.collectionId}" in the manifest`)
+        fail(CURRENT.t('messages.push.unknownCollection', { collection: entry.collectionId }))
         continue
       }
 
@@ -88,12 +89,16 @@ export class ManifestApplierV3 {
         }
         if (variable.resolvedType !== entry.resolvedType) {
           fail(
-            `"${variable.name}" is a ${variable.resolvedType} variable in Figma, UISqueezy sends ${entry.resolvedType}`,
+            CURRENT.t('messages.push.typeMismatch', {
+              name: variable.name,
+              figmaType: variable.resolvedType,
+              type: entry.resolvedType,
+            }),
           )
           continue
         }
         if (variable.variableCollectionId !== target.collection.id) {
-          fail(`"${variable.name}" is in another collection in Figma than "${target.manifest.name}"`)
+          fail(CURRENT.t('messages.push.otherCollection', { name: variable.name, collection: target.manifest.name }))
           continue
         }
         written.set(entry.tokenId, variable)
@@ -111,7 +116,7 @@ export class ManifestApplierV3 {
 
         const desired = await writer.desired(entry, target.modeIds, written)
         if (!desired.length) {
-          fail('No value could be written for any mode')
+          fail(CURRENT.t('messages.push.noValue'))
           continue
         }
         let changed = created
@@ -129,7 +134,7 @@ export class ManifestApplierV3 {
           desired.map((value) => value.modeId),
         )
         if (!Object.keys(values).length) {
-          fail('The written values could not be read back')
+          fail(CURRENT.t('messages.push.readBack'))
           continue
         }
 
@@ -177,7 +182,7 @@ export class ManifestApplierV3 {
     result.ack.styleResults = styleResults
     const overwrite = options.overwriteTokenIds ?? new Set<string>()
     const writer = await StyleWriterV3.load(options.api, options.styles, written)
-    if (entries.length) options.onProgress?.(`Writing ${entries.length} styles...`, 'write')
+    if (entries.length) options.onProgress?.(CURRENT.tn('messages.push.writingStyles', entries.length), 'write')
 
     for (const item of entries) {
       const { entry } = item
@@ -249,7 +254,9 @@ export class ManifestApplierV3 {
         styleResults.push({ status: 'deleted', styleId: entry.styleId, figmaStyleId: id })
       } catch (error) {
         result.warnings.push(
-          `A style deleted in UISqueezy could not be removed from Figma (${error instanceof Error ? error.message : String(error)}).`,
+          CURRENT.t('messages.push.deleteStyleFailed', {
+            error: error instanceof Error ? error.message : String(error),
+          }),
         )
       }
     }
@@ -274,7 +281,9 @@ export class ManifestApplierV3 {
         result.ack.results.push({ status: 'deleted', tokenId: entry.tokenId, figmaVariableId: id })
       } catch (error) {
         result.warnings.push(
-          `A variable deleted in UISqueezy could not be removed from Figma (${error instanceof Error ? error.message : String(error)}).`,
+          CURRENT.t('messages.push.deleteVariableFailed', {
+            error: error instanceof Error ? error.message : String(error),
+          }),
         )
       }
     }

@@ -9,6 +9,7 @@ import { Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Loader, Skeleton } from '@/components/loader'
 import { SignInPanel } from '@/components/sign-in-panel'
+import { useI18n } from '@/i18n'
 import {
   ExportBundlePanel,
   ExportCodeWindow,
@@ -62,6 +63,7 @@ interface IExportScreenProps {
 
 /** Token files rendered by UISqueezy: pick a format, set it up, generate, then copy or download. */
 export function ExportScreen(props: IExportScreenProps) {
+  const { t } = useI18n()
   const { isAuthenticated, stale, onOpen, onSignIn, stage } = props
 
   useEffect(() => {
@@ -71,9 +73,9 @@ export function ExportScreen(props: IExportScreenProps) {
   if (!isAuthenticated) {
     return (
       <SignInPanel
-        title="Sign in to export your tokens"
-        description="Get CSS, Tailwind, TypeScript, Swift, Kotlin and DTCG files of your UISqueezy tokens."
-        actionLabel="Sign in to UISqueezy"
+        title={t('export.signIn.title')}
+        description={t('export.signIn.description')}
+        actionLabel={t('export.signIn.action')}
         onAction={onSignIn}
       />
     )
@@ -96,6 +98,7 @@ function ExportConfigureView({
   onChange,
   onGenerate,
 }: IExportScreenProps) {
+  const { t } = useI18n()
   const format = ExportFormats.of(options.format)
   const loadingAxes = axes === null
   const hasOutput =
@@ -117,13 +120,13 @@ function ExportConfigureView({
         }}
       >
         {health && <ExportHealthPanel report={health} onShowToken={onShowToken} />}
-        <ExportStepCard step={1} title="Choose a format" subtitle="The platform your tokens are going to" done>
+        <ExportStepCard step={1} title={t('export.steps.formatTitle')} subtitle={t('export.steps.formatSubtitle')} done>
           <ExportFormatGrid active={format.id} onSelect={(id) => onChange({ format: id })} />
         </ExportStepCard>
         <ExportStepCard
           step={2}
-          title={`${format.label} settings`}
-          subtitle="Themes and how values and names are written"
+          title={t('export.steps.settingsTitle', { format: format.label })}
+          subtitle={t('export.steps.settingsSubtitle')}
           done
         >
           {loadingAxes ? (
@@ -141,7 +144,7 @@ function ExportConfigureView({
             </div>
           ) : (
             <p style={{ margin: 0, fontSize: 11.5, color: 'var(--mid)' }}>
-              {format.label} has no extra settings. It is generated from all of your tokens.
+              {t('export.steps.noSettings', { format: format.label })}
             </p>
           )}
         </ExportStepCard>
@@ -156,10 +159,12 @@ function ExportConfigureView({
           flexShrink: 0,
         }}
       >
-        <span style={{ flex: 1, minWidth: 0, fontSize: 11, color: 'var(--mid)' }}>{format.description}</span>
+        <span style={{ flex: 1, minWidth: 0, fontSize: 11, color: 'var(--mid)' }}>
+          {t(`export.formats.${format.id}`)}
+        </span>
         <Button size="lg" disabled={loadingAxes || !packageValid} onClick={onGenerate}>
           <Sparkles aria-hidden="true" />
-          Generate {format.label}
+          {t('export.generate', { format: format.label })}
         </Button>
       </div>
     </div>
@@ -178,6 +183,7 @@ function ExportResultView({
   onRetry,
   onDownloadBundle,
 }: IExportScreenProps) {
+  const { t } = useI18n()
   const format = ExportFormats.of(options.format)
   const current = result?.format === format.id ? result : null
   const loading = status === 'loading'
@@ -213,14 +219,14 @@ function ExportResultView({
             }}
           >
             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-highlighted)' }}>
-              The {format.label} file could not be created
+              {t('export.error.title', { format: format.label })}
             </span>
             <span style={{ maxWidth: 360, fontSize: 11, color: 'var(--text-muted)' }}>{error}</span>
             <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
               <Button variant="outline" onClick={onBack}>
-                Change settings
+                {t('export.error.changeSettings')}
               </Button>
-              <Button onClick={onRetry}>Try again</Button>
+              <Button onClick={onRetry}>{t('export.error.tryAgain')}</Button>
             </div>
           </div>
         ) : activeFile && current ? (
@@ -253,7 +259,7 @@ function ExportResultView({
               background: 'var(--bg-muted)',
             }}
           >
-            <Loader label={`Generating ${format.label}`} caption="From your UISqueezy tokens" />
+            <Loader label={t('export.generating', { format: format.label })} caption={t('export.generatingCaption')} />
           </div>
         )}
       </div>

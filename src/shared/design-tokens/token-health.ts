@@ -4,6 +4,7 @@
  * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
+import { CURRENT } from '@/i18n/i18n'
 import type {
   IDesignTokensView,
   IDesignTokenVariableView,
@@ -57,7 +58,7 @@ export class TokenHealth {
       for (const variable of collection.variables) {
         const entry = { variable, collection }
         if ((names.get(variable.name) ?? 0) > 1)
-          add('duplicate-name', entry, `Another token in ${collection.name} has the same name.`)
+          add('duplicate-name', entry, CURRENT.t('messages.health.duplicateName', { collection: collection.name }))
         const nameProblem = TokenHealth.nameProblem(variable.name)
         if (nameProblem) add('invalid-name', entry, nameProblem)
         const slug = TokenHealth.exportName(variable.name)
@@ -66,13 +67,13 @@ export class TokenHealth {
         for (const mode of collection.modes) {
           const value = variable.values[mode.id]
           if (!value || value.kind === 'empty') {
-            add('missing-value', entry, `No value in the ${mode.name} mode.`)
+            add('missing-value', entry, CURRENT.t('messages.health.missingValue', { mode: mode.name }))
             continue
           }
           if (value.kind === 'alias' && value.broken)
-            add('broken-alias', entry, `${mode.name} points to a token that no longer exists.`)
+            add('broken-alias', entry, CURRENT.t('messages.health.brokenAlias', { mode: mode.name }))
         }
-        if (cyclic.has(variable.tokenId)) add('circular-alias', entry, 'Its aliases lead back to itself.')
+        if (cyclic.has(variable.tokenId)) add('circular-alias', entry, CURRENT.t('messages.health.circular'))
       }
     }
 
@@ -81,7 +82,7 @@ export class TokenHealth {
       if (distinct.size < 2) continue
       for (const entry of entries) {
         const others = [...distinct].filter((name) => name !== entry.variable.name)
-        add('export-name-clash', entry, `Exports as --${slug}, like ${others.join(', ')}.`)
+        add('export-name-clash', entry, CURRENT.t('messages.health.exportClash', { slug, others: others.join(', ') }))
       }
     }
 
@@ -90,7 +91,7 @@ export class TokenHealth {
         add(
           'duplicate-value',
           entry,
-          `${group.entries.length} tokens use ${group.text}. One token with aliases keeps them in step.`,
+          CURRENT.t('messages.health.duplicateValue', { count: group.entries.length, value: group.text }),
         )
     }
 
@@ -112,11 +113,12 @@ export class TokenHealth {
 
   /** Why a name breaks in Figma or in code, or null when it is fine. */
   static nameProblem(name: string): string | null {
-    if (!name.trim()) return 'The name is empty.'
-    if (name !== name.trim()) return 'The name starts or ends with a space.'
-    if (/[.{}]/.test(name)) return 'Figma does not allow . { } in names.'
-    if (name.startsWith('/') || name.endsWith('/') || name.includes('//')) return 'The name has an empty group.'
-    if (name.split('/').some((part) => part !== part.trim())) return 'A group starts or ends with a space.'
+    if (!name.trim()) return CURRENT.t('messages.health.nameEmpty')
+    if (name !== name.trim()) return CURRENT.t('messages.health.nameSpaces')
+    if (/[.{}]/.test(name)) return CURRENT.t('messages.health.nameChars')
+    if (name.startsWith('/') || name.endsWith('/') || name.includes('//'))
+      return CURRENT.t('messages.health.nameEmptyGroup')
+    if (name.split('/').some((part) => part !== part.trim())) return CURRENT.t('messages.health.groupSpaces')
     return null
   }
 

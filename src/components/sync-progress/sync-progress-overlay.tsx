@@ -6,6 +6,7 @@
  */
 
 import { Logo } from '@/components/icons'
+import { useI18n } from '@/i18n'
 import type { SyncStage } from '@/types'
 import { type ISyncStep, SyncProgress, type SyncRunKind } from '@/utils'
 
@@ -101,11 +102,12 @@ function StepIcon({ state }: { state: ISyncStep['state'] }) {
 
 /** Full-panel progress screen while a pull or a sync runs: the flow between the file and UISqueezy and its steps. */
 export function SyncProgressOverlay({ kind, message, stage }: ISyncProgressOverlayProps) {
+  const { t } = useI18n()
   const steps = SyncProgress.steps(kind, stage)
   const ratio = SyncProgress.ratio(steps)
   const count = SyncProgress.countOf(message)
   const isPull = kind === 'pull'
-  const file = <Node key="file" label="This file" glyph={<FigmaFileGlyph />} active={!isPull} />
+  const file = <Node key="file" label={t('sync.thisFile')} glyph={<FigmaFileGlyph />} active={!isPull} />
   const uisqueezy = <Node key="uisqueezy" label="UISqueezy" glyph={<Logo size={26} />} active={isPull} />
 
   return (
@@ -138,12 +140,10 @@ export function SyncProgressOverlay({ kind, message, stage }: ISyncProgressOverl
       >
         <div style={{ padding: '18px 18px 0' }}>
           <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-highlighted)' }}>
-            {isPull ? 'Pulling from Figma' : 'Syncing to Figma'}
+            {isPull ? t('sync.pulling') : t('sync.syncing')}
           </div>
           <div style={{ marginTop: 2, fontSize: 11, color: 'var(--text-muted)' }}>
-            {isPull
-              ? 'Your variables and styles are on their way to UISqueezy.'
-              : 'Your UISqueezy tokens are on their way to this file.'}
+            {isPull ? t('sync.pullCaption') : t('sync.syncCaption')}
           </div>
         </div>
 
@@ -266,7 +266,7 @@ export function SyncProgressOverlay({ kind, message, stage }: ISyncProgressOverl
             whiteSpace: 'nowrap',
           }}
         >
-          › {message || (isPull ? 'Starting the pull...' : 'Starting the sync...')}
+          › {message || (isPull ? t('sync.startingPull') : t('sync.startingSync'))}
         </div>
       </div>
     </div>

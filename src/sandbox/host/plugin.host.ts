@@ -7,6 +7,7 @@
 
 /// <reference types="@figma/plugin-typings" />
 
+import { CURRENT, i18n } from '@/i18n/i18n'
 import type { PluginMessage } from '@/types'
 import { env } from '../env'
 import { configStore } from '../storage'
@@ -29,8 +30,9 @@ declare const __html__: string
  * Figma sandbox host: boots the UI and wires message routing to domain services.
  */
 export class PluginHost {
-  private static readonly LEGACY_KEY_REMOVED_NOTICE =
-    'The plugin now connects with your UISqueezy account instead of a project API key. Sign in to continue.'
+  private static get LEGACY_KEY_REMOVED_NOTICE(): string {
+    return CURRENT.t('messages.host.legacyKeyRemoved')
+  }
 
   private readonly ctx: HostContext
   private readonly projects: ProjectService
@@ -75,6 +77,8 @@ export class PluginHost {
       themeColors: true,
     })
 
+    const locale = await localeStore.load()
+    if (locale) await i18n.changeLanguage(locale)
     const removedApiKey = await configStore.hasLegacyApiKey()
     this.ctx.storedConfig = await configStore.loadConfig()
     if (removedApiKey) await this.ctx.persistConfig(this.ctx.storedConfig || this.ctx.emptyConfig())
@@ -117,7 +121,7 @@ export class PluginHost {
       organizations: this.ctx.storedConfig?.organizations || [],
       organizationId:
         this.ctx.storedConfig?.organizationId || this.ctx.storedConfig?.session?.user?.organizationId || '',
-      locale: await localeStore.load(),
+      locale,
       ...(removedApiKey && !this.ctx.storedConfig?.session ? { notice: PluginHost.LEGACY_KEY_REMOVED_NOTICE } : {}),
     })
   }

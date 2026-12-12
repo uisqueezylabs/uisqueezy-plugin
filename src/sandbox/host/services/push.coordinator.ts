@@ -5,7 +5,8 @@
  * -----------------------------------------------------------------
  */
 
-import { type IPushDecisions, type IPushSummary, OUTDATED_ACK_MESSAGE, TokenModelRoute } from '@/shared'
+import { CURRENT } from '@/i18n/i18n'
+import { type IPushDecisions, type IPushSummary, outdatedAckMessage, TokenModelRoute } from '@/shared'
 import type { ISyncMessage } from '@/types'
 import { FileIdentity } from '../../figma'
 import {
@@ -91,7 +92,7 @@ export class PushCoordinator {
     ) {
       uiMessenger.send({
         type: 'error',
-        message: 'This review has expired. Sync to Figma again to see the latest changes.',
+        message: CURRENT.t('messages.push.expired'),
       })
       return
     }
@@ -114,9 +115,9 @@ export class PushCoordinator {
     try {
       const outcome = await PushService.flushPendingAck(projectId, this.ctx.pushTransport, figmaPendingAckStore)
       if (PushService.outdatedCount(outcome?.result)) {
-        figma.notify(OUTDATED_ACK_MESSAGE, { timeout: 5000 })
+        figma.notify(outdatedAckMessage(), { timeout: 5000 })
       } else if (outcome?.state === 'recorded') {
-        figma.notify('An earlier sync is now recorded in UISqueezy', { timeout: 2000 })
+        figma.notify(CURRENT.t('messages.push.earlierRecorded'), { timeout: 2000 })
       }
     } catch (err) {
       console.warn('[UISqueezy] Stored push ack not sent yet:', HostErrorReporter.message(err))
@@ -164,10 +165,9 @@ export class PushCoordinator {
 
   private static pushNotice(summary: IPushSummary): string {
     const written = summary.created + summary.updated
-    if (summary.ack === 'pending_credits')
-      return 'Figma updated. UISqueezy records the sync once credits are available.'
-    if (summary.ack === 'pending_retry') return 'Figma updated. Recording the sync in UISqueezy will be retried.'
-    if (!written) return 'Figma Variables are already up to date'
-    return `${written} Figma variable${written === 1 ? '' : 's'} updated`
+    if (summary.ack === 'pending_credits') return CURRENT.t('messages.push.pendingCredits')
+    if (summary.ack === 'pending_retry') return CURRENT.t('messages.push.pendingRetry')
+    if (!written) return CURRENT.t('messages.push.upToDate')
+    return CURRENT.tn('messages.push.written', written)
   }
 }

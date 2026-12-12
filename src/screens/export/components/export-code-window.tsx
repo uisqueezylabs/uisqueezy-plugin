@@ -7,6 +7,7 @@
 
 import { Check, Copy } from 'lucide-react'
 import { type CSSProperties, useMemo, useState } from 'react'
+import { useI18n } from '@/i18n'
 import { type CodePartKind, ExportCodeLines, ExportFile, PREVIEW_LINE_LIMIT } from '@/screens/export/utils'
 import type { IExportFile } from '@/types'
 
@@ -33,6 +34,7 @@ const PART_STYLES: Record<CodePartKind, CSSProperties> = {
 
 /** Dark code window like the web app's: file tab, line numbers, colored code and a status bar. */
 export function ExportCodeWindow({ file, warnings }: IExportCodeWindowProps) {
+  const { t, tn } = useI18n()
   const [copied, setCopied] = useState(false)
   const lines = useMemo(() => ExportFile.lines(file.content), [file.content])
   const rows = useMemo(
@@ -93,8 +95,8 @@ export function ExportCodeWindow({ file, warnings }: IExportCodeWindowProps) {
         <span style={{ flex: 1 }} />
         <button
           type="button"
-          aria-label={`Copy ${file.name}`}
-          title={copied ? 'Copied' : 'Copy this file'}
+          aria-label={t('export.code.copyFile', { name: file.name })}
+          title={copied ? t('export.code.copied') : t('export.code.copyThis')}
           onClick={copy}
           style={{
             width: 26,
@@ -169,8 +171,10 @@ export function ExportCodeWindow({ file, warnings }: IExportCodeWindowProps) {
         ))}
         {rows.length < lines.length && (
           <div style={{ padding: '8px 14px', color: CODE_COLORS.muted, fontFamily: 'var(--font)', fontSize: 11 }}>
-            Showing the first {PREVIEW_LINE_LIMIT.toLocaleString()} of {lines.length.toLocaleString()} lines. Copy and
-            Download include the whole file.
+            {t('export.code.truncated', {
+              shown: PREVIEW_LINE_LIMIT.toLocaleString(),
+              total: lines.length.toLocaleString(),
+            })}
           </div>
         )}
       </div>
@@ -190,15 +194,12 @@ export function ExportCodeWindow({ file, warnings }: IExportCodeWindowProps) {
         }}
       >
         {warnings > 0 && (
-          <span
-            title="Tokens this format can't express were skipped or converted."
-            style={{ color: 'oklch(82.8% 0.189 84.43)' }}
-          >
-            {warnings} skipped
+          <span title={t('export.code.skippedInfo')} style={{ color: 'oklch(82.8% 0.189 84.43)' }}>
+            {t('export.code.skipped', { count: warnings })}
           </span>
         )}
         <span style={{ marginLeft: 'auto' }}>{file.language}</span>
-        <span>{lines.length.toLocaleString()} lines</span>
+        <span>{tn('export.code.lines', lines.length)}</span>
         <span>UTF-8</span>
       </div>
     </div>

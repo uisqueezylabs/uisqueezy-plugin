@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { CURRENT } from '@/i18n/i18n'
 import { ExportFormats } from '@/shared'
 import type { ExportFormatId, IExportModeAxis, IExportOptions, IExportResult } from '@/types'
 import { ExportBundleStore } from '../../storage'
@@ -81,7 +82,7 @@ export class ExportService {
   ): Promise<void> {
     try {
       this.assertSignedIn()
-      if (!formats.length) throw new Error('Pick at least one format for the zip.')
+      if (!formats.length) throw new Error(CURRENT.t('messages.host.pickFormat'))
       ExportBundleStore.write(formats)
       const results = await this.exportBundle(projectId, options, formats)
       uiMessenger.send({ type: 'export-bundle-success', projectId, requestId, results })
@@ -91,6 +92,6 @@ export class ExportService {
   }
 
   private assertSignedIn(): void {
-    if (!this.ctx.storedConfig?.session) throw new Error('Please sign in to UISqueezy to export your tokens.')
+    if (!this.ctx.storedConfig?.session) throw new Error(CURRENT.t('messages.host.signInExport'))
   }
 }

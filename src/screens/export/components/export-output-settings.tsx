@@ -4,8 +4,10 @@
  * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
+
 import { ChevronDown } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useState } from 'react'
+import { useI18n } from '@/i18n'
 import { EXPORT_COLOR_FORMATS, ExportFormats } from '@/shared'
 import type { ExportColorFormat, IExportFormat, IExportOptions } from '@/types'
 import {
@@ -41,13 +43,14 @@ function CollectionSelect({
   picked: Set<string>
   onToggle: (id: string) => void
 }) {
+  const { t } = useI18n()
   const baseId = useId()
   const summary =
     picked.size === collections.length
-      ? 'All collections'
+      ? t('export.output.allCollections')
       : picked.size === 1
-        ? (collections.find((c) => picked.has(c.id))?.name ?? '1 collection')
-        : `${picked.size} of ${collections.length} collections`
+        ? (collections.find((c) => picked.has(c.id))?.name ?? t('export.output.oneCollection'))
+        : t('export.output.someCollections', { picked: picked.size, total: collections.length })
 
   return (
     <Popover>
@@ -55,7 +58,7 @@ function CollectionSelect({
         <button
           type="button"
           data-slot="select-trigger"
-          aria-label={`Collections: ${summary}`}
+          aria-label={t('export.output.collectionsLabel', { summary })}
           className="flex h-7 min-w-40 cursor-pointer items-center justify-between gap-2 rounded-md border border-border bg-background px-2 text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <span className="truncate">{summary}</span>
@@ -70,7 +73,7 @@ function CollectionSelect({
             <label
               key={collection.id}
               htmlFor={`${baseId}-${collection.id}`}
-              title={locked ? 'At least one collection stays in the export' : undefined}
+              title={locked ? t('export.output.lockedCollection') : undefined}
               className="flex h-7 cursor-pointer items-center gap-2 rounded-md px-2 text-[11px] font-semibold whitespace-nowrap hover:bg-accent"
             >
               <Checkbox
@@ -103,6 +106,7 @@ export function ExportSettingRow({ title, info, children }: { title: string; inf
 
 /** Output settings of the export: color format, name prefix, collections and aliases. Also used by the ZIP. */
 export function ExportOutputSettings({ format, options, collections, onChange }: IExportOutputSettingsProps) {
+  const { t } = useI18n()
   const [prefix, setPrefix] = useState(options.prefix ?? '')
   useEffect(() => setPrefix(options.prefix ?? ''), [options.prefix])
   const prefixValid = ExportFormats.isPrefix(prefix)
@@ -126,23 +130,20 @@ export function ExportOutputSettings({ format, options, collections, onChange }:
   return (
     <div className="flex shrink-0 flex-col gap-2.5">
       {ExportFormats.supportsColorFormat(format.id) && (
-        <ExportSettingRow
-          title="Color format"
-          info="How color values are written. Default keeps what UISqueezy writes for this format (HEX, or rgba with transparency)."
-        >
+        <ExportSettingRow title={t('export.output.colorFormat')} info={t('export.output.colorFormatInfo')}>
           <Select
             value={colorFormat ?? DEFAULT_COLOR}
             onValueChange={(value) =>
               onChange({ colorFormat: value === DEFAULT_COLOR ? null : (value as ExportColorFormat) })
             }
           >
-            <SelectTrigger aria-label="Color format">
+            <SelectTrigger aria-label={t('export.output.colorFormat')}>
               <SelectValue>
-                {EXPORT_COLOR_FORMATS.find((item) => item.id === colorFormat)?.label ?? 'Default'}
+                {EXPORT_COLOR_FORMATS.find((item) => item.id === colorFormat)?.label ?? t('export.output.default')}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={DEFAULT_COLOR}>Default</SelectItem>
+              <SelectItem value={DEFAULT_COLOR}>{t('export.output.default')}</SelectItem>
               {EXPORT_COLOR_FORMATS.map((item) => (
                 <SelectItem key={item.id} value={item.id}>
                   {item.label}
@@ -153,15 +154,12 @@ export function ExportOutputSettings({ format, options, collections, onChange }:
         </ExportSettingRow>
       )}
       {ExportFormats.supportsPrefix(format.id) && (
-        <ExportSettingRow
-          title="Prefix"
-          info="Added in front of every variable name and its references, for example acme gives --acme-color-primary."
-        >
+        <ExportSettingRow title={t('export.output.prefix')} info={t('export.output.prefixInfo')}>
           <Input
             value={prefix}
             placeholder="acme"
             spellCheck={false}
-            aria-label="Prefix"
+            aria-label={t('export.output.prefix')}
             aria-invalid={!prefixValid}
             onChange={(event) => setPrefix(event.target.value)}
             onBlur={applyPrefix}
@@ -170,32 +168,28 @@ export function ExportOutputSettings({ format, options, collections, onChange }:
             }}
             className="w-40 font-mono"
           />
-          {!prefixValid && <span className="text-[10px] text-destructive">Lowercase letters, digits and dashes</span>}
+          {!prefixValid && <span className="text-[10px] text-destructive">{t('export.output.prefixInvalid')}</span>}
         </ExportSettingRow>
       )}
       {collections && collections.length > 1 && (
-        <ExportSettingRow
-          title="Collections"
-          info="Collections to include. Tokens that point to a left-out collection get its value instead of a reference."
-        >
+        <ExportSettingRow title={t('export.output.collections')} info={t('export.output.collectionsInfo')}>
           <CollectionSelect collections={collections} picked={picked} onToggle={toggleCollection} />
         </ExportSettingRow>
       )}
       {collections && (
-        <ExportSettingRow
-          title="Aliases"
-          info="Keep writes references between tokens (var(--…) or {…}). Resolve writes the final value of each token."
-        >
+        <ExportSettingRow title={t('export.output.aliases')} info={t('export.output.aliasesInfo')}>
           <Select
             value={options.aliases ?? 'keep'}
             onValueChange={(value) => onChange({ aliases: value as 'keep' | 'resolve' })}
           >
-            <SelectTrigger aria-label="Aliases">
-              <SelectValue>{options.aliases === 'resolve' ? 'Resolve values' : 'Keep references'}</SelectValue>
+            <SelectTrigger aria-label={t('export.output.aliases')}>
+              <SelectValue>
+                {options.aliases === 'resolve' ? t('export.output.resolve') : t('export.output.keep')}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="keep">Keep references</SelectItem>
-              <SelectItem value="resolve">Resolve values</SelectItem>
+              <SelectItem value="keep">{t('export.output.keep')}</SelectItem>
+              <SelectItem value="resolve">{t('export.output.resolve')}</SelectItem>
             </SelectContent>
           </Select>
         </ExportSettingRow>

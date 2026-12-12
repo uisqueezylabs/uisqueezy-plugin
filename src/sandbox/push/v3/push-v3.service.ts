@@ -12,6 +12,7 @@
 
 import { FIGMA_PUSH_V3_SCHEMA_VERSION, type IFigmaPushManifestV3 } from '@contract/v3'
 import { ApiError } from '@/api'
+import { CURRENT } from '@/i18n/i18n'
 import {
   type IAckOutcome,
   type IPushDecisions,
@@ -36,7 +37,7 @@ export class PushServiceV3 {
     const path = `/plugin/tokens/${projectId}?schemaVersion=${FIGMA_PUSH_V3_SCHEMA_VERSION}&fileId=${encodeURIComponent(uisqueezyFileId)}`
     const manifest = await transport.request<IFigmaPushManifestV3>(path)
     if (manifest?.schemaVersion !== FIGMA_PUSH_V3_SCHEMA_VERSION || !Array.isArray(manifest.variables)) {
-      throw new ApiError(502, 'UISqueezy sent an unexpected token list. Update the plugin and try again.')
+      throw new ApiError(502, CURRENT.t('messages.push.unexpected'))
     }
     return manifest
   }
@@ -48,9 +49,9 @@ export class PushServiceV3 {
     const { projectId, transport, figmaApi, pendingAcks } = context
     await PushService.flushPendingAck(projectId, transport, pendingAcks).catch(() => null)
 
-    context.onProgress?.('Fetching tokens...', 'fetch')
+    context.onProgress?.(CURRENT.t('messages.push.fetching'), 'fetch')
     const manifest = await PushServiceV3.fetchManifest(projectId, file.uisqueezyFileId, transport)
-    context.onProgress?.('Checking the Figma file...', 'check')
+    context.onProgress?.(CURRENT.t('messages.push.checking'), 'check')
     const { review, goneVariableIds, goneStyleIds } = await PushReviewerV3.review(manifest, figmaApi, context.styleApi)
     return { manifest, review, goneVariableIds, goneStyleIds, fileKey: file.key }
   }
@@ -79,7 +80,7 @@ export class PushServiceV3 {
       onProgress: context.onProgress,
     })
 
-    context.onProgress?.('Recording the sync in UISqueezy...', 'record')
+    context.onProgress?.(CURRENT.t('messages.push.recording'), 'record')
     const outcome = await PushService.sendAck(projectId, applied.ack, transport, pendingAcks)
     return PushServiceV3.summarize(prepared.manifest, applied, outcome)
   }

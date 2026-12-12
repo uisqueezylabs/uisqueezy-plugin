@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { CURRENT } from '@/i18n/i18n'
 import { DesignTokensViewMapper } from '@/shared'
 import type {
   IFigmaVariableCollectionDetail,
@@ -35,14 +36,14 @@ export class TokenService {
 
   async fetchFigmaCollections(projectId: string): Promise<IFigmaVariableCollectionSummary[]> {
     if (!this.ctx.storedConfig?.session) {
-      throw new Error('Please sign in to UISqueezy to view Figma collections.')
+      throw new Error(CURRENT.t('messages.host.signInCollections'))
     }
     return this.ctx.api.request<IFigmaVariableCollectionSummary[]>(`/plugin/collections/${projectId}`)
   }
 
   async fetchFigmaCollectionDetail(projectId: string, collectionId: string): Promise<IFigmaVariableCollectionDetail> {
     if (!this.ctx.storedConfig?.session) {
-      throw new Error('Please sign in to UISqueezy to view Figma collections.')
+      throw new Error(CURRENT.t('messages.host.signInCollections'))
     }
     return this.ctx.api.request<IFigmaVariableCollectionDetail>(`/plugin/collections/${projectId}/${collectionId}`)
   }
@@ -77,7 +78,7 @@ export class TokenService {
   /** Design tokens of a migrated project, read from the push manifest v3 (free, no Figma change). */
   async handleFetchDesignTokens(projectId: string): Promise<void> {
     try {
-      if (!this.ctx.storedConfig?.session) throw new Error('Please sign in to UISqueezy to view design tokens.')
+      if (!this.ctx.storedConfig?.session) throw new Error(CURRENT.t('messages.host.signInTokens'))
       const manifest = await PushServiceV3.fetchManifest(projectId, FileIdentity.ensure(), this.ctx.pushTransport)
       uiMessenger.send({
         type: 'design-tokens-success',
@@ -92,7 +93,7 @@ export class TokenService {
   /** Gives this file a new UISqueezy file id, so the next push writes it as a new file. */
   renewFileIdentity(): void {
     FileIdentity.renew()
-    figma.notify('This file is now a new file for UISqueezy. The next sync links it again.', { timeout: 3500 })
+    figma.notify(CURRENT.t('messages.host.fileRenewed'), { timeout: 3500 })
   }
 
   async handleFetchCollections(projectId: string): Promise<void> {

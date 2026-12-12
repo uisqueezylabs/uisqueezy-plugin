@@ -6,7 +6,8 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { detectLocale, LOCALES, translatorFor } from '@/i18n'
+import { ApiErrorFactory } from '@/api/http/api-error.factory'
+import { detectLocale, i18n, LOCALES, translatorFor } from '@/i18n'
 import deDE from '@/i18n/locales/de-DE.json'
 import enUS from '@/i18n/locales/en-US.json'
 import ruRU from '@/i18n/locales/ru-RU.json'
@@ -45,6 +46,16 @@ describe('i18n', () => {
     expect(ru.tn('home.areas.tokenCount', 1)).toBe('1 токен')
     expect(ru.tn('home.areas.tokenCount', 3)).toBe('3 токена')
     expect(ru.tn('home.areas.tokenCount', 11)).toBe('11 токенов')
+  })
+
+  it('follows the current language in plugin messages', async () => {
+    await i18n.changeLanguage('tr-TR')
+    try {
+      expect(ApiErrorFactory.describe(429, {})).toBe('Çok fazla istek. Biraz bekleyip tekrar dene.')
+    } finally {
+      await i18n.changeLanguage('en-US')
+    }
+    expect(ApiErrorFactory.describe(429, {})).toBe('Too many requests. Wait a moment and try again.')
   })
 
   it('has every English message in every language', () => {

@@ -15,6 +15,7 @@ import type {
   IPushTextStyleV3,
   PushEffectV3,
 } from '@contract/v3'
+import { CURRENT } from '@/i18n/i18n'
 import { PLUGIN_DATA_KEYS } from '../../figma'
 import { PullStyleMapper } from '../../pull/v3/pull-style.mapper'
 import { COLLECTION_DATA_KEYS } from '../appliers/applier.constants'
@@ -121,7 +122,9 @@ export class StyleWriterV3 {
     try {
       await this.styles.loadFont(entry.fontName)
     } catch {
-      throw new Error(`Font "${entry.fontName.family} ${entry.fontName.style}" is not available in Figma`)
+      throw new Error(
+        CURRENT.t('messages.push.fontMissing', { font: `${entry.fontName.family} ${entry.fontName.style}` }),
+      )
     }
     StyleWriterV3.writeBase(style, entry, projectId)
     style.fontName = { ...entry.fontName }
@@ -140,7 +143,7 @@ export class StyleWriterV3 {
       const target = wanted[field]
       const variable = target ? await this.variableFor(target) : null
       if (target && !variable) {
-        warnings.push(`"${entry.name}": the token bound to ${field} is not in this file, the field keeps its value.`)
+        warnings.push(CURRENT.t('messages.push.boundTokenMissing', { name: entry.name, field }))
         continue
       }
       if ((variable?.id ?? null) === (bound[field]?.id ?? null)) continue
@@ -189,7 +192,7 @@ export class StyleWriterV3 {
       if (!target) continue
       const variable = await this.variableFor(target)
       if (!variable) {
-        warnings.push(`"${styleName}": the token bound to ${field} is not in this file, the field keeps its value.`)
+        warnings.push(CURRENT.t('messages.push.boundTokenMissing', { name: styleName, field }))
         continue
       }
       result = this.styles.bindEffect(result, field as VariableBindableEffectField, variable)

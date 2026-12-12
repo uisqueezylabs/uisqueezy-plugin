@@ -4,8 +4,10 @@
  * Licensed under the MIT License. See LICENSE in the project root.
  * -----------------------------------------------------------------
  */
+
 import { FileArchive, LoaderCircle } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
+import { useI18n } from '@/i18n'
 import { ExportFormats } from '@/shared'
 import type { ExportFormatId } from '@/types'
 import { Button, Checkbox, InfoTooltip } from '@/ui'
@@ -20,6 +22,7 @@ interface IExportBundlePanelProps {
 
 /** Download several formats as one ZIP, one folder per format, with the settings of this export. */
 export function ExportBundlePanel({ formats, status, error, onDownload }: IExportBundlePanelProps) {
+  const { t, tn } = useI18n()
   const [picked, setPicked] = useState<ExportFormatId[]>(formats)
   const baseId = useId()
   useEffect(() => setPicked(formats), [formats])
@@ -30,13 +33,13 @@ export function ExportBundlePanel({ formats, status, error, onDownload }: IExpor
 
   return (
     <section
-      aria-label="Download as ZIP"
+      aria-label={t('export.bundle.title')}
       className="flex shrink-0 flex-col gap-2 border-t border-border bg-background px-3.5 pt-2.5 pb-3"
     >
       <div className="flex min-w-0 items-center gap-2">
         <FileArchive className="size-3.5 text-muted-foreground" aria-hidden="true" />
-        <span className="text-xs font-bold text-foreground">Download as ZIP</span>
-        <InfoTooltip text="Every file of each picked format, one folder per format, with the settings of this export. Your pick is saved in this Figma file." />
+        <span className="text-xs font-bold text-foreground">{t('export.bundle.title')}</span>
+        <InfoTooltip text={t('export.bundle.info')} />
         <span className="flex-1" />
         <Button
           variant="link"
@@ -44,15 +47,15 @@ export function ExportBundlePanel({ formats, status, error, onDownload }: IExpor
           className="px-0"
           onClick={() => setPicked(allPicked ? [] : ExportFormats.all.map((format) => format.id))}
         >
-          {allPicked ? 'Clear' : 'Select all'}
+          {allPicked ? t('export.bundle.clear') : t('export.bundle.selectAll')}
         </Button>
         <Button variant="outline" disabled={!picked.length || loading} onClick={() => onDownload(picked)}>
           {loading ? <LoaderCircle className="uq-spin" aria-hidden="true" /> : <FileArchive aria-hidden="true" />}
           {loading
-            ? 'Preparing ZIP…'
+            ? t('export.bundle.preparing')
             : picked.length
-              ? `Download ${picked.length} format${picked.length === 1 ? '' : 's'}`
-              : 'Pick a format'}
+              ? tn('export.bundle.download', picked.length)
+              : t('export.bundle.pick')}
         </Button>
       </div>
       <div className="flex flex-wrap gap-1.5">

@@ -16,7 +16,7 @@ export {
   type IPushReview,
   type IPushSummary,
   KEEP_EVERYTHING,
-  LINK_FIRST_MESSAGE,
+  linkFirstMessage,
   MAX_SUMMARY_ITEMS,
 } from '@/shared/push'
 export { COLLECTION_DATA_KEYS, ManifestApplier } from './appliers'

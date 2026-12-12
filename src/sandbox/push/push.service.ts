@@ -17,12 +17,13 @@ import {
   type IFigmaPushManifest,
 } from '@contract'
 import { ApiError, NetworkError } from '@/api'
+import { CURRENT } from '@/i18n/i18n'
 import {
   type IAckOutcome,
   type IPushDecisions,
   type IPushSummary,
   KEEP_EVERYTHING,
-  LINK_FIRST_MESSAGE,
+  linkFirstMessage,
   MAX_SUMMARY_ITEMS,
   rejectionText,
   unsupportedText,
@@ -50,7 +51,7 @@ export class PushService {
   static async fetchManifest(projectId: string, transport: IPushTransport): Promise<IFigmaPushManifest> {
     const manifest = await transport.request<IFigmaPushManifest>(PushService.paths(projectId).manifest)
     if (manifest?.schemaVersion !== FIGMA_PUSH_SCHEMA_VERSION || !Array.isArray(manifest.variables)) {
-      throw new ApiError(502, 'UISqueezy sent an unexpected token list. Update the plugin and try again.')
+      throw new ApiError(502, CURRENT.t('messages.push.unexpected'))
     }
     return manifest
   }
@@ -152,9 +153,9 @@ export class PushService {
 
     await PushService.flushPendingAck(projectId, transport, pendingAcks).catch(() => null)
 
-    context.onProgress?.('Fetching tokens...', 'fetch')
+    context.onProgress?.(CURRENT.t('messages.push.fetching'), 'fetch')
     const manifest = await PushService.fetchManifest(projectId, transport)
-    context.onProgress?.('Checking the Figma file...', 'check')
+    context.onProgress?.(CURRENT.t('messages.push.checking'), 'check')
     const { review, goneVariableIds } = await PushReviewer.review(manifest, figmaApi)
     return { manifest, review, goneVariableIds }
   }
@@ -169,7 +170,7 @@ export class PushService {
     decisions: IPushDecisions = KEEP_EVERYTHING,
   ): Promise<IPushSummary> {
     const { projectId, transport, figmaApi, pendingAcks } = context
-    if (prepared.review.needsLinking && !decisions.allowUnlinked) throw new Error(LINK_FIRST_MESSAGE)
+    if (prepared.review.needsLinking && !decisions.allowUnlinked) throw new Error(linkFirstMessage())
 
     const offeredConflicts = new Set(prepared.review.conflicts.map((item) => item.tokenId))
     const offeredDeletions = new Set(prepared.review.deletions.map((item) => item.figmaVariableId))
@@ -183,7 +184,7 @@ export class PushService {
       onProgress: context.onProgress,
     })
 
-    context.onProgress?.('Recording the sync in UISqueezy...', 'record')
+    context.onProgress?.(CURRENT.t('messages.push.recording'), 'record')
     const outcome = await PushService.sendAck(projectId, applied.ack, transport, pendingAcks)
     return PushService.summarize(prepared.manifest, applied, outcome)
   }

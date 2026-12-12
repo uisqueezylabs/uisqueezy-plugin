@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import { EN, type ITranslate } from '@/i18n'
+import { CURRENT, type ITranslate } from '@/i18n'
 import type { IPullReportItem, IPullReportSection, IPullReportSummary } from '@/shared'
 import type { IStatItem } from '@/types'
 
@@ -13,7 +13,7 @@ const PULL_MODULES = ['color', 'typography', 'spacing', 'size', 'radii', 'shadow
 type PullModule = (typeof PULL_MODULES)[number]
 
 /** Module label of a pulled token (Color, Radius…); unknown modules show their raw name. */
-export function pullModuleLabel(module: string, { t }: ITranslate = EN): string {
+export function pullModuleLabel(module: string, { t }: ITranslate = CURRENT): string {
   return (PULL_MODULES as readonly string[]).includes(module) ? t(`pullReport.modules.${module as PullModule}`) : module
 }
 
@@ -21,12 +21,12 @@ export function pullModuleLabel(module: string, { t }: ITranslate = EN): string 
 export function pullItemModuleLabel(
   section: IPullReportSection,
   item: IPullReportItem,
-  i18n: ITranslate = EN,
+  i18n: ITranslate = CURRENT,
 ): string {
   return section.key === 'warnings' ? item.module : pullModuleLabel(item.module, i18n)
 }
 
-export function pullReportStats(report: IPullReportSummary, { t }: ITranslate = EN): IStatItem[] {
+export function pullReportStats(report: IPullReportSummary, { t }: ITranslate = CURRENT): IStatItem[] {
   return [
     { label: t('pullReport.stats.changed'), value: report.updated },
     { label: t('pullReport.stats.created'), value: report.counts.created },

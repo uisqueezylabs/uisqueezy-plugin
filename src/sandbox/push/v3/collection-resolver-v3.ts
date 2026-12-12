@@ -8,6 +8,7 @@
 /// <reference types="@figma/plugin-typings" />
 
 import type { IFigmaPushManifestV3, IPushAckCollectionV3 } from '@contract/v3'
+import { CURRENT } from '@/i18n/i18n'
 import { COLLECTION_DATA_KEYS } from '../appliers/applier.constants'
 import type { IPushFigmaApi } from '../interfaces'
 import type { IResolvedCollectionV3 } from './push-v3.types'
@@ -51,7 +52,11 @@ export class CollectionResolverV3 {
           collection.name = entry.name
         } catch (error) {
           warnings.push(
-            `Collection "${collection.name}" could not be renamed to "${entry.name}" (${errorText(error)}).`,
+            CURRENT.t('messages.push.collectionRenameFailed', {
+              from: collection.name,
+              to: entry.name,
+              error: errorText(error),
+            }),
           )
         }
       }
@@ -84,7 +89,11 @@ export class CollectionResolverV3 {
             modeId = collection.addMode(mode.name)
           } catch (error) {
             warnings.push(
-              `Mode "${mode.name}" could not be added to "${collection.name}" (${errorText(error)}). Its values were not written.`,
+              CURRENT.t('messages.push.modeFailed', {
+                mode: mode.name,
+                collection: collection.name,
+                error: errorText(error),
+              }),
             )
             limited = true
             return

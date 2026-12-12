@@ -5,18 +5,12 @@
  * -----------------------------------------------------------------
  */
 
+import { useI18n } from '@/i18n'
 import type { IDesignTokenVariableView } from '@/types'
 import type { DesignTokensTreeRow } from '../types'
 import { DesignTokenValue } from './design-token-value'
 import { DesignTokensTreeGroup, treeIndent } from './design-tokens-tree-group'
 import { SyncBadge } from './sync-badge'
-
-const TYPE_LABELS: Record<IDesignTokenVariableView['type'], string> = {
-  COLOR: 'Color',
-  FLOAT: 'Number',
-  STRING: 'String',
-  BOOLEAN: 'Boolean',
-}
 
 const COLUMNS = 'minmax(0, 1.2fr) minmax(0, 1fr) 64px'
 
@@ -37,8 +31,13 @@ export function DesignTokensVariableTable({
   onCopy,
   copiedValue,
 }: IDesignTokensVariableTableProps) {
+  const { t } = useI18n()
   if (!rows.length) {
-    return <div style={{ padding: 24, fontSize: 12, color: 'var(--soft)', textAlign: 'center' }}>No tokens found.</div>
+    return (
+      <div style={{ padding: 24, fontSize: 12, color: 'var(--soft)', textAlign: 'center' }}>
+        {t('designTokens.noTokens')}
+      </div>
+    )
   }
   return (
     <div style={{ minWidth: 0 }}>
@@ -53,15 +52,16 @@ export function DesignTokensVariableTable({
           fontWeight: 800,
           color: 'var(--soft)',
           letterSpacing: '0.02em',
+          textTransform: 'uppercase',
           position: 'sticky',
           top: 0,
           zIndex: 1,
           background: 'var(--bg)',
         }}
       >
-        <span>NAME</span>
-        <span>VALUE</span>
-        <span>TYPE</span>
+        <span>{t('designTokens.columns.name')}</span>
+        <span>{t('designTokens.columns.value')}</span>
+        <span>{t('designTokens.columns.type')}</span>
       </div>
       {rows.map((row) => {
         if (row.kind === 'group') {
@@ -73,7 +73,7 @@ export function DesignTokensVariableTable({
           <button
             type="button"
             key={row.key}
-            title={variable.description || `Copy ${variable.name}`}
+            title={variable.description || t('designTokens.copy', { name: variable.name })}
             onClick={() => onCopy(variable.name)}
             style={{
               width: '100%',
@@ -110,7 +110,9 @@ export function DesignTokensVariableTable({
               value={modeId ? variable.values[modeId] : undefined}
               originalValue={variable.originalValue}
             />
-            <span style={{ color: 'var(--soft)', fontSize: 10, fontWeight: 700 }}>{TYPE_LABELS[variable.type]}</span>
+            <span style={{ color: 'var(--soft)', fontSize: 10, fontWeight: 700 }}>
+              {t(`designTokens.types.${variable.type}`)}
+            </span>
           </button>
         )
       })}

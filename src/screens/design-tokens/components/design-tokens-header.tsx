@@ -6,6 +6,7 @@
  */
 
 import { RefreshCw } from 'lucide-react'
+import { useI18n } from '@/i18n'
 import { Button, SearchInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui'
 import { cn } from '@/utils/cn'
 
@@ -34,9 +35,12 @@ export function DesignTokensHeader({
   error,
   onRefresh,
 }: IDesignTokensHeaderProps) {
+  const { t, locale } = useI18n()
   const fetchedLabel = fetchedAt
-    ? `Updated ${new Date(fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-    : 'Not loaded'
+    ? t('designTokens.updatedAt', {
+        time: new Date(fetchedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+      })
+    : t('designTokens.notLoaded')
   const _control = {
     height: 30,
     border: '1px solid var(--line)',
@@ -81,13 +85,13 @@ export function DesignTokensHeader({
           whiteSpace: 'nowrap',
         }}
       >
-        {error ? 'Load failed' : isRefreshing ? 'Refreshing...' : fetchedLabel}
+        {error ? t('designTokens.loadFailed') : isRefreshing ? t('designTokens.refreshing') : fetchedLabel}
       </span>
       <Button
         variant="outline"
         size="icon"
-        title="Refresh from UISqueezy"
-        aria-label="Refresh from UISqueezy"
+        title={t('designTokens.refresh')}
+        aria-label={t('designTokens.refresh')}
         onClick={onRefresh}
         disabled={isRefreshing}
         className={cn('size-7.5 text-muted-foreground', isRefreshing && 'text-foreground')}
@@ -96,8 +100,14 @@ export function DesignTokensHeader({
       </Button>
       {modes.length > 1 && (
         <Select value={modeId ?? undefined} onValueChange={onModeChange}>
-          <SelectTrigger aria-label="Mode" title="Show values of this mode" className="h-7.5 max-w-32.5 min-w-0">
-            <SelectValue placeholder="Mode">{modes.find((mode) => mode.id === modeId)?.name}</SelectValue>
+          <SelectTrigger
+            aria-label={t('designTokens.mode')}
+            title={t('designTokens.modeInfo')}
+            className="h-7.5 max-w-32.5 min-w-0"
+          >
+            <SelectValue placeholder={t('designTokens.mode')}>
+              {modes.find((mode) => mode.id === modeId)?.name}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {modes.map((mode) => (
@@ -111,7 +121,7 @@ export function DesignTokensHeader({
       <SearchInput
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
-        placeholder="Search..."
+        placeholder={t('designTokens.search')}
         style={{ width: 'clamp(150px, 28vw, 280px)' }}
       />
     </div>

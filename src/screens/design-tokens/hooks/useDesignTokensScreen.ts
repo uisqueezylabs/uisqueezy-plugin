@@ -6,6 +6,7 @@
  */
 
 import { useMemo, useState } from 'react'
+import { useI18n } from '@/i18n'
 import type { IDesignTokenFocus, IDesignTokenStyleView, IDesignTokensView, IDesignTokenVariableView } from '@/types'
 import type { DesignTokensTab, DesignTokensTreeRow, IDesignTokensNavItem } from '../types'
 import { DesignTokensNav } from '../utils/design-tokens-nav'
@@ -28,7 +29,8 @@ export function useDesignTokensScreen(
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set())
   const [modeByCollection, setModeByCollection] = useState<Record<string, string>>({})
 
-  const items = useMemo(() => DesignTokensNav.items(view, tab), [view, tab])
+  const i18n = useI18n()
+  const items = useMemo(() => DesignTokensNav.items(view, tab, i18n), [view, tab, i18n])
   const selectable = useMemo(() => DesignTokensNav.selectable(items), [items])
   const active: IDesignTokensNavItem | null =
     selectable.find((item) => item.key === selectedKey) ??

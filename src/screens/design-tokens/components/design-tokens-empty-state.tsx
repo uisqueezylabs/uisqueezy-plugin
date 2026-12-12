@@ -6,6 +6,7 @@
  */
 
 import type { CSSProperties } from 'react'
+import { useI18n } from '@/i18n'
 
 const SOURCES = [
   { label: 'Variables', y: 34 },
@@ -43,6 +44,7 @@ interface IDesignTokensEmptyStateProps {
 
 /** Empty page of the design tokens screen: where tokens come from and a Pull from Figma button. */
 export function DesignTokensEmptyState({ title, description, isPulling, onPull }: IDesignTokensEmptyStateProps) {
+  const { t } = useI18n()
   return (
     <div
       style={{
@@ -194,7 +196,7 @@ export function DesignTokensEmptyState({ title, description, isPulling, onPull }
           opacity: isPulling ? 0.6 : 1,
         }}
       >
-        {isPulling ? 'Pulling from Figma...' : 'Pull from Figma'}
+        {isPulling ? t('designTokens.pulling') : t('designTokens.pull')}
       </button>
     </div>
   )

@@ -6,6 +6,7 @@
  */
 
 import { ArrowUpRight, Braces, Check } from 'lucide-react'
+import { useI18n } from '@/i18n'
 import { EXPORT_FORMAT_LOGOS } from '@/screens/export/utils'
 import { ExportFormats } from '@/shared'
 import type { ExportFormatId } from '@/types'
@@ -17,6 +18,7 @@ interface IExportFormatGridProps {
 
 /** Every export format as a card, like the web app's export page: name, what it is for and its logo. */
 export function ExportFormatGrid({ active, onSelect }: IExportFormatGridProps) {
+  const { t } = useI18n()
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 10 }}>
       {ExportFormats.all.map((format) => {
@@ -34,7 +36,7 @@ export function ExportFormatGrid({ active, onSelect }: IExportFormatGridProps) {
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)' }}>{format.label}</span>
             </span>
             <span style={{ flex: 1, marginTop: 6, fontSize: 11, lineHeight: 1.45, color: 'var(--mid)' }}>
-              {format.description}
+              {t(`export.formats.${format.id}`)}
             </span>
             <span
               style={{
@@ -50,11 +52,11 @@ export function ExportFormatGrid({ active, onSelect }: IExportFormatGridProps) {
               {selected ? (
                 <>
                   <Check size={13} aria-hidden="true" />
-                  Selected
+                  {t('export.grid.selected')}
                 </>
               ) : (
                 <>
-                  Choose
+                  {t('export.grid.choose')}
                   <ArrowUpRight size={13} aria-hidden="true" className="uq-export-card-arrow" />
                 </>
               )}

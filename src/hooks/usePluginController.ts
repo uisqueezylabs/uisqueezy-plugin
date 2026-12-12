@@ -15,6 +15,7 @@ import { usePluginMessage } from '@/hooks/usePluginMessage'
 import { useSyncState } from '@/hooks/useSyncState'
 import { useTokenExport } from '@/hooks/useTokenExport'
 import { useTokenModules } from '@/hooks/useTokenModules'
+import { CURRENT } from '@/i18n'
 import type { IPushDecisions } from '@/shared'
 import { ActionGate, TokenHealth } from '@/shared'
 import type { IConfig, IDesignTokenFocus, ISaveConfigMessage, ISyncMessage, Screen, UIMessage } from '@/types'
@@ -311,7 +312,7 @@ export function usePluginController() {
   }
 
   const signIn = () => {
-    auth.setAuthMessage('Opening UISqueezy sign in...')
+    auth.setAuthMessage(CURRENT.t('common.openingSignIn'))
     sync.setErrorMessage(null)
     postToPlugin({ type: 'start-plugin-login' })
   }

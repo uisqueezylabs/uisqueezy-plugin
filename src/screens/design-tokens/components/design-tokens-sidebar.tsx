@@ -7,6 +7,7 @@
 
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
+import { useI18n } from '@/i18n'
 import type { DesignTokensTab, IDesignTokensNavItem } from '../types'
 
 interface IDesignTokensSidebarProps {
@@ -18,6 +19,7 @@ interface IDesignTokensSidebarProps {
 
 /** Pages of the design tokens screen: All tokens by type, or the collections. */
 export function DesignTokensSidebar({ tab, items, activeKey, onSelect }: IDesignTokensSidebarProps) {
+  const { t } = useI18n()
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
   const toggle = (key: string) =>
     setClosed((prev) => {
@@ -121,9 +123,10 @@ export function DesignTokensSidebar({ tab, items, activeKey, onSelect }: IDesign
           color: 'var(--mid)',
           fontWeight: 800,
           letterSpacing: '0.02em',
+          textTransform: 'uppercase',
         }}
       >
-        {tab === 'all' ? 'ALL TOKENS' : 'COLLECTIONS'}
+        {tab === 'all' ? t('designTokens.allTokens') : t('designTokens.collections')}
       </div>
       <div
         style={{
@@ -139,7 +142,9 @@ export function DesignTokensSidebar({ tab, items, activeKey, onSelect }: IDesign
         {items.length ? (
           items.map(renderItem)
         ) : (
-          <div style={{ padding: '10px 8px', fontSize: 11, color: 'var(--soft)' }}>No collections yet</div>
+          <div style={{ padding: '10px 8px', fontSize: 11, color: 'var(--soft)' }}>
+            {t('designTokens.noCollections')}
+          </div>
         )}
       </div>
     </aside>

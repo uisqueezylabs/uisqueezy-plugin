@@ -7,6 +7,7 @@
 
 /// <reference types="@figma/plugin-typings" />
 
+import { i18n } from '@/i18n/i18n'
 import type { PluginMessage } from '@/types'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
@@ -42,7 +43,8 @@ export class PluginMessageRouter {
     }
 
     if (msg.type === 'set-locale') {
-      await localeStore.save(msg.locale)
+      await i18n.changeLanguage(msg.locale)
+      if (msg.persist !== false) await localeStore.save(msg.locale)
       return
     }
 

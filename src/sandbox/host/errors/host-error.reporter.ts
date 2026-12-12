@@ -6,6 +6,7 @@
  */
 
 import { ReauthRequiredError } from '@/api'
+import { CURRENT } from '@/i18n/i18n'
 import { uiMessenger } from '../messengers'
 
 /**
@@ -23,7 +24,7 @@ export class HostErrorReporter {
     try {
       return JSON.stringify(err)
     } catch {
-      return 'Unexpected error'
+      return CURRENT.t('messages.host.unexpected')
     }
   }
 

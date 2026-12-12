@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { useI18n } from '@/i18n'
 import type { DesignTokenValueView } from '@/types'
 
 interface IDesignTokenValueProps {
@@ -13,9 +14,10 @@ interface IDesignTokenValueProps {
 }
 
 export function DesignTokenValue({ value, originalValue }: IDesignTokenValueProps) {
+  const { t } = useI18n()
   if (!value) return <span style={{ color: 'var(--soft)' }}>-</span>
   const swatch = value.kind === 'color' ? value.css : value.kind === 'alias' ? value.css : undefined
-  const title = originalValue ? `${value.text} (UISqueezy: ${originalValue})` : value.text
+  const title = originalValue ? t('designTokens.original', { value: value.text, original: originalValue }) : value.text
   return (
     <span
       title={title}
@@ -41,7 +43,7 @@ export function DesignTokenValue({ value, originalValue }: IDesignTokenValueProp
         />
       )}
       {value.kind === 'alias' && (
-        <span style={{ color: 'var(--accent)', fontWeight: 700, flexShrink: 0 }} title="Alias">
+        <span style={{ color: 'var(--accent)', fontWeight: 700, flexShrink: 0 }} title={t('designTokens.alias')}>
           →
         </span>
       )}

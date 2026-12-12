@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { CURRENT, type ITranslate, type MessageKey } from '@/i18n'
 import type { SyncStage } from '@/types'
 
 export type SyncRunKind = 'pull' | 'sync'
@@ -17,22 +18,14 @@ export interface ISyncStep {
   state: SyncStepState
 }
 
-const STEPS: Record<SyncRunKind, Array<{ stage: SyncStage; label: string }>> = {
-  pull: [
-    { stage: 'read', label: 'Read variables and styles in this file' },
-    { stage: 'send', label: 'Send them to UISqueezy' },
-  ],
-  sync: [
-    { stage: 'fetch', label: 'Fetch tokens from UISqueezy' },
-    { stage: 'check', label: 'Check this Figma file' },
-    { stage: 'write', label: 'Write variables and styles' },
-    { stage: 'record', label: 'Record the sync in UISqueezy' },
-  ],
+const STEPS: Record<SyncRunKind, Array<{ stage: SyncStage }>> = {
+  pull: [{ stage: 'read' }, { stage: 'send' }],
+  sync: [{ stage: 'fetch' }, { stage: 'check' }, { stage: 'write' }, { stage: 'record' }],
 }
 
 /** Steps of the progress screen for a pull or a sync, marked by the stage the plugin reported last. */
 export class SyncProgress {
-  static steps(kind: SyncRunKind, stage: SyncStage | null): ISyncStep[] {
+  static steps(kind: SyncRunKind, stage: SyncStage | null, { t }: ITranslate = CURRENT): ISyncStep[] {
     const steps = STEPS[kind]
     const current = Math.max(
       0,
@@ -40,6 +33,7 @@ export class SyncProgress {
     )
     return steps.map((step, index) => ({
       ...step,
+      label: t(`sync.steps.${step.stage}` as MessageKey),
       state: index < current ? 'done' : index === current ? 'active' : 'pending',
     }))
   }

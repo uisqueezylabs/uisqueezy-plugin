@@ -8,6 +8,7 @@
 /// <reference types="@figma/plugin-typings" />
 
 import type { FigmaNativeValue, ICodeSyntax, IPushVariableV3, PullModeValueV3, ResolvedType } from '@contract/v3'
+import { CURRENT } from '@/i18n/i18n'
 import { PLUGIN_DATA_KEYS } from '../../figma'
 import { VariableAliasGuard } from '../../pull/guards/variable-alias.guard'
 import { PullVariableMapper } from '../../pull/v3/pull-variable.mapper'
@@ -104,7 +105,8 @@ export class VariableWriterV3 {
         variable.setValueForMode(desired.modeId, this.api.createAlias(desired.target))
         return
       } catch {
-        if (desired.resolved === null) throw new Error(`Could not link to "${desired.target.name}"`)
+        if (desired.resolved === null)
+          throw new Error(CURRENT.t('messages.push.linkFailed', { name: desired.target.name }))
         variable.setValueForMode(desired.modeId, desired.resolved)
         return
       }
@@ -139,14 +141,16 @@ export class VariableWriterV3 {
       try {
         variable.name = entry.name
       } catch (error) {
-        warnings.push(`"${variable.name}" could not be renamed to "${entry.name}" (${errorText(error)}).`)
+        warnings.push(
+          CURRENT.t('messages.push.renameFailed', { from: variable.name, to: entry.name, error: errorText(error) }),
+        )
       }
     }
     if (!PushVariableWriter.sameScopes(variable.scopes, entry.scopes)) {
       try {
         variable.scopes = [...entry.scopes] as VariableScope[]
       } catch (error) {
-        warnings.push(`The scopes of "${entry.name}" could not be set (${errorText(error)}).`)
+        warnings.push(CURRENT.t('messages.push.scopesFailed', { name: entry.name, error: errorText(error) }))
       }
     }
     let codeSyntax = false

@@ -7,6 +7,7 @@
 
 import { ArrowRight, ChevronDown, CircleAlert, CircleCheck, Lightbulb, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
+import { useI18n } from '@/i18n'
 import type { ITokenHealthIssue, ITokenHealthReport, TokenHealthCheck, TokenHealthSeverity } from '@/types'
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, InfoTooltip } from '@/ui'
 import { cn } from '@/utils/cn'
@@ -14,28 +15,6 @@ import { cn } from '@/utils/cn'
 interface IExportHealthPanelProps {
   report: ITokenHealthReport
   onShowToken: (issue: ITokenHealthIssue) => void
-}
-
-const CHECK_TITLES: Record<TokenHealthCheck, string> = {
-  'broken-alias': 'Broken aliases',
-  'circular-alias': 'Circular aliases',
-  'duplicate-name': 'Same name twice',
-  'export-name-clash': 'Same name in code',
-  'invalid-name': 'Names Figma or code reject',
-  'missing-value': 'Missing mode values',
-  unsupported: 'Values Figma cannot hold',
-  'duplicate-value': 'Repeated colors',
-}
-
-const CHECK_INFO: Record<TokenHealthCheck, string> = {
-  'broken-alias': 'The alias points to a token that was deleted. The export writes the last known value.',
-  'circular-alias': 'Tokens that point to each other have no final value. Code exports fail or write nothing for them.',
-  'duplicate-name': 'Two tokens with one name in a collection overwrite each other in every export.',
-  'export-name-clash': 'Different names that become the same CSS, SCSS or LESS variable. Only one of them survives.',
-  'invalid-name': 'Names with . { }, empty groups or stray spaces break in Figma or in code.',
-  'missing-value': 'The token has no value in this mode, so the theme falls back or shows nothing.',
-  unsupported: 'Values UISqueezy cannot write to Figma variables.',
-  'duplicate-value': 'Three or more color tokens with the same value. Pointing them to one token keeps them in step.',
 }
 
 const SEVERITY_ICON: Record<TokenHealthSeverity, typeof CircleAlert> = {
@@ -61,6 +40,7 @@ function IssueGroup({
   issues: ITokenHealthIssue[]
   onShowToken: (issue: ITokenHealthIssue) => void
 }) {
+  const { t } = useI18n()
   const [expanded, setExpanded] = useState(false)
   const severity = issues[0]?.severity ?? 'info'
   const Icon = SEVERITY_ICON[severity]
@@ -70,9 +50,9 @@ function IssueGroup({
     <section className="flex flex-col gap-1">
       <div className="flex items-center gap-1.5">
         <Icon className={cn('size-3.5 shrink-0', SEVERITY_COLOR[severity])} aria-hidden="true" />
-        <span className="text-[11.5px] font-bold text-foreground">{CHECK_TITLES[check]}</span>
+        <span className="text-[11.5px] font-bold text-foreground">{t(`export.health.titles.${check}`)}</span>
         <Badge variant="secondary">{issues.length}</Badge>
-        <InfoTooltip text={CHECK_INFO[check]} />
+        <InfoTooltip text={t(`export.health.info.${check}`)} />
       </div>
       <ul className="flex flex-col">
         {visible.map((issue) => (
@@ -94,7 +74,7 @@ function IssueGroup({
                 className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                 onClick={() => onShowToken(issue)}
               >
-                Show
+                {t('export.health.show')}
                 <ArrowRight aria-hidden="true" />
               </Button>
             )}
@@ -103,7 +83,7 @@ function IssueGroup({
       </ul>
       {issues.length > VISIBLE_PER_CHECK && (
         <Button variant="link" size="sm" className="self-start px-2" onClick={() => setExpanded(!expanded)}>
-          {expanded ? 'Show less' : `Show all ${issues.length}`}
+          {expanded ? t('export.health.showLess') : t('export.health.showAll', { count: issues.length })}
         </Button>
       )}
     </section>
@@ -112,6 +92,7 @@ function IssueGroup({
 
 /** Token health check before the export: what would break or get lost in the files, with a way to the token. */
 export function ExportHealthPanel({ report, onShowToken }: IExportHealthPanelProps) {
+  const { t, tn } = useI18n()
   const [open, setOpen] = useState(report.counts.error > 0)
   const total = report.issues.length
   const groups = [...new Set(report.issues.map((issue) => issue.check))].map((check) => ({
@@ -119,9 +100,9 @@ export function ExportHealthPanel({ report, onShowToken }: IExportHealthPanelPro
     issues: report.issues.filter((issue) => issue.check === check),
   }))
   const summary = [
-    report.counts.error && `${report.counts.error} error${report.counts.error === 1 ? '' : 's'}`,
-    report.counts.warning && `${report.counts.warning} warning${report.counts.warning === 1 ? '' : 's'}`,
-    report.counts.info && `${report.counts.info} suggestion${report.counts.info === 1 ? '' : 's'}`,
+    report.counts.error && tn('export.health.errors', report.counts.error),
+    report.counts.warning && tn('export.health.warnings', report.counts.warning),
+    report.counts.info && tn('export.health.suggestions', report.counts.info),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -143,16 +124,16 @@ export function ExportHealthPanel({ report, onShowToken }: IExportHealthPanelPro
           {total === 0 ? <CircleCheck className="size-3.5" /> : <ShieldCheck className="size-3.5" />}
         </span>
         <div className="min-w-0 flex-1">
-          <CardTitle>Token health</CardTitle>
+          <CardTitle>{t('export.health.title')}</CardTitle>
           <CardDescription>
             {total === 0
-              ? `${report.checkedTokens} tokens checked, nothing to fix before the export`
-              : `${summary} in ${report.checkedTokens} tokens`}
+              ? tn('export.health.clean', report.checkedTokens)
+              : tn('export.health.summary', report.checkedTokens, { summary })}
           </CardDescription>
         </div>
         {total > 0 && (
           <Button variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
-            {open ? 'Hide' : 'Review'}
+            {open ? t('export.health.hide') : t('export.health.review')}
             <ChevronDown className={cn('transition-transform', open && 'rotate-180')} aria-hidden="true" />
           </Button>
         )}

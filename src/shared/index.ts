@@ -13,7 +13,7 @@
 export { DesignTokensViewMapper, TokenHealth } from './design-tokens'
 export { EXPORT_COLOR_FORMATS, ExportFiles, ExportFormats } from './export'
 export {
-  OUTDATED_ACK_MESSAGE,
+  outdatedAckMessage,
   rejectionText,
   SyncResultText,
   unsupportedText,
@@ -47,7 +47,7 @@ export {
   type IPushReview,
   type IPushSummary,
   KEEP_EVERYTHING,
-  LINK_FIRST_MESSAGE,
+  linkFirstMessage,
   MAX_SUMMARY_ITEMS,
   PushDefaults,
 } from './push'

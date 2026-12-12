@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { useI18n } from '@/i18n'
 import type { IDesignTokensView } from '@/types'
 
 interface IDesignTokensNoticeProps {
@@ -13,16 +14,13 @@ interface IDesignTokensNoticeProps {
 
 /** What the next sync cannot write, or what UISqueezy deleted and this file still has. */
 export function DesignTokensNotice({ view }: IDesignTokensNoticeProps) {
+  const { tn } = useI18n()
   const parts: string[] = []
   if (view.unsupported.length) {
-    parts.push(
-      `${view.unsupported.length} ${view.unsupported.length === 1 ? 'token has' : 'tokens have'} no Figma equivalent and ${view.unsupported.length === 1 ? 'is' : 'are'} not synced`,
-    )
+    parts.push(tn('designTokens.unsupported', view.unsupported.length))
   }
   if (view.deletedInUISqueezy) {
-    parts.push(
-      `${view.deletedInUISqueezy} deleted in UISqueezy ${view.deletedInUISqueezy === 1 ? 'is' : 'are'} still in this file`,
-    )
+    parts.push(tn('designTokens.deletedInUISqueezy', view.deletedInUISqueezy))
   }
   if (!parts.length) return null
   return (

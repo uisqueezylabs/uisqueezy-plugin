@@ -6,6 +6,7 @@
  */
 
 import { ApiError, ReauthRequiredError, SIGN_IN_REQUIRED_MESSAGE } from '@/api'
+import { CURRENT } from '@/i18n/i18n'
 import { ActionGate, type GatedAction } from '@/shared'
 import type { IOrganizationSummary, IPluginCapabilities, IProjectConfig, IProjectSummary } from '@/types'
 import { HostErrorReporter } from '../errors/host-error.reporter'
@@ -58,7 +59,7 @@ export class ProjectService {
     if (!this.ctx.storedConfig?.session) throw new Error(SIGN_IN_REQUIRED_MESSAGE)
     const capabilities = await this.refreshCapabilities(projectId)
     const gate = ActionGate.forAction(capabilities, action)
-    if (!gate.allowed) throw new Error(gate.message ?? 'This action is not allowed in this project.')
+    if (!gate.allowed) throw new Error(gate.message ?? CURRENT.t('messages.gate.notAllowed'))
     return capabilities
   }
 

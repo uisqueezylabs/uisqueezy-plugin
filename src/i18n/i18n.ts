@@ -75,5 +75,17 @@ export function translatorFor(locale: Locale): ITranslate {
   }
 }
 
-/** English translator: the default for pure helpers called without a language (tests, logs). */
+/** English translator, for text that must stay English (tests, logs). */
 export const EN: ITranslate = translatorFor('en-US')
+
+/** Follows the instance's current language: the default for pure helpers, in the UI and in the plugin sandbox. */
+export const CURRENT: ITranslate = {
+  t: (key, params) => (i18n.t as unknown as (key: string, options?: TOptions) => string)(key, params),
+  tn: (key, count, params) =>
+    (i18n.t as unknown as (key: string, options?: TOptions) => string)(key, { ...params, count }),
+}
+
+/** The current language as a supported locale, for dates and numbers. */
+export function currentLocale(): Locale {
+  return detectLocale(i18n.resolvedLanguage ?? i18n.language)
+}

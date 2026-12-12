@@ -5,12 +5,12 @@
  * -----------------------------------------------------------------
  */
 
-import { EN, type ITranslate } from '@/i18n'
+import { CURRENT, type ITranslate } from '@/i18n'
 import type { IPushNotice } from '@/screens/home/types'
 import type { IPushSummary } from '@/shared'
-import { OUTDATED_ACK_MESSAGE } from '@/shared'
+import { outdatedAckMessage } from '@/shared'
 
-export function pushSuccessText(summary: IPushSummary, { t }: ITranslate = EN): string {
+export function pushSuccessText(summary: IPushSummary, { t }: ITranslate = CURRENT): string {
   const parts = [
     summary.created ? t('pushNotices.created', { count: summary.created }) : '',
     summary.updated ? t('pushNotices.updated', { count: summary.updated }) : '',
@@ -21,7 +21,7 @@ export function pushSuccessText(summary: IPushSummary, { t }: ITranslate = EN): 
 }
 
 /** What a sync to Figma left behind: a waiting ack, skipped or failed variables, notes. */
-export function buildPushNotices(summary: IPushSummary, { t, tn }: ITranslate = EN): IPushNotice[] {
+export function buildPushNotices(summary: IPushSummary, { t, tn }: ITranslate = CURRENT): IPushNotice[] {
   const notices: IPushNotice[] = []
 
   if (summary.ack === 'pending_credits') {
@@ -60,7 +60,7 @@ export function buildPushNotices(summary: IPushSummary, { t, tn }: ITranslate = 
     })
   }
   if (summary.outdated) {
-    notices.push({ tone: 'warning', text: OUTDATED_ACK_MESSAGE })
+    notices.push({ tone: 'warning', text: outdatedAckMessage() })
   }
   if (summary.deletedInUISqueezy) {
     notices.push({

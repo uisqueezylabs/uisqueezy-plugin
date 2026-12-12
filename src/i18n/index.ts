@@ -6,6 +6,8 @@
  */
 
 export {
+  CURRENT,
+  currentLocale,
   detectLocale,
   EN,
   type ITranslate,

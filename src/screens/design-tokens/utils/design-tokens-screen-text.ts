@@ -5,15 +5,8 @@
  * -----------------------------------------------------------------
  */
 
+import { CURRENT, type ITranslate } from '@/i18n'
 import type { DesignTokensSection, IDesignTokensNavItem } from '../types'
-
-const TOKENS_TEXT =
-  'Design tokens are the named values of your design system, such as colors, sizes and fonts. Pull them from the variables in this Figma file, or create them in UISqueezy.'
-
-const STYLE_NOUNS = { typography: 'text', shadows: 'shadow', blurs: 'blur' } as const
-
-const STYLES_TEXT =
-  "Styles combine several values, like a text style's font, size and line height. Pull them from the text and effect styles in this Figma file, or create them in UISqueezy."
 
 /** Texts of the design tokens screen that depend on what is shown. */
 export class DesignTokensScreenText {
@@ -22,11 +15,16 @@ export class DesignTokensScreenText {
     active: IDesignTokensNavItem | null,
     searching: boolean,
     section: DesignTokensSection | null,
+    { t }: ITranslate = CURRENT,
   ): { title: string; description: string } | null {
     if (searching || (active && active.count > 0)) return null
-    if (!active || !section) return { title: 'No collections yet', description: TOKENS_TEXT }
+    const tokensText = t('designTokens.emptyTokens')
+    if (!active || !section) return { title: t('designTokens.noCollections'), description: tokensText }
     if (section.kind === 'styles')
-      return { title: `No ${STYLE_NOUNS[section.group]} styles yet`, description: STYLES_TEXT }
-    return { title: `No tokens in ${active.label} yet`, description: TOKENS_TEXT }
+      return {
+        title: t('designTokens.emptyStylesIn', { name: t(`designTokens.styleNouns.${section.group}`) }),
+        description: t('designTokens.emptyStyles'),
+      }
+    return { title: t('designTokens.emptyIn', { name: active.label }), description: tokensText }
   }
 }

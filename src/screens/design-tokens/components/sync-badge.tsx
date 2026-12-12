@@ -5,23 +5,25 @@
  * -----------------------------------------------------------------
  */
 
+import { type MessageKey, useI18n } from '@/i18n'
 import type { DesignTokenSyncState } from '@/types'
 
-const LABELS: Record<Exclude<DesignTokenSyncState, 'unchanged'>, { text: string; title: string }> = {
-  new: { text: 'New', title: 'Not in this Figma file yet. The next sync adds it.' },
-  changed: { text: 'Changed', title: 'Changed in UISqueezy since the last sync. The next sync updates Figma.' },
-}
+const LABELS = {
+  new: { text: 'designTokens.badgeNew', title: 'designTokens.badgeNewInfo' },
+  changed: { text: 'designTokens.badgeChanged', title: 'designTokens.badgeChangedInfo' },
+} as const satisfies Record<Exclude<DesignTokenSyncState, 'unchanged'>, { text: MessageKey; title: MessageKey }>
 
 interface ISyncBadgeProps {
   state: DesignTokenSyncState
 }
 
 export function SyncBadge({ state }: ISyncBadgeProps) {
+  const { t } = useI18n()
   if (state === 'unchanged') return null
   const label = LABELS[state]
   return (
     <span
-      title={label.title}
+      title={t(label.title)}
       style={{
         flexShrink: 0,
         borderRadius: 6,
@@ -32,7 +34,7 @@ export function SyncBadge({ state }: ISyncBadgeProps) {
         color: state === 'new' ? 'var(--accent)' : 'var(--mid)',
       }}
     >
-      {label.text}
+      {t(label.text)}
     </span>
   )
 }

@@ -38,6 +38,8 @@ export interface IDisconnectMessage {
 export interface ISetLocaleMessage {
   type: 'set-locale'
   locale: Locale
+  /** `false` only tells the plugin which language the UI picked (browser default); nothing is saved. */
+  persist?: boolean
 }
 
 export interface IResizeUIMessage {

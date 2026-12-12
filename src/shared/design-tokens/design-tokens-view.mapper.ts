@@ -13,6 +13,7 @@ import type {
   IPushVariableV3,
   PushModeValueV3,
 } from '@contract/v3'
+import { CURRENT } from '@/i18n/i18n'
 import type {
   DesignTokenValueView,
   IDesignTokenCollectionView,
@@ -169,11 +170,15 @@ export class DesignTokensViewMapper {
         const inset = shadow.type === 'INNER_SHADOW' ? 'inset ' : ''
         const geometry = `${shadow.offset.x}px ${shadow.offset.y}px ${shadow.radius}px ${shadow.spread ?? 0}px`
         if (shadow.visible) shadows.push(`${inset}${geometry} ${DesignTokensViewMapper.css(shadow.color)}`)
-        parts.push(`${shadow.type === 'INNER_SHADOW' ? 'Inner shadow' : 'Drop shadow'} ${geometry.replace(/px/g, '')}`)
+        parts.push(
+          `${shadow.type === 'INNER_SHADOW' ? CURRENT.t('messages.effects.innerShadow') : CURRENT.t('messages.effects.dropShadow')} ${geometry.replace(/px/g, '')}`,
+        )
       } else if (effect.type === 'LAYER_BLUR' || effect.type === 'BACKGROUND_BLUR') {
         const radius = (effect as { radius: number }).radius
         if (effect.visible && effect.type === 'LAYER_BLUR') blur = `blur(${radius / 2}px)`
-        parts.push(`${effect.type === 'LAYER_BLUR' ? 'Layer blur' : 'Background blur'} ${radius}`)
+        parts.push(
+          `${effect.type === 'LAYER_BLUR' ? CURRENT.t('messages.effects.layerBlur') : CURRENT.t('messages.effects.backgroundBlur')} ${radius}`,
+        )
       } else {
         parts.push(effect.type.toLowerCase().replace(/_/g, ' '))
       }
@@ -188,7 +193,7 @@ export class DesignTokensViewMapper {
       name: style.name,
       description: style.description,
       syncState: style.syncState,
-      summary: parts.join(' · ') || 'No effects',
+      summary: parts.join(' · ') || CURRENT.t('messages.effects.none'),
       preview,
     }
   }

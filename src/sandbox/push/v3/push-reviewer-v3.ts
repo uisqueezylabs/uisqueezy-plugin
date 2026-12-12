@@ -8,6 +8,7 @@
 /// <reference types="@figma/plugin-typings" />
 
 import type { FigmaNativeValue, IFigmaPushManifestV3, IPushVariableV3 } from '@contract/v3'
+import { CURRENT } from '@/i18n/i18n'
 import type { IConflictReviewItem, IDeletionReviewItem, IPushReview } from '@/shared/push'
 import { VariableAliasGuard } from '../../pull/guards/variable-alias.guard'
 import { VariableValueCodec } from '../codecs/variable-value.codec'
@@ -98,7 +99,8 @@ export class PushReviewerV3 {
         deletions.push({
           figmaVariableId: style.id,
           name: style.name,
-          collectionName: entry.type === 'TEXT' ? 'Text styles' : 'Effect styles',
+          collectionName:
+            entry.type === 'TEXT' ? CURRENT.t('messages.push.textStyles') : CURRENT.t('messages.push.effectStyles'),
           since: entry.since,
           referencedBy: 0,
         })

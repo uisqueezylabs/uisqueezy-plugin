@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import { EN, type ITranslate } from '@/i18n'
+import { CURRENT, type ITranslate } from '@/i18n'
 import type { IPushReview } from '@/shared'
 
 /** A copy of `set` with `id` added, or removed if it was there. */
@@ -16,7 +16,7 @@ export function toggleId(set: Set<string>, id: string): Set<string> {
   return next
 }
 
-export function formatDeletedSince(since: string | null, { t }: ITranslate = EN, locale?: string): string {
+export function formatDeletedSince(since: string | null, { t }: ITranslate = CURRENT, locale?: string): string {
   if (!since) return ''
   const date = new Date(since)
   return Number.isNaN(date.getTime()) ? '' : t('review.deletedOn', { date: date.toLocaleDateString(locale) })
@@ -27,7 +27,7 @@ export function reviewSummaryText(
   review: IPushReview,
   overwriteCount: number,
   removeCount: number,
-  { t, tn }: ITranslate = EN,
+  { t, tn }: ITranslate = CURRENT,
 ): string {
   return [
     review.conflicts.length ? tn('review.conflictsSummary', review.conflicts.length, { done: overwriteCount }) : '',

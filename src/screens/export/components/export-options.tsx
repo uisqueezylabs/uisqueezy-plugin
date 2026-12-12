@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useId, useState } from 'react'
+import { useI18n } from '@/i18n'
 import { ExportFormats } from '@/shared'
 import type { IExportFormat, IExportModeAxis, IExportOptions } from '@/types'
 import { Button, Checkbox, Input } from '@/ui'
@@ -20,6 +21,7 @@ interface IExportOptionsProps {
 
 /** Options of the chosen format: modes, Tailwind defaults, Kotlin package. Hidden when there are none. */
 export function ExportOptions({ format, axes, options, onChange }: IExportOptionsProps) {
+  const { t } = useI18n()
   const [packageName, setPackageName] = useState(options.packageName)
   const resetId = useId()
   useEffect(() => setPackageName(options.packageName), [options.packageName])
@@ -29,8 +31,8 @@ export function ExportOptions({ format, axes, options, onChange }: IExportOption
   const modeNote =
     !format.supportsModes && modeAxes.length > 0
       ? format.id === 'dtcg'
-        ? 'The project has themes. The .tokens.json file holds the default theme; the resolver file holds all themes.'
-        : 'Carries every mode.'
+        ? t('export.options.dtcgThemes')
+        : t('export.options.allModes')
       : null
   const packageValid = ExportFormats.isPackageName(packageName)
 
@@ -54,11 +56,7 @@ export function ExportOptions({ format, axes, options, onChange }: IExportOption
     <div className="flex shrink-0 flex-col items-start gap-2.5">
       {showModes &&
         modeAxes.map((axis) => (
-          <ExportSettingRow
-            key={axis.key}
-            title={axis.name}
-            info="Modes to include. The default mode is always part of the file."
-          >
+          <ExportSettingRow key={axis.key} title={axis.name} info={t('export.options.modesInfo')}>
             {axis.modes.map((mode) => {
               const key = `${axis.key}/${mode.key}`
               const on = mode.isDefault || selected.has(key)
@@ -69,7 +67,13 @@ export function ExportOptions({ format, axes, options, onChange }: IExportOption
                   variant={on ? 'default' : 'outline'}
                   aria-pressed={on}
                   disabled={mode.isDefault}
-                  title={mode.isDefault ? 'Default mode, always exported' : on ? 'Leave out' : 'Include'}
+                  title={
+                    mode.isDefault
+                      ? t('export.options.defaultMode')
+                      : on
+                        ? t('export.options.leaveOut')
+                        : t('export.options.include')
+                  }
                   className="h-6 rounded-full disabled:opacity-75"
                   onClick={() => toggleMode(key)}
                 >
@@ -81,10 +85,7 @@ export function ExportOptions({ format, axes, options, onChange }: IExportOption
         ))}
       {modeNote && <span className="text-[11px] text-muted-foreground">{modeNote}</span>}
       {format.id === 'tailwind' && (
-        <ExportSettingRow
-          title="Defaults"
-          info="Clears Tailwind's built-in values in the namespaces your tokens use (for example --color-*), so only your tokens remain."
-        >
+        <ExportSettingRow title={t('export.options.defaults')} info={t('export.options.defaultsInfo')}>
           <label
             htmlFor={resetId}
             className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-foreground"
@@ -94,17 +95,17 @@ export function ExportOptions({ format, axes, options, onChange }: IExportOption
               checked={options.resetDefaults}
               onCheckedChange={(checked) => onChange({ resetDefaults: checked === true })}
             />
-            Replace Tailwind defaults
+            {t('export.options.replaceDefaults')}
           </label>
         </ExportSettingRow>
       )}
       {format.id === 'kotlin' && (
-        <ExportSettingRow title="Package" info="Kotlin package of the generated file. Leave empty for the default.">
+        <ExportSettingRow title={t('export.options.package')} info={t('export.options.packageInfo')}>
           <Input
             value={packageName}
             placeholder="com.example.tokens"
             spellCheck={false}
-            aria-label="Package"
+            aria-label={t('export.options.package')}
             aria-invalid={!packageValid}
             onChange={(event) => setPackageName(event.target.value)}
             onBlur={applyPackage}
@@ -113,7 +114,7 @@ export function ExportOptions({ format, axes, options, onChange }: IExportOption
             }}
             className="w-48 font-mono"
           />
-          {!packageValid && <span className="text-[10px] text-destructive">Use lowercase parts like com.acme.ui</span>}
+          {!packageValid && <span className="text-[10px] text-destructive">{t('export.options.packageInvalid')}</span>}
         </ExportSettingRow>
       )}
     </div>

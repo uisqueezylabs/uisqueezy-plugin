@@ -6,36 +6,9 @@
  */
 
 import { type PresetKey, presetsOf } from '@contract/v3'
+import { CURRENT, type ITranslate } from '@/i18n'
 import type { DesignTokenStyleGroup, IDesignTokenStyleView, IDesignTokensView, IDesignTokenVariableView } from '@/types'
 import type { DesignTokensSection, DesignTokensTab, IDesignTokensNavItem } from '../types'
-
-const PRESET_LABELS: Record<PresetKey, string> = {
-  colors: 'Colors',
-  space: 'Space',
-  size: 'Size',
-  radius: 'Border radius',
-  borderWidth: 'Border width',
-  opacity: 'Opacity',
-  fontSize: 'Font size',
-  fontWeight: 'Font weight',
-  lineHeight: 'Line height',
-  letterSpacing: 'Letter spacing',
-  paragraphSpacing: 'Paragraph spacing',
-  zIndex: 'Z-index',
-  breakpoint: 'Breakpoint',
-  genericDimension: 'Generic dimension',
-  fontFamily: 'Font family',
-  fontStyle: 'Font style',
-  productCopy: 'Product copy',
-  otherStrings: 'Other strings',
-  options: 'Options',
-}
-
-const STYLE_LABELS: Record<DesignTokenStyleGroup, string> = {
-  typography: 'Typography',
-  shadows: 'Shadows',
-  blurs: 'Blurs',
-}
 
 const DIMENSIONS: PresetKey[] = [
   'space',
@@ -57,23 +30,27 @@ const STRINGS: PresetKey[] = ['fontFamily', 'fontStyle', 'productCopy', 'otherSt
 
 /** Sidebar entries and search for the design tokens screen, same pages and counts as the client. */
 export class DesignTokensNav {
-  static items(view: IDesignTokensView | null, tab: DesignTokensTab): IDesignTokensNavItem[] {
+  static items(
+    view: IDesignTokensView | null,
+    tab: DesignTokensTab,
+    i18n: ITranslate = CURRENT,
+  ): IDesignTokensNavItem[] {
     if (!view) return []
-    return tab === 'all' ? DesignTokensNav.allItems(view) : DesignTokensNav.collectionItems(view)
+    return tab === 'all' ? DesignTokensNav.allItems(view, i18n) : DesignTokensNav.collectionItems(view, i18n)
   }
 
   /** Colors, the style pages, then Dimensions, Strings and Options (the client's order). */
-  static allItems(view: IDesignTokensView): IDesignTokensNavItem[] {
+  static allItems(view: IDesignTokensView, { t }: ITranslate = CURRENT): IDesignTokensNavItem[] {
     const preset = (key: PresetKey, depth: number): IDesignTokensNavItem => ({
       key: `preset:${key}`,
-      label: PRESET_LABELS[key],
+      label: t(`designTokens.presets.${key}`),
       count: DesignTokensNav.presetVariables(view, key).length,
       depth,
       section: { kind: 'preset', preset: key },
     })
     const style = (group: DesignTokenStyleGroup): IDesignTokensNavItem => ({
       key: `styles:${group}`,
-      label: STYLE_LABELS[group],
+      label: t(`designTokens.styles.${group}`),
       count: DesignTokensNav.groupStyles(view, group).length,
       depth: 0,
       section: { kind: 'styles', group },
@@ -87,22 +64,20 @@ export class DesignTokensNav {
       style('typography'),
       style('shadows'),
       style('blurs'),
-      group('group:dimensions', 'Dimensions', DIMENSIONS),
-      group('group:strings', 'Strings', STRINGS),
+      group('group:dimensions', t('designTokens.groups.dimensions'), DIMENSIONS),
+      group('group:strings', t('designTokens.groups.strings'), STRINGS),
       preset('options', 0),
     ]
   }
 
-  static collectionItems(view: IDesignTokensView): IDesignTokensNavItem[] {
+  static collectionItems(view: IDesignTokensView, { t, tn }: ITranslate = CURRENT): IDesignTokensNavItem[] {
     return view.collections.map((collection) => ({
       key: `collection:${collection.id}`,
       label: collection.name,
       count: collection.variables.length,
       depth: 0,
       section: { kind: 'collection', collectionId: collection.id },
-      hint: collection.linked
-        ? `${collection.modes.length} ${collection.modes.length === 1 ? 'mode' : 'modes'}`
-        : 'Not in this file yet',
+      hint: collection.linked ? tn('designTokens.modes', collection.modes.length) : t('designTokens.notInFile'),
     }))
   }
 

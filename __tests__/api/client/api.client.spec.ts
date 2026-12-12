@@ -350,7 +350,7 @@ describe('API client: rate limits and errors', () => {
       {},
     ],
     [400, 'INVALID_ID', 'Invalid id', /Select the project again/, {}],
-    [413, 'FST_ERR_CTP_BODY_TOO_LARGE', 'Request body is too large', /1 MB/, {}],
+    [413, 'FST_ERR_CTP_BODY_TOO_LARGE', 'Request body is too large', /more data than UISqueezy accepts/, {}],
     [500, 'INTERNAL', 'boom', /having trouble/, {}],
   ])('%s %s shows a readable message', async (status, code, serverMessage, expected, extra) => {
     const { client } = setup({
