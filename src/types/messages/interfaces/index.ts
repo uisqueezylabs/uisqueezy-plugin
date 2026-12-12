@@ -36,6 +36,7 @@ export type {
   IFetchDesignTokensMessage,
   IRenewFileIdentityMessage,
 } from './design-tokens'
+export type { IDevNamesSuccessMessage, IFetchDevNamesMessage, IInspectSelectionMessage } from './dev-mode'
 export type {
   IExportBundleErrorMessage,
   IExportBundleSuccessMessage,

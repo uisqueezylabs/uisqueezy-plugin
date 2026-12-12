@@ -43,6 +43,15 @@ export type {
   TokenHealthSeverity,
 } from './design-tokens'
 export type {
+  DevTokenType,
+  EditorKind,
+  IInspectNode,
+  IInspectSelection,
+  IInspectStyle,
+  IInspectToken,
+  InspectStyleKind,
+} from './dev-mode'
+export type {
   ExportColorFormat,
   ExportFormatId,
   ExportSourceFormat,
@@ -68,6 +77,7 @@ export type {
   ICreateProjectSuccessMessage,
   IDesignTokensErrorMessage,
   IDesignTokensSuccessMessage,
+  IDevNamesSuccessMessage,
   IDisconnectMessage,
   IErrorMessage,
   IExportBundleErrorMessage,
@@ -78,11 +88,13 @@ export type {
   IFetchCollectionDetailMessage,
   IFetchCollectionsMessage,
   IFetchDesignTokensMessage,
+  IFetchDevNamesMessage,
   IFetchExportModesMessage,
   IFetchLocalExportMessage,
   IFetchModuleMessage,
   IFetchSyncDiffMessage,
   IInitMessage,
+  IInspectSelectionMessage,
   ILocalExportErrorMessage,
   ILocalExportSourceMessage,
   ILocalReadProgressMessage,

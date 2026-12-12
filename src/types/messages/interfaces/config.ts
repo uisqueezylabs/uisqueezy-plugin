@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import type { EditorKind } from '@/types/dev-mode'
 import type { Locale } from '@/types/ui'
 import type {
   IOrganizationSummary,
@@ -43,6 +44,8 @@ export interface IInitMessage {
   notice?: string
   /** Language saved in Settings; missing → the UI follows the browser language. */
   locale?: Locale | null
+  /** `dev`: Figma Dev Mode, read only (missing → Figma design). */
+  editor?: EditorKind
 }
 
 export interface ISaveConfigMessage {

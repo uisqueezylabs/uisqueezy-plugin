@@ -9,6 +9,7 @@
 
 import { i18n } from '@/i18n/i18n'
 import type { PluginMessage } from '@/types'
+import { DevModeHost } from '../../dev'
 import { FileLink } from '../../figma'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
@@ -159,6 +160,11 @@ export class PluginMessageRouter {
     if (msg.type === 'fetch-design-tokens') {
       if (msg.source === 'figma') await this.tokens.handleFetchLocalDesignTokens()
       else await this.tokens.handleFetchDesignTokens(msg.projectId)
+      return
+    }
+
+    if (msg.type === 'fetch-dev-names') {
+      await DevModeHost.sendNames()
       return
     }
 

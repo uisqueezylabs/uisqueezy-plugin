@@ -11,5 +11,6 @@ export { Card, CardContent, CardDescription, CardHeader, CardTitle } from './car
 export { Checkbox } from './checkbox'
 export { Input, SearchInput } from './input'
 export { Popover, PopoverContent, PopoverTrigger } from './popover'
+export { Segmented } from './segmented'
 export { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select'
 export { InfoTooltip, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip'

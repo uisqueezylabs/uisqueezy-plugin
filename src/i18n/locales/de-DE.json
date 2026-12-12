@@ -11,7 +11,8 @@
     "variables": "Tokens",
     "collections": "Collections",
     "export": "Export",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "inspect": "Prüfen"
   },
   "common": {
     "andMore": "und {{count}} weitere",
@@ -673,6 +674,90 @@
       "consumed": "Diese Anmeldung wurde bereits verwendet. Bitte melde dich erneut an.",
       "unexpected": "UISqueezy hat eine unerwartete Anmeldeantwort gesendet. Versuche es erneut.",
       "incomplete": "UISqueezy hat eine unvollständige Anmeldeantwort gesendet. Bitte melde dich erneut an."
+    }
+  },
+  "devMode": {
+    "badge": "Dev Mode",
+    "tabs": {
+      "inspect": "Prüfen",
+      "tokens": "Tokens",
+      "settings": "Einstellungen"
+    },
+    "inspect": {
+      "emptyTitle": "Ebene auswählen",
+      "emptyDescription": "Hier erscheinen die Tokens und Stile der Ebene mit den Namen, die dein Code verwendet.",
+      "noTokens": "Diese Ebene verwendet keine Tokens oder Stile.",
+      "tokens": "Tokens",
+      "styles": "Stile",
+      "library": "Bibliothek",
+      "copyName": "{{name}} kopieren",
+      "copied": "Kopiert",
+      "more": "Die ersten {{shown}} von {{total}} Ebenen werden angezeigt."
+    },
+    "tokens": {
+      "search": "Tokens suchen",
+      "empty": "Diese Datei hat noch keine Tokens.",
+      "emptySearch": "Keine Tokens passen zu „{{query}}“.",
+      "loading": "Tokens der Datei werden gelesen",
+      "error": "Die Tokens konnten nicht gelesen werden.",
+      "retry": "Erneut versuchen"
+    },
+    "settings": {
+      "readOnlyTitle": "Nur lesen",
+      "readOnlyDescription": "Im Dev Mode liest das Plugin die Datei nur. Pull, Sync und Bearbeiten gibt es im Figma-Designmodus."
+    },
+    "codegen": {
+      "title": "UISqueezy-Tokens",
+      "values": "Token-Werte",
+      "noTokens": "Diese Ebene verwendet keine Tokens oder Stile."
+    },
+    "styleKinds": {
+      "text": "Textstil",
+      "effect": "Effektstil",
+      "fill": "Füllstil",
+      "stroke": "Konturstil"
+    },
+    "fields": {
+      "fills": "Füllung",
+      "strokes": "Kontur",
+      "effects": "Effekt",
+      "layoutGrids": "Layoutraster",
+      "width": "Breite",
+      "height": "Höhe",
+      "minWidth": "Min. Breite",
+      "maxWidth": "Max. Breite",
+      "minHeight": "Min. Höhe",
+      "maxHeight": "Max. Höhe",
+      "itemSpacing": "Abstand",
+      "counterAxisSpacing": "Zeilenabstand",
+      "gridRowGap": "Zeilenabstand",
+      "gridColumnGap": "Spaltenabstand",
+      "paddingLeft": "Innenabstand links",
+      "paddingRight": "Innenabstand rechts",
+      "paddingTop": "Innenabstand oben",
+      "paddingBottom": "Innenabstand unten",
+      "topLeftRadius": "Radius oben links",
+      "topRightRadius": "Radius oben rechts",
+      "bottomLeftRadius": "Radius unten links",
+      "bottomRightRadius": "Radius unten rechts",
+      "strokeWeight": "Konturstärke",
+      "strokeTopWeight": "Konturstärke oben",
+      "strokeRightWeight": "Konturstärke rechts",
+      "strokeBottomWeight": "Konturstärke unten",
+      "strokeLeftWeight": "Konturstärke links",
+      "opacity": "Deckkraft",
+      "visible": "Sichtbarkeit",
+      "characters": "Text",
+      "fontFamily": "Schriftfamilie",
+      "fontSize": "Schriftgröße",
+      "fontWeight": "Schriftstärke",
+      "fontStyle": "Schriftschnitt",
+      "letterSpacing": "Zeichenabstand",
+      "lineHeight": "Zeilenhöhe",
+      "paragraphSpacing": "Absatzabstand",
+      "paragraphIndent": "Absatzeinzug",
+      "textRangeFills": "Textfarbe",
+      "componentProperties": "Komponenteneigenschaft"
     }
   }
 }

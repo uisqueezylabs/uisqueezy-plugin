@@ -19,7 +19,16 @@ import { useTokenModules } from '@/hooks/useTokenModules'
 import { CURRENT } from '@/i18n'
 import type { IPushDecisions } from '@/shared'
 import { ActionGate, TokenHealth } from '@/shared'
-import type { IConfig, IDesignTokenFocus, ISaveConfigMessage, ISyncMessage, Screen, UIMessage } from '@/types'
+import type {
+  EditorKind,
+  IConfig,
+  IDesignTokenFocus,
+  IInspectSelection,
+  ISaveConfigMessage,
+  ISyncMessage,
+  Screen,
+  UIMessage,
+} from '@/types'
 import {
   applyInitMessage,
   applyProjectsMessage,
@@ -61,6 +70,9 @@ function syncMessage(config: IConfig): ISyncMessage {
  */
 export function usePluginController() {
   const [screen, setScreen] = useState<Screen>('home')
+  const [editor, setEditor] = useState<EditorKind>('figma')
+  const [inspectSelection, setInspectSelection] = useState<IInspectSelection | null>(null)
+  const [devNames, setDevNames] = useState<Record<string, string>>({})
   const [tokenFocus, setTokenFocus] = useState<IDesignTokenFocus | null>(null)
   const [config, setConfig] = useState<IConfig>(EMPTY_CONFIG)
   const activeProjectIdRef = useLatest(config.projectId)
@@ -93,6 +105,17 @@ export function usePluginController() {
       case 'init':
         if (msg.notice) auth.setSignInNotice(msg.notice)
         setConfig((prev) => applyInitMessage(prev, msg))
+        if (msg.editor === 'dev') {
+          setEditor('dev')
+          setScreen('inspect')
+          postToPlugin({ type: 'fetch-dev-names' })
+        }
+        return
+      case 'inspect-selection':
+        setInspectSelection(msg.selection)
+        return
+      case 'dev-names-success':
+        setDevNames(msg.names)
         return
       case 'auth-progress':
         auth.setAuthMessage(msg.message)
@@ -289,6 +312,12 @@ export function usePluginController() {
   const navigate = (next: Screen) => {
     setScreen(next)
     setTokenFocus(null)
+    if (editor === 'dev' && next === 'variables') {
+      // The file may have changed while Dev Mode was open: read it and its CSS names again
+      designTokens.load({ force: true, quiet: true })
+      postToPlugin({ type: 'fetch-dev-names' })
+      return
+    }
     if (next === 'export') {
       if (designTokens.enabled) designTokens.load()
       return
@@ -378,6 +407,12 @@ export function usePluginController() {
     screen,
     navigate,
     config,
+    /** `dev`: Figma Dev Mode, read only. */
+    editor,
+    devMode: {
+      selection: inspectSelection,
+      names: devNames,
+    },
     isAuthenticated: Boolean(config.session),
     sync: {
       status: sync.status,

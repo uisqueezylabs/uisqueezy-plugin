@@ -268,4 +268,24 @@ describe('usePluginController', () => {
     expect(posted.filter((msg) => (msg as { source?: string }).source === 'figma')).toHaveLength(2)
     expect(result.current.designTokens.status).toBe('success')
   })
+
+  it('opens Dev Mode on Inspect, read only on the open file, and keeps the selection and CSS names', () => {
+    const { result, posted } = setup()
+    sendToUI({ type: 'init', projectId: '', session: null, editor: 'dev' })
+
+    expect(result.current.editor).toBe('dev')
+    expect(result.current.screen).toBe('inspect')
+    expect(result.current.designTokens.source).toBe('figma')
+    expect(posted).toContainEqual({ type: 'fetch-dev-names' })
+
+    const selection = { nodes: [{ id: '1:2', name: 'Card', type: 'FRAME', tokens: [], styles: [] }], total: 1 }
+    sendToUI({ type: 'inspect-selection', selection })
+    sendToUI({ type: 'dev-names-success', names: { v1: '--color-primary' } })
+    expect(result.current.devMode).toEqual({ selection, names: { v1: '--color-primary' } })
+
+    const namesAsked = () => posted.filter((msg) => (msg as { type: string }).type === 'fetch-dev-names').length
+    const before = namesAsked()
+    act(() => result.current.navigate('variables'))
+    expect(namesAsked()).toBe(before + 1)
+  })
 })

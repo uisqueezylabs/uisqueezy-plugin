@@ -18,21 +18,27 @@ import { uiMessenger } from '../messengers'
 export class LocalFileReader {
   private static running: Promise<IFigmaPullPayloadV3> | null = null
 
-  static read(): Promise<IFigmaPullPayloadV3> {
+  /** `progress: false` when there is no UI to tell (Dev Mode code panel). */
+  static read(options: { progress?: boolean } = {}): Promise<IFigmaPullPayloadV3> {
     if (!LocalFileReader.running) {
-      LocalFileReader.running = LocalFileReader.load().finally(() => {
+      LocalFileReader.running = LocalFileReader.load(options.progress !== false).finally(() => {
         LocalFileReader.running = null
       })
     }
     return LocalFileReader.running
   }
 
-  private static async load(): Promise<IFigmaPullPayloadV3> {
+  private static async load(progress: boolean): Promise<IFigmaPullPayloadV3> {
     const startedAt = Date.now()
     const payload = await PullCollectorV3.collect(await FigmaPullSourceV3.load(), {
       uisqueezyFileId: FileIdentity.read() ?? '',
       fileName: figma.root.name,
-      onVariables: (done, total) => uiMessenger.send({ type: 'local-read-progress', done, total }),
+      ...(progress
+        ? {
+            onVariables: (done: number, total: number) =>
+              uiMessenger.send({ type: 'local-read-progress', done, total }),
+          }
+        : {}),
     })
     console.log('[UISqueezy] Read the open file:', {
       variables: payload.variables.length,

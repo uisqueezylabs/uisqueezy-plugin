@@ -9,6 +9,7 @@
 
 import { CURRENT, i18n } from '@/i18n/i18n'
 import type { PluginMessage } from '@/types'
+import { DevModeHost } from '../dev'
 import { env } from '../env'
 import { FileLink } from '../figma'
 import { configStore } from '../storage'
@@ -67,13 +68,22 @@ export class PluginHost {
    * messages are listened to from the start and handled once init is done, so none is lost.
    */
   async start(): Promise<void> {
+    if (DevModeHost.isCodegen()) {
+      const locale = await localeStore.load()
+      if (locale) await i18n.changeLanguage(locale)
+      DevModeHost.startCodegen()
+      return
+    }
+    const dev = DevModeHost.isDev()
     await this.showUi()
     const ready = this.init().catch((err) => HostErrorReporter.report(err))
     figma.ui.onmessage = (msg: PluginMessage) => {
+      if (dev && DevModeHost.blocks(msg)) return
       if (PluginHost.needsNoInit(msg)) void this.router.handle(msg)
       else void ready.then(() => this.router.handle(msg))
     }
     await ready
+    if (dev) DevModeHost.watchSelection()
   }
 
   /**
@@ -82,7 +92,10 @@ export class PluginHost {
    */
   static needsNoInit(msg: PluginMessage): boolean {
     return (
-      (msg.type === 'fetch-design-tokens' && msg.source === 'figma') || msg.type === 'resize-ui' || msg.type === 'copy'
+      (msg.type === 'fetch-design-tokens' && msg.source === 'figma') ||
+      msg.type === 'fetch-dev-names' ||
+      msg.type === 'resize-ui' ||
+      msg.type === 'copy'
     )
   }
 
@@ -99,6 +112,11 @@ export class PluginHost {
   private async init(): Promise<void> {
     const locale = await localeStore.load()
     if (locale) await i18n.changeLanguage(locale)
+    if (DevModeHost.isDev()) {
+      // Read only: the open file's tokens, no account, no project and no stored config changes
+      uiMessenger.send({ type: 'init', projectId: '', session: null, locale, editor: 'dev' })
+      return
+    }
     const removedApiKey = await configStore.hasLegacyApiKey()
     this.ctx.storedConfig = await configStore.loadConfig()
     if (removedApiKey) await this.ctx.persistConfig(this.ctx.storedConfig || this.ctx.emptyConfig())

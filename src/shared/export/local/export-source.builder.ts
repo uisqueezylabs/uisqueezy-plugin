@@ -82,7 +82,7 @@ const INVALID_RUN = /[^A-Za-z0-9_\-\u0080-￿]+/g
 const round = (n: number) => Math.round(n * 10000) / 10000
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
-const slug = (text: string) =>
+export const exportSlug = (text: string) =>
   text
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
@@ -286,7 +286,7 @@ export class ExportSourceBuilder {
             .filter((owner) => nodes.has(owner.id))
             .map((owner) => {
               const node = nodes.get(owner.id) as IGraphNode
-              const body = codeName(owner) ?? (paths.get(owner.id) as string[]).map(slug).join('-')
+              const body = codeName(owner) ?? (paths.get(owner.id) as string[]).map(exportSlug).join('-')
               return {
                 name: `${prefix}${body}`,
                 value: ExportSourceBuilder.literalText(node),
@@ -316,7 +316,7 @@ export class ExportSourceBuilder {
     const keys = new Map<string, string>()
     const taken = new Set<string>()
     for (const collection of collections) {
-      const base = slug(collection.name)
+      const base = exportSlug(collection.name)
       let key = base
       for (let n = 2; taken.has(key); n++) key = `${base}-${n}`
       taken.add(key)

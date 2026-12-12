@@ -11,11 +11,20 @@ import { ActiveScreen } from '@/layouts/active-screen'
 import { AppHeader } from '@/layouts/app-header'
 import { AppShell } from '@/layouts/app-shell'
 import { AppSidebar } from '@/layouts/app-sidebar'
+import { DevModeShell } from '@/layouts/dev-mode-shell'
 import { LinkFileBand } from '@/layouts/link-file-band'
 import { TooltipProvider } from '@/ui'
 
 export default function App() {
   const app = usePluginController()
+
+  if (app.editor === 'dev') {
+    return (
+      <TooltipProvider>
+        <DevModeShell app={app} />
+      </TooltipProvider>
+    )
+  }
 
   return (
     <TooltipProvider>

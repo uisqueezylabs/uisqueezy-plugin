@@ -11,7 +11,8 @@
     "variables": "Tokens",
     "collections": "Collections",
     "export": "Export",
-    "settings": "Settings"
+    "settings": "Settings",
+    "inspect": "Inspect"
   },
   "common": {
     "andMore": "and {{count}} more",
@@ -673,6 +674,90 @@
       "consumed": "This sign in was already used. Please sign in again.",
       "unexpected": "UISqueezy sent an unexpected sign in response. Try again.",
       "incomplete": "UISqueezy sent an incomplete sign in response. Please sign in again."
+    }
+  },
+  "devMode": {
+    "badge": "Dev Mode",
+    "tabs": {
+      "inspect": "Inspect",
+      "tokens": "Tokens",
+      "settings": "Settings"
+    },
+    "inspect": {
+      "emptyTitle": "Select a layer",
+      "emptyDescription": "The tokens and styles the layer uses show here, with the names your code uses.",
+      "noTokens": "This layer uses no tokens or styles.",
+      "tokens": "Tokens",
+      "styles": "Styles",
+      "library": "Library",
+      "copyName": "Copy {{name}}",
+      "copied": "Copied",
+      "more": "Showing the first {{shown}} of {{total}} layers."
+    },
+    "tokens": {
+      "search": "Search tokens",
+      "empty": "This file has no tokens yet.",
+      "emptySearch": "No tokens match “{{query}}”.",
+      "loading": "Reading the file’s tokens",
+      "error": "The tokens could not be read.",
+      "retry": "Try again"
+    },
+    "settings": {
+      "readOnlyTitle": "Read only",
+      "readOnlyDescription": "In Dev Mode the plugin only reads the file. Pull, sync and editing are in Figma design mode."
+    },
+    "codegen": {
+      "title": "UISqueezy tokens",
+      "values": "Token values",
+      "noTokens": "This layer uses no tokens or styles."
+    },
+    "styleKinds": {
+      "text": "Text style",
+      "effect": "Effect style",
+      "fill": "Fill style",
+      "stroke": "Stroke style"
+    },
+    "fields": {
+      "fills": "Fill",
+      "strokes": "Stroke",
+      "effects": "Effect",
+      "layoutGrids": "Layout grid",
+      "width": "Width",
+      "height": "Height",
+      "minWidth": "Min width",
+      "maxWidth": "Max width",
+      "minHeight": "Min height",
+      "maxHeight": "Max height",
+      "itemSpacing": "Gap",
+      "counterAxisSpacing": "Row gap",
+      "gridRowGap": "Row gap",
+      "gridColumnGap": "Column gap",
+      "paddingLeft": "Padding left",
+      "paddingRight": "Padding right",
+      "paddingTop": "Padding top",
+      "paddingBottom": "Padding bottom",
+      "topLeftRadius": "Top left radius",
+      "topRightRadius": "Top right radius",
+      "bottomLeftRadius": "Bottom left radius",
+      "bottomRightRadius": "Bottom right radius",
+      "strokeWeight": "Stroke width",
+      "strokeTopWeight": "Top stroke width",
+      "strokeRightWeight": "Right stroke width",
+      "strokeBottomWeight": "Bottom stroke width",
+      "strokeLeftWeight": "Left stroke width",
+      "opacity": "Opacity",
+      "visible": "Visibility",
+      "characters": "Text",
+      "fontFamily": "Font family",
+      "fontSize": "Font size",
+      "fontWeight": "Font weight",
+      "fontStyle": "Font style",
+      "letterSpacing": "Letter spacing",
+      "lineHeight": "Line height",
+      "paragraphSpacing": "Paragraph spacing",
+      "paragraphIndent": "Paragraph indent",
+      "textRangeFills": "Text color",
+      "componentProperties": "Component property"
     }
   }
 }

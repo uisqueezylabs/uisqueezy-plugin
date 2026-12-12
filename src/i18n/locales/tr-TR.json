@@ -11,7 +11,8 @@
     "variables": "Token’lar",
     "collections": "Collection’lar",
     "export": "Dışa aktar",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "inspect": "İncele"
   },
   "common": {
     "andMore": "ve {{count}} tane daha",
@@ -673,6 +674,90 @@
       "consumed": "Bu giriş zaten kullanıldı. Lütfen yeniden giriş yapın.",
       "unexpected": "UISqueezy beklenmeyen bir giriş yanıtı gönderdi. Tekrar deneyin.",
       "incomplete": "UISqueezy eksik bir giriş yanıtı gönderdi. Lütfen yeniden giriş yapın."
+    }
+  },
+  "devMode": {
+    "badge": "Dev Mode",
+    "tabs": {
+      "inspect": "İncele",
+      "tokens": "Token’lar",
+      "settings": "Ayarlar"
+    },
+    "inspect": {
+      "emptyTitle": "Bir katman seçin",
+      "emptyDescription": "Katmanın kullandığı token’lar ve style’lar, kodda kullanılan adlarıyla burada görünür.",
+      "noTokens": "Bu katman token ya da style kullanmıyor.",
+      "tokens": "Token’lar",
+      "styles": "Style’lar",
+      "library": "Kütüphane",
+      "copyName": "{{name}} kopyala",
+      "copied": "Kopyalandı",
+      "more": "{{total}} katmanın ilk {{shown}} tanesi gösteriliyor."
+    },
+    "tokens": {
+      "search": "Token ara",
+      "empty": "Bu dosyada henüz token yok.",
+      "emptySearch": "“{{query}}” ile eşleşen token yok.",
+      "loading": "Dosyanın token’ları okunuyor",
+      "error": "Token’lar okunamadı.",
+      "retry": "Tekrar dene"
+    },
+    "settings": {
+      "readOnlyTitle": "Salt okunur",
+      "readOnlyDescription": "Dev Mode’da eklenti dosyayı yalnızca okur. Pull, sync ve düzenleme Figma tasarım modunda yapılır."
+    },
+    "codegen": {
+      "title": "UISqueezy token’ları",
+      "values": "Token değerleri",
+      "noTokens": "Bu katman token ya da style kullanmıyor."
+    },
+    "styleKinds": {
+      "text": "Metin style’ı",
+      "effect": "Efekt style’ı",
+      "fill": "Dolgu style’ı",
+      "stroke": "Kenarlık style’ı"
+    },
+    "fields": {
+      "fills": "Dolgu",
+      "strokes": "Kenarlık",
+      "effects": "Efekt",
+      "layoutGrids": "Yerleşim ızgarası",
+      "width": "Genişlik",
+      "height": "Yükseklik",
+      "minWidth": "En az genişlik",
+      "maxWidth": "En fazla genişlik",
+      "minHeight": "En az yükseklik",
+      "maxHeight": "En fazla yükseklik",
+      "itemSpacing": "Boşluk",
+      "counterAxisSpacing": "Satır boşluğu",
+      "gridRowGap": "Satır boşluğu",
+      "gridColumnGap": "Sütun boşluğu",
+      "paddingLeft": "Sol iç boşluk",
+      "paddingRight": "Sağ iç boşluk",
+      "paddingTop": "Üst iç boşluk",
+      "paddingBottom": "Alt iç boşluk",
+      "topLeftRadius": "Sol üst köşe",
+      "topRightRadius": "Sağ üst köşe",
+      "bottomLeftRadius": "Sol alt köşe",
+      "bottomRightRadius": "Sağ alt köşe",
+      "strokeWeight": "Kenarlık kalınlığı",
+      "strokeTopWeight": "Üst kenarlık kalınlığı",
+      "strokeRightWeight": "Sağ kenarlık kalınlığı",
+      "strokeBottomWeight": "Alt kenarlık kalınlığı",
+      "strokeLeftWeight": "Sol kenarlık kalınlığı",
+      "opacity": "Opaklık",
+      "visible": "Görünürlük",
+      "characters": "Metin",
+      "fontFamily": "Yazı tipi ailesi",
+      "fontSize": "Yazı boyutu",
+      "fontWeight": "Yazı kalınlığı",
+      "fontStyle": "Yazı stili",
+      "letterSpacing": "Harf aralığı",
+      "lineHeight": "Satır yüksekliği",
+      "paragraphSpacing": "Paragraf aralığı",
+      "paragraphIndent": "Paragraf girintisi",
+      "textRangeFills": "Metin rengi",
+      "componentProperties": "Bileşen özelliği"
     }
   }
 }

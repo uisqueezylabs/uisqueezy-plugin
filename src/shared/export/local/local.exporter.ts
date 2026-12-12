@@ -51,6 +51,18 @@ export class LocalExporter {
     }))
   }
 
+  /** Variable id → the names the CSS and SCSS exports write for it (Dev Mode uses the same names). */
+  names(): Map<string, { css: string; scss: string }> {
+    const source = this.source({})
+    const scss = new Map(source.scss.map((entry) => [entry.tokenId, entry.name]))
+    return new Map(
+      source.css.map((entry) => [
+        entry.tokenId,
+        { css: entry.name, scss: scss.get(entry.tokenId) ?? `$${entry.name.slice(2)}` },
+      ]),
+    )
+  }
+
   export(options: IExportOptions): IExportResult {
     const view: IExportView = {
       ...(options.collections?.length ? { collections: options.collections } : {}),

@@ -5,4 +5,5 @@
  * -----------------------------------------------------------------
  */
 
-export type Screen = 'home' | 'variables' | 'collections' | 'export' | 'settings'
+/** `inspect`: Dev Mode only. */
+export type Screen = 'home' | 'variables' | 'collections' | 'export' | 'settings' | 'inspect'

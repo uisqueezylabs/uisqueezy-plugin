@@ -11,7 +11,8 @@
     "variables": "Токены",
     "collections": "Коллекции",
     "export": "Экспорт",
-    "settings": "Настройки"
+    "settings": "Настройки",
+    "inspect": "Просмотр"
   },
   "common": {
     "andMore": "и ещё {{count}}",
@@ -763,6 +764,90 @@
       "consumed": "Этот вход уже использован. Войдите снова.",
       "unexpected": "UISqueezy прислал неожиданный ответ на вход. Попробуйте ещё раз.",
       "incomplete": "UISqueezy прислал неполный ответ на вход. Войдите снова."
+    }
+  },
+  "devMode": {
+    "badge": "Dev Mode",
+    "tabs": {
+      "inspect": "Просмотр",
+      "tokens": "Токены",
+      "settings": "Настройки"
+    },
+    "inspect": {
+      "emptyTitle": "Выберите слой",
+      "emptyDescription": "Здесь появятся токены и стили слоя с именами, которые использует ваш код.",
+      "noTokens": "Этот слой не использует токены и стили.",
+      "tokens": "Токены",
+      "styles": "Стили",
+      "library": "Библиотека",
+      "copyName": "Копировать {{name}}",
+      "copied": "Скопировано",
+      "more": "Показаны первые {{shown}} из {{total}} слоёв."
+    },
+    "tokens": {
+      "search": "Поиск токенов",
+      "empty": "В этом файле пока нет токенов.",
+      "emptySearch": "Нет токенов по запросу «{{query}}».",
+      "loading": "Чтение токенов файла",
+      "error": "Не удалось прочитать токены.",
+      "retry": "Повторить"
+    },
+    "settings": {
+      "readOnlyTitle": "Только чтение",
+      "readOnlyDescription": "В Dev Mode плагин только читает файл. Pull, sync и редактирование доступны в режиме дизайна Figma."
+    },
+    "codegen": {
+      "title": "Токены UISqueezy",
+      "values": "Значения токенов",
+      "noTokens": "Этот слой не использует токены и стили."
+    },
+    "styleKinds": {
+      "text": "Стиль текста",
+      "effect": "Стиль эффекта",
+      "fill": "Стиль заливки",
+      "stroke": "Стиль обводки"
+    },
+    "fields": {
+      "fills": "Заливка",
+      "strokes": "Обводка",
+      "effects": "Эффект",
+      "layoutGrids": "Сетка макета",
+      "width": "Ширина",
+      "height": "Высота",
+      "minWidth": "Мин. ширина",
+      "maxWidth": "Макс. ширина",
+      "minHeight": "Мин. высота",
+      "maxHeight": "Макс. высота",
+      "itemSpacing": "Отступ между элементами",
+      "counterAxisSpacing": "Отступ между строками",
+      "gridRowGap": "Отступ между строками",
+      "gridColumnGap": "Отступ между столбцами",
+      "paddingLeft": "Внутренний отступ слева",
+      "paddingRight": "Внутренний отступ справа",
+      "paddingTop": "Внутренний отступ сверху",
+      "paddingBottom": "Внутренний отступ снизу",
+      "topLeftRadius": "Радиус сверху слева",
+      "topRightRadius": "Радиус сверху справа",
+      "bottomLeftRadius": "Радиус снизу слева",
+      "bottomRightRadius": "Радиус снизу справа",
+      "strokeWeight": "Толщина обводки",
+      "strokeTopWeight": "Толщина обводки сверху",
+      "strokeRightWeight": "Толщина обводки справа",
+      "strokeBottomWeight": "Толщина обводки снизу",
+      "strokeLeftWeight": "Толщина обводки слева",
+      "opacity": "Непрозрачность",
+      "visible": "Видимость",
+      "characters": "Текст",
+      "fontFamily": "Семейство шрифтов",
+      "fontSize": "Размер шрифта",
+      "fontWeight": "Насыщенность шрифта",
+      "fontStyle": "Начертание",
+      "letterSpacing": "Межбуквенный интервал",
+      "lineHeight": "Высота строки",
+      "paragraphSpacing": "Интервал между абзацами",
+      "paragraphIndent": "Отступ абзаца",
+      "textRangeFills": "Цвет текста",
+      "componentProperties": "Свойство компонента"
     }
   }
 }
