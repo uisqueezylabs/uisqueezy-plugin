@@ -6,13 +6,17 @@
  */
 
 import { Search } from 'lucide-react'
-import type { ComponentProps } from 'react'
+import { type ComponentProps, forwardRef } from 'react'
 import { cn } from '@/utils/cn'
 
 /** shadcn/ui Input. */
-export function Input({ className, type = 'text', ...props }: ComponentProps<'input'>) {
+export const Input = forwardRef<HTMLInputElement, ComponentProps<'input'>>(function Input(
+  { className, type = 'text', ...props },
+  ref,
+) {
   return (
     <input
+      ref={ref}
       type={type}
       data-slot="input"
       className={cn(
@@ -22,7 +26,7 @@ export function Input({ className, type = 'text', ...props }: ComponentProps<'in
       {...props}
     />
   )
-}
+})
 
 /** Search box: input with a search icon, the toolbar search of the token screens. */
 export function SearchInput({ className, style, ...props }: ComponentProps<'input'>) {

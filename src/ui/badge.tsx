@@ -6,7 +6,7 @@
  */
 
 import { cva, type VariantProps } from 'class-variance-authority'
-import type { ComponentProps } from 'react'
+import { type ComponentProps, forwardRef } from 'react'
 import { cn } from '@/utils/cn'
 
 /** shadcn/ui badge variants. */
@@ -25,6 +25,9 @@ export const badgeVariants = cva(
 )
 
 /** shadcn/ui Badge. */
-export function Badge({ className, variant, ...props }: ComponentProps<'span'> & VariantProps<typeof badgeVariants>) {
-  return <span data-slot="badge" className={cn(badgeVariants({ variant }), className)} {...props} />
-}
+/** Forwards its ref so it can be a Radix trigger (`TooltipTrigger asChild`). */
+export const Badge = forwardRef<HTMLSpanElement, ComponentProps<'span'> & VariantProps<typeof badgeVariants>>(
+  function Badge({ className, variant, ...props }, ref) {
+    return <span ref={ref} data-slot="badge" className={cn(badgeVariants({ variant }), className)} {...props} />
+  },
+)

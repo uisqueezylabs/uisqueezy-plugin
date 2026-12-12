@@ -7,7 +7,7 @@
 
 import { cva, type VariantProps } from 'class-variance-authority'
 import { Slot } from 'radix-ui'
-import type { ComponentProps } from 'react'
+import { type ComponentProps, forwardRef } from 'react'
 import { cn } from '@/utils/cn'
 
 /** shadcn/ui button variants on the UISqueezy colors. */
@@ -34,22 +34,24 @@ export const buttonVariants = cva(
   },
 )
 
-/** shadcn/ui Button. asChild renders the child element with the button styles. */
-export function Button({
-  className,
-  variant,
-  size,
-  asChild = false,
-  type = 'button',
-  ...props
-}: ComponentProps<'button'> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+type IButtonProps = ComponentProps<'button'> & VariantProps<typeof buttonVariants> & { asChild?: boolean }
+
+/**
+ * shadcn/ui Button. asChild renders the child element with the button styles. Forwards its ref:
+ * Radix triggers (`TooltipTrigger asChild`, `PopoverTrigger asChild`) position from it.
+ */
+export const Button = forwardRef<HTMLButtonElement, IButtonProps>(function Button(
+  { className, variant, size, asChild = false, type = 'button', ...props },
+  ref,
+) {
   const Comp = asChild ? Slot.Root : 'button'
   return (
     <Comp
+      ref={ref}
       data-slot="button"
       type={asChild ? undefined : type}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
   )
-}
+})
