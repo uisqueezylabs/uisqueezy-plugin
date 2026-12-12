@@ -1,6 +1,6 @@
 # UISqueezy Figma plugin
 
-Figma plugin that syncs design tokens with UISqueezy. The UI app is in `src/` (`main.tsx`, shadcn/ui components in `src/ui`); the Figma sandbox entry is `src/code.ts` with domains in `src/sandbox/` (`@sandbox/`). UI-safe sync types and pure helpers live in `src/shared/` (`@/shared`). The backend wire contract stays in root `contract/` (`@contract`: `collections/`, `pull/`, `push/`, `__fixtures__/`). Tests are in `__tests__/`, static files in `assets/`.
+Figma plugin that syncs design tokens with UISqueezy. The UI app is in `src/` (`main.tsx`, routes in `src/routes`, shadcn/ui components in `src/ui`); the Figma sandbox entry is `src/code.ts` with domains in `src/sandbox/` (`@sandbox/`). UI-safe sync types and pure helpers live in `src/shared/` (`@/shared`). The backend wire contract stays in root `contract/` (`@contract`: `collections/`, `pull/`, `push/`, `__fixtures__/`). Tests are in `__tests__/`, static files in `assets/`.
 
 ## Agent rules
 
@@ -14,6 +14,7 @@ Rule files for agents working in this repo live in `agents/`. Read the matching 
 | Folder structure: where files go, file names, imports | [agents/structure.md](agents/structure.md)                       |
 | React components and screens                          | [agents/react-components.md](agents/react-components.md)         |
 | React hooks: state, effects, plugin messages          | [agents/react-hooks.md](agents/react-hooks.md)                   |
+| Routing: React Router, routes, paths, Dev Mode tabs   | [agents/routing.md](agents/routing.md)                           |
 | API and HTTP layer: classes, tokens, errors           | [agents/api-layer.md](agents/api-layer.md)                       |
 | Plugin sandbox + contract: OOP plan and phases        | [agents/plugin-architecture.md](agents/plugin-architecture.md)   |
 | Sandbox domain folders (api-style layout, phases A–D) | [agents/plugin-domain-layout.md](agents/plugin-domain-layout.md) |

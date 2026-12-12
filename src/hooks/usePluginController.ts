@@ -65,11 +65,6 @@ function syncMessage(config: IConfig): ISyncMessage {
   }
 }
 
-/** Route state of the Collections screen when it opens on one token. */
-interface ITokenFocusState {
-  focus?: IDesignTokenFocus
-}
-
 /**
  * Root state of the plugin UI: composes the domain hooks, routes messages from the plugin sandbox to them,
  * and exposes the actions the screens call.
@@ -80,8 +75,7 @@ export function usePluginController() {
   const location = useLocation()
   const routerNavigate = useNavigate()
   const screen = RoutePaths.screenOf(location.pathname)
-  const tokenFocus = (location.state as ITokenFocusState | null)?.focus ?? null
-  const setScreen = (next: Screen, options?: { replace?: boolean }) => routerNavigate(RoutePaths.of(next), options)
+  const tokenFocus = screen === 'collections' ? RoutePaths.focusOf(location.search) : null
   const [editor, setEditor] = useState<EditorKind>('figma')
   const [inspectSelection, setInspectSelection] = useState<IInspectSelection | null>(null)
   const [devNames, setDevNames] = useState<Record<string, string>>({})
@@ -118,7 +112,7 @@ export function usePluginController() {
         setConfig((prev) => applyInitMessage(prev, msg))
         if (msg.editor === 'dev') {
           setEditor('dev')
-          setScreen('inspect', { replace: true })
+          routerNavigate(RoutePaths.DEV_INSPECT, { replace: true })
           postToPlugin({ type: 'fetch-dev-names' })
         }
         return
@@ -135,7 +129,7 @@ export function usePluginController() {
       case 'push-review':
         sync.setPushReview(msg.review)
         sync.setStatus('reviewing')
-        setScreen('home')
+        navigate('home')
         return
       case 'session-ended':
         sync.clearOutcome()
@@ -162,7 +156,7 @@ export function usePluginController() {
         setCreatingProject(false)
         setCreateProjectError(null)
         resetProjectData()
-        setScreen('home')
+        navigate('home')
         return
       case 'create-project-error':
         setCreatingProject(false)
@@ -320,7 +314,7 @@ export function usePluginController() {
     postToPlugin({ type: 'push-cancel' })
   }
 
-  const navigate = (next: Screen) => setScreen(next)
+  const navigate = (next: Screen) => routerNavigate(RoutePaths.of(next, editor))
 
   /** Data a screen needs when it opens, whichever way the route changed (sidebar, a link, the sandbox). */
   const enterScreen = (next: Screen) => {
@@ -364,7 +358,7 @@ export function usePluginController() {
     const nextConfig = withActiveProject(newConfig)
     setConfig(nextConfig)
     collections.reset()
-    setScreen('home')
+    navigate('home')
     startSync(nextConfig)
   }
 
@@ -374,7 +368,7 @@ export function usePluginController() {
     if (!nextConfig) return
 
     // Linking a file that was not linked: Home shows the first pull and how the two differ
-    if (!config.projectId) setScreen('home')
+    if (!config.projectId) navigate('home')
     setConfig(nextConfig)
     resetProjectData()
     postToPlugin(saveConfigMessage(nextConfig))
@@ -470,7 +464,7 @@ export function usePluginController() {
       health,
       focus: tokenFocus,
       showToken: (focus: IDesignTokenFocus) => {
-        routerNavigate(RoutePaths.COLLECTIONS, { state: { focus } satisfies ITokenFocusState })
+        routerNavigate(RoutePaths.tokenFocus(focus))
       },
     },
     projectCreation: {
@@ -490,7 +484,6 @@ export function usePluginController() {
       status: exporter.status,
       error: exporter.error,
       stale: exporter.stale,
-      stage: exporter.stage,
       open: exporter.open,
       update: exporter.update,
       generate: exporter.generate,

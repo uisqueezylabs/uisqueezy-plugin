@@ -5,13 +5,25 @@
  * -----------------------------------------------------------------
  */
 
+import { Navigate, useNavigate } from 'react-router'
 import { usePlugin } from '@/hooks'
+import { RoutePaths } from '@/routes/route-paths'
 import { ExportScreen } from '@/screens/export/export-screen'
 
-/** The Export screen, fed from the plugin controller. */
-export function ExportRoute() {
+interface IExportRouteProps {
+  /** `configure`: the options (`/export`); `result`: the rendered file (`/export/result`). */
+  stage: 'configure' | 'result'
+}
+
+/** The Export screen, fed from the plugin controller. Generating opens the result page; back leaves it. */
+export function ExportRoute({ stage }: IExportRouteProps) {
   const app = usePlugin()
+  const navigate = useNavigate()
   const { config, designTokens, exports, actions } = app
+  // Nothing generated (tokens changed, project switched): the result page has nothing to show
+  if (stage === 'result' && exports.status === 'idle' && !exports.result) {
+    return <Navigate to={RoutePaths.EXPORT} replace />
+  }
   return (
     <ExportScreen
       projectName={config.projectName}
@@ -25,7 +37,7 @@ export function ExportRoute() {
       status={exports.status}
       error={exports.error}
       stale={exports.stale}
-      stage={exports.stage}
+      stage={stage}
       bundleFormats={exports.bundleFormats}
       collections={
         designTokens.enabled
@@ -42,8 +54,14 @@ export function ExportRoute() {
       onSignIn={actions.signIn}
       onOpen={exports.open}
       onChange={exports.update}
-      onGenerate={exports.generate}
-      onBack={exports.back}
+      onGenerate={() => {
+        exports.generate()
+        navigate(RoutePaths.EXPORT_RESULT)
+      }}
+      onBack={() => {
+        exports.back()
+        navigate(RoutePaths.EXPORT)
+      }}
       onRetry={exports.retry}
     />
   )

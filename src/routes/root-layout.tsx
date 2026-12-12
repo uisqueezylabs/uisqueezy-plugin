@@ -5,29 +5,37 @@
  * -----------------------------------------------------------------
  */
 
-import { Outlet } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import { SyncProgressOverlay } from '@/components/sync-progress'
 import { PluginContext, usePluginController } from '@/hooks'
 import { AppHeader } from '@/layouts/app-header'
 import { AppShell } from '@/layouts/app-shell'
 import { AppSidebar } from '@/layouts/app-sidebar'
-import { DevModeShell } from '@/layouts/dev-mode-shell'
+import { DevModeShell, type DevTab } from '@/layouts/dev-mode-shell'
 import { LinkFileBand } from '@/layouts/link-file-band'
+import { RoutePaths } from './route-paths'
 
 /**
  * The root route: runs the plugin controller once, provides it to the screen routes and lays out
- * the shell around the active one (`<Outlet />`). Dev Mode has its own narrow shell.
+ * the shell around the active one (`<Outlet />`). Dev Mode has its own narrow shell and its own
+ * routes under `/dev`; a path of the other editor is sent to that editor's first page.
  */
 export function RootLayout() {
   const app = usePluginController()
+  const { pathname } = useLocation()
+  const devPath = RoutePaths.isDev(pathname)
 
   if (app.editor === 'dev') {
+    if (!devPath) return <Navigate to={RoutePaths.DEV_INSPECT} replace />
     return (
       <PluginContext.Provider value={app}>
-        <DevModeShell app={app} />
+        <DevModeShell tab={app.screen as DevTab} onTabChange={app.navigate}>
+          <Outlet />
+        </DevModeShell>
       </PluginContext.Provider>
     )
   }
+  if (devPath) return <Navigate to={RoutePaths.HOME} replace />
 
   return (
     <PluginContext.Provider value={app}>

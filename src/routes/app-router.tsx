@@ -15,9 +15,14 @@ import { RoutePaths } from './route-paths'
  * screens get their data from the sandbox through the controller, not from route loaders, and it
  * keeps the bundle about 55 KB smaller than a data router.
  */
-export function AppRouter() {
+interface IAppRouterProps {
+  /** Where the history starts; Home unless a test opens another page. */
+  initialPath?: string
+}
+
+export function AppRouter({ initialPath = RoutePaths.HOME }: IAppRouterProps) {
   return (
-    <MemoryRouter initialEntries={[RoutePaths.HOME]}>
+    <MemoryRouter initialEntries={[initialPath]}>
       <AppRoutes />
     </MemoryRouter>
   )

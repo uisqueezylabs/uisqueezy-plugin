@@ -24,8 +24,6 @@ type TokenExportStatus = 'idle' | 'loading' | 'success' | 'error'
 
 type ExportBundleStatus = 'idle' | 'loading' | 'error'
 
-type ExportStage = 'configure' | 'result'
-
 const DEFAULT_BUNDLE: ExportFormatId[] = ['css', 'tailwind', 'ts', 'dtcg']
 
 const DEFAULT_OPTIONS: IExportOptions = { format: 'css', modes: null, resetDefaults: false, packageName: '' }
@@ -43,7 +41,6 @@ export function useTokenExport(config: IConfig) {
   const [status, setStatus] = useState<TokenExportStatus>('idle')
   const [error, setError] = useState<string | null>(null)
   const [stale, setStale] = useState(true)
-  const [stage, setStage] = useState<ExportStage>('configure')
   const requestIdRef = useRef(0)
   const [bundleFormats, setBundleFormats] = useState<ExportFormatId[]>(DEFAULT_BUNDLE)
   const [bundleStatus, setBundleStatus] = useState<ExportBundleStatus>('idle')
@@ -81,14 +78,12 @@ export function useTokenExport(config: IConfig) {
 
   const update = (patch: Partial<IExportOptions>) => setOptions((prev) => ({ ...prev, ...patch }))
 
-  const generate = () => {
-    setStage('result')
-    run(options)
-  }
+  /** Renders the file for the chosen options; the route shows the result page meanwhile. */
+  const generate = () => run(options)
 
+  /** Leaves the result page: a file still being rendered is dropped when it arrives. */
   const back = () => {
     requestIdRef.current += 1
-    setStage('configure')
     setStatus('idle')
   }
 
@@ -184,7 +179,6 @@ export function useTokenExport(config: IConfig) {
     setAxes(null)
     setResult(null)
     setStatus('idle')
-    setStage('configure')
   }
 
   const reset = () => {
@@ -199,7 +193,6 @@ export function useTokenExport(config: IConfig) {
     setStatus('idle')
     setError(null)
     setStale(true)
-    setStage('configure')
   }
 
   return {
@@ -209,7 +202,6 @@ export function useTokenExport(config: IConfig) {
     status,
     error,
     stale,
-    stage,
     open,
     update,
     generate,
