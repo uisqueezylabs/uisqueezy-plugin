@@ -19,12 +19,12 @@ How to write components and screens in `src/`. See agents/structure.md for where
 - Configuration tables (`COLOR_GROUPS`, `SCALE_COLLECTIONS`) and data shaping (`buildCollections`, filters) live in `screens/<screen>/utils/`, not in components. Generic helpers they use (`matchesQuery`, `capitalize`) live in `src/utils/` (agents/structure.md, "Global or screen utils").
 - Group related components in a `components/` subfolder with an `index.ts` barrel (agents/structure.md, "Component folders and barrels").
 - Keep a component under about 200 lines. When it grows, extract a child component or move logic to a hook or `utils/`.
-- Do not add logic to `app.tsx`. It wires `usePluginController` to the layout components and nothing else.
+- Do not add logic to `app.tsx`. It renders the providers and `AppRouter` and nothing else.
 
 ## Props and callbacks
 
 - Name callbacks for the intent (`onSync`, `onRemoveProject`), not the DOM event.
-- Pass the smallest props a component needs. Pass the whole `PluginController` only to `ActiveScreen`, which maps it to screen props.
+- Pass the smallest props a component needs. Only route components (`src/routes/screens/`) read the whole `PluginController`, with `usePlugin()`, and map it to screen props. Screens never call `usePlugin()`.
 - Avoid inline object literals for big prop groups; build them in the hook instead.
 
 ## Styling

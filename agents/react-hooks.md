@@ -4,7 +4,7 @@ How state, side effects and plugin messages are handled in the UI (`src/`).
 
 ## Where state lives
 
-- `usePluginController` (`hooks/usePluginController.ts`) is the root hook. It owns the active screen and the project config, composes the domain hooks, routes sandbox messages to them, and returns the actions screens call. `app.tsx` calls it once.
+- `usePluginController` (`hooks/usePluginController.ts`) is the root hook. It reads the active screen from the router (`useLocation`), owns the project config, composes the domain hooks, routes sandbox messages to them, and returns the actions screens call. `RootLayout` (`src/routes/root-layout.tsx`) calls it once and provides it through `PluginContext`; route components read it with `usePlugin()`. Its spec renders it inside a router (`withRouter()` from `__tests__/helpers/router.ts`).
 - Domain state lives in one hook per area:
   - `useSyncState`: sync/pull status, error, pull report, push summary and review, last synced time.
   - `useAuthState`: sign-in progress message and one-off sign-in notice.
