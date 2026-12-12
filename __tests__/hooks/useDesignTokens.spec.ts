@@ -52,6 +52,23 @@ describe('useDesignTokens', () => {
     expect(result.current.status).toBe('loading')
   })
 
+  it('asks for the linked project when init links one while the open file is being read', () => {
+    const posted = stubPluginBridge()
+    const { result, rerender } = renderHook(({ config }) => useDesignTokens(config), {
+      initialProps: { config: EMPTY_CONFIG },
+    })
+    expect(posted).toEqual([{ type: 'fetch-design-tokens', projectId: FIGMA_FILE_SOURCE_ID, source: 'figma' }])
+
+    rerender({ config: migrated() })
+    expect(posted.slice(-1)).toEqual([{ type: 'fetch-design-tokens', projectId: 'p1', source: 'uisqueezy' }])
+    expect(result.current.status).toBe('loading')
+    act(() => result.current.load())
+    expect(posted).toHaveLength(2)
+
+    act(() => result.current.applySuccess(view('p1')))
+    expect(result.current.status).toBe('success')
+  })
+
   it('reads the open Figma file right away when signed out or not linked', () => {
     expect(designTokenSourceOf(EMPTY_CONFIG)).toBe('figma')
     expect(designTokenSourceOf({ ...signedInConfig(), projectId: '' })).toBe('figma')

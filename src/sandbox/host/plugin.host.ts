@@ -70,9 +70,20 @@ export class PluginHost {
     await this.showUi()
     const ready = this.init().catch((err) => HostErrorReporter.report(err))
     figma.ui.onmessage = (msg: PluginMessage) => {
-      void ready.then(() => this.router.handle(msg))
+      if (PluginHost.needsNoInit(msg)) void this.router.handle(msg)
+      else void ready.then(() => this.router.handle(msg))
     }
     await ready
+  }
+
+  /**
+   * Messages that only read the open file or move the window: handled right away. Init may wait for
+   * the network for a long time (signed in, API slow or down), and reading the file needs none of it.
+   */
+  static needsNoInit(msg: PluginMessage): boolean {
+    return (
+      (msg.type === 'fetch-design-tokens' && msg.source === 'figma') || msg.type === 'resize-ui' || msg.type === 'copy'
+    )
   }
 
   private async showUi(): Promise<void> {

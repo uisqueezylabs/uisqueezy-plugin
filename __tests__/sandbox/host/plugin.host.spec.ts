@@ -49,7 +49,7 @@ describe('PluginHost', () => {
     const started = new PluginHost().start()
     await vi.waitFor(() => expect(ui.onmessage).toBeTypeOf('function'))
 
-    const msg = { type: 'fetch-design-tokens', projectId: '__figma_file__', source: 'figma' }
+    const msg = { type: 'fetch-design-tokens', projectId: 'p1', source: 'uisqueezy' }
     ui.onmessage?.(msg)
     await Promise.resolve()
     expect(handle).not.toHaveBeenCalled()
@@ -57,5 +57,20 @@ describe('PluginHost', () => {
     release()
     await started
     await vi.waitFor(() => expect(handle).toHaveBeenCalledWith(msg))
+  })
+
+  it('reads the open file right away, without waiting for init (which may wait for the network)', async () => {
+    const handle = vi.spyOn(PluginMessageRouter.prototype, 'handle').mockResolvedValue(undefined)
+    const { ui, release } = stubFigma()
+
+    const started = new PluginHost().start()
+    await vi.waitFor(() => expect(ui.onmessage).toBeTypeOf('function'))
+
+    const msg = { type: 'fetch-design-tokens', projectId: '__figma_file__', source: 'figma' }
+    ui.onmessage?.(msg)
+    expect(handle).toHaveBeenCalledWith(msg)
+
+    release()
+    await started
   })
 })
