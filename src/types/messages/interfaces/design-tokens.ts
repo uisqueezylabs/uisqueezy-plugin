@@ -7,9 +7,11 @@
 
 import type { IDesignTokensView } from '../../design-tokens'
 
+/** `source: 'figma'` reads the open Figma file (no sign-in); the answer then carries `FIGMA_FILE_SOURCE_ID`. */
 export interface IFetchDesignTokensMessage {
   type: 'fetch-design-tokens'
   projectId: string
+  source?: 'figma' | 'uisqueezy'
 }
 
 /** Gives this Figma file a new UISqueezy file id: the next push treats it as a new file. */

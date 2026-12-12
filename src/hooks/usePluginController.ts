@@ -81,6 +81,7 @@ export function usePluginController() {
   }
 
   const isActiveProject = (projectId: string) => projectId === activeProjectIdRef.current
+  const designTokensKeyRef = useLatest(designTokens.key)
 
   const handleMessage = (msg: UIMessage) => {
     switch (msg.type) {
@@ -139,7 +140,7 @@ export function usePluginController() {
         tokenModules.applyModuleError(msg.module, msg.message)
         return
       case 'design-tokens-success':
-        if (!isActiveProject(msg.projectId)) return
+        if (msg.projectId !== designTokensKeyRef.current) return
         designTokens.applySuccess(msg.view)
         return
       case 'export-modes-success':
@@ -163,7 +164,7 @@ export function usePluginController() {
         exporter.applyError(msg.requestId, msg.message)
         return
       case 'design-tokens-error':
-        if (!isActiveProject(msg.projectId)) return
+        if (msg.projectId !== designTokensKeyRef.current) return
         designTokens.applyError(msg.message)
         return
       case 'collections-success':
@@ -255,7 +256,8 @@ export function usePluginController() {
       return
     }
     if (designTokens.enabled && (next === 'variables' || next === 'collections')) {
-      designTokens.load()
+      // The open file may have changed since the last read: read it again (the screen keeps showing the last one).
+      designTokens.load({ force: designTokens.source === 'figma', quiet: true })
       return
     }
     if (next === 'variables') {
@@ -357,6 +359,7 @@ export function usePluginController() {
     },
     designTokens: {
       enabled: designTokens.enabled,
+      source: designTokens.source,
       view: designTokens.view,
       status: designTokens.status,
       error: designTokens.error,

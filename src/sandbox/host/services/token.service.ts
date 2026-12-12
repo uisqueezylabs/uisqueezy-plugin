@@ -6,7 +6,7 @@
  */
 
 import { CURRENT } from '@/i18n/i18n'
-import { DesignTokensViewMapper } from '@/shared'
+import { DesignTokensViewMapper, FIGMA_FILE_SOURCE_ID } from '@/shared'
 import type {
   IFigmaVariableCollectionDetail,
   IFigmaVariableCollectionSummary,
@@ -15,6 +15,7 @@ import type {
   TokenModule,
 } from '@/types'
 import { FileIdentity } from '../../figma/file-identity'
+import { FigmaPullSourceV3, PullCollectorV3 } from '../../pull'
 import { PushServiceV3 } from '../../push'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
@@ -87,6 +88,28 @@ export class TokenService {
       })
     } catch (err: unknown) {
       uiMessenger.send({ type: 'design-tokens-error', projectId, message: HostErrorReporter.message(err) })
+    }
+  }
+
+  /** Design tokens read from the open Figma file: no sign-in, no network, nothing written. */
+  async handleFetchLocalDesignTokens(): Promise<void> {
+    try {
+      const source = await FigmaPullSourceV3.load()
+      const payload = await PullCollectorV3.collect(source, {
+        uisqueezyFileId: FileIdentity.read() ?? '',
+        fileName: figma.root.name,
+      })
+      uiMessenger.send({
+        type: 'design-tokens-success',
+        projectId: FIGMA_FILE_SOURCE_ID,
+        view: DesignTokensViewMapper.fromPull(payload),
+      })
+    } catch (err: unknown) {
+      uiMessenger.send({
+        type: 'design-tokens-error',
+        projectId: FIGMA_FILE_SOURCE_ID,
+        message: HostErrorReporter.message(err),
+      })
     }
   }
 

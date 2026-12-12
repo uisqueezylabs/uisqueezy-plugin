@@ -12,7 +12,21 @@ import { session } from '@tests/helpers/fake-api'
 import { capabilities, sendToUI, stubPluginBridge } from '@tests/helpers/fake-plugin-ui'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { usePluginController } from '@/hooks/usePluginController'
-import type { IPushDecisions, IPushReview } from '@/shared'
+import { FIGMA_FILE_SOURCE_ID, type IPushDecisions, type IPushReview } from '@/shared'
+import type { IDesignTokensView } from '@/types'
+
+const fileView: IDesignTokensView = {
+  projectId: FIGMA_FILE_SOURCE_ID,
+  source: 'figma',
+  generatedAt: '',
+  collections: [],
+  textStyles: [],
+  effectStyles: [],
+  unsupported: [],
+  deletedInUISqueezy: 0,
+  variableCount: 4,
+  styleCount: 0,
+}
 
 const color = { hex: '#fff', number: 50, hsl: { h: 0, s: 0, l: 100 } }
 
@@ -22,6 +36,9 @@ function setup() {
   const hook = renderHook(() => usePluginController())
   return { posted, ...hook }
 }
+
+/** Posted messages without the open file reads (the plugin reads the file whenever it is not linked). */
+const withoutFileReads = (posted: unknown[]) => posted.filter((msg) => (msg as { source?: string }).source !== 'figma')
 
 function signIn() {
   sendToUI({
@@ -102,7 +119,7 @@ describe('usePluginController', () => {
 
     act(() => result.current.actions.syncToFigma())
 
-    expect(posted).toEqual([])
+    expect(withoutFileReads(posted)).toEqual([])
     expect(result.current.sync.status).toBe('idle')
   })
 
@@ -152,7 +169,7 @@ describe('usePluginController', () => {
     act(() => result.current.actions.forgetProject('p1'))
 
     expect(result.current.config.projectId).toBe('')
-    expect(posted[posted.length - 1]).toEqual({ type: 'disconnect' })
+    expect(withoutFileReads(posted).slice(-1)[0]).toEqual({ type: 'disconnect' })
   })
 
   it('resets everything on sign out', () => {
@@ -163,6 +180,20 @@ describe('usePluginController', () => {
 
     expect(result.current.isAuthenticated).toBe(false)
     expect(result.current.config.projects).toEqual([])
-    expect(posted[posted.length - 1]).toEqual({ type: 'plugin-logout' })
+    expect(withoutFileReads(posted).slice(-1)[0]).toEqual({ type: 'plugin-logout' })
+  })
+
+  it('shows the open Figma file without signing in', () => {
+    const { result, posted } = setup()
+
+    expect(result.current.designTokens.source).toBe('figma')
+    expect(posted).toContainEqual({ type: 'fetch-design-tokens', projectId: FIGMA_FILE_SOURCE_ID, source: 'figma' })
+
+    sendToUI({ type: 'design-tokens-success', projectId: FIGMA_FILE_SOURCE_ID, view: fileView })
+    expect(result.current.designTokens.view?.variableCount).toBe(4)
+
+    act(() => result.current.navigate('variables'))
+    expect(posted.filter((msg) => (msg as { source?: string }).source === 'figma')).toHaveLength(2)
+    expect(result.current.designTokens.status).toBe('success')
   })
 })

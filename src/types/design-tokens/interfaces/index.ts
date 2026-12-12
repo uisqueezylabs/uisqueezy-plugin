@@ -7,6 +7,7 @@
 
 export type { ITokenHealthIssue, ITokenHealthReport, TokenHealthCheck, TokenHealthSeverity } from './health'
 export type {
+  DesignTokenSource,
   DesignTokenStyleGroup,
   DesignTokenSyncState,
   DesignTokenValueView,

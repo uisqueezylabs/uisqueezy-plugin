@@ -29,6 +29,7 @@ const variable = (
 
 const view = (variables: IDesignTokenVariableView[], modes = [{ id: 'm', name: 'Light' }]): IDesignTokensView => ({
   projectId: 'p',
+  source: 'uisqueezy',
   generatedAt: '',
   collections: [{ id: 'c', name: 'Primitives', hiddenFromPublishing: false, linked: true, modes, variables }],
   textStyles: [],

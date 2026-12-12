@@ -491,7 +491,8 @@
       "type": "Тип"
     },
     "allTokens": "Все токены",
-    "collections": "Коллекции"
+    "collections": "Коллекции",
+    "refreshFile": "Перечитать файл Figma"
   },
   "sync": {
     "today": "Сегодня в {{time}}",

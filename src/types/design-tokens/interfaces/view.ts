@@ -67,8 +67,12 @@ export interface IDesignTokenStyleView {
 }
 
 /** The design tokens of a migrated project, built from the push manifest v3. */
+/** Where the design tokens screens read from: the open Figma file (no sign-in) or a linked UISqueezy project. */
+export type DesignTokenSource = 'figma' | 'uisqueezy'
+
 export interface IDesignTokensView {
   projectId: string
+  source: DesignTokenSource
   generatedAt: string
   collections: IDesignTokenCollectionView[]
   textStyles: IDesignTokenStyleView[]

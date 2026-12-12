@@ -7,6 +7,7 @@
 
 import type {
   FigmaNativeValue,
+  IFigmaPullPayloadV3,
   IFigmaPushManifestV3,
   IPushEffectStyleV3,
   IPushTextStyleV3,
@@ -22,6 +23,7 @@ import type {
   IDesignTokenVariableView,
 } from '@/types'
 import { unsupportedText } from '../messages'
+import { FIGMA_FILE_SOURCE_ID, LocalManifestBuilder } from './local-manifest.builder'
 
 type Rgba = { r: number; g: number; b: number; a?: number }
 
@@ -29,6 +31,11 @@ const isShadow = (effect: { type: string }) => effect.type === 'DROP_SHADOW' || 
 
 /** Builds the plugin's design tokens screens from a push manifest v3 (what UISqueezy has now). */
 export class DesignTokensViewMapper {
+  /** The same screens from the open Figma file (no sign-in): what Figma has now. */
+  static fromPull(payload: IFigmaPullPayloadV3, generatedAt?: string): IDesignTokensView {
+    return DesignTokensViewMapper.fromManifest(LocalManifestBuilder.fromPull(payload, generatedAt))
+  }
+
   static fromManifest(manifest: IFigmaPushManifestV3): IDesignTokensView {
     const byToken = new Map(manifest.variables.map((variable) => [variable.tokenId, variable]))
     const ordered = [...manifest.variables].sort((a, b) => a.order - b.order)
@@ -52,6 +59,7 @@ export class DesignTokensViewMapper {
 
     return {
       projectId: manifest.projectId,
+      source: manifest.projectId === FIGMA_FILE_SOURCE_ID ? 'figma' : 'uisqueezy',
       generatedAt: manifest.generatedAt,
       collections,
       textStyles,

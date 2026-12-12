@@ -7,6 +7,7 @@
 
 import { RefreshCw } from 'lucide-react'
 import { useI18n } from '@/i18n'
+import type { DesignTokenSource } from '@/types'
 import { Button, SearchInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui'
 import { cn } from '@/utils/cn'
 
@@ -20,6 +21,8 @@ interface IDesignTokensHeaderProps {
   isRefreshing: boolean
   fetchedAt: number | null
   error: string | null
+  /** Names where refresh reads from. */
+  source: DesignTokenSource
   onRefresh: () => void
 }
 
@@ -33,8 +36,10 @@ export function DesignTokensHeader({
   isRefreshing,
   fetchedAt,
   error,
+  source,
   onRefresh,
 }: IDesignTokensHeaderProps) {
+  const refreshLabel = source === 'figma' ? 'designTokens.refreshFile' : 'designTokens.refresh'
   const { t, locale } = useI18n()
   const fetchedLabel = fetchedAt
     ? t('designTokens.updatedAt', {
@@ -90,8 +95,8 @@ export function DesignTokensHeader({
       <Button
         variant="outline"
         size="icon"
-        title={t('designTokens.refresh')}
-        aria-label={t('designTokens.refresh')}
+        title={t(refreshLabel)}
+        aria-label={t(refreshLabel)}
         onClick={onRefresh}
         disabled={isRefreshing}
         className={cn('size-7.5 text-muted-foreground', isRefreshing && 'text-foreground')}

@@ -7,7 +7,6 @@
 
 import { type CSSProperties, useEffect } from 'react'
 import { Loader } from '@/components/loader'
-import { SignInPanel } from '@/components/sign-in-panel'
 import { useI18n } from '@/i18n'
 import {
   DesignTokensEmptyState,
@@ -21,7 +20,7 @@ import {
 import { useDesignTokensScreen } from '@/screens/design-tokens/hooks'
 import type { DesignTokensTab } from '@/screens/design-tokens/types'
 import { DesignTokensScreenText } from '@/screens/design-tokens/utils'
-import type { IDesignTokenFocus, IDesignTokensView } from '@/types'
+import type { DesignTokenSource, IDesignTokenFocus, IDesignTokensView } from '@/types'
 
 /** Centers the loader in the plugin window, whatever its size: the loader stays still when the window is resized. */
 const CENTERED: CSSProperties = {
@@ -36,13 +35,14 @@ const CENTERED: CSSProperties = {
 interface IDesignTokensScreenProps {
   tab: DesignTokensTab
   isPulling: boolean
-  onPull: () => void
+  /** Pulls the file into UISqueezy: only for a linked project. */
+  onPull?: () => void
+  /** Open Figma file (no sign-in) or a linked UISqueezy project. */
+  source: DesignTokenSource
   view: IDesignTokensView | null
   status: 'idle' | 'loading' | 'success' | 'error'
   error: string | null
   fetchedAt: number | null
-  isAuthenticated: boolean
-  onSignIn: () => void
   onLoad: () => void
   onRefresh: () => void
   onCopy: (value: string) => void
@@ -60,8 +60,7 @@ export function DesignTokensScreen({
   status,
   error,
   fetchedAt,
-  isAuthenticated,
-  onSignIn,
+  source,
   onLoad,
   onRefresh,
   onCopy,
@@ -73,19 +72,8 @@ export function DesignTokensScreen({
   const screen = useDesignTokensScreen(view, tab, focus)
 
   useEffect(() => {
-    if (isAuthenticated && status === 'idle') onLoad()
-  }, [isAuthenticated, status, onLoad])
-
-  if (!isAuthenticated) {
-    return (
-      <SignInPanel
-        title={t('designTokens.signInTitle')}
-        description={t('designTokens.signInDescription')}
-        actionLabel={t('designTokens.signInAction')}
-        onAction={onSignIn}
-      />
-    )
-  }
+    if (status === 'idle') onLoad()
+  }, [status, onLoad])
 
   if (!view && !error) return <DesignTokensLoading tab={tab} />
 
@@ -176,6 +164,7 @@ export function DesignTokensScreen({
           isRefreshing={status === 'loading'}
           fetchedAt={fetchedAt}
           error={error}
+          source={source}
           onRefresh={onRefresh}
         />
         <DesignTokensNotice view={view} />
@@ -209,7 +198,11 @@ export function DesignTokensScreen({
             </div>
           )}
           {empty ? (
-            <DesignTokensEmptyState {...empty} isPulling={isPulling} onPull={onPull} />
+            <DesignTokensEmptyState
+              {...empty}
+              isPulling={isPulling}
+              onPull={source === 'uisqueezy' ? onPull : undefined}
+            />
           ) : screen.section?.kind === 'styles' ? (
             <DesignTokensStyleList
               rows={screen.styleRows}

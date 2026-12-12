@@ -31,8 +31,7 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
         status={designTokens.status}
         error={designTokens.error}
         fetchedAt={designTokens.fetchedAt}
-        isAuthenticated={app.isAuthenticated}
-        onSignIn={actions.signIn}
+        source={designTokens.source ?? 'figma'}
         onLoad={designTokens.load}
         onRefresh={designTokens.refresh}
         onCopy={tokens.copy}
@@ -148,7 +147,7 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
           authMessage={auth.authMessage}
           authError={!config.session && sync.status === 'error' ? sync.errorMessage : null}
           signInNotice={auth.signInNotice}
-          onRenewFileIdentity={designTokens.enabled ? designTokens.renewFileIdentity : undefined}
+          onRenewFileIdentity={designTokens.source === 'uisqueezy' ? designTokens.renewFileIdentity : undefined}
         />
       )
   }

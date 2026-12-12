@@ -439,7 +439,8 @@
       "type": "Type"
     },
     "allTokens": "All tokens",
-    "collections": "Collections"
+    "collections": "Collections",
+    "refreshFile": "Read the Figma file again"
   },
   "sync": {
     "today": "Today at {{time}}",

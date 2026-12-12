@@ -140,7 +140,8 @@ export class PluginMessageRouter {
     }
 
     if (msg.type === 'fetch-design-tokens') {
-      await this.tokens.handleFetchDesignTokens(msg.projectId)
+      if (msg.source === 'figma') await this.tokens.handleFetchLocalDesignTokens()
+      else await this.tokens.handleFetchDesignTokens(msg.projectId)
       return
     }
 

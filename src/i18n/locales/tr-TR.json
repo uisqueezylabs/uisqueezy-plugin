@@ -439,7 +439,8 @@
       "type": "Tip"
     },
     "allTokens": "Tüm token’lar",
-    "collections": "Collection’lar"
+    "collections": "Collection’lar",
+    "refreshFile": "Figma dosyasını yeniden oku"
   },
   "sync": {
     "today": "Bugün {{time}}",

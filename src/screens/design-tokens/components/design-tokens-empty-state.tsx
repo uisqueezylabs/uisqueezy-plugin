@@ -39,7 +39,8 @@ interface IDesignTokensEmptyStateProps {
   title: string
   description: string
   isPulling: boolean
-  onPull: () => void
+  /** No button without it (the open file, not linked to UISqueezy). */
+  onPull?: () => void
 }
 
 /** Empty page of the design tokens screen: where tokens come from and a Pull from Figma button. */
@@ -177,27 +178,29 @@ export function DesignTokensEmptyState({ title, description, isPulling, onPull }
       <p style={{ margin: '6px 0 0', maxWidth: 360, fontSize: 12, lineHeight: 1.5, color: 'var(--text-muted)' }}>
         {description}
       </p>
-      <button
-        type="button"
-        onClick={onPull}
-        disabled={isPulling}
-        style={{
-          marginTop: 16,
-          height: 32,
-          padding: '0 14px',
-          border: 'none',
-          borderRadius: 'var(--radius-md)',
-          background: 'var(--primary)',
-          color: 'var(--on-primary)',
-          fontSize: 12,
-          fontWeight: 700,
-          fontFamily: 'inherit',
-          cursor: isPulling ? 'default' : 'pointer',
-          opacity: isPulling ? 0.6 : 1,
-        }}
-      >
-        {isPulling ? t('designTokens.pulling') : t('designTokens.pull')}
-      </button>
+      {onPull && (
+        <button
+          type="button"
+          onClick={onPull}
+          disabled={isPulling}
+          style={{
+            marginTop: 16,
+            height: 32,
+            padding: '0 14px',
+            border: 'none',
+            borderRadius: 'var(--radius-md)',
+            background: 'var(--primary)',
+            color: 'var(--on-primary)',
+            fontSize: 12,
+            fontWeight: 700,
+            fontFamily: 'inherit',
+            cursor: isPulling ? 'default' : 'pointer',
+            opacity: isPulling ? 0.6 : 1,
+          }}
+        >
+          {isPulling ? t('designTokens.pulling') : t('designTokens.pull')}
+        </button>
+      )}
     </div>
   )
 }
