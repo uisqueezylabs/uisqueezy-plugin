@@ -23,24 +23,58 @@ export type {
 } from './collections'
 export type {
   ICapabilitiesSuccessMessage,
+  ICreateProjectErrorMessage,
+  ICreateProjectMessage,
+  ICreateProjectSuccessMessage,
   IInitMessage,
   IProjectsSuccessMessage,
   ISaveConfigMessage,
 } from './config'
+export type {
+  IDeleteTokenMessage,
+  IDesignTokensErrorMessage,
+  IDesignTokensSuccessMessage,
+  IFetchDesignTokensMessage,
+  IRenewFileIdentityMessage,
+  ISaveTokenMessage,
+  ITokenWriteDoneMessage,
+  ITokenWriteErrorMessage,
+} from './design-tokens'
+export type { IDevNamesSuccessMessage, IFetchDevNamesMessage, IInspectSelectionMessage } from './dev-mode'
+export type {
+  IExportBundleErrorMessage,
+  IExportBundleSuccessMessage,
+  IExportErrorMessage,
+  IExportModesSuccessMessage,
+  IExportSuccessMessage,
+  IFetchExportModesMessage,
+  IFetchLocalExportMessage,
+  ILocalExportErrorMessage,
+  ILocalExportSourceMessage,
+  IRunExportBundleMessage,
+  IRunExportMessage,
+  LocalExportPurpose,
+} from './export'
 export type { IPullMessage, IPullSuccessMessage } from './pull'
 export type {
   ICancelMessage,
   ICopyMessage,
   IDisconnectMessage,
   IErrorMessage,
+  ILocalReadProgressMessage,
   IProgressMessage,
   IResizeUIMessage,
+  ISetLocaleMessage,
+  SyncStage,
 } from './shell'
 export type {
+  IFetchSyncDiffMessage,
   IPushApplyMessage,
   IPushCancelMessage,
   IPushReviewMessage,
   ISuccessMessage,
+  ISyncDiffErrorMessage,
+  ISyncDiffSuccessMessage,
   ISyncMessage,
 } from './sync'
 export type { PluginMessage } from './to-plugin'

@@ -6,7 +6,9 @@
  */
 
 import { PullIcon, Spinner, SyncIcon } from '@/components/icons'
+import { useI18n } from '@/i18n'
 import type { IHomeState } from '@/screens/home/types'
+import { Button } from '@/ui'
 
 interface IHomeActionsProps {
   state: IHomeState
@@ -15,6 +17,7 @@ interface IHomeActionsProps {
 }
 
 export function HomeActions({ state, onPull, onSync }: IHomeActionsProps) {
+  const { t } = useI18n()
   return (
     <div
       style={{
@@ -27,26 +30,20 @@ export function HomeActions({ state, onPull, onSync }: IHomeActionsProps) {
         flexShrink: 0,
       }}
     >
-      <button
-        type="button"
-        className="uq-btn uq-btn-outline"
+      <Button
+        size="lg"
+        variant="outline"
         onClick={onPull}
         disabled={state.disablePull}
         title={state.pullGate.message ?? undefined}
       >
         {state.isPulling ? <Spinner /> : <PullIcon />}
-        {state.isPulling ? 'Pulling…' : 'Pull from Figma'}
-      </button>
-      <button
-        type="button"
-        className="uq-btn uq-btn-primary"
-        onClick={onSync}
-        disabled={state.disableSync}
-        title={state.syncGate.message ?? undefined}
-      >
+        {state.isPulling ? t('home.actions.pulling') : t('home.actions.pull')}
+      </Button>
+      <Button size="lg" onClick={onSync} disabled={state.disableSync} title={state.syncGate.message ?? undefined}>
         {state.isSyncing ? <Spinner /> : <SyncIcon />}
-        {state.isSyncing ? 'Syncing…' : 'Sync to Figma'}
-      </button>
+        {state.isSyncing ? t('home.actions.syncing') : t('home.actions.sync')}
+      </Button>
     </div>
   )
 }

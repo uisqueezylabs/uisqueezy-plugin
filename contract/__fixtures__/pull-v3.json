@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 3,
+  "file": { "key": null, "uisqueezyFileId": "9b2e6c1a-4f53-4d0e-9a51-6f3f2b1c7d10", "name": "Acme DS" },
+  "scope": "full",
+  "collections": [
+    {
+      "id": "VariableCollectionId:1:2",
+      "key": "a1b2c3",
+      "name": "Theme",
+      "defaultModeId": "1:0",
+      "modes": [{ "id": "1:0", "name": "Light" }, { "id": "1:1", "name": "Dark" }]
+    },
+    {
+      "id": "VariableCollectionId:2:0",
+      "name": "Dimensions",
+      "defaultModeId": "2:0",
+      "modes": [{ "id": "2:0", "name": "Value" }],
+      "hiddenFromPublishing": false
+    }
+  ],
+  "variables": [
+    {
+      "id": "VariableID:1:10",
+      "key": "k110",
+      "collectionId": "VariableCollectionId:1:2",
+      "name": "color/primary/500",
+      "resolvedType": "COLOR",
+      "scopes": ["ALL_FILLS", "STROKE_COLOR"],
+      "codeSyntax": { "WEB": "var(--color-primary-500)" },
+      "description": "Marka ana rengi",
+      "valuesByMode": {
+        "1:0": { "value": { "r": 0.39, "g": 0.4, "b": 0.95, "a": 1 } },
+        "1:1": { "value": { "r": 0.51, "g": 0.55, "b": 0.97, "a": 1 } }
+      },
+      "uisqueezy": { "tokenId": "6f0c0000-0000-4000-8000-000000000500" }
+    },
+    {
+      "id": "VariableID:1:11",
+      "collectionId": "VariableCollectionId:1:2",
+      "name": "color/surface/brand",
+      "resolvedType": "COLOR",
+      "scopes": ["ALL_SCOPES"],
+      "valuesByMode": {
+        "1:0": { "alias": "VariableID:1:10", "resolvedValue": { "r": 0.39, "g": 0.4, "b": 0.95, "a": 1 } },
+        "1:1": { "alias": "VariableID:9:9", "aliasKey": "lib-gray-900", "resolvedValue": { "r": 0.07, "g": 0.07, "b": 0.08, "a": 1 } }
+      }
+    },
+    {
+      "id": "VariableID:2:1",
+      "collectionId": "VariableCollectionId:2:0",
+      "name": "space/m",
+      "resolvedType": "FLOAT",
+      "scopes": ["GAP"],
+      "valuesByMode": { "2:0": { "value": 16 } }
+    },
+    {
+      "id": "VariableID:2:2",
+      "collectionId": "VariableCollectionId:2:0",
+      "name": "z-index/modal",
+      "resolvedType": "FLOAT",
+      "scopes": [],
+      "valuesByMode": { "2:0": { "value": 1000 } }
+    },
+    {
+      "id": "VariableID:2:3",
+      "collectionId": "VariableCollectionId:2:0",
+      "name": "font/family/body",
+      "resolvedType": "STRING",
+      "scopes": ["FONT_FAMILY"],
+      "valuesByMode": { "2:0": { "value": "Inter" } }
+    },
+    {
+      "id": "VariableID:2:4",
+      "collectionId": "VariableCollectionId:2:0",
+      "name": "feature/compact",
+      "resolvedType": "BOOLEAN",
+      "scopes": [],
+      "hiddenFromPublishing": true,
+      "valuesByMode": { "2:0": { "value": false } }
+    }
+  ],
+  "textStyles": [
+    {
+      "id": "S:aa11,1:5",
+      "key": "aa11",
+      "name": "Heading/H1",
+      "fontName": { "family": "Inter", "style": "Semi Bold" },
+      "fontSize": 32,
+      "lineHeight": { "unit": "PERCENT", "value": 120 },
+      "letterSpacing": { "unit": "PIXELS", "value": -0.5 },
+      "paragraphSpacing": 0,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE",
+      "boundVariables": { "fontFamily": { "id": "VariableID:2:3" } },
+      "uisqueezy": { "styleId": "5d1e0000-0000-4000-8000-000000000001" }
+    },
+    {
+      "id": "S:bb22,1:6",
+      "name": "Body/M",
+      "fontName": { "family": "Inter", "style": "Regular" },
+      "fontSize": 16,
+      "lineHeight": { "unit": "AUTO" },
+      "letterSpacing": { "unit": "PERCENT", "value": 0 },
+      "paragraphSpacing": 8,
+      "paragraphIndent": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    }
+  ],
+  "effectStyles": [
+    {
+      "id": "S:cc33,1:7",
+      "name": "Elevation/2",
+      "effects": [
+        {
+          "type": "DROP_SHADOW",
+          "color": { "r": 0, "g": 0, "b": 0, "a": 0.1 },
+          "offset": { "x": 0, "y": 4 },
+          "radius": 6,
+          "spread": -1,
+          "visible": true,
+          "blendMode": "NORMAL",
+          "boundVariables": { "radius": { "id": "VariableID:2:1" } }
+        }
+      ]
+    },
+    {
+      "id": "S:dd44,1:8",
+      "name": "Glass",
+      "effects": [
+        { "type": "BACKGROUND_BLUR", "radius": 12, "visible": true },
+        { "type": "NOISE", "visible": true, "noiseSize": 2, "density": 0.5 }
+      ]
+    }
+  ]
+}

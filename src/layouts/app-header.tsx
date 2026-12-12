@@ -5,22 +5,16 @@
  * -----------------------------------------------------------------
  */
 
+import { useI18n } from '@/i18n'
 import type { Screen } from '@/types'
-
-const SCREEN_TITLES: Record<Screen, string> = {
-  home: 'Overview',
-  variables: 'Tokens',
-  collections: 'Collections',
-  settings: 'Settings',
-}
 
 interface IAppHeaderProps {
   screen: Screen
   projectName?: string
-  tokenCount: number
 }
 
-export function AppHeader({ screen, projectName, tokenCount }: IAppHeaderProps) {
+export function AppHeader({ screen, projectName }: IAppHeaderProps) {
+  const { t } = useI18n()
   return (
     <div
       style={{
@@ -41,23 +35,8 @@ export function AppHeader({ screen, projectName, tokenCount }: IAppHeaderProps) 
             <span style={{ color: 'var(--soft)' }}>/</span>
           </>
         )}
-        <span style={{ fontWeight: 700, color: 'var(--ink)' }}>{SCREEN_TITLES[screen]}</span>
+        <span style={{ fontWeight: 700, color: 'var(--ink)' }}>{t(`screens.${screen}`)}</span>
       </span>
-      {screen === 'home' && tokenCount > 0 && (
-        <span
-          style={{
-            border: '1px solid var(--line-2)',
-            color: 'var(--ink-2)',
-            fontSize: 10.5,
-            fontWeight: 600,
-            padding: '2px 8px',
-            borderRadius: 999,
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          {tokenCount} synced
-        </span>
-      )}
     </div>
   )
 }

@@ -5,5 +5,6 @@
  * -----------------------------------------------------------------
  */
 
+export type { IHomeArea, IHomeAreaStatus, IHomeAreas } from './home-areas'
 export type { IHomeState } from './home-state'
 export type { IPushNotice } from './push-notice'

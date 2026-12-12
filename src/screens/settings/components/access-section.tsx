@@ -5,7 +5,8 @@
  * -----------------------------------------------------------------
  */
 
-import { SectionLabel } from '@/screens/settings/components/section-label'
+import { PageSection } from '@/components/page'
+import { useI18n } from '@/i18n'
 import type { IStatItem } from '@/types'
 
 interface IAccessSectionProps {
@@ -13,28 +14,17 @@ interface IAccessSectionProps {
 }
 
 export function AccessSection({ items }: IAccessSectionProps) {
+  const { t } = useI18n()
   return (
-    <>
-      <SectionLabel>Access</SectionLabel>
+    <PageSection label={t('settings.access.label')}>
       <dl>
-        {items.map((item, i) => (
-          <div
-            key={item.label}
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              gap: 12,
-              padding: '9px 16px',
-              borderTop: i ? '1px solid var(--line)' : 'none',
-            }}
-          >
-            <dt style={{ fontSize: 11.5, color: 'var(--mid)' }}>{item.label}</dt>
-            <dd style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
-              {item.value}
-            </dd>
+        {items.map((item) => (
+          <div key={item.label} className="uq-row uq-row-inline">
+            <dt className="uq-row-title">{item.label}</dt>
+            <dd className="uq-row-value">{item.value}</dd>
           </div>
         ))}
       </dl>
-    </>
+    </PageSection>
   )
 }

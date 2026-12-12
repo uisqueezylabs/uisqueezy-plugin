@@ -40,6 +40,7 @@ export function CollectionsSidebar({
         display: 'flex',
         flexDirection: 'column',
         minWidth: 0,
+        minHeight: 0,
       }}
     >
       <div
@@ -72,7 +73,7 @@ export function CollectionsSidebar({
         </span>
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '8px' }}>
         {collections.map((collection) => {
           const active = collection.id === selectedCollectionId
           return (

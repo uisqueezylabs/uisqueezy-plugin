@@ -22,6 +22,7 @@ export type {
   HttpMethod,
   IApiClient,
   IApiClientOptions,
+  IApiTextResponse,
   IDeviceLoginOptions,
   IErrorEnvelope,
   IHttpTransportOptions,

@@ -10,8 +10,18 @@
  * Must not import sandbox (`figma`, storage, network) or `@/api`.
  */
 
+export { DesignTokensViewMapper, FIGMA_FILE_SOURCE_ID, LocalManifestBuilder, TokenHealth } from './design-tokens'
 export {
-  OUTDATED_ACK_MESSAGE,
+  DeveloperHandoff,
+  EXPORT_COLOR_FORMATS,
+  ExportFiles,
+  ExportFormats,
+  type HandoffCliGap,
+  type HandoffMcpClient,
+  type IHandoff,
+} from './export'
+export {
+  outdatedAckMessage,
   rejectionText,
   SyncResultText,
   unsupportedText,
@@ -26,8 +36,12 @@ export {
   type IPullReportSection,
   type IPullReportSummary,
   type IPullResponse,
+  type IPullResponseV3,
   type IPullTokenRef,
+  type IPullV3ReportLists,
+  type IPullV3SentItem,
   PullReport,
+  PullReportV3,
 } from './pull'
 
 export {
@@ -40,8 +54,14 @@ export {
   type IPushFailure,
   type IPushReview,
   type IPushSummary,
+  type ISyncDiff,
   KEEP_EVERYTHING,
-  LINK_FIRST_MESSAGE,
+  linkFirstMessage,
   MAX_SUMMARY_ITEMS,
   PushDefaults,
 } from './push'
+
+export {
+  type FigmaSyncVersion,
+  TokenModelRoute,
+} from './sync'

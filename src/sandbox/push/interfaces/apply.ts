@@ -7,6 +7,7 @@
 
 import type { IFigmaPushAck } from '@contract'
 import type { IPushConflict, IPushFailure } from '@/shared/push'
+import type { SyncStage } from '@/types'
 import type { IPushFigmaApi } from './figma-api'
 
 export interface IApplyOptions {
@@ -18,7 +19,7 @@ export interface IApplyOptions {
   deleteVariableIds?: ReadonlySet<string>
   /** `deletedInUISqueezy` variables no longer in the file (removed by hand). */
   goneVariableIds?: ReadonlySet<string>
-  onProgress?: (message: string) => void
+  onProgress?: (message: string, stage?: SyncStage) => void
 }
 
 export interface IApplyResult {

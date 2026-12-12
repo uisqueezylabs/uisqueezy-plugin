@@ -5,9 +5,13 @@
  * -----------------------------------------------------------------
  */
 
+import { CURRENT } from '@/i18n/i18n'
+
 /** The request did not get an answer (offline, DNS, timeout). It may or may not have reached the server. */
 export class NetworkError extends Error {
-  static readonly MESSAGE = 'Could not reach UISqueezy. Check your connection and try again.'
+  static get MESSAGE(): string {
+    return CURRENT.t('messages.api.network')
+  }
 
   readonly cause?: unknown
 

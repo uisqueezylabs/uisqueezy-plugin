@@ -6,6 +6,7 @@
  */
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n'
 import { pullItemModuleLabel } from '@/screens/home/utils'
 import { type IPullReportSection, PullReport } from '@/shared'
 
@@ -15,6 +16,8 @@ interface IPullReportSectionProps {
 }
 
 export function PullReportSection({ section, total }: IPullReportSectionProps) {
+  const i18n = useI18n()
+  const { t } = i18n
   const [open, setOpen] = useState(false)
   const accent = section.tone === 'warning' ? 'var(--warning)' : 'var(--mid)'
 
@@ -44,7 +47,9 @@ export function PullReportSection({ section, total }: IPullReportSectionProps) {
             {section.description}
           </span>
         </span>
-        <span style={{ fontSize: 10.5, color: 'var(--mid)', flexShrink: 0 }}>{open ? 'Hide' : 'Show'}</span>
+        <span style={{ fontSize: 10.5, color: 'var(--mid)', flexShrink: 0 }}>
+          {open ? t('common.hide') : t('common.show')}
+        </span>
       </button>
       {open && (
         <ul
@@ -74,11 +79,13 @@ export function PullReportSection({ section, total }: IPullReportSectionProps) {
               >
                 {item.label}
               </span>
-              <span style={{ color: 'var(--soft)', flexShrink: 0 }}>{pullItemModuleLabel(section, item)}</span>
+              <span style={{ color: 'var(--soft)', flexShrink: 0 }}>{pullItemModuleLabel(section, item, i18n)}</span>
             </li>
           ))}
           {total > PullReport.MAX_ITEMS && (
-            <li style={{ fontSize: 10.5, color: 'var(--soft)' }}>and {total - PullReport.MAX_ITEMS} more</li>
+            <li style={{ fontSize: 10.5, color: 'var(--soft)' }}>
+              {t('common.andMore', { count: total - PullReport.MAX_ITEMS })}
+            </li>
           )}
         </ul>
       )}

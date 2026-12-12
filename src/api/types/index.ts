@@ -12,5 +12,11 @@ export type {
   IDeviceLoginOptions,
   ILoginPollResponse,
 } from '../auth/interfaces'
-export type { IApiClient, IApiClientOptions, IRequestOptions, ISessionStore } from '../client/interfaces'
+export type {
+  IApiClient,
+  IApiClientOptions,
+  IApiTextResponse,
+  IRequestOptions,
+  ISessionStore,
+} from '../client/interfaces'
 export type { HttpMethod, IErrorEnvelope, IHttpTransportOptions, ISendOptions, ITokenPair } from '../http/interfaces'

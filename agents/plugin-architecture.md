@@ -6,10 +6,10 @@ Plan for the Figma sandbox and shared sync surface. Read this before moving sand
 
 Figma runs **two JavaScript worlds**:
 
-| Runtime        | Bundle         | Entry         | May use                                                        |
-| -------------- | -------------- | ------------- | -------------------------------------------------------------- |
-| Main / sandbox | `dist/code.js` | `src/code.ts` | `figma.*`, `clientStorage`, network (`manifest.networkAccess`) |
-| UI iframe      | `dist/ui.html` | `src/ui.tsx`  | DOM, React, `parent.postMessage` only                          |
+| Runtime        | Bundle         | Entry          | May use                                                        |
+| -------------- | -------------- | -------------- | -------------------------------------------------------------- |
+| Main / sandbox | `dist/code.js` | `src/code.ts`  | `figma.*`, `clientStorage`, network (`manifest.networkAccess`) |
+| UI iframe      | `dist/ui.html` | `src/main.tsx` | DOM, React, `parent.postMessage` only                          |
 
 `contract/` stays at the repo root: it is a **partly generated mirror** of the private UISqueezy backend contract (`pnpm contract:sync`, maintainers only), shared by sandbox + tests, not owned by the UI.
 
@@ -17,7 +17,7 @@ Figma runs **two JavaScript worlds**:
 
 ```
 src/
-  ui.tsx                 UI iframe entry
+  main.tsx               UI iframe entry
   code.ts                Thin sandbox entry → PluginHost.start()
   types/                 App-wide shapes (@/types); NestJS domains + interfaces/
     ui/, config/, tokens/, collections/, messages/

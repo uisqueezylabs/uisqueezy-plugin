@@ -78,7 +78,7 @@ describe('ProjectConfig.applyInit', () => {
     expect(next.session).toEqual(session())
   })
 
-  it('falls back to every accessible project when no saved project remains', () => {
+  it('lists every accessible project but links none when the file is not linked', () => {
     const next = ProjectConfig.applyInit(ProjectConfig.EMPTY, {
       type: 'init',
       projectId: '',
@@ -86,7 +86,7 @@ describe('ProjectConfig.applyInit', () => {
       availableProjects: [summary('p1'), summary('p2', { deleted: true })],
     })
 
-    expect(next.projectId).toBe('p1')
+    expect(next.projectId).toBe('')
     expect(next.projects).toEqual([{ projectId: 'p1', projectName: 'Project p1' }])
   })
 
@@ -120,10 +120,22 @@ describe('ProjectConfig.applyProjects', () => {
   it('keeps the session on a projects refresh', () => {
     const prev = config()
 
-    const next = ProjectConfig.applyProjects(prev, { type: 'projects-success', projects: [summary('p3')] })
+    const next = ProjectConfig.applyProjects(prev, {
+      type: 'projects-success',
+      projects: [summary('p3')],
+      activeProjectId: 'p3',
+    })
 
     expect(next.session).toBe(prev.session)
     expect(next.projectId).toBe('p3')
+  })
+
+  it('links no project when the file is not linked', () => {
+    const next = ProjectConfig.applyProjects(config(), { type: 'projects-success', projects: [summary('p3')] })
+
+    expect(next.projectId).toBe('')
+    expect(next.capabilities).toBeNull()
+    expect(next.availableProjects.map((project) => project.id)).toEqual(['p3'])
   })
 })
 
@@ -155,19 +167,22 @@ describe('ProjectConfig.select', () => {
 })
 
 describe('ProjectConfig.remove', () => {
-  it('activates the first remaining project and drops capabilities of the removed one', () => {
+  it('unlinks the file when its project is removed', () => {
     const next = ProjectConfig.remove(config({ capabilities: capabilities('p1') }), 'p1')
 
-    expect(next.projectId).toBe('p2')
+    expect(next.projectId).toBe('')
+    expect(next.activeProjectId).toBe('')
     expect(next.projects).toEqual([{ projectId: 'p2', projectName: 'Project p2' }])
     expect(next.availableProjects.map((project) => project.id)).toEqual(['p2'])
     expect(next.capabilities).toBeNull()
+    expect(next.session).toBeTruthy()
   })
 
-  it('keeps capabilities that belong to the next project', () => {
-    const next = ProjectConfig.remove(config({ capabilities: capabilities('p2') }), 'p1')
+  it('keeps the linked project when another one is removed', () => {
+    const next = ProjectConfig.remove(config({ capabilities: capabilities('p1') }), 'p2')
 
-    expect(next.capabilities?.projectId).toBe('p2')
+    expect(next.projectId).toBe('p1')
+    expect(next.capabilities?.projectId).toBe('p1')
   })
 
   it('leaves no active project when the last one is removed', () => {

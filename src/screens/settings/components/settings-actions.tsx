@@ -5,7 +5,9 @@
  * -----------------------------------------------------------------
  */
 
+import { useI18n } from '@/i18n'
 import type { ISettingsState } from '@/screens/settings/types'
+import { Button } from '@/ui'
 
 interface ISettingsActionsProps {
   state: ISettingsState
@@ -15,6 +17,7 @@ interface ISettingsActionsProps {
 }
 
 export function SettingsActions({ state, hasProject, onSave, onSaveAndSync }: ISettingsActionsProps) {
+  const { t } = useI18n()
   const title = state.syncGate.message ?? undefined
   return (
     <div
@@ -28,19 +31,13 @@ export function SettingsActions({ state, hasProject, onSave, onSaveAndSync }: IS
       }}
     >
       {state.saveOnly ? (
-        <button type="button" className="uq-btn uq-btn-primary" onClick={onSave} disabled={!hasProject} title={title}>
-          Save
-        </button>
+        <Button size="lg" onClick={onSave} disabled={!hasProject} title={title}>
+          {t('settings.actions.save')}
+        </Button>
       ) : (
-        <button
-          type="button"
-          className="uq-btn uq-btn-primary"
-          onClick={onSaveAndSync}
-          disabled={!state.canSync}
-          title={title}
-        >
-          Save &amp; sync
-        </button>
+        <Button size="lg" onClick={onSaveAndSync} disabled={!state.canSync} title={title}>
+          {t('settings.actions.saveAndSync')}
+        </Button>
       )}
     </div>
   )

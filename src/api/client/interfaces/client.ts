@@ -37,8 +37,15 @@ export interface IRequestOptions extends ISendOptions {
   auth?: boolean
 }
 
+export interface IApiTextResponse {
+  text: string
+  /** A response header, or null when it was not sent. */
+  header: (name: string) => string | null
+}
+
 export interface IApiClient {
   request<T>(path: string, options?: IRequestOptions): Promise<T>
+  requestText(path: string, options?: IRequestOptions): Promise<IApiTextResponse>
   /** Rotates the session now; mostly for tests and diagnostics. */
   refresh(): Promise<IPluginSession>
   /** Ends the plugin session on the server (best effort) and clears the stored tokens. */

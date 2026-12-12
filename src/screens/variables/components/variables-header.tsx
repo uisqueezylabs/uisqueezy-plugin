@@ -1,5 +1,10 @@
+import { LayoutGrid, List, RefreshCw } from 'lucide-react'
 import type { ColorViewMode, ICollectionNavItem } from '@/screens/variables/types'
 import type { IFigmaVariableCollectionSummary } from '@/types'
+import { Button, SearchInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui'
+import { cn } from '@/utils/cn'
+
+const ALL_COLLECTIONS = '__all__'
 
 interface IVariablesHeaderProps {
   activeCollection: ICollectionNavItem
@@ -44,21 +49,7 @@ function ViewModeButton({ active, mode, title, onClick }: IViewModeButtonProps) 
         justifyContent: 'center',
       }}
     >
-      {mode === 'list' ? (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M5.5 4h7M5.5 8h7M5.5 12h7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          <path d="M3.2 4h.1M3.2 8h.1M3.2 12h.1" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
-      ) : (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path
-            d="M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+      {mode === 'list' ? <List size={14} aria-hidden="true" /> : <LayoutGrid size={14} aria-hidden="true" />}
     </button>
   )
 }
@@ -137,67 +128,42 @@ export function VariablesHeader({
           {error ? 'Load failed' : isRefreshing ? 'Refreshing...' : lastFetchedLabel}
         </span>
 
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="icon"
           title={`Refresh ${activeCollection.label}`}
+          aria-label={`Refresh ${activeCollection.label}`}
           onClick={onRefresh}
           disabled={isRefreshing || !onRefresh}
-          style={{
-            width: 30,
-            height: 30,
-            border: '1px solid var(--line)',
-            borderRadius: 8,
-            background: 'var(--bg)',
-            color: isRefreshing ? 'var(--accent)' : 'var(--mid)',
-            cursor: isRefreshing || !onRefresh ? 'default' : 'pointer',
-            opacity: isRefreshing || !onRefresh ? 0.65 : 1,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}
+          className={cn('size-7.5 text-muted-foreground', isRefreshing && 'text-foreground')}
         >
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M13 8a5 5 0 1 1-1.45-3.53" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            <path
-              d="M13 3.5V6h-2.5"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+          <RefreshCw className={isRefreshing ? 'uq-spin' : undefined} aria-hidden="true" />
+        </Button>
 
         {figmaCollections.length > 0 && onFigmaCollectionFilterChange && (
-          <select
-            aria-label="Figma collection"
-            title="Filter by Figma collection"
-            value={figmaCollectionFilter ?? ''}
-            onChange={(event) => onFigmaCollectionFilterChange(event.target.value || null)}
-            style={{
-              height: 30,
-              maxWidth: 150,
-              border: '1px solid var(--line)',
-              borderRadius: 8,
-              background: 'var(--bg)',
-              color: figmaCollectionFilter ? 'var(--accent)' : 'var(--mid)',
-              fontSize: 11,
-              fontWeight: 600,
-              fontFamily: 'inherit',
-              padding: '0 6px',
-              flexShrink: 1,
-              minWidth: 0,
-              cursor: 'pointer',
-            }}
+          <Select
+            value={figmaCollectionFilter ?? ALL_COLLECTIONS}
+            onValueChange={(value) => onFigmaCollectionFilterChange(value === ALL_COLLECTIONS ? null : value)}
           >
-            <option value="">All collections</option>
-            {figmaCollections.map((collection) => (
-              <option key={collection.id} value={collection.id}>
-                {collection.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              aria-label="Figma collection"
+              title="Filter by Figma collection"
+              className={cn('h-7.5 max-w-37.5 min-w-0 shrink', !figmaCollectionFilter && 'text-muted-foreground')}
+            >
+              <SelectValue>
+                {figmaCollections.find((collection) => collection.id === figmaCollectionFilter)?.name ??
+                  'All collections'}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_COLLECTIONS}>All collections</SelectItem>
+              {figmaCollections.map((collection) => (
+                <SelectItem key={collection.id} value={collection.id}>
+                  {collection.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         )}
 
         {isColors && (
@@ -227,41 +193,12 @@ export function VariablesHeader({
           </div>
         )}
 
-        <label
-          style={{
-            width: 'clamp(180px, 32vw, 320px)',
-            height: 30,
-            border: '1px solid var(--line)',
-            borderRadius: 8,
-            background: 'var(--bg)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '0 10px',
-            color: 'var(--line-2)',
-            minWidth: 0,
-          }}
-        >
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
-            <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-          <input
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            placeholder={`Search ${activeCollection.label.toLowerCase()}...`}
-            style={{
-              width: '100%',
-              minWidth: 0,
-              border: 'none',
-              outline: 'none',
-              background: 'transparent',
-              color: 'var(--ink-2)',
-              fontSize: 12,
-              fontFamily: 'inherit',
-            }}
-          />
-        </label>
+        <SearchInput
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+          placeholder={`Search ${activeCollection.label.toLowerCase()}...`}
+          style={{ width: 'clamp(180px, 32vw, 320px)' }}
+        />
       </div>
     </div>
   )

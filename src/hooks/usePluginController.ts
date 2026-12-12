@@ -5,17 +5,30 @@
  * -----------------------------------------------------------------
  */
 
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useAuthState } from '@/hooks/useAuthState'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
+import { useDesignTokens } from '@/hooks/useDesignTokens'
 import { useFigmaCollections } from '@/hooks/useFigmaCollections'
 import { useLatest } from '@/hooks/useLatest'
 import { usePluginMessage } from '@/hooks/usePluginMessage'
+import { useSyncDiff } from '@/hooks/useSyncDiff'
 import { useSyncState } from '@/hooks/useSyncState'
+import { useTokenExport } from '@/hooks/useTokenExport'
 import { useTokenModules } from '@/hooks/useTokenModules'
+import { CURRENT } from '@/i18n'
 import type { IPushDecisions } from '@/shared'
-import { ActionGate } from '@/shared'
-import type { IConfig, ISaveConfigMessage, ISyncMessage, Screen, UIMessage } from '@/types'
+import { ActionGate, TokenHealth } from '@/shared'
+import type {
+  EditorKind,
+  IConfig,
+  IDesignTokenFocus,
+  IInspectSelection,
+  ISaveConfigMessage,
+  ISyncMessage,
+  Screen,
+  UIMessage,
+} from '@/types'
 import {
   applyInitMessage,
   applyProjectsMessage,
@@ -57,6 +70,10 @@ function syncMessage(config: IConfig): ISyncMessage {
  */
 export function usePluginController() {
   const [screen, setScreen] = useState<Screen>('home')
+  const [editor, setEditor] = useState<EditorKind>('figma')
+  const [inspectSelection, setInspectSelection] = useState<IInspectSelection | null>(null)
+  const [devNames, setDevNames] = useState<Record<string, string>>({})
+  const [tokenFocus, setTokenFocus] = useState<IDesignTokenFocus | null>(null)
   const [config, setConfig] = useState<IConfig>(EMPTY_CONFIG)
   const activeProjectIdRef = useLatest(config.projectId)
 
@@ -64,20 +81,41 @@ export function usePluginController() {
   const auth = useAuthState()
   const tokenModules = useTokenModules(config)
   const collections = useFigmaCollections(config)
+  const designTokens = useDesignTokens(config)
+  const health = useMemo(() => (designTokens.view ? TokenHealth.check(designTokens.view) : null), [designTokens.view])
+  const exporter = useTokenExport(config)
+  const syncDiff = useSyncDiff(config)
+  const [creatingProject, setCreatingProject] = useState(false)
+  const [createProjectError, setCreateProjectError] = useState<string | null>(null)
   const clipboard = useCopyToClipboard()
 
   const resetProjectData = () => {
     tokenModules.reset()
     collections.reset()
+    designTokens.reset()
+    exporter.reset()
+    syncDiff.reset()
   }
 
   const isActiveProject = (projectId: string) => projectId === activeProjectIdRef.current
+  const designTokensKeyRef = useLatest(designTokens.key)
 
   const handleMessage = (msg: UIMessage) => {
     switch (msg.type) {
       case 'init':
         if (msg.notice) auth.setSignInNotice(msg.notice)
         setConfig((prev) => applyInitMessage(prev, msg))
+        if (msg.editor === 'dev') {
+          setEditor('dev')
+          setScreen('inspect')
+          postToPlugin({ type: 'fetch-dev-names' })
+        }
+        return
+      case 'inspect-selection':
+        setInspectSelection(msg.selection)
+        return
+      case 'dev-names-success':
+        setDevNames(msg.names)
         return
       case 'auth-progress':
         auth.setAuthMessage(msg.message)
@@ -109,10 +147,23 @@ export function usePluginController() {
         setConfig((prev) => applyProjectsMessage(prev, msg))
         collections.reset()
         return
+      case 'create-project-success':
+        setCreatingProject(false)
+        setCreateProjectError(null)
+        resetProjectData()
+        setScreen('home')
+        return
+      case 'create-project-error':
+        setCreatingProject(false)
+        setCreateProjectError(msg.message)
+        return
       case 'capabilities-success':
         setConfig((prev) => ({ ...prev, capabilities: msg.capabilities }))
         return
       case 'pull-success':
+        designTokens.invalidate()
+        exporter.invalidate()
+        syncDiff.invalidate()
         sync.setPullReport(msg.report ?? null)
         sync.flashStatus('pull-success', PULL_SUCCESS_STATUS_MS)
         return
@@ -127,6 +178,49 @@ export function usePluginController() {
         if (!isActiveProject(msg.projectId)) return
         tokenModules.applyModuleError(msg.module, msg.message)
         return
+      case 'design-tokens-success':
+        if (msg.projectId !== designTokensKeyRef.current) return
+        designTokens.applySuccess(msg.view)
+        return
+      case 'export-modes-success':
+        if (!isActiveProject(msg.projectId)) return
+        exporter.applyModes(msg.axes, msg.bundleFormats)
+        return
+      case 'export-bundle-success':
+        if (!isActiveProject(msg.projectId)) return
+        exporter.applyBundleSuccess(msg.requestId, msg.results)
+        return
+      case 'export-bundle-error':
+        if (!isActiveProject(msg.projectId)) return
+        exporter.applyBundleError(msg.requestId, msg.message)
+        return
+      case 'export-success':
+        if (!isActiveProject(msg.projectId)) return
+        exporter.applySuccess(msg.requestId, msg.result)
+        return
+      case 'export-error':
+        if (!isActiveProject(msg.projectId)) return
+        exporter.applyError(msg.requestId, msg.message)
+        return
+      case 'sync-diff-success':
+        syncDiff.applySuccess(msg.diff)
+        return
+      case 'sync-diff-error':
+        syncDiff.applyError(msg.projectId, msg.message)
+        return
+      case 'local-export-source':
+        exporter.applyLocalSource(msg)
+        return
+      case 'local-export-error':
+        exporter.applyLocalError(msg.purpose, msg.requestId, msg.message)
+        return
+      case 'local-read-progress':
+        designTokens.applyProgress(msg.done, msg.total)
+        return
+      case 'design-tokens-error':
+        if (msg.projectId !== designTokensKeyRef.current) return
+        designTokens.applyError(msg.message)
+        return
       case 'collections-success':
         if (!isActiveProject(msg.projectId)) return
         collections.applyCollections(msg)
@@ -140,6 +234,7 @@ export function usePluginController() {
         collections.applyError(msg)
         return
       case 'progress':
+        sync.applyProgress(msg.message, msg.stage ?? null)
         return
       case 'success': {
         sync.setStatus('success')
@@ -152,6 +247,9 @@ export function usePluginController() {
         } else {
           tokenModules.invalidate()
         }
+        designTokens.invalidate()
+        exporter.invalidate()
+        syncDiff.invalidate()
         sync.markSynced()
         return
       }
@@ -165,6 +263,12 @@ export function usePluginController() {
   }
 
   usePluginMessage(handleMessage)
+
+  // Home of a linked design tokens project shows how the file and the project differ
+  // biome-ignore lint/correctness/useExhaustiveDependencies: load only reads the latest state
+  useEffect(() => {
+    if (screen === 'home' && syncDiff.enabled && syncDiff.status === 'idle') syncDiff.load()
+  }, [screen, syncDiff.enabled, syncDiff.status, config.projectId])
 
   const startSync = (nextConfig: IConfig) => {
     sync.setStatus('syncing')
@@ -207,6 +311,22 @@ export function usePluginController() {
 
   const navigate = (next: Screen) => {
     setScreen(next)
+    setTokenFocus(null)
+    if (editor === 'dev' && next === 'variables') {
+      // The file may have changed while Dev Mode was open: read it and its CSS names again
+      designTokens.load({ force: true, quiet: true })
+      postToPlugin({ type: 'fetch-dev-names' })
+      return
+    }
+    if (next === 'export') {
+      if (designTokens.enabled) designTokens.load()
+      return
+    }
+    if (designTokens.enabled && (next === 'variables' || next === 'collections')) {
+      // The open file may have changed since the last read: read it again (the screen keeps showing the last one).
+      designTokens.load({ force: designTokens.source === 'figma', quiet: true })
+      return
+    }
     if (next === 'variables') {
       tokenModules.loadModule('colors')
       collections.request()
@@ -235,9 +355,19 @@ export function usePluginController() {
     const nextConfig = selectProject(config, projectId)
     if (!nextConfig) return
 
+    // Linking a file that was not linked: Home shows the first pull and how the two differ
+    if (!config.projectId) setScreen('home')
     setConfig(nextConfig)
     resetProjectData()
     postToPlugin(saveConfigMessage(nextConfig))
+  }
+
+  /** A new, empty design tokens project for the open file; the file is linked to it. */
+  const createProject = (name: string) => {
+    if (creatingProject || !config.session) return
+    setCreatingProject(true)
+    setCreateProjectError(null)
+    postToPlugin({ type: 'create-project', name })
   }
 
   const switchOrganization = (organizationId: string) => {
@@ -252,16 +382,12 @@ export function usePluginController() {
     const nextConfig = removeProject(config, projectId)
     setConfig(nextConfig)
     resetProjectData()
-
-    if (!nextConfig.projectId) {
-      postToPlugin({ type: 'disconnect' })
-      return
-    }
+    // An empty project unlinks the file: it shows its own tokens again
     postToPlugin(saveConfigMessage(nextConfig))
   }
 
   const signIn = () => {
-    auth.setAuthMessage('Opening UISqueezy sign in...')
+    auth.setAuthMessage(CURRENT.t('common.openingSignIn'))
     sync.setErrorMessage(null)
     postToPlugin({ type: 'start-plugin-login' })
   }
@@ -281,6 +407,12 @@ export function usePluginController() {
     screen,
     navigate,
     config,
+    /** `dev`: Figma Dev Mode, read only. */
+    editor,
+    devMode: {
+      selection: inspectSelection,
+      names: devNames,
+    },
     isAuthenticated: Boolean(config.session),
     sync: {
       status: sync.status,
@@ -289,6 +421,7 @@ export function usePluginController() {
       pullReport: sync.pullReport,
       pushSummary: sync.pushSummary,
       pushReview: sync.pushReview,
+      progress: sync.progress,
       dismissPullReport: () => sync.setPullReport(null),
     },
     auth: {
@@ -303,6 +436,54 @@ export function usePluginController() {
       copiedValue: clipboard.copiedValue,
       copy: clipboard.copy,
     },
+    designTokens: {
+      enabled: designTokens.enabled,
+      source: designTokens.source,
+      view: designTokens.view,
+      status: designTokens.status,
+      error: designTokens.error,
+      fetchedAt: designTokens.fetchedAt,
+      count: designTokens.count,
+      progress: designTokens.progress,
+      load: () => designTokens.load(),
+      refresh: () => designTokens.load({ force: true }),
+      reload: () => designTokens.load({ force: true, quiet: true }),
+      renewFileIdentity: designTokens.renewFileIdentity,
+      health,
+      focus: tokenFocus,
+      showToken: (focus: IDesignTokenFocus) => {
+        navigate('collections')
+        setTokenFocus(focus)
+      },
+    },
+    projectCreation: {
+      creating: creatingProject,
+      error: createProjectError,
+    },
+    syncDiff: {
+      enabled: syncDiff.enabled,
+      diff: syncDiff.diff,
+      status: syncDiff.status,
+      error: syncDiff.error,
+    },
+    exports: {
+      axes: exporter.axes,
+      options: exporter.options,
+      result: exporter.result,
+      status: exporter.status,
+      error: exporter.error,
+      stale: exporter.stale,
+      stage: exporter.stage,
+      open: exporter.open,
+      update: exporter.update,
+      generate: exporter.generate,
+      back: exporter.back,
+      retry: exporter.retry,
+      bundleFormats: exporter.bundleFormats,
+      bundleStatus: exporter.bundleStatus,
+      bundleError: exporter.bundleError,
+      downloadBundle: exporter.downloadBundle,
+    },
     collections: {
       collections: collections.collections,
       selectedId: collections.selectedId,
@@ -313,6 +494,7 @@ export function usePluginController() {
       select: collections.select,
     },
     actions: {
+      createProject,
       syncToFigma,
       pullFromFigma,
       applyPush,

@@ -6,7 +6,16 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/release", "!**/node_modules", "!**/pnpm-lock.yaml", "!**/contract"]
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/release",
+      "!**/node_modules",
+      "!**/pnpm-lock.yaml",
+      "!**/contract",
+      "!**/__tests__/**/__fixtures__",
+      "!**/__tests__/fixtures"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -15,6 +24,11 @@
     "indentWidth": 2,
     "lineWidth": 120,
     "lineEnding": "lf"
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
   },
   "javascript": {
     "jsxRuntime": "transparent",
@@ -44,10 +58,11 @@
         "src/hooks/**",
         "src/layouts/**",
         "src/components/**",
+        "src/ui/**",
         "src/utils/**",
         "src/types/**",
         "src/app.tsx",
-        "src/ui.tsx"
+        "src/main.tsx"
       ],
       "linter": {
         "rules": {

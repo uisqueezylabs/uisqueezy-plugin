@@ -29,6 +29,7 @@ export default defineConfig({
     __API_PROD_URL__: JSON.stringify('https://api.test'),
     __API_STG_URL__: JSON.stringify('https://api.test'),
     __API_LOCAL_URL__: JSON.stringify(''),
+    __WEB_URL__: JSON.stringify('https://web.test'),
     __STORAGE_KEY__: JSON.stringify('uisqueezy_config'),
     __PLUGIN_NAME__: JSON.stringify('UISqueezy'),
     __PLUGIN_VERSION__: JSON.stringify('test'),

@@ -6,6 +6,7 @@
  */
 
 import { useMemo, useState } from 'react'
+import { CURRENT } from '@/i18n'
 import type { IConfig, ITokenResponse, PartialTokenResponse, TokenModule } from '@/types'
 import { countTokens, fullyFreshCache, type ModuleCache, mergeTokens, moduleSkipReason, postToPlugin } from '@/utils'
 
@@ -31,7 +32,7 @@ export function useTokenModules(config: IConfig) {
         ...prev,
         [module]: {
           status: 'error',
-          error: 'You do not have permission to perform this action.',
+          error: CURRENT.t('common.noPermission'),
         },
       }))
       return

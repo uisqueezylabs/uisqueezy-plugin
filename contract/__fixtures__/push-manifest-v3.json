@@ -1,0 +1,187 @@
+{
+	"schemaVersion": 3,
+	"projectId": "47b1dffa-0341-4ad4-9721-03e21852d264",
+	"generatedAt": "2026-12-10T12:00:00.000Z",
+	"file": { "uisqueezyFileId": "9b2e6c1a-4f53-4d0e-9a51-6f3f2b1c7d10", "firstPushToFile": false },
+	"baseFontSize": 16,
+	"collections": [
+		{
+			"id": "c0a80000-0000-4000-8000-000000000001",
+			"name": "Theme",
+			"hiddenFromPublishing": false,
+			"figmaCollectionId": "VariableCollectionId:1:2",
+			"modes": [
+				{ "id": "m-light", "name": "Light", "figmaModeId": "1:0" },
+				{ "id": "m-dark", "name": "Dark", "figmaModeId": null }
+			]
+		},
+		{
+			"id": "c0a80000-0000-4000-8000-000000000002",
+			"name": "UISqueezy/Spacing",
+			"hiddenFromPublishing": false,
+			"figmaCollectionId": null,
+			"modes": [{ "id": "m-value", "name": "Value", "figmaModeId": null }]
+		}
+	],
+	"variables": [
+		{
+			"order": 1,
+			"tokenId": "6f0c0000-0000-4000-8000-000000000500",
+			"collectionId": "c0a80000-0000-4000-8000-000000000001",
+			"name": "color/brand/500",
+			"resolvedType": "COLOR",
+			"scopes": ["ALL_FILLS", "STROKE_COLOR"],
+			"codeSyntax": { "WEB": "var(--color-brand-500)" },
+			"description": "Marka ana rengi",
+			"hiddenFromPublishing": false,
+			"figmaVariableId": "VariableID:1:10",
+			"valuesByMode": {
+				"m-light": { "value": { "r": 0.3882, "g": 0.4, "b": 0.9451, "a": 1 } },
+				"m-dark": { "value": { "r": 0.5059, "g": 0.549, "b": 0.9725, "a": 1 } }
+			},
+			"syncState": "changed",
+			"manifestHash": "3f2a9c1e",
+			"figmaBaseline": {
+				"valuesByMode": { "1:0": { "value": { "r": 0.3882, "g": 0.4, "b": 0.9451, "a": 1 } } }
+			}
+		},
+		{
+			"order": 2,
+			"tokenId": "6f0c0000-0000-4000-8000-000000000501",
+			"collectionId": "c0a80000-0000-4000-8000-000000000001",
+			"name": "color/link",
+			"resolvedType": "COLOR",
+			"scopes": ["TEXT_FILL"],
+			"codeSyntax": {},
+			"description": "",
+			"hiddenFromPublishing": false,
+			"figmaVariableId": null,
+			"valuesByMode": {
+				"m-light": {
+					"aliasTokenId": "6f0c0000-0000-4000-8000-000000000500",
+					"alias": "VariableID:1:10",
+					"resolvedValue": { "r": 0.3882, "g": 0.4, "b": 0.9451, "a": 1 }
+				},
+				"m-dark": {
+					"aliasTokenId": "6f0c0000-0000-4000-8000-000000000500",
+					"alias": "VariableID:1:10",
+					"resolvedValue": { "r": 0.5059, "g": 0.549, "b": 0.9725, "a": 1 }
+				}
+			},
+			"syncState": "new",
+			"manifestHash": "9b77d0aa"
+		},
+		{
+			"order": 3,
+			"tokenId": "6f0c0000-0000-4000-8000-000000000600",
+			"collectionId": "c0a80000-0000-4000-8000-000000000002",
+			"name": "space/gutter",
+			"resolvedType": "FLOAT",
+			"scopes": ["GAP"],
+			"codeSyntax": { "WEB": "var(--space-gutter)" },
+			"description": "",
+			"hiddenFromPublishing": false,
+			"figmaVariableId": null,
+			"valuesByMode": { "m-value": { "value": 24 } },
+			"syncState": "new",
+			"manifestHash": "11aa22bb",
+			"originalValue": "1.5rem"
+		}
+	],
+	"unsupported": [
+		{
+			"tokenId": "6f0c0000-0000-4000-8000-000000000700",
+			"collectionId": "c0a80000-0000-4000-8000-000000000003",
+			"name": "letter-spacing/wide",
+			"reason": "UNSUPPORTED_UNIT",
+			"message": "\"0.05em\" Figma'da karşılığı olmayan bir birim"
+		},
+		{
+			"tokenId": "6f0c0000-0000-4000-8000-000000000701",
+			"collectionId": "c0a80000-0000-4000-8000-000000000004",
+			"name": "shadow/md",
+			"reason": "STYLE_PENDING",
+			"message": "Shadow, effect style olarak yazılacak (Faz 6)"
+		}
+	],
+	"deletedInUISqueezy": [
+		{
+			"figmaVariableId": "VariableID:1:99",
+			"tokenId": "6f0c0000-0000-4000-8000-000000000999",
+			"since": "2026-12-09T08:00:00.000Z"
+		}
+	],
+	"textStyles": [
+		{
+			"order": 1,
+			"styleId": "5d1e0000-0000-4000-8000-000000000001",
+			"name": "Heading/H1",
+			"description": "",
+			"hiddenFromPublishing": false,
+			"figmaStyleId": "S:aa11,1:5",
+			"syncState": "changed",
+			"manifestHash": "h-style-1",
+			"fontName": { "family": "Inter", "style": "Semi Bold" },
+			"fontSize": 32,
+			"lineHeight": { "unit": "PERCENT", "value": 120 },
+			"letterSpacing": { "unit": "PIXELS", "value": -0.5 },
+			"paragraphSpacing": 0,
+			"paragraphIndent": 0,
+			"textCase": "ORIGINAL",
+			"textDecoration": "NONE",
+			"leadingTrim": "NONE",
+			"boundVariables": {
+				"fontSize": { "tokenId": "6f0c0000-0000-4000-8000-000000000600", "figmaVariableId": null }
+			},
+			"figmaBaseline": {
+				"name": "Heading/H1",
+				"fontName": { "family": "Inter", "style": "Semi Bold" },
+				"fontSize": 30,
+				"lineHeight": { "unit": "PERCENT", "value": 120 },
+				"letterSpacing": { "unit": "PIXELS", "value": -0.5 },
+				"paragraphSpacing": 0,
+				"paragraphIndent": 0,
+				"textCase": "ORIGINAL",
+				"textDecoration": "NONE"
+			}
+		}
+	],
+	"effectStyles": [
+		{
+			"order": 1,
+			"styleId": "5d1e0000-0000-4000-8000-000000000002",
+			"name": "Elevation/2",
+			"description": "",
+			"hiddenFromPublishing": false,
+			"figmaStyleId": null,
+			"syncState": "new",
+			"manifestHash": "h-style-2",
+			"effects": [
+				{
+					"type": "DROP_SHADOW",
+					"color": { "r": 0, "g": 0, "b": 0, "a": 0.1 },
+					"offset": { "x": 0, "y": 4 },
+					"radius": 6,
+					"spread": -1,
+					"visible": true,
+					"blendMode": "NORMAL",
+					"boundVariables": {
+						"color": {
+							"tokenId": "6f0c0000-0000-4000-8000-000000000500",
+							"figmaVariableId": "VariableID:1:10"
+						}
+					}
+				},
+				{ "type": "NOISE", "visible": true, "noiseSize": 2, "density": 0.5 }
+			]
+		}
+	],
+	"deletedStylesInUISqueezy": [
+		{
+			"figmaStyleId": "S:ee55,1:9",
+			"styleId": "5d1e0000-0000-4000-8000-000000000099",
+			"type": "EFFECT",
+			"since": null
+		}
+	]
+}

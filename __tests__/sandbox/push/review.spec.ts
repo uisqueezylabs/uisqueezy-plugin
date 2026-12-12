@@ -8,7 +8,7 @@
 import type { IFigmaPushAck, IFigmaPushAckResult, IFigmaPushManifest } from '@contract'
 import manifestFixture from '@contract/__fixtures__/push-manifest.json'
 import type { IPendingAckStore } from '@sandbox/push'
-import { type IPushContext, LINK_FIRST_MESSAGE, PushReviewer, PushService } from '@sandbox/push'
+import { type IPushContext, linkFirstMessage, PushReviewer, PushService } from '@sandbox/push'
 import { clone, formatErrors, validatePushAck } from '@tests/helpers/contract-validators'
 import { alias, FakeFigmaFile } from '@tests/helpers/fake-figma'
 import { describe, expect, it } from 'vitest'
@@ -186,7 +186,7 @@ describe('completePush with decisions', () => {
 
     const prepared = await PushService.prepare(ctx)
     expect(prepared.review.needsLinking).toBe(true)
-    await expect(PushService.complete(ctx, prepared)).rejects.toThrow(LINK_FIRST_MESSAGE)
+    await expect(PushService.complete(ctx, prepared)).rejects.toThrow(linkFirstMessage())
     expect(f.collections).toHaveLength(1)
 
     const summary = await PushService.complete(ctx, prepared, {

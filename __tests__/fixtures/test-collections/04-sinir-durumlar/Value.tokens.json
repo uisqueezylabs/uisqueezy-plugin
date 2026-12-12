@@ -1,0 +1,421 @@
+{
+  "renk": {
+    "kırmızı-çiçek": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.784314,
+          0.062745,
+          0.180392
+        ],
+        "alpha": 1,
+        "hex": "#C8102E"
+      },
+      "$description": "Türkçe karakterli grup ve ad",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:1",
+        "com.figma.scopes": [
+          "ALL_FILLS",
+          "STROKE",
+          "EFFECT_COLOR"
+        ]
+      }
+    },
+    "Büyük Harf ve Boşluk": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.117647,
+          0.160784,
+          0.231373
+        ],
+        "alpha": 1,
+        "hex": "#1E293B"
+      },
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:2",
+        "com.figma.scopes": [
+          "ALL_FILLS",
+          "STROKE",
+          "EFFECT_COLOR"
+        ]
+      }
+    },
+    "şeffaf": {
+      "yarım": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "alpha": 0.501961,
+          "hex": "#000000"
+        },
+        "$description": "alpha 0.5",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:604:3",
+          "com.figma.scopes": [
+            "ALL_FILLS",
+            "STROKE",
+            "EFFECT_COLOR"
+          ]
+        }
+      },
+      "tam": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.0,
+          "hex": "#FFFFFF"
+        },
+        "$description": "alpha 0, tamamen şeffaf",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:604:4",
+          "com.figma.scopes": [
+            "ALL_FILLS",
+            "STROKE",
+            "EFFECT_COLOR"
+          ]
+        }
+      }
+    },
+    "ton": {
+      "05": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.980392,
+            0.980392,
+            0.980392
+          ],
+          "alpha": 1,
+          "hex": "#FAFAFA"
+        },
+        "$description": "başında sıfır olan ton adı",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:604:5",
+          "com.figma.scopes": [
+            "ALL_FILLS",
+            "STROKE",
+            "EFFECT_COLOR"
+          ]
+        }
+      },
+      "5": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.960784,
+            0.960784,
+            0.960784
+          ],
+          "alpha": 1,
+          "hex": "#F5F5F5"
+        },
+        "$description": "'05' ile çakışabilecek ad",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:604:6",
+          "com.figma.scopes": [
+            "ALL_FILLS",
+            "STROKE",
+            "EFFECT_COLOR"
+          ]
+        }
+      },
+      "80-a60": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.109804,
+            0.109804,
+            0.117647
+          ],
+          "alpha": 0.6,
+          "hex": "#1C1C1E"
+        },
+        "$extensions": {
+          "com.figma.variableId": "VariableID:604:7",
+          "com.figma.scopes": [
+            "ALL_FILLS"
+          ]
+        }
+      }
+    },
+    "cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-son": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2,
+          0.254902,
+          0.333333
+        ],
+        "alpha": 1,
+        "hex": "#334155"
+      },
+      "$description": "çok uzun ad (>100 karakter)",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:8",
+        "com.figma.scopes": [
+          "ALL_FILLS",
+          "STROKE",
+          "EFFECT_COLOR"
+        ]
+      }
+    },
+    "kapsamsiz": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.388235,
+          0.4,
+          0.945098
+        ],
+        "alpha": 1,
+        "hex": "#6366F1"
+      },
+      "$description": "scope boş: hiçbir seçicide görünmez",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:9",
+        "com.figma.scopes": []
+      }
+    },
+    "yayinlanmayan": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.658824,
+          0.333333,
+          0.968627
+        ],
+        "alpha": 1,
+        "hex": "#A855F7"
+      },
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:10",
+        "com.figma.hiddenFromPublishing": true,
+        "com.figma.scopes": [
+          "ALL_FILLS",
+          "STROKE",
+          "EFFECT_COLOR"
+        ]
+      }
+    }
+  },
+  "sayi": {
+    "negatif": {
+      "$type": "number",
+      "$value": -1,
+      "$description": "z-index gibi negatif değer",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:11",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ]
+      }
+    },
+    "sifir": {
+      "$type": "number",
+      "$value": 0,
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:12",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ]
+      }
+    },
+    "ondalik": {
+      "$type": "number",
+      "$value": 0.125,
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:13",
+        "com.figma.scopes": [
+          "OPACITY"
+        ]
+      }
+    },
+    "cok-buyuk": {
+      "$type": "number",
+      "$value": 999999,
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:14",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ]
+      }
+    },
+    "kapsamsiz": {
+      "$type": "number",
+      "$value": 42,
+      "$description": "scopes alanı hiç yok",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:15"
+      }
+    }
+  },
+  "metin": {
+    "bos": {
+      "$type": "string",
+      "$value": "",
+      "$description": "boş string",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:16",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ],
+        "com.figma.type": "string"
+      }
+    },
+    "emoji": {
+      "$type": "string",
+      "$value": "🚀 Hızlı",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:17",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ],
+        "com.figma.type": "string"
+      }
+    },
+    "golge": {
+      "$type": "string",
+      "$value": "0px 4px 6px rgba(0, 0, 0, 0.07), 0px 2px 4px rgba(0, 0, 0, 0.06)",
+      "$description": "gölge: Figma değişkeni olamaz, unsupported olmalı",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:18",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ],
+        "com.figma.type": "string"
+      }
+    },
+    "font-agirlik": {
+      "$type": "string",
+      "$value": "Semi Bold",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:19",
+        "com.figma.scopes": [
+          "FONT_STYLE"
+        ],
+        "com.figma.type": "string"
+      }
+    }
+  },
+  "bayrak": {
+    "acik": {
+      "$type": "boolean",
+      "$value": true,
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:20",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ],
+        "com.figma.type": "boolean"
+      }
+    },
+    "kapali": {
+      "$type": "boolean",
+      "$value": false,
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:21",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ],
+        "com.figma.type": "boolean"
+      }
+    }
+  },
+  "alias": {
+    "zincir-1": {
+      "$type": "color",
+      "$value": "{renk.kırmızı-çiçek}",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:22",
+        "com.figma.scopes": [
+          "ALL_FILLS",
+          "STROKE",
+          "EFFECT_COLOR"
+        ]
+      }
+    },
+    "zincir-2": {
+      "$type": "color",
+      "$value": "{alias.zincir-1}",
+      "$description": "alias'ın alias'ı",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:23",
+        "com.figma.scopes": [
+          "ALL_FILLS",
+          "STROKE",
+          "EFFECT_COLOR"
+        ]
+      }
+    },
+    "kirik": {
+      "$type": "color",
+      "$value": "{renk.olmayan-token}",
+      "$description": "hedefi olmayan alias: hata/uyarı beklenir",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:24",
+        "com.figma.scopes": [
+          "ALL_FILLS",
+          "STROKE",
+          "EFFECT_COLOR"
+        ]
+      }
+    },
+    "tip-uyumsuz": {
+      "$type": "color",
+      "$value": "{sayi.sifir}",
+      "$description": "color token number hedefe alias: tip uyumsuzluğu",
+      "$extensions": {
+        "com.figma.variableId": "VariableID:604:25",
+        "com.figma.scopes": [
+          "ALL_FILLS",
+          "STROKE",
+          "EFFECT_COLOR"
+        ]
+      }
+    }
+  },
+  "kök-seviye-token": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.054902,
+        0.647059,
+        0.913725
+      ],
+      "alpha": 1,
+      "hex": "#0EA5E9"
+    },
+    "$description": "grupsuz, kök seviyede",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:604:26",
+      "com.figma.scopes": [
+        "ALL_FILLS",
+        "STROKE",
+        "EFFECT_COLOR"
+      ]
+    }
+  },
+  "$extensions": {
+    "com.figma.modeName": "Value"
+  }
+}

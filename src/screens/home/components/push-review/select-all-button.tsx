@@ -5,6 +5,8 @@
  * -----------------------------------------------------------------
  */
 
+import { useI18n } from '@/i18n'
+
 interface ISelectAllButtonProps {
   total: number
   selected: number
@@ -13,6 +15,7 @@ interface ISelectAllButtonProps {
 }
 
 export function SelectAllButton({ total, selected, label, onChange }: ISelectAllButtonProps) {
+  const { t } = useI18n()
   const all = selected === total
   return (
     <button
@@ -29,7 +32,7 @@ export function SelectAllButton({ total, selected, label, onChange }: ISelectAll
         whiteSpace: 'nowrap',
       }}
     >
-      {all ? 'Clear all' : label}
+      {all ? t('review.clearAll') : label}
     </button>
   )
 }

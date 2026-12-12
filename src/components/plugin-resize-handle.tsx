@@ -1,5 +1,6 @@
 import type React from 'react'
 import { useRef } from 'react'
+import { useI18n } from '@/i18n'
 
 type ResizeCorner = 'left' | 'right'
 
@@ -27,6 +28,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 export function PluginResizeHandle({ corner }: IPluginResizeHandleProps) {
+  const { t } = useI18n()
   const dragRef = useRef<IDragState | null>(null)
 
   const postResize = (width: number, height: number, persist = false) => {
@@ -91,8 +93,8 @@ export function PluginResizeHandle({ corner }: IPluginResizeHandleProps) {
   return (
     <button
       type="button"
-      aria-label={`Resize plugin from bottom ${corner}`}
-      title="Resize plugin"
+      aria-label={t('common.resize')}
+      title={t('common.resize')}
       onMouseDown={onMouseDown}
       style={{
         position: 'absolute',

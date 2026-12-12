@@ -6,6 +6,7 @@
 
 import type React from 'react'
 import { AlertIcon, CheckIcon, InfoIcon, Spinner } from '@/components/icons'
+import { useI18n } from '@/i18n'
 import { PushSummaryNotices } from '@/screens/home/components/notices/push-summary-notices'
 import { PullReportCard } from '@/screens/home/components/pull-report'
 import { pushSuccessText } from '@/screens/home/utils'
@@ -51,21 +52,23 @@ export function HomeNotices({
   onGoVariables,
   onSignIn,
 }: IHomeNoticesProps) {
+  const i18n = useI18n()
+  const { t } = i18n
   return (
     <>
       {status === 'success' && (
         <div className="uq-notice uq-notice-success">
           <CheckIcon />
-          <span>{pushSummary ? pushSuccessText(pushSummary) : 'Tokens synced to Figma Variables.'}</span>
+          <span>{pushSummary ? pushSuccessText(pushSummary, i18n) : t('home.notices.synced')}</span>
           <button type="button" onClick={onGoVariables} style={linkButtonStyle}>
-            View tokens →
+            {t('home.notices.viewTokens')}
           </button>
         </div>
       )}
       {status === 'pull-success' && !pullReport && (
         <div className="uq-notice uq-notice-success">
           <CheckIcon />
-          <span>UISqueezy updated from Figma.</span>
+          <span>{t('home.notices.pulled')}</span>
         </div>
       )}
       {pullReport && isConfigured && <PullReportCard report={pullReport} onDismiss={onDismissPullReport} />}
@@ -73,19 +76,19 @@ export function HomeNotices({
       {status === 'syncing' && (
         <div className="uq-notice">
           <Spinner />
-          <span>Syncing tokens to Figma…</span>
+          <span>{t('home.notices.syncing')}</span>
         </div>
       )}
       {status === 'pulling' && (
         <div className="uq-notice">
           <Spinner />
-          <span>Reading Figma variables…</span>
+          <span>{t('home.notices.pulling')}</span>
         </div>
       )}
       {status === 'error' && errorMessage !== gate?.message && (
         <div className="uq-notice uq-notice-error">
           <AlertIcon />
-          <span>{errorMessage || 'Sync failed. Check your connection in Settings.'}</span>
+          <span>{errorMessage || t('home.notices.syncFailed')}</span>
         </div>
       )}
       {gate?.message &&
@@ -109,9 +112,9 @@ export function HomeNotices({
       {!isSignedIn && isConfigured && (
         <div className="uq-notice">
           <InfoIcon />
-          <span>Sign in to UISqueezy to see your projects, plan and credits.</span>
+          <span>{t('home.notices.signInHint')}</span>
           <button type="button" onClick={onSignIn} style={{ ...linkButtonStyle, whiteSpace: 'nowrap' }}>
-            Sign in →
+            {t('home.notices.signInLink')}
           </button>
         </div>
       )}

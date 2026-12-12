@@ -6,3 +6,4 @@
  */
 
 export { ConfigStore, configStore, figmaSessionStore } from './config.store'
+export { ExportBundleStore } from './export-bundle.store'

@@ -5,8 +5,12 @@
  * -----------------------------------------------------------------
  */
 
+import { FIGMA_PULL_V3_BODY_LIMIT, type IFigmaPullPayloadV3 } from '@contract/v3'
+import { CURRENT } from '@/i18n/i18n'
+import type { SyncStage } from '@/types'
 import { PullCollector } from './collector'
 import type { IPullPayload, IVariableSource } from './interfaces'
+import { FigmaPullSourceV3, type IPullSourceV3, type IPullV3Options, PullCollectorV3, PullLinksWriter } from './v3'
 
 /**
  * Collects Figma variables into a pull payload and posts them to UISqueezy.
@@ -17,9 +21,9 @@ export class PullService {
   /**
    * Shown when the collected JSON exceeds the backend body limit (Fastify default 1 MiB → 413).
    */
-  static readonly TOO_LARGE_MESSAGE =
-    'This Figma file has more variables than UISqueezy accepts in one pull (1 MB). ' +
-    'Remove unused collections or split them into another file and try again.'
+  static get TOO_LARGE_MESSAGE(): string {
+    return CURRENT.t('messages.pull.tooLarge', { size: '1 MB' })
+  }
 
   /** The backend rejects bodies over 1 MiB with 413 (Fastify default). */
   private static readonly MAX_BODY_BYTES = 1024 * 1024
@@ -32,25 +36,57 @@ export class PullService {
   static async pullAndSend<T>(
     projectId: string,
     send: (payload: IPullPayload) => Promise<T>,
-    options?: { source?: IVariableSource; onProgress?: (message: string) => void },
+    options?: { source?: IVariableSource; onProgress?: (message: string, stage?: SyncStage) => void },
   ): Promise<{ count: number; response: T }> {
-    options?.onProgress?.('Reading Figma variables...')
+    options?.onProgress?.(CURRENT.t('messages.pull.reading'), 'read')
 
     const payload = await PullCollector.collect(projectId, options?.source)
     const totalCount = PullService.countPayloadVariables(payload)
 
     if (totalCount === 0) {
-      throw new Error('No variables found in this Figma file. Add some variables or run "Sync to Figma" first.')
+      throw new Error(CURRENT.t('messages.pull.empty'))
     }
 
     if (PullService.utf8ByteLength(JSON.stringify(payload)) > PullService.MAX_BODY_BYTES) {
       throw new Error(PullService.TOO_LARGE_MESSAGE)
     }
 
-    options?.onProgress?.(`Sending ${totalCount} variables to UISqueezy...`)
+    options?.onProgress?.(CURRENT.tn('messages.pull.sending', totalCount), 'send')
     const response = await send(payload)
 
     return { count: totalCount, response }
+  }
+
+  static get TOO_LARGE_V3_MESSAGE(): string {
+    return CURRENT.t('messages.pull.tooLarge', { size: '5 MB' })
+  }
+
+  /**
+   * Pull v3 for projects on the design tokens model: sends the file as Figma has it, then stores
+   * the ids UISqueezy answered with on the variables and styles.
+   */
+  static async pullAndSendV3<
+    T extends { report?: { tokenIds?: Record<string, string>; styleIds?: Record<string, string> } },
+  >(
+    send: (payload: IFigmaPullPayloadV3) => Promise<T>,
+    options: IPullV3Options & { source?: IPullSourceV3; onProgress?: (message: string, stage?: SyncStage) => void },
+  ): Promise<{ count: number; payload: IFigmaPullPayloadV3; response: T }> {
+    options.onProgress?.(CURRENT.t('messages.pull.readingAll'), 'read')
+    const source = options.source ?? (await FigmaPullSourceV3.load())
+    const payload = await PullCollectorV3.collect(source, options)
+    const count = PullCollectorV3.count(payload)
+
+    if (count === 0) {
+      throw new Error(CURRENT.t('messages.pull.emptyAll'))
+    }
+    if (PullService.utf8ByteLength(JSON.stringify(payload)) > FIGMA_PULL_V3_BODY_LIMIT) {
+      throw new Error(PullService.TOO_LARGE_V3_MESSAGE)
+    }
+
+    options.onProgress?.(CURRENT.tn('messages.pull.sendingAll', count), 'send')
+    const response = await send(payload)
+    PullLinksWriter.write(source, response?.report?.tokenIds, response?.report?.styleIds)
+    return { count, payload, response }
   }
 
   private static countPayloadVariables(payload: IPullPayload): number {

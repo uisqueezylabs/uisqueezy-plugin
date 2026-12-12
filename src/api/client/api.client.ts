@@ -5,13 +5,14 @@
  * -----------------------------------------------------------------
  */
 
-import type { IApiClient, IApiClientOptions, IRequestOptions } from '@/api/client/interfaces/client'
+import type { IApiClient, IApiClientOptions, IApiTextResponse, IRequestOptions } from '@/api/client/interfaces/client'
 import { ApiError } from '@/api/errors/api.error'
 import { ReauthRequiredError } from '@/api/errors/reauth-required.error'
 import { ApiErrorFactory } from '@/api/http/api-error.factory'
 import { HttpTransport } from '@/api/http/http.transport'
 import { ResponseEnvelope } from '@/api/http/response.envelope'
 import { SessionManager } from '@/api/session/session.manager'
+import { CURRENT } from '@/i18n/i18n'
 import type { IPluginSession } from '@/types'
 
 /**
@@ -47,7 +48,7 @@ export class ApiClient implements IApiClient {
       try {
         return ResponseEnvelope.unwrap<T>(JSON.parse(text))
       } catch {
-        throw new ApiError(res.status, 'UISqueezy sent an unexpected response. Try again.')
+        throw new ApiError(res.status, CURRENT.t('messages.api.unexpected'))
       }
     } catch (error) {
       if (ReauthRequiredError.is(error) && this.options.onSessionEnded) {
@@ -55,6 +56,27 @@ export class ApiClient implements IApiClient {
       }
       throw error
     }
+  }
+
+  /** For endpoints that send a file instead of the JSON envelope, e.g. token exports. */
+  async requestText(path: string, init: IRequestOptions = {}): Promise<IApiTextResponse> {
+    try {
+      const res = await this.execute(path, init)
+      if (!res.ok) throw await ApiErrorFactory.fromResponse(res)
+      return { text: await res.text(), header: (name: string) => ApiClient.header(res, name) }
+    } catch (error) {
+      if (ReauthRequiredError.is(error) && this.options.onSessionEnded) {
+        await Promise.resolve(this.options.onSessionEnded(error)).catch(() => undefined)
+      }
+      throw error
+    }
+  }
+
+  /** Figma's fetch answers with `headersObject` (lowercase keys) instead of `Headers`. */
+  private static header(res: Response, name: string): string | null {
+    const figmaHeaders = (res as Response & { headersObject?: Record<string, string> }).headersObject
+    if (figmaHeaders) return figmaHeaders[name.toLowerCase()] ?? null
+    return res.headers?.get?.(name) ?? null
   }
 
   refresh(): Promise<IPluginSession> {

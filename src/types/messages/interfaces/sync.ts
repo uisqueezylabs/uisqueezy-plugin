@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import type { IPushDecisions, IPushReview, IPushSummary } from '@/shared'
+import type { IPushDecisions, IPushReview, IPushSummary, ISyncDiff } from '@/shared'
 
 import type { IProjectConfig } from '../../config'
 import type { ITokenResponse } from '../../tokens'
@@ -42,4 +42,22 @@ export interface IPushApplyMessage {
 
 export interface IPushCancelMessage {
   type: 'push-cancel'
+}
+
+/** Compares the open file with its linked project (free: nothing is written or charged). */
+export interface IFetchSyncDiffMessage {
+  type: 'fetch-sync-diff'
+  projectId: string
+}
+
+export interface ISyncDiffSuccessMessage {
+  type: 'sync-diff-success'
+  projectId: string
+  diff: ISyncDiff
+}
+
+export interface ISyncDiffErrorMessage {
+  type: 'sync-diff-error'
+  projectId: string
+  message: string
 }

@@ -1,0 +1,104 @@
+{
+	"schemaVersion": 3,
+	"file": { "uisqueezyFileId": "9b2e6c1a-4f53-4d0e-9a51-6f3f2b1c7d10", "key": null },
+	"manifestGeneratedAt": "2026-12-10T12:00:00.000Z",
+	"collections": [
+		{
+			"collectionId": "c0a80000-0000-4000-8000-000000000001",
+			"figmaCollectionId": "VariableCollectionId:1:2",
+			"modes": { "m-light": "1:0", "m-dark": "1:1" }
+		},
+		{
+			"collectionId": "c0a80000-0000-4000-8000-000000000002",
+			"figmaCollectionId": "VariableCollectionId:4:0",
+			"figmaKey": "ab12cd34",
+			"modes": { "m-value": "4:0" }
+		}
+	],
+	"results": [
+		{
+			"status": "updated",
+			"tokenId": "6f0c0000-0000-4000-8000-000000000500",
+			"manifestHash": "3f2a9c1e",
+			"figmaVariableId": "VariableID:1:10",
+			"valuesByMode": {
+				"1:0": { "value": { "r": 0.3882, "g": 0.4, "b": 0.9451, "a": 1 } },
+				"1:1": { "value": { "r": 0.5059, "g": 0.549, "b": 0.9725, "a": 1 } }
+			}
+		},
+		{
+			"status": "created",
+			"tokenId": "6f0c0000-0000-4000-8000-000000000501",
+			"manifestHash": "9b77d0aa",
+			"figmaVariableId": "VariableID:1:20",
+			"figmaKey": "k120",
+			"valuesByMode": {
+				"1:0": {
+					"alias": "VariableID:1:10",
+					"resolvedValue": { "r": 0.3882, "g": 0.4, "b": 0.9451, "a": 1 }
+				},
+				"1:1": {
+					"alias": "VariableID:1:10",
+					"resolvedValue": { "r": 0.5059, "g": 0.549, "b": 0.9725, "a": 1 }
+				}
+			}
+		},
+		{
+			"status": "skipped_conflict",
+			"tokenId": "6f0c0000-0000-4000-8000-000000000600",
+			"manifestHash": "11aa22bb"
+		},
+		{
+			"status": "deleted",
+			"tokenId": "6f0c0000-0000-4000-8000-000000000999",
+			"figmaVariableId": "VariableID:1:99"
+		}
+	],
+	"styleResults": [
+		{
+			"status": "updated",
+			"styleId": "5d1e0000-0000-4000-8000-000000000001",
+			"manifestHash": "h-style-1",
+			"figmaStyleId": "S:aa11,1:5",
+			"state": {
+				"name": "Heading/H1",
+				"fontName": { "family": "Inter", "style": "Semi Bold" },
+				"fontSize": 32,
+				"lineHeight": { "unit": "PERCENT", "value": 120 },
+				"letterSpacing": { "unit": "PIXELS", "value": -0.5 },
+				"paragraphSpacing": 0,
+				"paragraphIndent": 0,
+				"textCase": "ORIGINAL",
+				"textDecoration": "NONE",
+				"boundVariables": { "fontSize": { "id": "VariableID:1:12" } }
+			}
+		},
+		{
+			"status": "created",
+			"styleId": "5d1e0000-0000-4000-8000-000000000002",
+			"manifestHash": "h-style-2",
+			"figmaStyleId": "S:ff66,1:20",
+			"figmaKey": "ff66",
+			"state": {
+				"name": "Elevation/2",
+				"effects": [
+					{
+						"type": "DROP_SHADOW",
+						"color": { "r": 0, "g": 0, "b": 0, "a": 0.1 },
+						"offset": { "x": 0, "y": 4 },
+						"radius": 6,
+						"spread": -1,
+						"visible": true,
+						"blendMode": "NORMAL",
+						"boundVariables": { "color": { "id": "VariableID:1:10" } }
+					}
+				]
+			}
+		},
+		{
+			"status": "deleted",
+			"styleId": "5d1e0000-0000-4000-8000-000000000099",
+			"figmaStyleId": "S:ee55,1:9"
+		}
+	]
+}

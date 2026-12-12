@@ -9,7 +9,8 @@ import { SyncResultText } from './sync-result.text'
 
 export { SyncResultText }
 
-export const OUTDATED_ACK_MESSAGE = SyncResultText.OUTDATED_ACK
+/** The OUTDATED_ACK text in the current language. */
+export const outdatedAckMessage = (): string => SyncResultText.OUTDATED_ACK
 export const rejectionText = SyncResultText.rejection.bind(SyncResultText)
 export const unsupportedText = SyncResultText.unsupported.bind(SyncResultText)
 export const warningTag = SyncResultText.warningTag.bind(SyncResultText)

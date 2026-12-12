@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import type { ITranslate } from '@/i18n'
 import type { ISettingsState } from '@/screens/settings/types'
 import { ActionGate } from '@/shared'
 import type { IConfig, IPluginCapabilities, IStatItem } from '@/types'
@@ -46,13 +47,13 @@ export function withSelectedProject(config: IConfig, projectId: string): IConfig
 }
 
 /** Role and plan rows of the Access section; credits only on a free plan without a trial. */
-export function buildAccessItems(caps: IPluginCapabilities): IStatItem[] {
+export function buildAccessItems(caps: IPluginCapabilities, { t }: ITranslate): IStatItem[] {
   const plan = sentenceCase(caps.planType)
   return [
-    { label: 'Role', value: caps.role ? sentenceCase(caps.role) : 'None' },
-    { label: 'Plan', value: caps.isTrialActive ? `${plan} trial` : plan },
+    { label: t('settings.access.role'), value: caps.role ? sentenceCase(caps.role) : t('settings.access.none') },
+    { label: t('settings.access.plan'), value: caps.isTrialActive ? t('settings.access.trial', { plan }) : plan },
     ...(caps.planType === 'FREE' && !caps.isTrialActive
-      ? [{ label: 'Credits left today', value: String(caps.credits.balance) }]
+      ? [{ label: t('settings.access.creditsToday'), value: String(caps.credits.balance) }]
       : []),
   ]
 }

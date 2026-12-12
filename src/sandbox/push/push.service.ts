@@ -17,12 +17,13 @@ import {
   type IFigmaPushManifest,
 } from '@contract'
 import { ApiError, NetworkError } from '@/api'
+import { CURRENT } from '@/i18n/i18n'
 import {
   type IAckOutcome,
   type IPushDecisions,
   type IPushSummary,
   KEEP_EVERYTHING,
-  LINK_FIRST_MESSAGE,
+  linkFirstMessage,
   MAX_SUMMARY_ITEMS,
   rejectionText,
   unsupportedText,
@@ -35,6 +36,7 @@ import type {
   IPushContext,
   IPushFigmaApi,
   IPushTransport,
+  PendingAck,
 } from './interfaces'
 import { PushReviewer } from './reviewers/push.reviewer'
 
@@ -42,14 +44,14 @@ import { PushReviewer } from './reviewers/push.reviewer'
  * Orchestrates push: fetch manifest, review, apply, ack, and pending-ack flush.
  */
 export class PushService {
-  static outdatedCount(result: IFigmaPushAckResult | undefined): number {
+  static outdatedCount(result: { rejected?: ReadonlyArray<{ code: string }> } | undefined): number {
     return (result?.rejected ?? []).filter((item) => item.code === 'OUTDATED_ACK').length
   }
 
   static async fetchManifest(projectId: string, transport: IPushTransport): Promise<IFigmaPushManifest> {
     const manifest = await transport.request<IFigmaPushManifest>(PushService.paths(projectId).manifest)
     if (manifest?.schemaVersion !== FIGMA_PUSH_SCHEMA_VERSION || !Array.isArray(manifest.variables)) {
-      throw new ApiError(502, 'UISqueezy sent an unexpected token list. Update the plugin and try again.')
+      throw new ApiError(502, CURRENT.t('messages.push.unexpected'))
     }
     return manifest
   }
@@ -60,12 +62,12 @@ export class PushService {
    */
   static async sendAck(
     projectId: string,
-    ack: IFigmaPushAck,
+    ack: PendingAck,
     transport: IPushTransport,
     store: IPendingAckStore,
   ): Promise<IAckOutcome> {
     try {
-      const result = await transport.request<IFigmaPushAckResult>(PushService.paths(projectId).ack, {
+      const result = await transport.request<NonNullable<IAckOutcome['result']>>(PushService.paths(projectId).ack, {
         method: 'POST',
         body: ack,
         retryOnRateLimit: false,
@@ -151,9 +153,9 @@ export class PushService {
 
     await PushService.flushPendingAck(projectId, transport, pendingAcks).catch(() => null)
 
-    context.onProgress?.('Fetching tokens...')
+    context.onProgress?.(CURRENT.t('messages.push.fetching'), 'fetch')
     const manifest = await PushService.fetchManifest(projectId, transport)
-    context.onProgress?.('Checking the Figma file...')
+    context.onProgress?.(CURRENT.t('messages.push.checking'), 'check')
     const { review, goneVariableIds } = await PushReviewer.review(manifest, figmaApi)
     return { manifest, review, goneVariableIds }
   }
@@ -168,7 +170,7 @@ export class PushService {
     decisions: IPushDecisions = KEEP_EVERYTHING,
   ): Promise<IPushSummary> {
     const { projectId, transport, figmaApi, pendingAcks } = context
-    if (prepared.review.needsLinking && !decisions.allowUnlinked) throw new Error(LINK_FIRST_MESSAGE)
+    if (prepared.review.needsLinking && !decisions.allowUnlinked) throw new Error(linkFirstMessage())
 
     const offeredConflicts = new Set(prepared.review.conflicts.map((item) => item.tokenId))
     const offeredDeletions = new Set(prepared.review.deletions.map((item) => item.figmaVariableId))
@@ -182,7 +184,7 @@ export class PushService {
       onProgress: context.onProgress,
     })
 
-    context.onProgress?.('Recording the sync in UISqueezy...')
+    context.onProgress?.(CURRENT.t('messages.push.recording'), 'record')
     const outcome = await PushService.sendAck(projectId, applied.ack, transport, pendingAcks)
     return PushService.summarize(prepared.manifest, applied, outcome)
   }
@@ -194,7 +196,7 @@ export class PushService {
     return { manifest: prepared.manifest, summary }
   }
 
-  private static paths(projectId: string) {
+  static paths(projectId: string) {
     return {
       manifest: `/plugin/tokens/${projectId}?schemaVersion=${FIGMA_PUSH_SCHEMA_VERSION}`,
       ack: `/plugin/push/${projectId}/ack`,

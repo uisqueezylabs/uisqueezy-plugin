@@ -1,3 +1,6 @@
+import { useId } from 'react'
+import { useI18n } from '@/i18n'
+
 // -----------------------------------------------------------------
 
 // Copyright © 2026 UISqueezy Inc.
@@ -7,7 +10,7 @@
 import { mono, rowStyle } from '@/screens/home/components/push-review/review-styles'
 import { formatDeletedSince } from '@/screens/home/utils'
 import type { IDeletionReviewItem } from '@/shared'
-import { plural } from '@/utils'
+import { Checkbox } from '@/ui'
 
 interface IDeletionRowProps {
   item: IDeletionReviewItem
@@ -16,15 +19,18 @@ interface IDeletionRowProps {
 }
 
 export function DeletionRow({ item, checked, onToggle }: IDeletionRowProps) {
-  const details = [item.collectionName, formatDeletedSince(item.since)].filter(Boolean).join(' · ')
+  const i18n = useI18n()
+  const { t, tn } = i18n
+  const id = useId()
+  const details = [item.collectionName, formatDeletedSince(item.since, i18n, i18n.locale)].filter(Boolean).join(' · ')
   return (
-    <label style={rowStyle}>
-      <input
-        type="checkbox"
+    <label htmlFor={id} style={rowStyle}>
+      <Checkbox
+        id={id}
         checked={checked}
-        onChange={onToggle}
-        style={{ marginTop: 2 }}
-        aria-label={`Delete ${item.name} from Figma`}
+        onCheckedChange={onToggle}
+        className="mt-0.5"
+        aria-label={t('review.deleteFromFigma', { name: item.name })}
       />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span
@@ -46,7 +52,7 @@ export function DeletionRow({ item, checked, onToggle }: IDeletionRowProps) {
         )}
         {item.referencedBy > 0 && (
           <span style={{ display: 'block', marginTop: 2, fontSize: 10.5, color: 'var(--warning)' }}>
-            {plural(item.referencedBy, 'variable refers', 'variables refer')} to it in this file.
+            {tn('review.referencedBy', item.referencedBy)}
           </span>
         )}
       </span>

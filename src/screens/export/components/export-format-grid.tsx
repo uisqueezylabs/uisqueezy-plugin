@@ -1,0 +1,76 @@
+/*
+ * -----------------------------------------------------------------
+ * Copyright © 2026 UISqueezy Inc.
+ * Licensed under the MIT License. See LICENSE in the project root.
+ * -----------------------------------------------------------------
+ */
+
+import { ArrowUpRight, Braces, Check } from 'lucide-react'
+import { useI18n } from '@/i18n'
+import { EXPORT_FORMAT_LOGOS } from '@/screens/export/utils'
+import { ExportFormats } from '@/shared'
+import type { ExportFormatId } from '@/types'
+
+interface IExportFormatGridProps {
+  active: ExportFormatId
+  onSelect: (format: ExportFormatId) => void
+}
+
+/** Every export format as a card, like the web app's export page: name, what it is for and its logo. */
+export function ExportFormatGrid({ active, onSelect }: IExportFormatGridProps) {
+  const { t } = useI18n()
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 10 }}>
+      {ExportFormats.all.map((format) => {
+        const selected = format.id === active
+        const logo = EXPORT_FORMAT_LOGOS[format.id]
+        return (
+          <button
+            key={format.id}
+            type="button"
+            aria-pressed={selected}
+            className="uq-export-card"
+            onClick={() => onSelect(format.id)}
+          >
+            <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)' }}>{format.label}</span>
+            </span>
+            <span style={{ flex: 1, marginTop: 6, fontSize: 11, lineHeight: 1.45, color: 'var(--mid)' }}>
+              {t(`export.formats.${format.id}`)}
+            </span>
+            <span
+              style={{
+                marginTop: 12,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                fontSize: 11.5,
+                fontWeight: 700,
+                color: 'var(--ink)',
+              }}
+            >
+              {selected ? (
+                <>
+                  <Check size={13} aria-hidden="true" />
+                  {t('export.grid.selected')}
+                </>
+              ) : (
+                <>
+                  {t('export.grid.choose')}
+                  <ArrowUpRight size={13} aria-hidden="true" className="uq-export-card-arrow" />
+                </>
+              )}
+            </span>
+            <span aria-hidden="true" className="uq-export-card-logo">
+              {logo ? (
+                <img src={logo} alt="" width={22} height={22} style={{ objectFit: 'contain' }} />
+              ) : (
+                <Braces size={20} color="var(--ink)" />
+              )}
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}

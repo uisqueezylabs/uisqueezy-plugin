@@ -5,6 +5,10 @@
  * -----------------------------------------------------------------
  */
 
+import { RefreshCw } from 'lucide-react'
+import { Button, SearchInput } from '@/ui'
+import { cn } from '@/utils/cn'
+
 interface ICollectionsToolbarProps {
   title: string
   query: string
@@ -42,72 +46,23 @@ export function CollectionsToolbar({ title, query, isLoading, onQueryChange, onR
         {title}
       </span>
       <div style={{ flex: 1 }} />
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="icon"
+        title="Refresh collections"
+        aria-label="Refresh collections"
         onClick={onRefresh}
         disabled={isLoading}
-        title="Refresh collections"
-        style={{
-          width: 30,
-          height: 30,
-          border: '1px solid var(--line)',
-          borderRadius: 8,
-          background: 'var(--bg)',
-          color: isLoading ? 'var(--accent)' : 'var(--mid)',
-          cursor: isLoading ? 'default' : 'pointer',
-          opacity: isLoading ? 0.65 : 1,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-        }}
+        className={cn('size-7.5 text-muted-foreground', isLoading && 'text-foreground')}
       >
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M13 8a5 5 0 1 1-1.45-3.53" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          <path
-            d="M13 3.5V6h-2.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-      <label
-        style={{
-          width: 'clamp(160px, 28vw, 260px)',
-          height: 30,
-          border: '1px solid var(--line)',
-          borderRadius: 8,
-          background: 'var(--bg)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          padding: '0 10px',
-          color: 'var(--line-2)',
-          minWidth: 0,
-        }}
-      >
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
-          <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-        <input
-          value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Search tokens..."
-          style={{
-            width: '100%',
-            minWidth: 0,
-            border: 'none',
-            outline: 'none',
-            background: 'transparent',
-            color: 'var(--ink-2)',
-            fontSize: 12,
-            fontFamily: 'inherit',
-          }}
-        />
-      </label>
+        <RefreshCw className={isLoading ? 'uq-spin' : undefined} aria-hidden="true" />
+      </Button>
+      <SearchInput
+        value={query}
+        onChange={(event) => onQueryChange(event.target.value)}
+        placeholder="Search tokens..."
+        style={{ width: 'clamp(160px, 28vw, 260px)' }}
+      />
     </div>
   )
 }

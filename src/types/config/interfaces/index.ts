@@ -11,6 +11,7 @@ export type {
   IPluginCapabilities,
   Permission,
   PluginGateReason,
+  TokenModel,
 } from './capabilities'
 export type { IConfig, IStoredConfig } from './config'
 export type { IOrganizationSummary, IProjectConfig, IProjectSummary } from './project'

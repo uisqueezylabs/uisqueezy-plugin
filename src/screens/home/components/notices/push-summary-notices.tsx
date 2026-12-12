@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+import { useI18n } from '@/i18n'
 import { Notice } from '@/screens/home/components/notices/notice'
 import { buildPushNotices } from '@/screens/home/utils'
 import type { IPushSummary } from '@/shared'
@@ -14,7 +15,7 @@ interface IPushSummaryNoticesProps {
 }
 
 export function PushSummaryNotices({ summary }: IPushSummaryNoticesProps) {
-  const notices = buildPushNotices(summary)
+  const notices = buildPushNotices(summary, useI18n())
   if (!notices.length) return null
   return (
     <>

@@ -5,4 +5,4 @@
  * -----------------------------------------------------------------
  */
 
-export type { IStatItem, NoticeTone, Screen, StatusType } from './interfaces'
+export type { IStatItem, Locale, NoticeTone, Screen, StatusType } from './interfaces'

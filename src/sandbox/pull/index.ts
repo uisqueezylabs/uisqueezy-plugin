@@ -22,3 +22,12 @@ export { PullCollectionMapper } from './mappers/pull-collection.mapper'
 export { FigmaVariableSource } from './providers/figma-variable.source'
 export { ModeContext } from './providers/mode.context'
 export { PullService } from './pull.service'
+export {
+  FigmaPullSourceV3,
+  type IPullSourceV3,
+  type IPullV3Options,
+  PullCollectorV3,
+  PullLinksWriter,
+  PullStyleMapper,
+  PullVariableMapper,
+} from './v3'

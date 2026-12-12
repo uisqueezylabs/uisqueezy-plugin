@@ -1,6 +1,6 @@
 # UISqueezy Figma plugin
 
-Figma plugin that syncs design tokens with UISqueezy. The UI app is in `src/` (`ui.tsx`); the Figma sandbox entry is `src/code.ts` with domains in `src/sandbox/` (`@sandbox/`). UI-safe sync types and pure helpers live in `src/shared/` (`@/shared`). The backend wire contract stays in root `contract/` (`@contract`: `collections/`, `pull/`, `push/`, `__fixtures__/`). Tests are in `__tests__/`, static files in `assets/`.
+Figma plugin that syncs design tokens with UISqueezy. The UI app is in `src/` (`main.tsx`, shadcn/ui components in `src/ui`); the Figma sandbox entry is `src/code.ts` with domains in `src/sandbox/` (`@sandbox/`). UI-safe sync types and pure helpers live in `src/shared/` (`@/shared`). The backend wire contract stays in root `contract/` (`@contract`: `collections/`, `pull/`, `push/`, `__fixtures__/`). Tests are in `__tests__/`, static files in `assets/`.
 
 ## Agent rules
 

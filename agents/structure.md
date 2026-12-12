@@ -6,7 +6,8 @@ Where code goes in `src/` (UI + sandbox), and root `contract/`. Read this before
 
 ```
 src/                      App root; alias `@/`
-  ui.tsx                  UI iframe entry; renders <App />
+  main.tsx                UI iframe entry; renders <App />
+  ui/                     shadcn/ui components (Button, Select, ...), import from @/ui
   code.ts                 Figma sandbox entry (no React); built to dist/code.js
   app.tsx                 Root component: calls usePluginController and lays out the shell
   screens/                One folder per screen
@@ -104,7 +105,7 @@ contract/                 Backend wire contract at repo root (partly generated);
 - Renaming a file only by letter case (`Icons.tsx` → `icons.tsx`) is not seen by git on Windows. Use `git mv` for it, or move through a temporary name.
 - Hooks: camelCase `use*.ts`, named exactly like the one hook they export (`useTokenModules.ts` exports `useTokenModules`).
 - Everything else: kebab-case `.ts` (`project-config.ts`).
-- Use named exports. `app.tsx` keeps its default export for `ui.tsx`.
+- Use named exports. `app.tsx` keeps its default export for `main.tsx`.
 
 ## Imports
 

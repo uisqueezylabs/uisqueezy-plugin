@@ -5,6 +5,7 @@
  * -----------------------------------------------------------------
  */
 
+export type { Locale } from './locale'
 export type { NoticeTone } from './notice'
 export type { Screen } from './screen'
 export type { IStatItem } from './stat-item'

@@ -7,10 +7,23 @@
 
 import type { IPluginLogoutMessage, ISelectOrganizationMessage, IStartPluginLoginMessage } from './auth'
 import type { IFetchCollectionDetailMessage, IFetchCollectionsMessage } from './collections'
-import type { ISaveConfigMessage } from './config'
+import type { ICreateProjectMessage, ISaveConfigMessage } from './config'
+import type {
+  IDeleteTokenMessage,
+  IFetchDesignTokensMessage,
+  IRenewFileIdentityMessage,
+  ISaveTokenMessage,
+} from './design-tokens'
+import type { IFetchDevNamesMessage } from './dev-mode'
+import type {
+  IFetchExportModesMessage,
+  IFetchLocalExportMessage,
+  IRunExportBundleMessage,
+  IRunExportMessage,
+} from './export'
 import type { IPullMessage } from './pull'
-import type { ICancelMessage, ICopyMessage, IDisconnectMessage, IResizeUIMessage } from './shell'
-import type { IPushApplyMessage, IPushCancelMessage, ISyncMessage } from './sync'
+import type { ICancelMessage, ICopyMessage, IDisconnectMessage, IResizeUIMessage, ISetLocaleMessage } from './shell'
+import type { IFetchSyncDiffMessage, IPushApplyMessage, IPushCancelMessage, ISyncMessage } from './sync'
 import type { IFetchModuleMessage } from './tokens'
 
 export type PluginMessage =
@@ -21,6 +34,17 @@ export type PluginMessage =
   | IFetchModuleMessage
   | IFetchCollectionsMessage
   | IFetchCollectionDetailMessage
+  | IFetchDesignTokensMessage
+  | ISaveTokenMessage
+  | IDeleteTokenMessage
+  | IFetchDevNamesMessage
+  | IRenewFileIdentityMessage
+  | IFetchExportModesMessage
+  | IRunExportMessage
+  | IRunExportBundleMessage
+  | IFetchLocalExportMessage
+  | IFetchSyncDiffMessage
+  | ICreateProjectMessage
   | IStartPluginLoginMessage
   | ISelectOrganizationMessage
   | IPluginLogoutMessage
@@ -29,3 +53,4 @@ export type PluginMessage =
   | ISaveConfigMessage
   | IDisconnectMessage
   | IResizeUIMessage
+  | ISetLocaleMessage

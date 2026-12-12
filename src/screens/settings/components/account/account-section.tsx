@@ -5,9 +5,10 @@
  * -----------------------------------------------------------------
  */
 
-import { Avatar } from '@/components/avatar'
-import { SectionLabel } from '@/screens/settings/components/section-label'
+import { PageSection, SettingRow } from '@/components/page'
+import { useI18n } from '@/i18n'
 import type { IPluginSessionUser } from '@/types'
+import { Button } from '@/ui'
 
 interface IAccountSectionProps {
   user: IPluginSessionUser | undefined
@@ -15,42 +16,17 @@ interface IAccountSectionProps {
 }
 
 export function AccountSection({ user, onLogout }: IAccountSectionProps) {
+  const { t } = useI18n()
   return (
-    <>
-      <SectionLabel first>Account</SectionLabel>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
-        <Avatar name={user?.name || user?.email} size={32} fontSize={12} round />
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div
-            style={{
-              fontSize: 12.5,
-              fontWeight: 700,
-              color: 'var(--ink)',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {user?.name || user?.email}
-          </div>
-          {user?.name && (
-            <div
-              style={{
-                fontSize: 11,
-                color: 'var(--mid)',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {user.email}
-            </div>
-          )}
-        </div>
-        <button type="button" className="uq-btn uq-btn-outline" style={{ height: 30 }} onClick={onLogout}>
-          Sign out
-        </button>
-      </div>
-    </>
+    <PageSection label={t('settings.account.label')}>
+      <SettingRow
+        title={user?.name || user?.email}
+        description={user?.name ? user.email : t('settings.account.signedIn')}
+      >
+        <Button variant="outline" onClick={onLogout}>
+          {t('settings.account.signOut')}
+        </Button>
+      </SettingRow>
+    </PageSection>
   )
 }

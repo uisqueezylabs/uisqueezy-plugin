@@ -22,7 +22,7 @@ src/code.ts                Thin entry: void new PluginHost().start()
 
 ```
 src/
-  ui.tsx
+  main.tsx
   code.ts
   types/                          NestJS-style domains + interfaces/ (app-wide shapes)
     index.ts                      @/types public barrel

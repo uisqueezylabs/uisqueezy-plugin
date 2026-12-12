@@ -16,7 +16,7 @@
  * JSON şemaları: push-manifest.schema.json, push-ack.schema.json
  */
 
-import type { FigmaValuesByMode, IFigmaPullCollection } from '../pull/pull-payload';
+import type { IFigmaPullCollection, FigmaValuesByMode } from '../pull/pull-payload';
 
 export const FIGMA_PUSH_SCHEMA_VERSION = 2 as const;
 

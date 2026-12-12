@@ -7,7 +7,7 @@
 
 import { ApiClient } from './api.client'
 
-export type { IApiClient, IApiClientOptions, IRequestOptions, ISessionStore } from './interfaces'
+export type { IApiClient, IApiClientOptions, IApiTextResponse, IRequestOptions, ISessionStore } from './interfaces'
 export { ApiClient }
 
 export const PLUGIN_VERSION_HEADER = ApiClient.VERSION_HEADER

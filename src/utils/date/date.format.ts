@@ -5,52 +5,40 @@
  * -----------------------------------------------------------------
  */
 
-/** Local date/time labels for sync and collection UIs. */
-export class DateFormat {
-  private static readonly MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+import { CURRENT, currentLocale, type ITranslate } from '@/i18n'
 
+/** Local date/time labels for sync and collection UIs, in the UI language. */
+export class DateFormat {
   /**
-   * Formats a Date into a human-readable last-synced string.
-   *
-   * Examples:
-   *   Today at 14:05
-   *   Yesterday at 09:30
-   *   Apr 18 at 11:20
-   *   Jan 3, 2025 at 08:00
+   * Formats a Date into a human-readable last-synced string, e.g. `Today at 14:05`, `Yesterday at 09:30`,
+   * `Apr 18 at 11:20` or `Jan 3, 2025 at 08:00` (words and month names follow the UI language).
    */
-  static syncTime(date: Date): string {
+  static syncTime(date: Date, { t }: ITranslate = CURRENT, locale: string = currentLocale()): string {
     const now = new Date()
 
     const pad = (n: number) => String(n).padStart(2, '0')
     const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`
 
-    const isToday =
-      date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate()
+    const sameDay = (a: Date, b: Date) =>
+      a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
 
-    if (isToday) return `Today at ${time}`
+    if (sameDay(date, now)) return t('sync.today', { time })
 
     const yesterday = new Date(now)
     yesterday.setDate(now.getDate() - 1)
-    const isYesterday =
-      date.getFullYear() === yesterday.getFullYear() &&
-      date.getMonth() === yesterday.getMonth() &&
-      date.getDate() === yesterday.getDate()
+    if (sameDay(date, yesterday)) return t('sync.yesterday', { time })
 
-    if (isYesterday) return `Yesterday at ${time}`
-
-    const month = DateFormat.MONTHS[date.getMonth()]
-    const day = date.getDate()
-
-    if (date.getFullYear() === now.getFullYear()) {
-      return `${month} ${day} at ${time}`
-    }
-
-    return `${month} ${day}, ${date.getFullYear()} at ${time}`
+    const day = date.toLocaleDateString(locale, {
+      month: 'short',
+      day: 'numeric',
+      ...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+    })
+    return t('sync.onDate', { date: day, time })
   }
 
   /** Short local date and time, e.g. `Mar 4, 10:20 AM`. */
   static shortDateTime(value: string | Date): string {
-    return new Date(value).toLocaleString([], {
+    return new Date(value).toLocaleString(currentLocale(), {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',

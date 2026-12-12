@@ -5,9 +5,14 @@
  * -----------------------------------------------------------------
  */
 
+import { Avatar } from '@/components/avatar'
+import { PageFrame, PageHeader } from '@/components/page'
+import { useI18n } from '@/i18n'
 import {
   AccessSection,
   AccountSection,
+  FileIdentitySection,
+  LanguageSection,
   OrganizationSection,
   ProjectSection,
   SettingsActions,
@@ -28,6 +33,8 @@ interface ISettingsScreenProps {
   authMessage: string | null
   authError?: string | null
   signInNotice?: string | null
+  /** Set for projects on the design tokens model. */
+  onRenewFileIdentity?: () => void
 }
 
 export function SettingsScreen({
@@ -42,7 +49,10 @@ export function SettingsScreen({
   authMessage,
   authError,
   signInNotice,
+  onRenewFileIdentity,
 }: ISettingsScreenProps) {
+  const i18n = useI18n()
+  const { t } = i18n
   const state = getSettingsState(config)
 
   const selectProject = (projectId: string) => {
@@ -54,36 +64,58 @@ export function SettingsScreen({
 
   if (!state.isSignedIn) {
     return (
-      <SettingsSignIn authMessage={authMessage} authError={authError} signInNotice={signInNotice} onSignIn={onSignIn} />
+      <PageFrame>
+        <PageHeader
+          leading={<Avatar name="UISqueezy" size={40} fontSize={16} round />}
+          title={t('settings.title')}
+          description={t('settings.descriptionSignedOut')}
+        />
+        <LanguageSection />
+        <SettingsSignIn
+          authMessage={authMessage}
+          authError={authError}
+          signInNotice={signInNotice}
+          onSignIn={onSignIn}
+        />
+      </PageFrame>
     )
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-        <AccountSection user={state.user} onLogout={onLogout} />
-        {state.organizations.length > 1 && (
-          <OrganizationSection
-            organizations={state.organizations}
-            organizationId={state.organizationId}
-            onSelect={onSelectOrganization}
-          />
-        )}
-        <ProjectSection
-          projects={config.availableProjects}
-          selectedProjectId={config.projectId}
-          onSelect={selectProject}
-          onRemove={onRemoveProject}
+    <PageFrame
+      footer={
+        <SettingsActions
+          state={state}
+          hasProject={!!config.projectId}
+          onSave={() => onSave(config)}
+          onSaveAndSync={() => onSaveAndSync(config)}
         />
-        {state.activeProject && config.capabilities && <AccessSection items={buildAccessItems(config.capabilities)} />}
-      </div>
-
-      <SettingsActions
-        state={state}
-        hasProject={!!config.projectId}
-        onSave={() => onSave(config)}
-        onSaveAndSync={() => onSaveAndSync(config)}
+      }
+    >
+      <PageHeader
+        leading={<Avatar name={state.user?.name || state.user?.email} size={40} fontSize={16} round />}
+        title={t('settings.title')}
+        description={t('settings.description')}
       />
-    </div>
+      <AccountSection user={state.user} onLogout={onLogout} />
+      <LanguageSection />
+      {state.organizations.length > 1 && (
+        <OrganizationSection
+          organizations={state.organizations}
+          organizationId={state.organizationId}
+          onSelect={onSelectOrganization}
+        />
+      )}
+      <ProjectSection
+        projects={config.availableProjects}
+        selectedProjectId={config.projectId}
+        onSelect={selectProject}
+        onRemove={onRemoveProject}
+      />
+      {state.activeProject && config.capabilities && (
+        <AccessSection items={buildAccessItems(config.capabilities, i18n)} />
+      )}
+      {state.activeProject && onRenewFileIdentity && <FileIdentitySection onRenew={onRenewFileIdentity} />}
+    </PageFrame>
   )
 }

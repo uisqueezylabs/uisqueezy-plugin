@@ -5,4 +5,4 @@
  * -----------------------------------------------------------------
  */
 
-export type { IApiClient, IApiClientOptions, IRequestOptions, ISessionStore } from './client'
+export type { IApiClient, IApiClientOptions, IApiTextResponse, IRequestOptions, ISessionStore } from './client'

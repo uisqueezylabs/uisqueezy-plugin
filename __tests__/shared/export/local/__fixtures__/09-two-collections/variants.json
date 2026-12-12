@@ -1,0 +1,32 @@
+[
+ {
+  "name": "default"
+ },
+ {
+  "name": "only-theme",
+  "collections": [
+   "Theme"
+  ]
+ },
+ {
+  "name": "modes-none",
+  "modes": [
+   "theme/light"
+  ],
+  "formats": [
+   "css",
+   "scss",
+   "less",
+   "tailwind",
+   "ts",
+   "js",
+   "dts",
+   "swift",
+   "kotlin"
+  ]
+ },
+ {
+  "name": "resolve",
+  "resolveAliases": true
+ }
+]

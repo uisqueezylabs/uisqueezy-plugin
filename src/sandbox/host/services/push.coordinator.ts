@@ -5,9 +5,21 @@
  * -----------------------------------------------------------------
  */
 
-import { type IPushDecisions, type IPushSummary, OUTDATED_ACK_MESSAGE } from '@/shared'
+import { CURRENT } from '@/i18n/i18n'
+import { type IPushDecisions, type IPushSummary, outdatedAckMessage, TokenModelRoute } from '@/shared'
 import type { ISyncMessage } from '@/types'
-import { FigmaVariablesGateway, figmaPendingAckStore, type IPushContext, PushReviewer, PushService } from '../../push'
+import { FileIdentity } from '../../figma'
+import {
+  FigmaStylesGateway,
+  FigmaVariablesGateway,
+  figmaPendingAckStore,
+  type IPreparedPush,
+  type IPreparedPushV3,
+  type IPushContext,
+  PushReviewer,
+  PushService,
+  PushServiceV3,
+} from '../../push'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
 import { uiMessenger } from '../messengers'
@@ -34,7 +46,7 @@ export class PushCoordinator {
   async beginSync(msg: ISyncMessage): Promise<void> {
     try {
       this.ctx.clearPendingPush()
-      await this.projects.assertActionAllowed(msg.projectId, 'syncToFigma')
+      const capabilities = await this.projects.assertActionAllowed(msg.projectId, 'syncToFigma')
 
       await this.ctx.persistConfig({
         ...(this.ctx.storedConfig || this.ctx.emptyConfig()),
@@ -48,10 +60,14 @@ export class PushCoordinator {
         projectId: msg.projectId,
         transport: this.ctx.pushTransport,
         figmaApi: new FigmaVariablesGateway(),
+        styleApi: new FigmaStylesGateway(),
         pendingAcks: figmaPendingAckStore,
-        onProgress: (message) => uiMessenger.send({ type: 'progress', message }),
+        onProgress: (message, stage) => uiMessenger.send({ type: 'progress', message, stage }),
       }
-      const prepared = await PushService.prepare(context)
+      const prepared =
+        TokenModelRoute.syncVersion(capabilities) === 3
+          ? await PushServiceV3.prepare(context, { uisqueezyFileId: FileIdentity.ensure(), key: figma.fileKey ?? null })
+          : await PushService.prepare(context)
 
       if (PushReviewer.needed(prepared.review)) {
         this.ctx.pendingPush = { context, prepared, request: msg, preparedAt: Date.now() }
@@ -59,7 +75,7 @@ export class PushCoordinator {
         return
       }
 
-      await this.finishSync(msg, await PushService.complete(context, prepared))
+      await this.finishSync(msg, await PushCoordinator.complete(context, prepared), PushCoordinator.isV3(prepared))
     } catch (err: unknown) {
       console.error('[UISqueezy] Sync error:', err)
       HostErrorReporter.report(await this.projects.explainForbidden(err, msg.projectId, 'syncToFigma'))
@@ -76,14 +92,14 @@ export class PushCoordinator {
     ) {
       uiMessenger.send({
         type: 'error',
-        message: 'This review has expired. Sync to Figma again to see the latest changes.',
+        message: CURRENT.t('messages.push.expired'),
       })
       return
     }
     try {
       await this.projects.assertActionAllowed(projectId, 'syncToFigma')
-      const summary = await PushService.complete(prepared.context, prepared.prepared, decisions)
-      await this.finishSync(prepared.request, summary)
+      const summary = await PushCoordinator.complete(prepared.context, prepared.prepared, decisions)
+      await this.finishSync(prepared.request, summary, PushCoordinator.isV3(prepared.prepared))
     } catch (err: unknown) {
       console.error('[UISqueezy] Sync error:', err)
       HostErrorReporter.report(await this.projects.explainForbidden(err, projectId, 'syncToFigma'))
@@ -99,9 +115,9 @@ export class PushCoordinator {
     try {
       const outcome = await PushService.flushPendingAck(projectId, this.ctx.pushTransport, figmaPendingAckStore)
       if (PushService.outdatedCount(outcome?.result)) {
-        figma.notify(OUTDATED_ACK_MESSAGE, { timeout: 5000 })
+        figma.notify(outdatedAckMessage(), { timeout: 5000 })
       } else if (outcome?.state === 'recorded') {
-        figma.notify('An earlier sync is now recorded in UISqueezy', { timeout: 2000 })
+        figma.notify(CURRENT.t('messages.push.earlierRecorded'), { timeout: 2000 })
       }
     } catch (err) {
       console.warn('[UISqueezy] Stored push ack not sent yet:', HostErrorReporter.message(err))
@@ -109,8 +125,8 @@ export class PushCoordinator {
   }
 
   /** After a push: refresh the token list, project and capabilities, then tell the UI. */
-  private async finishSync(request: ISyncMessage, summary: IPushSummary): Promise<void> {
-    const tokens = await this.tokens.fetchAllTokens(request.projectId).catch(() => null)
+  private async finishSync(request: ISyncMessage, summary: IPushSummary, designTokens = false): Promise<void> {
+    const tokens = designTokens ? null : await this.tokens.fetchAllTokens(request.projectId).catch(() => null)
     const projectName = tokens?.projectName || request.projectName || ''
     await this.ctx.persistConfig({
       ...(this.ctx.storedConfig || this.ctx.emptyConfig()),
@@ -133,12 +149,25 @@ export class PushCoordinator {
     figma.notify(PushCoordinator.pushNotice(summary), { timeout: 2500 })
   }
 
+  private static complete(
+    context: IPushContext,
+    prepared: IPreparedPush | IPreparedPushV3,
+    decisions?: IPushDecisions,
+  ): Promise<IPushSummary> {
+    return PushCoordinator.isV3(prepared)
+      ? PushServiceV3.complete(context, prepared, decisions)
+      : PushService.complete(context, prepared, decisions)
+  }
+
+  private static isV3(prepared: IPreparedPush | IPreparedPushV3): prepared is IPreparedPushV3 {
+    return prepared.manifest.schemaVersion === 3
+  }
+
   private static pushNotice(summary: IPushSummary): string {
     const written = summary.created + summary.updated
-    if (summary.ack === 'pending_credits')
-      return 'Figma updated. UISqueezy records the sync once credits are available.'
-    if (summary.ack === 'pending_retry') return 'Figma updated. Recording the sync in UISqueezy will be retried.'
-    if (!written) return 'Figma Variables are already up to date'
-    return `${written} Figma variable${written === 1 ? '' : 's'} updated`
+    if (summary.ack === 'pending_credits') return CURRENT.t('messages.push.pendingCredits')
+    if (summary.ack === 'pending_retry') return CURRENT.t('messages.push.pendingRetry')
+    if (!written) return CURRENT.t('messages.push.upToDate')
+    return CURRENT.tn('messages.push.written', written)
   }
 }

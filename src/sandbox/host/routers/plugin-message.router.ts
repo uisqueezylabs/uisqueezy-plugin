@@ -7,14 +7,21 @@
 
 /// <reference types="@figma/plugin-typings" />
 
+import { i18n } from '@/i18n/i18n'
 import type { PluginMessage } from '@/types'
+import { DevModeHost } from '../../dev'
+import { FileLink } from '../../figma'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
 import type { AuthService } from '../services/auth.service'
+import type { ExportService } from '../services/export.service'
+import { LocalTokenWriter } from '../services/local-token.writer'
 import type { ProjectService } from '../services/project.service'
+import { ProjectTokenWriter } from '../services/project-token.writer'
 import type { PullCoordinator } from '../services/pull.coordinator'
 import type { PushCoordinator } from '../services/push.coordinator'
 import type { TokenService } from '../services/token.service'
+import { localeStore } from '../stores/locale.store'
 import { uiSizeStore } from '../stores/ui-size.store'
 
 /**
@@ -28,13 +35,24 @@ export class PluginMessageRouter {
     private readonly tokens: TokenService,
     private readonly pull: PullCoordinator,
     private readonly push: PushCoordinator,
-  ) {}
+    private readonly exports: ExportService,
+  ) {
+    this.projectTokens = new ProjectTokenWriter(ctx, projects)
+  }
+
+  private readonly projectTokens: ProjectTokenWriter
 
   async handle(msg: PluginMessage): Promise<void> {
     if (msg.type === 'resize-ui') {
       const size = uiSizeStore.normalize({ width: msg.width, height: msg.height })
       figma.ui.resize(size.width, size.height)
       if (msg.persist) await uiSizeStore.save(size)
+      return
+    }
+
+    if (msg.type === 'set-locale') {
+      await i18n.changeLanguage(msg.locale)
+      if (msg.persist !== false) await localeStore.save(msg.locale)
       return
     }
 
@@ -88,9 +106,15 @@ export class PluginMessageRouter {
         projects,
       })
 
+      if (!msg.projectId) FileLink.clear()
       if (this.ctx.storedConfig?.session && msg.projectId) {
         await this.projects.fetchProjectsAndCapabilities(msg.projectId).catch((err) => HostErrorReporter.report(err))
       }
+      return
+    }
+
+    if (msg.type === 'create-project') {
+      await this.projects.createProject(msg.name.trim())
       return
     }
 
@@ -111,6 +135,60 @@ export class PluginMessageRouter {
 
     if (msg.type === 'fetch-collection-detail') {
       await this.tokens.handleFetchCollectionDetail(msg.projectId, msg.collectionId)
+      return
+    }
+
+    if (msg.type === 'fetch-export-modes') {
+      await this.exports.handleFetchModes(msg.projectId)
+      return
+    }
+
+    if (msg.type === 'run-export') {
+      await this.exports.handleExport(msg.projectId, msg.requestId, msg.options)
+      return
+    }
+
+    if (msg.type === 'run-export-bundle') {
+      await this.exports.handleExportBundle(msg.projectId, msg.requestId, msg.options, msg.formats)
+      return
+    }
+
+    if (msg.type === 'fetch-sync-diff') {
+      await this.tokens.handleFetchSyncDiff(msg.projectId)
+      return
+    }
+
+    if (msg.type === 'fetch-local-export') {
+      await this.exports.handleFetchLocal(msg.requestId, msg.purpose, msg.formats)
+      return
+    }
+
+    if (msg.type === 'fetch-design-tokens') {
+      if (msg.source === 'figma') await this.tokens.handleFetchLocalDesignTokens()
+      else await this.tokens.handleFetchDesignTokens(msg.projectId)
+      return
+    }
+
+    if (msg.type === 'save-token') {
+      if (msg.projectId) await this.projectTokens.save(msg.requestId, msg.projectId, msg.draft)
+      else await LocalTokenWriter.save(msg.requestId, msg.draft)
+      return
+    }
+
+    if (msg.type === 'delete-token') {
+      if (msg.projectId) {
+        await this.projectTokens.remove(msg.requestId, msg.projectId, msg.variableId, msg.detachReference)
+      } else await LocalTokenWriter.remove(msg.requestId, msg.variableId)
+      return
+    }
+
+    if (msg.type === 'fetch-dev-names') {
+      await DevModeHost.sendNames()
+      return
+    }
+
+    if (msg.type === 'renew-file-identity') {
+      this.tokens.renewFileIdentity()
       return
     }
 

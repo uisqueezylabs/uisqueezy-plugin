@@ -7,6 +7,7 @@
 
 import { ApiError } from '@/api/errors/api.error'
 import type { IErrorEnvelope } from '@/api/http/interfaces/envelope'
+import { CURRENT } from '@/i18n/i18n'
 
 /**
  * Turns an error response into an `ApiError` with the message the plugin shows. The root
@@ -53,28 +54,28 @@ export class ApiErrorFactory {
     const { code, message } = envelope
 
     if (status === 402 || code === 'INSUFFICIENT_CREDITS') return ApiErrorFactory.creditMessage(envelope)
-    if (status === 429 || code === 'RATE_LIMITED') return 'Too many requests. Wait a moment and try again.'
+    if (status === 429 || code === 'RATE_LIMITED') return CURRENT.t('messages.api.rateLimited')
     if (status === 413) {
-      return (
-        'This Figma file sends more data than UISqueezy accepts at once (1 MB). ' +
-        'Try again with fewer variables or collections.'
-      )
+      return CURRENT.t('messages.api.tooLarge')
     }
-    if (code === 'INVALID_ID') return 'This project could not be found. Select the project again in Settings.'
-    if (status === 403) return message || 'You do not have permission to do this in this project.'
-    if (status === 404) return message || 'Not found. The project may have been deleted.'
-    if (status >= 500) return 'UISqueezy is having trouble right now. Try again in a minute.'
-    return message || `Request failed (HTTP ${status}).`
+    if (code === 'DESIGN_TOKENS_ENABLED') {
+      return CURRENT.t('messages.api.designTokensEnabled')
+    }
+    if (code === 'STORE_NOT_ENABLED') {
+      return CURRENT.t('messages.api.storeNotEnabled')
+    }
+    if (code === 'INVALID_ID') return CURRENT.t('messages.api.invalidId')
+    if (status === 403) return message || CURRENT.t('messages.api.forbidden')
+    if (status === 404) return message || CURRENT.t('messages.api.notFound')
+    if (status >= 500) return CURRENT.t('messages.api.server')
+    return message || CURRENT.t('messages.api.failed', { status })
   }
 
   private static creditMessage({ required, balance }: IErrorEnvelope): string {
     if (required !== undefined && balance !== undefined) {
-      return (
-        `Not enough credits: this action needs ${required}, you have ${balance}. ` +
-        'Wait for your credits to reset or upgrade your plan in UISqueezy.'
-      )
+      return CURRENT.t('messages.api.creditsNeeded', { required, balance })
     }
-    return 'Not enough credits for this action. Wait for your credits to reset or upgrade your plan in UISqueezy.'
+    return CURRENT.t('messages.api.credits')
   }
 
   private static pickNumber(value: unknown): number | undefined {

@@ -9,6 +9,9 @@ export type Permission = 'tokens:read' | 'tokens:edit'
 export type CreditAction = 'FIGMA_PLUGIN'
 export type PluginGateReason = null | 'permission_denied' | 'plan_limit' | 'insufficient_credits'
 
+/** Token model of a project: `design-tokens` syncs with Figma over v3, `legacy` over v2. */
+export type TokenModel = 'legacy' | 'design-tokens'
+
 export interface IPluginActionCapability {
   allowed: boolean
   reason: PluginGateReason
@@ -17,6 +20,8 @@ export interface IPluginActionCapability {
 
 export interface IPluginCapabilities {
   projectId: string
+  /** Absent on servers older than the design tokens model: treat as `legacy`. */
+  tokenModel?: TokenModel
   role: 'OWNER' | 'ADMIN' | 'EDITOR' | 'VIEWER' | null
   planType: 'FREE' | 'PRO' | 'TEAM'
   isTrialActive: boolean

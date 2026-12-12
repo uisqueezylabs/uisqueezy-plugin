@@ -1,0 +1,656 @@
+{
+  "version": "2025.10",
+  "name": "test-file",
+  "sets": {
+    "base": {
+      "sources": [
+        {
+          "color": {
+            "primary": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.1451,
+                  0.3882,
+                  0.9216
+                ],
+                "hex": "#2563eb"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:1",
+                  "source": "custom",
+                  "module": "color",
+                  "path": "color/primary"
+                }
+              }
+            },
+            "primary-hover": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.1137,
+                  0.3059,
+                  0.8471
+                ],
+                "hex": "#1d4ed8"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:2",
+                  "source": "custom",
+                  "module": "color",
+                  "path": "color/primary-hover"
+                }
+              }
+            },
+            "secondary": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9765,
+                  0.451,
+                  0.0863
+                ],
+                "hex": "#f97316"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:3",
+                  "source": "custom",
+                  "module": "color",
+                  "path": "color/secondary"
+                }
+              }
+            },
+            "background": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  1,
+                  1,
+                  1
+                ],
+                "hex": "#ffffff"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:4",
+                  "source": "custom",
+                  "module": "color",
+                  "path": "color/background"
+                }
+              }
+            },
+            "surface": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9725,
+                  0.9804,
+                  0.9882
+                ],
+                "hex": "#f8fafc"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:5",
+                  "source": "custom",
+                  "module": "color",
+                  "path": "color/surface"
+                }
+              }
+            },
+            "text": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.0588,
+                  0.0902,
+                  0.1647
+                ],
+                "hex": "#0f172a"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:6",
+                  "source": "custom",
+                  "module": "color",
+                  "path": "color/text"
+                }
+              }
+            },
+            "text-muted": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.3922,
+                  0.4549,
+                  0.5451
+                ],
+                "hex": "#64748b"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:7",
+                  "source": "custom",
+                  "module": "color",
+                  "path": "color/text-muted"
+                }
+              }
+            },
+            "border": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8863,
+                  0.9098,
+                  0.9412
+                ],
+                "hex": "#e2e8f0"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:8",
+                  "source": "custom",
+                  "module": "color",
+                  "path": "color/border"
+                }
+              }
+            },
+            "success": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.0863,
+                  0.6392,
+                  0.2902
+                ],
+                "hex": "#16a34a"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:9",
+                  "source": "custom",
+                  "module": "color",
+                  "path": "color/success"
+                }
+              }
+            },
+            "warning": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.7922,
+                  0.5412,
+                  0.0157
+                ],
+                "hex": "#ca8a04"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:10",
+                  "source": "custom",
+                  "module": "color",
+                  "path": "color/warning"
+                }
+              }
+            },
+            "danger": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8627,
+                  0.149,
+                  0.149
+                ],
+                "hex": "#dc2626"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:11",
+                  "source": "custom",
+                  "module": "color",
+                  "path": "color/danger"
+                }
+              }
+            }
+          },
+          "font-size": {
+            "body": {
+              "$type": "dimension",
+              "$value": {
+                "value": 16,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:22",
+                  "source": "custom",
+                  "module": "typography",
+                  "path": "font-size/body"
+                }
+              }
+            },
+            "small": {
+              "$type": "dimension",
+              "$value": {
+                "value": 14,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:23",
+                  "source": "custom",
+                  "module": "typography",
+                  "path": "font-size/small"
+                }
+              }
+            },
+            "h1": {
+              "$type": "dimension",
+              "$value": {
+                "value": 40,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:24",
+                  "source": "custom",
+                  "module": "typography",
+                  "path": "font-size/h1"
+                }
+              }
+            },
+            "h2": {
+              "$type": "dimension",
+              "$value": {
+                "value": 32,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:25",
+                  "source": "custom",
+                  "module": "typography",
+                  "path": "font-size/h2"
+                }
+              }
+            },
+            "h3": {
+              "$type": "dimension",
+              "$value": {
+                "value": 24,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:26",
+                  "source": "custom",
+                  "module": "typography",
+                  "path": "font-size/h3"
+                }
+              }
+            }
+          },
+          "font-family": {
+            "base": {
+              "$type": "fontFamily",
+              "$value": "Inter",
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:27",
+                  "source": "custom",
+                  "module": "typography",
+                  "path": "font-family/base"
+                }
+              }
+            }
+          },
+          "text": {
+            "body": {
+              "$type": "typography",
+              "$value": {
+                "fontFamily": "{font-family.base}",
+                "fontSize": "{font-size.body}",
+                "letterSpacing": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "fontWeight": 400,
+                "lineHeight": 1.5
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "S:t1,1:0",
+                  "source": "custom",
+                  "module": "typography",
+                  "path": "text/body"
+                }
+              }
+            },
+            "heading": {
+              "$type": "typography",
+              "$value": {
+                "fontFamily": "Inter",
+                "fontSize": {
+                  "value": 32,
+                  "unit": "px"
+                },
+                "letterSpacing": {
+                  "value": -0.5,
+                  "unit": "px"
+                },
+                "fontWeight": 700,
+                "lineHeight": 1.2
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "S:t2,1:0",
+                  "source": "custom",
+                  "module": "typography",
+                  "path": "text/heading"
+                }
+              }
+            },
+            "caption": {
+              "$type": "typography",
+              "$value": {
+                "fontFamily": "Roboto Mono",
+                "fontSize": {
+                  "value": 12,
+                  "unit": "px"
+                },
+                "letterSpacing": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "fontWeight": 500
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "S:t3,1:0",
+                  "source": "custom",
+                  "module": "typography",
+                  "path": "text/caption"
+                }
+              }
+            }
+          },
+          "spacing": {
+            "xs": {
+              "$type": "dimension",
+              "$value": {
+                "value": 4,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:12",
+                  "source": "custom",
+                  "module": "spacing",
+                  "path": "spacing/xs"
+                }
+              }
+            },
+            "sm": {
+              "$type": "dimension",
+              "$value": {
+                "value": 8,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:13",
+                  "source": "custom",
+                  "module": "spacing",
+                  "path": "spacing/sm"
+                }
+              }
+            },
+            "md": {
+              "$type": "dimension",
+              "$value": {
+                "value": 16,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:14",
+                  "source": "custom",
+                  "module": "spacing",
+                  "path": "spacing/md"
+                }
+              }
+            },
+            "lg": {
+              "$type": "dimension",
+              "$value": {
+                "value": 24,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:15",
+                  "source": "custom",
+                  "module": "spacing",
+                  "path": "spacing/lg"
+                }
+              }
+            },
+            "xl": {
+              "$type": "dimension",
+              "$value": {
+                "value": 32,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:16",
+                  "source": "custom",
+                  "module": "spacing",
+                  "path": "spacing/xl"
+                }
+              }
+            },
+            "2xl": {
+              "$type": "dimension",
+              "$value": {
+                "value": 48,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:17",
+                  "source": "custom",
+                  "module": "spacing",
+                  "path": "spacing/2xl"
+                }
+              }
+            }
+          },
+          "radius": {
+            "sm": {
+              "$type": "dimension",
+              "$value": {
+                "value": 4,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:18",
+                  "source": "custom",
+                  "module": "radii",
+                  "path": "radius/sm"
+                }
+              }
+            },
+            "md": {
+              "$type": "dimension",
+              "$value": {
+                "value": 8,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:19",
+                  "source": "custom",
+                  "module": "radii",
+                  "path": "radius/md"
+                }
+              }
+            },
+            "lg": {
+              "$type": "dimension",
+              "$value": {
+                "value": 16,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:20",
+                  "source": "custom",
+                  "module": "radii",
+                  "path": "radius/lg"
+                }
+              }
+            },
+            "full": {
+              "$type": "dimension",
+              "$value": {
+                "value": 9999,
+                "unit": "px"
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "VariableID:301:21",
+                  "source": "custom",
+                  "module": "radii",
+                  "path": "radius/full"
+                }
+              }
+            }
+          },
+          "shadow": {
+            "sm": {
+              "$type": "shadow",
+              "$value": {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "hex": "#000000",
+                  "alpha": 0.1
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 1,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 2,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": 0,
+                  "unit": "px"
+                }
+              },
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "S:e4,1:0",
+                  "source": "custom",
+                  "module": "shadow",
+                  "path": "shadow/sm"
+                }
+              }
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "hex": "#000000",
+                    "alpha": 0.1
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 10,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 15,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -3,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": "{color.primary}",
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "inset": true
+                }
+              ],
+              "$extensions": {
+                "com.uisqueezy": {
+                  "id": "S:e5,1:0",
+                  "source": "custom",
+                  "module": "shadow",
+                  "path": "shadow/lg"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    }
+  ]
+}

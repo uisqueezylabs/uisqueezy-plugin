@@ -12,7 +12,21 @@ import { session } from '@tests/helpers/fake-api'
 import { capabilities, sendToUI, stubPluginBridge } from '@tests/helpers/fake-plugin-ui'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { usePluginController } from '@/hooks/usePluginController'
-import type { IPushDecisions, IPushReview } from '@/shared'
+import { FIGMA_FILE_SOURCE_ID, type IPushDecisions, type IPushReview } from '@/shared'
+import type { IDesignTokensView } from '@/types'
+
+const fileView: IDesignTokensView = {
+  projectId: FIGMA_FILE_SOURCE_ID,
+  source: 'figma',
+  generatedAt: '',
+  collections: [],
+  textStyles: [],
+  effectStyles: [],
+  unsupported: [],
+  deletedInUISqueezy: 0,
+  variableCount: 4,
+  styleCount: 0,
+}
 
 const color = { hex: '#fff', number: 50, hsl: { h: 0, s: 0, l: 100 } }
 
@@ -22,6 +36,9 @@ function setup() {
   const hook = renderHook(() => usePluginController())
   return { posted, ...hook }
 }
+
+/** Posted messages without the open file reads (the plugin reads the file whenever it is not linked). */
+const withoutFileReads = (posted: unknown[]) => posted.filter((msg) => (msg as { source?: string }).source !== 'figma')
 
 function signIn() {
   sendToUI({
@@ -102,7 +119,7 @@ describe('usePluginController', () => {
 
     act(() => result.current.actions.syncToFigma())
 
-    expect(posted).toEqual([])
+    expect(withoutFileReads(posted)).toEqual([])
     expect(result.current.sync.status).toBe('idle')
   })
 
@@ -145,14 +162,86 @@ describe('usePluginController', () => {
     expect(result.current.sync.errorMessage).toBe('Signed out elsewhere')
   })
 
-  it('disconnects when the last saved project is removed', () => {
+  it('unlinks the file, and stays signed in, when its project is removed', () => {
     const { result, posted } = setup()
-    sendToUI({ type: 'auth-success', session: session(), projects: [{ id: 'p1', name: 'Project p1' }] })
+    sendToUI({
+      type: 'auth-success',
+      session: session(),
+      projects: [{ id: 'p1', name: 'Project p1' }],
+      activeProjectId: 'p1',
+    })
 
     act(() => result.current.actions.forgetProject('p1'))
 
     expect(result.current.config.projectId).toBe('')
-    expect(posted[posted.length - 1]).toEqual({ type: 'disconnect' })
+    expect(result.current.isAuthenticated).toBe(true)
+    expect(withoutFileReads(posted).slice(-1)[0]).toMatchObject({ type: 'save-config', projectId: '' })
+  })
+
+  it('stays unlinked after sign in when the file is not linked', () => {
+    const { result } = setup()
+    sendToUI({ type: 'auth-success', session: session(), projects: [{ id: 'p1', name: 'Project p1' }] })
+
+    expect(result.current.config.projectId).toBe('')
+    expect(result.current.designTokens.source).toBe('figma')
+  })
+
+  it('compares the file with a linked design tokens project on Home', () => {
+    const { result, posted } = setup()
+    sendToUI({
+      type: 'auth-success',
+      session: session(),
+      projects: [{ id: 'p1', name: 'Project p1' }],
+      activeProjectId: 'p1',
+      capabilities: { ...capabilities('p1'), tokenModel: 'design-tokens' },
+    })
+
+    expect(posted).toContainEqual({ type: 'fetch-sync-diff', projectId: 'p1' })
+    expect(result.current.syncDiff.status).toBe('loading')
+
+    const diff = { projectId: 'p1', changed: 2, onlyInFigma: 1, onlyInUISqueezy: 0, figmaCount: 5, uisqueezyCount: 4 }
+    sendToUI({ type: 'sync-diff-success', projectId: 'p1', diff })
+    expect(result.current.syncDiff.diff).toEqual(diff)
+
+    // Another project's answer does not count
+    sendToUI({ type: 'sync-diff-error', projectId: 'p2', message: 'nope' })
+    expect(result.current.syncDiff.status).toBe('success')
+  })
+
+  it('does not compare legacy projects', () => {
+    const { posted } = setup()
+    signIn()
+
+    expect(posted.some((msg) => (msg as { type: string }).type === 'fetch-sync-diff')).toBe(false)
+  })
+
+  it('creates a project for the open file and goes Home when it is ready', () => {
+    const { result, posted } = setup()
+    sendToUI({ type: 'auth-success', session: session(), projects: [{ id: 'p1', name: 'Project p1' }] })
+    act(() => result.current.navigate('variables'))
+
+    act(() => result.current.actions.createProject('Marketing site'))
+    act(() => result.current.actions.createProject('Marketing site'))
+
+    expect(posted.filter((msg) => (msg as { type: string }).type === 'create-project')).toEqual([
+      { type: 'create-project', name: 'Marketing site' },
+    ])
+    expect(result.current.projectCreation.creating).toBe(true)
+
+    sendToUI({ type: 'create-project-success', projectId: 'p9', projectName: 'Marketing site' })
+
+    expect(result.current.projectCreation).toEqual({ creating: false, error: null })
+    expect(result.current.screen).toBe('home')
+  })
+
+  it('shows why a project could not be created', () => {
+    const { result } = setup()
+    sendToUI({ type: 'auth-success', session: session(), projects: [] })
+
+    act(() => result.current.actions.createProject('Site'))
+    sendToUI({ type: 'create-project-error', message: 'Plan limit reached' })
+
+    expect(result.current.projectCreation).toEqual({ creating: false, error: 'Plan limit reached' })
   })
 
   it('resets everything on sign out', () => {
@@ -163,6 +252,40 @@ describe('usePluginController', () => {
 
     expect(result.current.isAuthenticated).toBe(false)
     expect(result.current.config.projects).toEqual([])
-    expect(posted[posted.length - 1]).toEqual({ type: 'plugin-logout' })
+    expect(withoutFileReads(posted).slice(-1)[0]).toEqual({ type: 'plugin-logout' })
+  })
+
+  it('shows the open Figma file without signing in', () => {
+    const { result, posted } = setup()
+
+    expect(result.current.designTokens.source).toBe('figma')
+    expect(posted).toContainEqual({ type: 'fetch-design-tokens', projectId: FIGMA_FILE_SOURCE_ID, source: 'figma' })
+
+    sendToUI({ type: 'design-tokens-success', projectId: FIGMA_FILE_SOURCE_ID, view: fileView })
+    expect(result.current.designTokens.view?.variableCount).toBe(4)
+
+    act(() => result.current.navigate('variables'))
+    expect(posted.filter((msg) => (msg as { source?: string }).source === 'figma')).toHaveLength(2)
+    expect(result.current.designTokens.status).toBe('success')
+  })
+
+  it('opens Dev Mode on Inspect, read only on the open file, and keeps the selection and CSS names', () => {
+    const { result, posted } = setup()
+    sendToUI({ type: 'init', projectId: '', session: null, editor: 'dev' })
+
+    expect(result.current.editor).toBe('dev')
+    expect(result.current.screen).toBe('inspect')
+    expect(result.current.designTokens.source).toBe('figma')
+    expect(posted).toContainEqual({ type: 'fetch-dev-names' })
+
+    const selection = { nodes: [{ id: '1:2', name: 'Card', type: 'FRAME', tokens: [], styles: [] }], total: 1 }
+    sendToUI({ type: 'inspect-selection', selection })
+    sendToUI({ type: 'dev-names-success', names: { v1: '--color-primary' } })
+    expect(result.current.devMode).toEqual({ selection, names: { v1: '--color-primary' } })
+
+    const namesAsked = () => posted.filter((msg) => (msg as { type: string }).type === 'fetch-dev-names').length
+    const before = namesAsked()
+    act(() => result.current.navigate('variables'))
+    expect(namesAsked()).toBe(before + 1)
   })
 })

@@ -1,0 +1,9 @@
+[
+ {
+  "name": "default"
+ },
+ {
+  "name": "resolve",
+  "resolveAliases": true
+ }
+]

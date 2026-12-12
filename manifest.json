@@ -5,7 +5,18 @@
   "main": "dist/code.js",
   "ui": "dist/ui.html",
   "documentAccess": "dynamic-page",
-  "editorType": ["figma"],
+  "editorType": ["figma", "dev"],
+  "capabilities": ["inspect", "codegen", "vscode"],
+  "codegenLanguages": [
+    {
+      "label": "CSS (UISqueezy tokens)",
+      "value": "css"
+    },
+    {
+      "label": "SCSS (UISqueezy tokens)",
+      "value": "scss"
+    }
+  ],
   "networkAccess": {
     "allowedDomains": ["https://uisqueezy-api-production.up.railway.app"],
     "devAllowedDomains": ["http://localhost:5001", "https://uisqueezy-api-staging.up.railway.app"],

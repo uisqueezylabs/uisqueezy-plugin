@@ -18,4 +18,5 @@ export type {
   IStoredConfig,
   Permission,
   PluginGateReason,
+  TokenModel,
 } from './interfaces'

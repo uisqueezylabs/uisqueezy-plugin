@@ -8,6 +8,7 @@
 /// <reference types="@figma/plugin-typings" />
 
 import type { IFigmaModeValue, IPushModeValue, IPushVariable } from '@contract'
+import { CURRENT } from '@/i18n/i18n'
 import { PLUGIN_DATA_KEYS } from '../../figma'
 import { VariableAliasGuard } from '../../pull/guards/variable-alias.guard'
 import { VariableValueCodec } from '../codecs/variable-value.codec'
@@ -143,7 +144,8 @@ export class PushVariableWriter {
         variable.setValueForMode(desired.modeId, api.createAlias(desired.target))
         return desired.resolved
       } catch {
-        if (desired.resolved === null) throw new Error(`Could not link to "${desired.target.name}"`)
+        if (desired.resolved === null)
+          throw new Error(CURRENT.t('messages.push.linkFailed', { name: desired.target.name }))
         variable.setValueForMode(desired.modeId, desired.resolved)
         return desired.resolved
       }

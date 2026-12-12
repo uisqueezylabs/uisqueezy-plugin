@@ -6,17 +6,18 @@
  */
 
 import { PullIcon, SyncIcon } from '@/components/icons'
-
-const STEPS = [
-  { icon: <SyncIcon />, title: 'Sync to Figma', text: 'Create or update Figma Variables from this project’s tokens.' },
-  { icon: <PullIcon />, title: 'Pull from Figma', text: 'Send this file’s variable collections back to UISqueezy.' },
-]
+import { useI18n } from '@/i18n'
 
 /** First-run hints, shown until the project is synced once. */
 export function GettingStarted() {
+  const { t } = useI18n()
+  const steps = [
+    { icon: <SyncIcon />, title: t('home.actions.sync'), text: t('home.steps.syncText') },
+    { icon: <PullIcon />, title: t('home.actions.pull'), text: t('home.steps.pullText') },
+  ]
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-      {STEPS.map((item) => (
+      {steps.map((item) => (
         <div key={item.title} style={{ border: '1px dashed var(--line-2)', borderRadius: 10, padding: 12 }}>
           <span
             style={{

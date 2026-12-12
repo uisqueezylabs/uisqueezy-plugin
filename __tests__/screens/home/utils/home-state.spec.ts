@@ -7,8 +7,11 @@
 
 import { capabilities, signedInConfig } from '@tests/helpers/fake-plugin-ui'
 import { describe, expect, it } from 'vitest'
-import { buildProjectStats, getHomeState, planLabel } from '@/screens/home/utils/home-state'
+import { translatorFor } from '@/i18n'
+import { buildHomeAreas, getHomeState, planLabel } from '@/screens/home/utils/home-state'
 import { EMPTY_CONFIG } from '@/utils/config'
+
+const en = translatorFor('en-US')
 
 describe('getHomeState', () => {
   it('is signed out and not configured for an empty config', () => {
@@ -60,40 +63,52 @@ describe('getHomeState', () => {
 
 describe('planLabel', () => {
   it('names the plan, or Trial while a trial runs', () => {
-    expect(planLabel(capabilities())).toBe('Free plan')
-    expect(planLabel({ ...capabilities(), planType: 'TEAM' })).toBe('Team plan')
-    expect(planLabel({ ...capabilities(), isTrialActive: true })).toBe('Trial')
+    expect(planLabel(capabilities(), en)).toBe('Free plan')
+    expect(planLabel({ ...capabilities(), planType: 'TEAM' }, en)).toBe('Team plan')
+    expect(planLabel({ ...capabilities(), isTrialActive: true }, en)).toBe('Trial')
   })
 })
 
-describe('buildProjectStats', () => {
-  it('shows empty texts before the first sync and credits on a free plan', () => {
-    const stats = buildProjectStats({
-      tokenCount: 0,
-      collectionsCount: null,
-      capabilities: capabilities(),
-      lastSynced: null,
-    })
+describe('buildHomeAreas', () => {
+  it('shows empty states before the first sync and credits on a free plan', () => {
+    const areas = buildHomeAreas(
+      {
+        tokenCount: 0,
+        collectionsCount: null,
+        capabilities: capabilities(),
+        lastSynced: null,
+        formatCount: 9,
+      },
+      en,
+    )
 
-    expect(stats).toEqual([
-      { label: 'Variables', value: null, emptyText: 'Not synced' },
-      { label: 'Credits left', value: 50 },
-      { label: 'Last sync', value: null, emptyText: 'Not yet' },
+    expect(areas.tokens.statuses).toEqual([
+      { label: '0 tokens', on: false },
+      { label: 'No collections yet', on: false },
     ])
+    expect(areas.figma.statuses).toEqual([
+      { label: 'Not synced yet', on: false },
+      { label: '50 credits left', on: true },
+    ])
+    expect(areas.export.statuses).toEqual([{ label: '9 formats', on: false }])
   })
 
-  it('adds collections once known and hides credits on a paid plan', () => {
-    const stats = buildProjectStats({
-      tokenCount: 12,
-      collectionsCount: 3,
-      capabilities: { ...capabilities(), planType: 'PRO' },
-      lastSynced: 'Today at 10:00',
-    })
+  it('counts collections and shows the plan instead of credits on a paid plan', () => {
+    const areas = buildHomeAreas(
+      {
+        tokenCount: 12,
+        collectionsCount: 1,
+        capabilities: { ...capabilities(), planType: 'PRO' },
+        lastSynced: 'Today at 10:00',
+        formatCount: 9,
+      },
+      en,
+    )
 
-    expect(stats.map((stat) => [stat.label, stat.value])).toEqual([
-      ['Variables', 12],
-      ['Collections', 3],
-      ['Last sync', 'Today at 10:00'],
+    expect(areas.tokens.statuses.map((s) => s.label)).toEqual(['12 tokens', '1 collection'])
+    expect(areas.figma.statuses).toEqual([
+      { label: 'Last sync Today at 10:00', on: true },
+      { label: 'Pro plan', on: true },
     ])
   })
 })

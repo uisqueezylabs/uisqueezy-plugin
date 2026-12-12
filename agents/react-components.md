@@ -29,6 +29,9 @@ How to write components and screens in `src/`. See agents/structure.md for where
 
 ## Styling
 
+- Controls (buttons, selects, inputs, checkboxes, popovers, tooltips, badges, cards) come from the shadcn/ui components in `src/ui` (`@/ui`), styled with Tailwind classes. Add a missing one in `src/ui` in shadcn style (`components.json`), never a hand-made control in a screen.
+- Full pages (Home, Settings) use the web app's page frame from `src/components/page` (`@/components/page`): `PageFrame`, `PageHeader`, `PageSection`, `SettingRow`, `AreaCard`. New page-style screens reuse them instead of their own section labels or cards.
+- UI text comes from `src/i18n` (i18next + react-i18next). Components use `useI18n()` → `t`, and `tn` for plurals; pure helpers take an `ITranslate` argument (`translatorFor(locale)` outside React). Messages live in JSON: add the English message to `src/i18n/locales/en-US.json` and the same key to `tr-TR.json`, `de-DE.json` and `ru-RU.json` (a test checks the keys match). Placeholders are `{{name}}`; plurals are i18next suffix keys (`key_one`, `key_other`, Russian also `key_few`, `key_many`). Figma terms such as Collections stay as in the web app.
 - Follow the existing pattern: inline `style` objects with the CSS variables from `src/ui.css` (`var(--ink)`, `var(--line)`), and class names from `ui.css` for hover and focus states.
 - No JSX comments to label sections (agents/comments.md).
 

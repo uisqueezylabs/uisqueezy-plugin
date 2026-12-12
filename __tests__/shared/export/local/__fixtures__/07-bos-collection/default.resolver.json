@@ -1,0 +1,16 @@
+{
+  "version": "2025.10",
+  "name": "test-file",
+  "sets": {
+    "base": {
+      "sources": [
+        {}
+      ]
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    }
+  ]
+}

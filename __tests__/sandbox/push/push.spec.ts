@@ -9,7 +9,7 @@ import type { IFigmaPushAck, IFigmaPushAckResult } from '@contract'
 import ackFixture from '@contract/__fixtures__/push-ack.json'
 import manifestFixture from '@contract/__fixtures__/push-manifest.json'
 import type { IPendingAckStore } from '@sandbox/push'
-import { type IPushTransport, LINK_FIRST_MESSAGE, PushService } from '@sandbox/push'
+import { type IPushTransport, linkFirstMessage, PushService } from '@sandbox/push'
 import { clone } from '@tests/helpers/contract-validators'
 import { FakeFigmaFile } from '@tests/helpers/fake-figma'
 import { describe, expect, it, vi } from 'vitest'
@@ -283,7 +283,7 @@ describe('PushService.run', () => {
 
     await expect(
       PushService.run({ projectId: PROJECT, transport: t, figmaApi: file, pendingAcks: new MemoryAcks() }),
-    ).rejects.toThrow(LINK_FIRST_MESSAGE)
+    ).rejects.toThrow(linkFirstMessage())
     expect(file.collections).toHaveLength(1)
   })
 })

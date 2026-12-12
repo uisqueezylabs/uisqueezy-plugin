@@ -5,7 +5,10 @@
  * -----------------------------------------------------------------
  */
 
+import { X } from 'lucide-react'
+import { useI18n } from '@/i18n'
 import type { IProjectSummary } from '@/types'
+import { Button } from '@/ui'
 
 interface IProjectOptionProps {
   project: IProjectSummary
@@ -15,6 +18,7 @@ interface IProjectOptionProps {
 }
 
 export function ProjectOption({ project, active, onSelect, onRemove }: IProjectOptionProps) {
+  const { t } = useI18n()
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
       <button
@@ -66,18 +70,16 @@ export function ProjectOption({ project, active, onSelect, onRemove }: IProjectO
           {project.id.slice(0, 8)}
         </span>
       </button>
-      <button
-        type="button"
-        title="Remove from this file"
-        aria-label={`Remove ${project.name}`}
+      <Button
+        size="lg"
+        variant="outline"
+        title={t('settings.project.remove')}
+        aria-label={t('settings.project.removeNamed', { name: project.name })}
         onClick={onRemove}
-        className="uq-btn uq-btn-outline"
         style={{ width: 36, height: 36, padding: 0, color: 'var(--mid)' }}
       >
-        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-        </svg>
-      </button>
+        <X size={12} aria-hidden="true" />
+      </Button>
     </div>
   )
 }

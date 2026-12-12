@@ -17,9 +17,11 @@ export type {
   IPushFailure,
   IPushReview,
   IPushSummary,
+  ISyncDiff,
 } from './interfaces'
 export { PushDefaults }
 
 export const KEEP_EVERYTHING = PushDefaults.KEEP_EVERYTHING
 export const MAX_SUMMARY_ITEMS = PushDefaults.MAX_SUMMARY_ITEMS
-export const LINK_FIRST_MESSAGE = PushDefaults.LINK_FIRST_MESSAGE
+/** The link-first text in the current language. */
+export const linkFirstMessage = (): string => PushDefaults.LINK_FIRST_MESSAGE

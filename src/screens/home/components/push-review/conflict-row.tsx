@@ -1,3 +1,6 @@
+import { useId } from 'react'
+import { useI18n } from '@/i18n'
+
 // -----------------------------------------------------------------
 
 // Copyright © 2026 UISqueezy Inc.
@@ -6,6 +9,7 @@
 
 import { mono, rowStyle } from '@/screens/home/components/push-review/review-styles'
 import type { IConflictReviewItem } from '@/shared'
+import { Checkbox } from '@/ui'
 
 interface IConflictRowProps {
   item: IConflictReviewItem
@@ -14,14 +18,16 @@ interface IConflictRowProps {
 }
 
 export function ConflictRow({ item, checked, onToggle }: IConflictRowProps) {
+  const { t } = useI18n()
+  const id = useId()
   return (
-    <label style={rowStyle}>
-      <input
-        type="checkbox"
+    <label htmlFor={id} style={rowStyle}>
+      <Checkbox
+        id={id}
         checked={checked}
-        onChange={onToggle}
-        style={{ marginTop: 2 }}
-        aria-label={`Use the UISqueezy value for ${item.name}`}
+        onCheckedChange={onToggle}
+        className="mt-0.5"
+        aria-label={t('review.useValueFor', { name: item.name })}
       />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span

@@ -6,6 +6,7 @@
  */
 
 import { DeviceLoginFlow, type ReauthRequiredError } from '@/api'
+import { CURRENT } from '@/i18n/i18n'
 import { env } from '../../env'
 import { configStore } from '../../storage'
 import type { HostContext } from '../host.context'
@@ -55,7 +56,7 @@ export class AuthService {
       organizations,
       organizationId,
     })
-    figma.notify('UISqueezy account connected', { timeout: 1800 })
+    figma.notify(CURRENT.t('messages.host.connected'), { timeout: 1800 })
   }
 
   /** The API client cleared the tokens: drop the signed-in state and send the UI to sign in. */

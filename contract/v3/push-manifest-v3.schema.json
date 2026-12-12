@@ -1,0 +1,448 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$id": "https://uisqueezy.com/schemas/figma-push-manifest-v3.json",
+	"title": "UISqueezy Figma push manifest (v3)",
+	"description": "GET /api/v1/plugin/tokens/:projectId?schemaVersion=3&fileId=<uisqueezyFileId> (ya da /figma/tokens/:projectId + x-api-key) yanıtının data alanı. Kaynak: push-manifest-v3.ts",
+	"type": "object",
+	"required": [
+		"schemaVersion",
+		"projectId",
+		"generatedAt",
+		"file",
+		"baseFontSize",
+		"collections",
+		"variables",
+		"unsupported",
+		"deletedInUISqueezy",
+		"textStyles",
+		"effectStyles",
+		"deletedStylesInUISqueezy"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"schemaVersion": { "const": 3 },
+		"projectId": { "type": "string" },
+		"generatedAt": { "type": "string" },
+		"file": {
+			"type": "object",
+			"required": ["uisqueezyFileId", "firstPushToFile"],
+			"additionalProperties": false,
+			"properties": {
+				"uisqueezyFileId": { "type": "string" },
+				"firstPushToFile": { "type": "boolean" }
+			}
+		},
+		"baseFontSize": { "type": "number", "exclusiveMinimum": 0 },
+		"collections": { "type": "array", "items": { "$ref": "#/definitions/collection" } },
+		"variables": { "type": "array", "items": { "$ref": "#/definitions/variable" } },
+		"unsupported": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["tokenId", "collectionId", "name", "reason", "message"],
+				"additionalProperties": false,
+				"properties": {
+					"tokenId": { "type": "string" },
+					"collectionId": { "type": "string" },
+					"name": { "type": "string" },
+					"reason": { "enum": ["UNSUPPORTED_UNIT", "STYLE_PENDING", "CSS_VALUE"] },
+					"message": { "type": "string" }
+				}
+			}
+		},
+		"deletedInUISqueezy": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["figmaVariableId", "tokenId", "since"],
+				"additionalProperties": false,
+				"properties": {
+					"figmaVariableId": { "type": "string" },
+					"tokenId": { "type": "string" },
+					"since": { "type": ["string", "null"] }
+				}
+			}
+		},
+		"textStyles": { "type": "array", "items": { "$ref": "#/definitions/textStyle" } },
+		"effectStyles": { "type": "array", "items": { "$ref": "#/definitions/effectStyle" } },
+		"deletedStylesInUISqueezy": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["figmaStyleId", "styleId", "type", "since"],
+				"additionalProperties": false,
+				"properties": {
+					"figmaStyleId": { "type": "string" },
+					"styleId": { "type": "string" },
+					"type": { "enum": ["TEXT", "EFFECT"] },
+					"since": { "type": ["string", "null"] }
+				}
+			}
+		}
+	},
+	"definitions": {
+		"rgba": {
+			"type": "object",
+			"required": ["r", "g", "b", "a"],
+			"additionalProperties": false,
+			"properties": {
+				"r": { "type": "number", "minimum": 0, "maximum": 1 },
+				"g": { "type": "number", "minimum": 0, "maximum": 1 },
+				"b": { "type": "number", "minimum": 0, "maximum": 1 },
+				"a": { "type": "number", "minimum": 0, "maximum": 1 }
+			}
+		},
+		"native": {
+			"oneOf": [
+				{ "$ref": "#/definitions/rgba" },
+				{ "type": "number" },
+				{ "type": "string" },
+				{ "type": "boolean" }
+			]
+		},
+		"scope": {
+			"enum": [
+				"ALL_SCOPES",
+				"TEXT_CONTENT",
+				"CORNER_RADIUS",
+				"WIDTH_HEIGHT",
+				"GAP",
+				"ALL_FILLS",
+				"FRAME_FILL",
+				"SHAPE_FILL",
+				"TEXT_FILL",
+				"STROKE_COLOR",
+				"EFFECT_COLOR",
+				"STROKE_FLOAT",
+				"EFFECT_FLOAT",
+				"OPACITY",
+				"COLOR_OPACITY",
+				"FONT_FAMILY",
+				"FONT_STYLE",
+				"FONT_WEIGHT",
+				"FONT_SIZE",
+				"LINE_HEIGHT",
+				"LETTER_SPACING",
+				"PARAGRAPH_SPACING",
+				"PARAGRAPH_INDENT"
+			]
+		},
+		"pullModeValue": {
+			"oneOf": [
+				{
+					"type": "object",
+					"required": ["value"],
+					"additionalProperties": false,
+					"properties": { "value": { "$ref": "#/definitions/native" } }
+				},
+				{
+					"type": "object",
+					"required": ["alias", "resolvedValue"],
+					"additionalProperties": false,
+					"properties": {
+						"alias": { "type": "string" },
+						"aliasKey": { "type": "string" },
+						"resolvedValue": { "$ref": "#/definitions/native" }
+					}
+				}
+			]
+		},
+		"collection": {
+			"type": "object",
+			"required": ["id", "name", "hiddenFromPublishing", "figmaCollectionId", "modes"],
+			"additionalProperties": false,
+			"properties": {
+				"id": { "type": "string" },
+				"name": { "type": "string" },
+				"hiddenFromPublishing": { "type": "boolean" },
+				"figmaCollectionId": { "type": ["string", "null"] },
+				"modes": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"type": "object",
+						"required": ["id", "name", "figmaModeId"],
+						"additionalProperties": false,
+						"properties": {
+							"id": { "type": "string" },
+							"name": { "type": "string" },
+							"figmaModeId": { "type": ["string", "null"] }
+						}
+					}
+				}
+			}
+		},
+		"modeValue": {
+			"oneOf": [
+				{
+					"type": "object",
+					"required": ["value"],
+					"additionalProperties": false,
+					"properties": { "value": { "$ref": "#/definitions/native" } }
+				},
+				{
+					"type": "object",
+					"required": ["aliasTokenId", "resolvedValue"],
+					"additionalProperties": false,
+					"properties": {
+						"aliasTokenId": { "type": "string" },
+						"alias": { "type": "string" },
+						"resolvedValue": { "$ref": "#/definitions/native" }
+					}
+				}
+			]
+		},
+		"variable": {
+			"type": "object",
+			"required": [
+				"order",
+				"tokenId",
+				"collectionId",
+				"name",
+				"resolvedType",
+				"scopes",
+				"codeSyntax",
+				"description",
+				"hiddenFromPublishing",
+				"figmaVariableId",
+				"valuesByMode",
+				"syncState",
+				"manifestHash"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"order": { "type": "integer", "minimum": 1 },
+				"tokenId": { "type": "string" },
+				"collectionId": { "type": "string" },
+				"tags": { "type": "array", "items": { "type": "string" } },
+				"name": { "type": "string", "minLength": 1 },
+				"resolvedType": { "enum": ["COLOR", "FLOAT", "STRING", "BOOLEAN"] },
+				"scopes": { "type": "array", "items": { "$ref": "#/definitions/scope" } },
+				"codeSyntax": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"WEB": { "type": "string" },
+						"ANDROID": { "type": "string" },
+						"iOS": { "type": "string" }
+					}
+				},
+				"description": { "type": "string" },
+				"hiddenFromPublishing": { "type": "boolean" },
+				"figmaVariableId": { "type": ["string", "null"] },
+				"valuesByMode": {
+					"type": "object",
+					"minProperties": 1,
+					"additionalProperties": { "$ref": "#/definitions/modeValue" }
+				},
+				"syncState": { "enum": ["new", "changed", "unchanged"] },
+				"manifestHash": { "type": "string" },
+				"figmaBaseline": {
+					"type": "object",
+					"required": ["valuesByMode"],
+					"additionalProperties": false,
+					"properties": {
+						"valuesByMode": {
+							"type": "object",
+							"additionalProperties": { "$ref": "#/definitions/pullModeValue" }
+						}
+					}
+				},
+				"originalValue": { "type": "string" }
+			}
+		},
+		"boundVariable": {
+			"type": "object",
+			"required": ["tokenId", "figmaVariableId"],
+			"additionalProperties": false,
+			"properties": {
+				"tokenId": { "type": "string" },
+				"figmaVariableId": { "type": ["string", "null"] }
+			}
+		},
+		"textStyle": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"order",
+				"styleId",
+				"name",
+				"description",
+				"hiddenFromPublishing",
+				"figmaStyleId",
+				"syncState",
+				"manifestHash",
+				"fontName",
+				"fontSize",
+				"lineHeight",
+				"letterSpacing",
+				"paragraphSpacing",
+				"paragraphIndent",
+				"textCase",
+				"textDecoration",
+				"leadingTrim",
+				"boundVariables"
+			],
+			"properties": {
+				"order": { "type": "integer", "minimum": 1 },
+				"styleId": { "type": "string" },
+				"name": { "type": "string" },
+				"description": { "type": "string" },
+				"hiddenFromPublishing": { "type": "boolean" },
+				"figmaStyleId": { "type": ["string", "null"] },
+				"syncState": { "enum": ["new", "changed", "unchanged"] },
+				"manifestHash": { "type": "string" },
+				"figmaBaseline": { "type": "object" },
+				"fontName": {
+					"type": "object",
+					"required": ["family", "style"],
+					"additionalProperties": false,
+					"properties": { "family": { "type": "string" }, "style": { "type": "string" } }
+				},
+				"fontSize": { "type": "number" },
+				"lineHeight": {
+					"oneOf": [
+						{
+							"type": "object",
+							"required": ["unit"],
+							"additionalProperties": false,
+							"properties": { "unit": { "const": "AUTO" } }
+						},
+						{
+							"type": "object",
+							"required": ["unit", "value"],
+							"additionalProperties": false,
+							"properties": {
+								"unit": { "enum": ["PIXELS", "PERCENT"] },
+								"value": { "type": "number" }
+							}
+						}
+					]
+				},
+				"letterSpacing": {
+					"type": "object",
+					"required": ["unit", "value"],
+					"additionalProperties": false,
+					"properties": { "unit": { "enum": ["PIXELS", "PERCENT"] }, "value": { "type": "number" } }
+				},
+				"paragraphSpacing": { "type": "number" },
+				"paragraphIndent": { "type": "number" },
+				"textCase": {
+					"enum": ["ORIGINAL", "UPPER", "LOWER", "TITLE", "SMALL_CAPS", "SMALL_CAPS_FORCED"]
+				},
+				"textDecoration": { "enum": ["NONE", "UNDERLINE", "STRIKETHROUGH"] },
+				"leadingTrim": { "enum": ["NONE", "CAP_HEIGHT"] },
+				"boundVariables": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"fontFamily": { "$ref": "#/definitions/boundVariable" },
+						"fontStyle": { "$ref": "#/definitions/boundVariable" },
+						"fontWeight": { "$ref": "#/definitions/boundVariable" },
+						"fontSize": { "$ref": "#/definitions/boundVariable" },
+						"lineHeight": { "$ref": "#/definitions/boundVariable" },
+						"letterSpacing": { "$ref": "#/definitions/boundVariable" },
+						"paragraphSpacing": { "$ref": "#/definitions/boundVariable" },
+						"paragraphIndent": { "$ref": "#/definitions/boundVariable" }
+					}
+				}
+			}
+		},
+		"effect": {
+			"anyOf": [
+				{
+					"type": "object",
+					"additionalProperties": false,
+					"required": [
+						"type",
+						"color",
+						"offset",
+						"radius",
+						"spread",
+						"visible",
+						"blendMode",
+						"boundVariables"
+					],
+					"properties": {
+						"type": { "enum": ["DROP_SHADOW", "INNER_SHADOW"] },
+						"color": { "$ref": "#/definitions/rgba" },
+						"offset": {
+							"type": "object",
+							"required": ["x", "y"],
+							"additionalProperties": false,
+							"properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+						},
+						"radius": { "type": "number" },
+						"spread": { "type": "number" },
+						"visible": { "type": "boolean" },
+						"blendMode": { "type": "string" },
+						"showShadowBehindNode": { "type": "boolean" },
+						"boundVariables": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"color": { "$ref": "#/definitions/boundVariable" },
+								"radius": { "$ref": "#/definitions/boundVariable" },
+								"spread": { "$ref": "#/definitions/boundVariable" },
+								"offsetX": { "$ref": "#/definitions/boundVariable" },
+								"offsetY": { "$ref": "#/definitions/boundVariable" }
+							}
+						}
+					}
+				},
+				{
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["type", "radius", "visible", "boundVariables"],
+					"properties": {
+						"type": { "enum": ["LAYER_BLUR", "BACKGROUND_BLUR"] },
+						"radius": { "type": "number" },
+						"visible": { "type": "boolean" },
+						"boundVariables": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": { "radius": { "$ref": "#/definitions/boundVariable" } }
+						}
+					}
+				},
+				{
+					"type": "object",
+					"required": ["type", "visible"],
+					"properties": { "type": { "type": "string" }, "visible": { "type": "boolean" } },
+					"not": {
+						"properties": {
+							"type": { "enum": ["DROP_SHADOW", "INNER_SHADOW", "LAYER_BLUR", "BACKGROUND_BLUR"] }
+						}
+					}
+				}
+			]
+		},
+		"effectStyle": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"order",
+				"styleId",
+				"name",
+				"description",
+				"hiddenFromPublishing",
+				"figmaStyleId",
+				"syncState",
+				"manifestHash",
+				"effects"
+			],
+			"properties": {
+				"order": { "type": "integer", "minimum": 1 },
+				"styleId": { "type": "string" },
+				"name": { "type": "string" },
+				"description": { "type": "string" },
+				"hiddenFromPublishing": { "type": "boolean" },
+				"figmaStyleId": { "type": ["string", "null"] },
+				"syncState": { "enum": ["new", "changed", "unchanged"] },
+				"manifestHash": { "type": "string" },
+				"figmaBaseline": { "type": "object" },
+				"effects": { "type": "array", "items": { "$ref": "#/definitions/effect" } }
+			}
+		}
+	}
+}

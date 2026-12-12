@@ -11,5 +11,8 @@ export type {
   IPullReportSection,
   IPullReportSummary,
   IPullResponse,
+  IPullResponseV3,
   IPullTokenRef,
+  IPullV3ReportLists,
+  IPullV3SentItem,
 } from './report'

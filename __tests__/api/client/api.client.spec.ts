@@ -58,6 +58,45 @@ const byToken =
       ? errorEnvelope(401, 'UNAUTHORIZED', 'Invalid token')
       : envelope(data)
 
+describe('API client: requestText', () => {
+  it('returns a file body and its headers as they are', async () => {
+    const { client, http } = setup({
+      'GET /ui/variables/p1/export?format=css': () =>
+        new Response(':root {\n}', { status: 200, headers: { 'X-UISqueezy-Export-Warnings': '2' } }),
+    })
+
+    const response = await client.requestText('/ui/variables/p1/export?format=css')
+
+    expect(response.text).toBe(':root {\n}')
+    expect(response.header('X-UISqueezy-Export-Warnings')).toBe('2')
+    expect(response.header('ETag')).toBeNull()
+    expect(http.calls[0].headers.Authorization).toBe('Bearer access-1')
+  })
+
+  it("reads headers from Figma's headersObject", async () => {
+    const figmaResponse = () => {
+      const res = new Response('{}', { status: 200 }) as Response & { headersObject?: Record<string, string> }
+      Object.defineProperty(res, 'headers', { value: undefined })
+      res.headersObject = { 'x-uisqueezy-export-warnings': '4' }
+      return res
+    }
+    const { client } = setup({ 'GET /ui/variables/p1/export?format=dtcg': figmaResponse })
+
+    const response = await client.requestText('/ui/variables/p1/export?format=dtcg')
+
+    expect(response.header('X-UISqueezy-Export-Warnings')).toBe('4')
+    expect(response.header('ETag')).toBeNull()
+  })
+
+  it('turns error envelopes into ApiError', async () => {
+    const { client } = setup({
+      'GET /ui/variables/p1/export?format=x': () => errorEnvelope(400, 'BAD_REQUEST', 'Invalid format'),
+    })
+
+    await expect(client.requestText('/ui/variables/p1/export?format=x')).rejects.toBeInstanceOf(ApiError)
+  })
+})
+
 describe('API client: requests', () => {
   it('sends the access token and organization, without content-type on a GET, and unwraps data', async () => {
     const { client, http } = setup({ 'GET /plugin/projects': () => envelope([{ id: 'p1' }]) })
@@ -311,7 +350,7 @@ describe('API client: rate limits and errors', () => {
       {},
     ],
     [400, 'INVALID_ID', 'Invalid id', /Select the project again/, {}],
-    [413, 'FST_ERR_CTP_BODY_TOO_LARGE', 'Request body is too large', /1 MB/, {}],
+    [413, 'FST_ERR_CTP_BODY_TOO_LARGE', 'Request body is too large', /more data than UISqueezy accepts/, {}],
     [500, 'INTERNAL', 'boom', /having trouble/, {}],
   ])('%s %s shows a readable message', async (status, code, serverMessage, expected, extra) => {
     const { client } = setup({

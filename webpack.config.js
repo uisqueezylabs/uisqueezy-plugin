@@ -35,6 +35,10 @@ module.exports = (env, argv) => {
     __API_PROD_URL__: JSON.stringify('https://uisqueezy-api-production.up.railway.app'),
     __API_STG_URL__: JSON.stringify('https://uisqueezy-api-staging.up.railway.app'),
     __API_LOCAL_URL__: JSON.stringify(localApiUrl),
+    // Web app (token pages linked from the export screen); a local build points at the local client
+    __WEB_URL__: JSON.stringify(
+      envFile.APP_WEB_URL ?? (localApiUrl ? 'http://localhost:20001' : 'https://www.uisqueezy.com'),
+    ),
     __STORAGE_KEY__: JSON.stringify(envFile.APP_STORAGE_KEY ?? 'uisqueezy_config'),
     __PLUGIN_NAME__: JSON.stringify(envFile.APP_PLUGIN_NAME ?? 'UISqueezy'),
     __PLUGIN_VERSION__: JSON.stringify(packageJson.version),
@@ -51,14 +55,14 @@ module.exports = (env, argv) => {
     devtool: isProd ? false : 'inline-source-map',
 
     entry: {
-      ui: './src/ui.tsx',
+      ui: './src/main.tsx',
       code: './src/code.ts',
     },
 
     module: {
       rules: [
         { test: /\.tsx?$/, use: 'ts-loader', exclude: /node_modules/ },
-        { test: /\.css$/, use: ['style-loader', 'css-loader'] },
+        { test: /\.css$/, use: ['style-loader', 'css-loader', 'postcss-loader'] },
         { test: /\.svg$/, type: 'asset/inline' },
         // Manrope: Figma eklentisi dış font sunucusuna erişemez, font ui.html içine gömülür
         { test: /\.woff2$/, type: 'asset/inline' },

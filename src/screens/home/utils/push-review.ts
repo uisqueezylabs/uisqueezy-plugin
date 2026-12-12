@@ -5,8 +5,8 @@
  * -----------------------------------------------------------------
  */
 
+import { CURRENT, type ITranslate } from '@/i18n'
 import type { IPushReview } from '@/shared'
-import { plural } from '@/utils'
 
 /** A copy of `set` with `id` added, or removed if it was there. */
 export function toggleId(set: Set<string>, id: string): Set<string> {
@@ -16,19 +16,22 @@ export function toggleId(set: Set<string>, id: string): Set<string> {
   return next
 }
 
-export function formatDeletedSince(since: string | null): string {
+export function formatDeletedSince(since: string | null, { t }: ITranslate = CURRENT, locale?: string): string {
   if (!since) return ''
   const date = new Date(since)
-  return Number.isNaN(date.getTime()) ? '' : `deleted ${date.toLocaleDateString()}`
+  return Number.isNaN(date.getTime()) ? '' : t('review.deletedOn', { date: date.toLocaleDateString(locale) })
 }
 
 /** Footer line of the review, e.g. `1 of 2 conflicts overwritten · 0 of 3 deleted`. */
-export function reviewSummaryText(review: IPushReview, overwriteCount: number, removeCount: number): string {
+export function reviewSummaryText(
+  review: IPushReview,
+  overwriteCount: number,
+  removeCount: number,
+  { t, tn }: ITranslate = CURRENT,
+): string {
   return [
-    review.conflicts.length
-      ? `${overwriteCount} of ${plural(review.conflicts.length, 'conflict', 'conflicts')} overwritten`
-      : '',
-    review.deletions.length ? `${removeCount} of ${review.deletions.length} deleted` : '',
+    review.conflicts.length ? tn('review.conflictsSummary', review.conflicts.length, { done: overwriteCount }) : '',
+    review.deletions.length ? t('review.deletionsSummary', { done: removeCount, count: review.deletions.length }) : '',
   ]
     .filter(Boolean)
     .join(' · ')

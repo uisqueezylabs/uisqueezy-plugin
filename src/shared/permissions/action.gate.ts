@@ -15,6 +15,7 @@
  * role decides, and `actions.tokenUpdate.reason` tells a role limit from missing credits.
  */
 
+import { CURRENT } from '@/i18n/i18n'
 import type { IPluginCapabilities } from '@/types'
 import type { GatedAction, IActionGate } from './interfaces'
 
@@ -24,12 +25,13 @@ const ALLOWED: IActionGate = { allowed: true, reason: null, message: null, tone:
  * Capability checks for sync/pull. Stateless: all behaviour lives on static methods.
  */
 export class ActionGate {
-  static readonly SYNC_WITHOUT_CREDITS_MESSAGE =
-    'Not enough credits to record a sync in UISqueezy right now. Sync still updates this Figma file; ' +
-    'UISqueezy records it once credits are available.'
+  static get SYNC_WITHOUT_CREDITS_MESSAGE(): string {
+    return CURRENT.t('messages.gate.syncWithoutCredits')
+  }
 
-  static readonly READ_ONLY_MESSAGE =
-    'You have view access to this project. Ask a project owner or admin for Editor access to sync or pull.'
+  static get READ_ONLY_MESSAGE(): string {
+    return CURRENT.t('messages.gate.readOnly')
+  }
 
   /**
    * true/false when the capabilities say so, null when unknown (not signed in, legacy API key,
@@ -78,14 +80,14 @@ export class ActionGate {
         return {
           allowed: false,
           reason: 'plan_limit',
-          message: 'This action is not available on your current plan.',
+          message: CURRENT.t('messages.gate.planLimit'),
           tone: 'error',
         }
       default:
         return {
           allowed: false,
           reason: 'permission_denied',
-          message: 'You do not have permission to do this in this project.',
+          message: CURRENT.t('messages.api.forbidden'),
           tone: 'error',
         }
     }
@@ -101,7 +103,8 @@ export class ActionGate {
   }
 
   private static creditMessage(caps: IPluginCapabilities, cost?: number): string {
-    const needs = cost ? `This action needs ${cost} credits, you have ${caps.credits.balance}. ` : ''
-    return `Not enough credits. ${needs}Wait for your credits to reset or upgrade your plan.`
+    return cost
+      ? CURRENT.t('messages.gate.creditsNeeded', { cost, balance: caps.credits.balance })
+      : CURRENT.t('messages.gate.credits')
   }
 }
