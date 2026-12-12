@@ -8,12 +8,11 @@
 import { CURRENT } from '@/i18n/i18n'
 import { ExportFormats } from '@/shared'
 import type { ExportFormatId, IExportModeAxis, IExportOptions, IExportResult, LocalExportPurpose } from '@/types'
-import { FileIdentity } from '../../figma/file-identity'
-import { FigmaPullSourceV3, PullCollectorV3 } from '../../pull'
 import { ExportBundleStore } from '../../storage'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
 import { uiMessenger } from '../messengers'
+import { LocalFileReader } from './local-file.reader'
 
 const WARNINGS_HEADER = 'X-UISqueezy-Export-Warnings'
 const HAS_MODES_HEADER = 'X-UISqueezy-Has-Modes'
@@ -103,11 +102,7 @@ export class ExportService {
         if (!formats?.length) throw new Error(CURRENT.t('messages.host.pickFormat'))
         ExportBundleStore.write(formats)
       }
-      const source = await FigmaPullSourceV3.load()
-      const payload = await PullCollectorV3.collect(source, {
-        uisqueezyFileId: FileIdentity.read() ?? '',
-        fileName: figma.root.name,
-      })
+      const payload = await LocalFileReader.read()
       uiMessenger.send({
         type: 'local-export-source',
         requestId,

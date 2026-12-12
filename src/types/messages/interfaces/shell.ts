@@ -21,6 +21,13 @@ export interface IProgressMessage {
   stage?: SyncStage
 }
 
+/** How far a read of the open file is (large files take a few seconds). */
+export interface ILocalReadProgressMessage {
+  type: 'local-read-progress'
+  done: number
+  total: number
+}
+
 export interface ICancelMessage {
   type: 'cancel'
 }

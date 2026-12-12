@@ -18,6 +18,8 @@ export interface IPullV3Options {
   fileName?: string
   /** Only these collections (scope `partial`); all local collections when absent. */
   collectionIds?: readonly string[]
+  /** Called while variables are read (large files take a while); lets Figma draw in between. */
+  onVariables?: (done: number, total: number) => void
 }
 
 /** Builds the pull v3 payload: the file's collections, variables and styles as Figma has them. */
@@ -28,13 +30,29 @@ export class PullCollectorV3 {
     const collectionIds = new Set(collections.map((collection) => collection.id))
     const mapper = new PullVariableMapper(source)
 
+    const byCollection = new Map<string, Variable[]>()
+    for (const variable of source.variables) {
+      if (variable.remote || !collectionIds.has(variable.variableCollectionId)) continue
+      const list = byCollection.get(variable.variableCollectionId)
+      if (list) list.push(variable)
+      else byCollection.set(variable.variableCollectionId, [variable])
+    }
+    const total = [...byCollection.values()].reduce((sum, list) => sum + list.length, 0)
+
     const variables = []
+    let lastReport = 0
+    options.onVariables?.(0, total)
     for (const collection of collections) {
-      for (const variable of source.variables) {
-        if (variable.variableCollectionId !== collection.id || variable.remote) continue
+      for (const variable of byCollection.get(collection.id) ?? []) {
         variables.push(await mapper.variable(variable, collection))
+        if (options.onVariables && variables.length - lastReport >= PullCollectorV3.PROGRESS_EVERY) {
+          lastReport = variables.length
+          options.onVariables(variables.length, total)
+          await PullCollectorV3.yieldToFigma()
+        }
       }
     }
+    if (options.onVariables && lastReport !== variables.length) options.onVariables(variables.length, total)
 
     const payload: IFigmaPullPayloadV3 = {
       schemaVersion: FIGMA_PULL_V3_SCHEMA_VERSION,
@@ -52,6 +70,13 @@ export class PullCollectorV3 {
       payload.effectStyles = source.effectStyles.map((style) => PullStyleMapper.effect(style))
     }
     return payload
+  }
+
+  /** Variables between two progress reports. */
+  static readonly PROGRESS_EVERY = 100
+
+  private static yieldToFigma(): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, 0))
   }
 
   static count(payload: IFigmaPullPayloadV3): number {

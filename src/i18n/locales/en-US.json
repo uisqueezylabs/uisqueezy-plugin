@@ -412,6 +412,8 @@
     "preparing": "Preparing your tokens",
     "fetching": "Fetching the latest tokens",
     "loaderCaption": "Collections, variables and styles from UISqueezy",
+    "loaderCaptionFigma": "Collections, variables and styles of this Figma file",
+    "readingFile": "Reading this Figma file: {{done}} of {{total}} variables",
     "updatedAt": "Updated {{time}}",
     "notLoaded": "Not loaded",
     "loadFailed": "Load failed",

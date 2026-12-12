@@ -29,7 +29,30 @@ export class FigmaPullSourceV3 {
       variables,
       textStyles,
       effectStyles,
-      getVariableById: (id) => figma.variables.getVariableByIdAsync(id),
+      getVariableById: FigmaPullSourceV3.lookup(variables, (id) => figma.variables.getVariableByIdAsync(id)),
+    }
+  }
+
+  /**
+   * Variable lookup for alias targets: local variables from the list already read, others (library
+   * variables) asked once each. A large file (1000+ variables, most of them aliases) otherwise makes
+   * thousands of round trips to Figma and the screens wait for minutes.
+   */
+  static lookup(
+    variables: readonly Variable[],
+    fetch: (id: string) => Promise<Variable | null>,
+  ): (id: string) => Promise<Variable | null> {
+    const local = new Map(variables.map((variable) => [variable.id, variable]))
+    const remote = new Map<string, Promise<Variable | null>>()
+    return (id) => {
+      const found = local.get(id)
+      if (found) return Promise.resolve(found)
+      let pending = remote.get(id)
+      if (!pending) {
+        pending = fetch(id).catch(() => null)
+        remote.set(id, pending)
+      }
+      return pending
     }
   }
 }

@@ -56,6 +56,7 @@ export type {
   ICopyMessage,
   IDisconnectMessage,
   IErrorMessage,
+  ILocalReadProgressMessage,
   IProgressMessage,
   IResizeUIMessage,
   ISetLocaleMessage,

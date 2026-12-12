@@ -32,6 +32,7 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
         error={designTokens.error}
         fetchedAt={designTokens.fetchedAt}
         source={designTokens.source ?? 'figma'}
+        progress={designTokens.progress}
         onLoad={designTokens.load}
         onRefresh={designTokens.refresh}
         onCopy={tokens.copy}

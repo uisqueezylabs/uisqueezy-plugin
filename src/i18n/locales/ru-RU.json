@@ -474,6 +474,8 @@
     "preparing": "Готовим ваши токены",
     "fetching": "Загружаем свежие токены",
     "loaderCaption": "Коллекции, переменные и стили из UISqueezy",
+    "loaderCaptionFigma": "Коллекции, переменные и стили этого файла Figma",
+    "readingFile": "Чтение файла Figma: {{done}} из {{total}} переменных",
     "updatedAt": "Обновлено {{time}}",
     "notLoaded": "Не загружено",
     "loadFailed": "Ошибка загрузки",

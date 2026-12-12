@@ -61,15 +61,21 @@ export class PluginHost {
     )
   }
 
-  /** Shows the UI, loads config, and wires `figma.ui.onmessage`. */
+  /**
+   * Shows the UI, loads config, and wires `figma.ui.onmessage`. The UI starts asking (for example
+   * for the open file's tokens) as soon as it is shown, while init may still wait for the network:
+   * messages are listened to from the start and handled once init is done, so none is lost.
+   */
   async start(): Promise<void> {
-    await this.init()
+    await this.showUi()
+    const ready = this.init().catch((err) => HostErrorReporter.report(err))
     figma.ui.onmessage = (msg: PluginMessage) => {
-      void this.router.handle(msg)
+      void ready.then(() => this.router.handle(msg))
     }
+    await ready
   }
 
-  private async init(): Promise<void> {
+  private async showUi(): Promise<void> {
     const uiSize = await uiSizeStore.load()
     figma.showUI(__html__, {
       width: uiSize.width,
@@ -77,7 +83,9 @@ export class PluginHost {
       title: env.pluginName,
       themeColors: true,
     })
+  }
 
+  private async init(): Promise<void> {
     const locale = await localeStore.load()
     if (locale) await i18n.changeLanguage(locale)
     const removedApiKey = await configStore.hasLegacyApiKey()

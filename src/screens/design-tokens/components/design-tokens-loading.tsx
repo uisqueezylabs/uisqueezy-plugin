@@ -6,7 +6,9 @@
  */
 
 import { Loader, Skeleton } from '@/components/loader'
+import type { ITranslate } from '@/i18n'
 import { useI18n } from '@/i18n'
+import type { DesignTokenSource } from '@/types'
 import type { DesignTokensTab } from '../types'
 
 const SIDEBAR_ROWS = [
@@ -23,10 +25,11 @@ const TABLE_ROWS = [0, 1, 2, 3, 4, 5, 6, 7]
 
 interface IDesignTokensLoadingProps {
   tab: DesignTokensTab
+  caption: string
 }
 
 /** First load of the design tokens screen: the screen's shape with shimmering rows and the loader. */
-export function DesignTokensLoading({ tab }: IDesignTokensLoadingProps) {
+export function DesignTokensLoading({ tab, caption }: IDesignTokensLoadingProps) {
   const { t } = useI18n()
   return (
     <div
@@ -122,10 +125,22 @@ export function DesignTokensLoading({ tab }: IDesignTokensLoadingProps) {
               border: '1px solid var(--border)',
             }}
           >
-            <Loader label={t('designTokens.preparing')} caption={t('designTokens.loaderCaption')} />
+            <Loader label={t('designTokens.preparing')} caption={caption} />
           </div>
         </div>
       </section>
     </div>
   )
+}
+
+/** Where the tokens come from, and for the open file how many variables are read so far. */
+DesignTokensLoading.caption = (
+  source: DesignTokenSource,
+  progress: { done: number; total: number } | null,
+  { t }: Pick<ITranslate, 't'>,
+): string => {
+  if (source !== 'figma') return t('designTokens.loaderCaption')
+  if (progress && progress.total > 0)
+    return t('designTokens.readingFile', { done: progress.done, total: progress.total })
+  return t('designTokens.loaderCaptionFigma')
 }

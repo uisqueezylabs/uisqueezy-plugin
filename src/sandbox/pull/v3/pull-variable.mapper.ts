@@ -29,6 +29,8 @@ export class PullVariableMapper {
   }
 
   private readonly collectionsById: Map<string, VariableCollection>
+  /** Resolved alias values by target, collection and mode: many variables point at the same few. */
+  private readonly resolved = new Map<string, Promise<FigmaNativeValue | null>>()
 
   collection(collection: VariableCollection): IPullCollectionV3 {
     const mapped: IPullCollectionV3 = {
@@ -82,7 +84,13 @@ export class PullVariableMapper {
       return value === null ? null : { value }
     }
 
-    const resolved = await this.resolve(raw.id, collectionId, modeId, new Set())
+    const key = `${raw.id}\u0000${collectionId}\u0000${modeId}`
+    let pending = this.resolved.get(key)
+    if (!pending) {
+      pending = this.resolve(raw.id, collectionId, modeId, new Set())
+      this.resolved.set(key, pending)
+    }
+    const resolved = await pending
     if (resolved === null) return null
     const target = await this.source.getVariableById(raw.id)
     return target?.remote && target.key

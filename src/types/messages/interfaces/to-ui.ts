@@ -29,7 +29,7 @@ import type {
   ILocalExportSourceMessage,
 } from './export'
 import type { IPullSuccessMessage } from './pull'
-import type { IErrorMessage, IProgressMessage } from './shell'
+import type { IErrorMessage, ILocalReadProgressMessage, IProgressMessage } from './shell'
 import type { IPushReviewMessage, ISuccessMessage, ISyncDiffErrorMessage, ISyncDiffSuccessMessage } from './sync'
 import type { IModuleErrorMessage, IModuleSuccessMessage } from './tokens'
 
@@ -54,6 +54,7 @@ export type UIMessage =
   | ISyncDiffErrorMessage
   | IErrorMessage
   | IProgressMessage
+  | ILocalReadProgressMessage
   | IAuthProgressMessage
   | IAuthSuccessMessage
   | IAuthExpiredMessage

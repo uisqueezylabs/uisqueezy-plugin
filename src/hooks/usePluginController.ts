@@ -191,6 +191,9 @@ export function usePluginController() {
       case 'local-export-error':
         exporter.applyLocalError(msg.purpose, msg.requestId, msg.message)
         return
+      case 'local-read-progress':
+        designTokens.applyProgress(msg.done, msg.total)
+        return
       case 'design-tokens-error':
         if (msg.projectId !== designTokensKeyRef.current) return
         designTokens.applyError(msg.message)
@@ -406,6 +409,7 @@ export function usePluginController() {
       error: designTokens.error,
       fetchedAt: designTokens.fetchedAt,
       count: designTokens.count,
+      progress: designTokens.progress,
       load: () => designTokens.load(),
       refresh: () => designTokens.load({ force: true }),
       renewFileIdentity: designTokens.renewFileIdentity,

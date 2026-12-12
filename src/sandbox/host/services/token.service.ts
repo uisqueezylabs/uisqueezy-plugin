@@ -15,11 +15,11 @@ import type {
   TokenModule,
 } from '@/types'
 import { FileIdentity } from '../../figma/file-identity'
-import { FigmaPullSourceV3, PullCollectorV3 } from '../../pull'
 import { PushServiceV3, SyncDiff } from '../../push'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import type { HostContext } from '../host.context'
 import { uiMessenger } from '../messengers'
+import { LocalFileReader } from './local-file.reader'
 
 /**
  * Loads token modules and Figma collection summaries/details from UISqueezy.
@@ -100,10 +100,7 @@ export class TokenService {
       if (!this.ctx.storedConfig?.session) throw new Error(CURRENT.t('messages.host.signInTokens'))
       const uisqueezyFileId = FileIdentity.ensure()
       const manifest = await PushServiceV3.fetchManifest(projectId, uisqueezyFileId, this.ctx.pushTransport)
-      const payload = await PullCollectorV3.collect(await FigmaPullSourceV3.load(), {
-        uisqueezyFileId,
-        fileName: figma.root.name,
-      })
+      const payload = await LocalFileReader.read()
       uiMessenger.send({ type: 'sync-diff-success', projectId, diff: SyncDiff.compare(manifest, payload) })
     } catch (err: unknown) {
       uiMessenger.send({ type: 'sync-diff-error', projectId, message: HostErrorReporter.message(err) })
@@ -113,11 +110,7 @@ export class TokenService {
   /** Design tokens read from the open Figma file: no sign-in, no network, nothing written. */
   async handleFetchLocalDesignTokens(): Promise<void> {
     try {
-      const source = await FigmaPullSourceV3.load()
-      const payload = await PullCollectorV3.collect(source, {
-        uisqueezyFileId: FileIdentity.read() ?? '',
-        fileName: figma.root.name,
-      })
+      const payload = await LocalFileReader.read()
       uiMessenger.send({
         type: 'design-tokens-success',
         projectId: FIGMA_FILE_SOURCE_ID,

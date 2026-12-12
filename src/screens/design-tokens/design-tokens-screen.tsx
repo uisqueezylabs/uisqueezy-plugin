@@ -49,6 +49,8 @@ interface IDesignTokensScreenProps {
   copiedValue: string | null
   /** Token to open on, from the export health check. */
   focus?: IDesignTokenFocus | null
+  /** Variables read so far from the open file. */
+  progress?: { done: number; total: number } | null
 }
 
 /** Tokens (All tokens by type) and Collections of a project on the design tokens model, as trees like the client. */
@@ -66,6 +68,7 @@ export function DesignTokensScreen({
   onCopy,
   copiedValue,
   focus = null,
+  progress = null,
 }: IDesignTokensScreenProps) {
   const i18n = useI18n()
   const { t } = i18n
@@ -75,7 +78,8 @@ export function DesignTokensScreen({
     if (status === 'idle') onLoad()
   }, [status, onLoad])
 
-  if (!view && !error) return <DesignTokensLoading tab={tab} />
+  const loaderCaption = DesignTokensLoading.caption(source, progress, i18n)
+  if (!view && !error) return <DesignTokensLoading tab={tab} caption={loaderCaption} />
 
   if (!view) {
     return (
@@ -193,7 +197,7 @@ export function DesignTokensScreen({
                   boxShadow: '0 8px 24px var(--shadow-soft)',
                 }}
               >
-                <Loader label={t('designTokens.fetching')} caption={t('designTokens.loaderCaption')} />
+                <Loader label={t('designTokens.fetching')} caption={loaderCaption} />
               </div>
             </div>
           )}

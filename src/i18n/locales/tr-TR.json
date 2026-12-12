@@ -412,6 +412,8 @@
     "preparing": "Token’ların hazırlanıyor",
     "fetching": "En güncel token’lar alınıyor",
     "loaderCaption": "UISqueezy’den collection’lar, değişkenler ve stiller",
+    "loaderCaptionFigma": "Bu Figma dosyasının collection, variable ve style’ları",
+    "readingFile": "Figma dosyası okunuyor: {{total}} variable’dan {{done}} tanesi",
     "updatedAt": "Güncellendi {{time}}",
     "notLoaded": "Yüklenmedi",
     "loadFailed": "Yüklenemedi",

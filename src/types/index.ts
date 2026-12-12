@@ -85,6 +85,7 @@ export type {
   IInitMessage,
   ILocalExportErrorMessage,
   ILocalExportSourceMessage,
+  ILocalReadProgressMessage,
   IModuleErrorMessage,
   IModuleSuccessMessage,
   IProgressMessage,

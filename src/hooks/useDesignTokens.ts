@@ -28,6 +28,8 @@ export function useDesignTokens(config: IConfig) {
   const [status, setStatus] = useState<DesignTokensStatus>('idle')
   const [error, setError] = useState<string | null>(null)
   const [fetchedAt, setFetchedAt] = useState<number | null>(null)
+  /** Variables read so far while the open file is read (large files take a few seconds). */
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
   const source = designTokenSourceOf(config)
   const enabled = source !== null
   /** The id answers carry: the project id, or `FIGMA_FILE_SOURCE_ID` for the open file. */
@@ -57,13 +59,19 @@ export function useDesignTokens(config: IConfig) {
     postToPlugin({ type: 'fetch-design-tokens', projectId: FIGMA_FILE_SOURCE_ID, source })
   }, [source])
 
+  const applyProgress = (done: number, total: number) => {
+    if (source === 'figma') setProgress({ done, total })
+  }
+
   const applySuccess = (next: IDesignTokensView) => {
+    setProgress(null)
     setView(next)
     setStatus('success')
     setFetchedAt(Date.now())
   }
 
   const applyError = (message: string) => {
+    setProgress(null)
     setStatus('error')
     setError(message)
   }
@@ -94,7 +102,9 @@ export function useDesignTokens(config: IConfig) {
     error,
     fetchedAt,
     count: view ? view.variableCount + view.styleCount : 0,
+    progress: status === 'loading' ? progress : null,
     load,
+    applyProgress,
     applySuccess,
     applyError,
     invalidate,
