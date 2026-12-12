@@ -7,6 +7,6 @@
 
 export { GettingStarted } from './getting-started'
 export { HomeActions } from './home-actions'
+export { LocalHome } from './local-home'
 export { HomeNotices } from './notices'
 export { PushReviewPanel } from './push-review'
-export { SignInCard } from './sign-in-card'

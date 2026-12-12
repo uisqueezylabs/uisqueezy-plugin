@@ -8,7 +8,19 @@
 import { RefreshCw } from 'lucide-react'
 import { useI18n } from '@/i18n'
 import type { DesignTokenSource } from '@/types'
-import { Button, SearchInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui'
+import {
+  Badge,
+  Button,
+  SearchInput,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/ui'
 import { cn } from '@/utils/cn'
 
 interface IDesignTokensHeaderProps {
@@ -80,6 +92,16 @@ export function DesignTokensHeader({
       >
         {title}
       </span>
+      {source === 'figma' && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Badge variant="outline" className="shrink-0 text-[10px]">
+              {t('designTokens.sourceFile')}
+            </Badge>
+          </TooltipTrigger>
+          <TooltipContent>{t('designTokens.sourceFileInfo')}</TooltipContent>
+        </Tooltip>
+      )}
       <div style={{ flex: 1 }} />
       <span
         title={error || fetchedLabel}

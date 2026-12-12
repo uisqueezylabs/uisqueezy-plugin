@@ -33,7 +33,8 @@ const isShadow = (effect: { type: string }) => effect.type === 'DROP_SHADOW' || 
 export class DesignTokensViewMapper {
   /** The same screens from the open Figma file (no sign-in): what Figma has now. */
   static fromPull(payload: IFigmaPullPayloadV3, generatedAt?: string): IDesignTokensView {
-    return DesignTokensViewMapper.fromManifest(LocalManifestBuilder.fromPull(payload, generatedAt))
+    const view = DesignTokensViewMapper.fromManifest(LocalManifestBuilder.fromPull(payload, generatedAt))
+    return payload.file.name ? { ...view, fileName: payload.file.name } : view
   }
 
   static fromManifest(manifest: IFigmaPushManifestV3): IDesignTokensView {

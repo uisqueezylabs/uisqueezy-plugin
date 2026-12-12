@@ -9,15 +9,20 @@ import { Avatar } from '@/components/avatar'
 import { CollectionsIcon, ExportIcon, VariablesIcon } from '@/components/icons'
 import { AreaCard, PageFrame, PageHeader, PageSection } from '@/components/page'
 import { useI18n } from '@/i18n'
-import { GettingStarted, HomeActions, HomeNotices, PushReviewPanel, SignInCard } from '@/screens/home/components'
+import { GettingStarted, HomeActions, HomeNotices, LocalHome, PushReviewPanel } from '@/screens/home/components'
 import { buildHomeAreas, getHomeState, planLabel } from '@/screens/home/utils'
 import type { IPullReportSummary, IPushDecisions, IPushReview, IPushSummary } from '@/shared'
 import { ExportFormats } from '@/shared'
-import type { IConfig, StatusType } from '@/types'
+import type { DesignTokenSource, IConfig, IDesignTokensView, ITokenHealthReport, StatusType } from '@/types'
 import { Badge, Button } from '@/ui'
 
 interface IHomeScreenProps {
   config: IConfig
+  /** `figma`: the file is not linked to UISqueezy, Home shows what the file has. */
+  source: DesignTokenSource | null
+  /** Design tokens of the open file (source `figma`). */
+  fileView: IDesignTokensView | null
+  health: ITokenHealthReport | null
   status: StatusType
   errorMessage: string | null
   lastSynced: string | null
@@ -43,6 +48,9 @@ interface IHomeScreenProps {
 
 export function HomeScreen({
   config,
+  source,
+  fileView,
+  health,
   status,
   errorMessage,
   lastSynced,
@@ -68,14 +76,20 @@ export function HomeScreen({
   const { t } = i18n
   const state = useMemo(() => getHomeState(config, status), [config, status])
 
-  if (!state.isSignedIn && !state.isConfigured) {
+  if (source === 'figma') {
     return (
-      <SignInCard
+      <LocalHome
+        view={fileView}
+        health={health}
+        isSignedIn={state.isSignedIn}
         status={status}
         errorMessage={errorMessage}
         authMessage={authMessage}
         signInNotice={signInNotice}
         onSignIn={onSignIn}
+        onChooseProject={onGoSettings}
+        onGoVariables={onGoVariables}
+        onGoExport={onGoExport}
       />
     )
   }

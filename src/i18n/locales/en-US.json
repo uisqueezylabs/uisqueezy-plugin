@@ -84,6 +84,32 @@
       "syncFailed": "Sync failed. Check your connection in Settings.",
       "signInHint": "Sign in to UISqueezy to see your projects, plan and credits.",
       "signInLink": "Sign in →"
+    },
+    "local": {
+      "untitled": "This Figma file",
+      "notLinked": "Figma file · not linked to UISqueezy",
+      "thisFile": "This file",
+      "tokensReady": "Variables of this file, sorted into pages like in UISqueezy. No account needed.",
+      "tokensEmpty": "No variables in this file yet. Create them in Figma’s Variables panel and they show up here.",
+      "styles": "Styles",
+      "stylesDescription": "Text and effect styles of this file, with their font, size and shadows.",
+      "textStyleCount_one": "1 text style",
+      "textStyleCount_other": "{{count}} text styles",
+      "effectStyleCount_one": "1 effect style",
+      "effectStyleCount_other": "{{count}} effect styles",
+      "openStyles": "Open styles",
+      "health": "Token health",
+      "healthDescription": "Broken aliases, missing mode values and names that clash in code, checked in place.",
+      "healthNothing": "Nothing to check yet",
+      "healthOk": "No problems found",
+      "problemCount_one": "1 problem to look at",
+      "problemCount_other": "{{count}} problems to look at",
+      "openHealth": "Review",
+      "connectTitle": "Sync and share with UISqueezy",
+      "connectDescription": "Everything above works without an account. Sign in to sync tokens between UISqueezy and Figma, work on them as a team, keep their history and use them from code with the CLI and MCP.",
+      "linkTitle": "Link this file to a project",
+      "linkDescription": "You are signed in. Choose a UISqueezy project to sync this file’s tokens with.",
+      "locked": "Needs a UISqueezy project. Click to connect."
     }
   },
   "settings": {
@@ -95,7 +121,8 @@
     "account": {
       "label": "Account",
       "signedIn": "Signed in to UISqueezy",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "signedOut": "Not signed in"
     },
     "language": {
       "label": "Language",
@@ -133,7 +160,8 @@
     "actions": {
       "save": "Save",
       "saveAndSync": "Save & sync"
-    }
+    },
+    "descriptionSignedOut": "Language and your UISqueezy account. The plugin works on this file without signing in."
   },
   "review": {
     "title": "Review before syncing",
@@ -440,7 +468,11 @@
     },
     "allTokens": "All tokens",
     "collections": "Collections",
-    "refreshFile": "Read the Figma file again"
+    "refreshFile": "Read the Figma file again",
+    "sourceFile": "Figma file",
+    "sourceFileInfo": "Read from this Figma file. Sign in to see the tokens of a UISqueezy project.",
+    "emptyTokensFile": "Design tokens are the named values of your design system, such as colors, sizes and fonts. Create variables in Figma’s Variables panel and they show up here.",
+    "emptyStylesFile": "Styles combine several values, like a text style’s font, size and line height. Create text or effect styles in Figma and they show up here."
   },
   "sync": {
     "today": "Today at {{time}}",

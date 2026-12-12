@@ -73,6 +73,8 @@ export type DesignTokenSource = 'figma' | 'uisqueezy'
 export interface IDesignTokensView {
   projectId: string
   source: DesignTokenSource
+  /** Name of the open Figma file (source `figma`). */
+  fileName?: string
   generatedAt: string
   collections: IDesignTokenCollectionView[]
   textStyles: IDesignTokenStyleView[]

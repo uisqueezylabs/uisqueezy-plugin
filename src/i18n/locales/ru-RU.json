@@ -92,6 +92,38 @@
       "syncFailed": "Синхронизация не удалась. Проверьте подключение в настройках.",
       "signInHint": "Войдите в UISqueezy, чтобы видеть свои проекты, план и кредиты.",
       "signInLink": "Войти →"
+    },
+    "local": {
+      "untitled": "Этот файл Figma",
+      "notLinked": "Файл Figma · не связан с UISqueezy",
+      "thisFile": "Этот файл",
+      "tokensReady": "Переменные этого файла, разложенные по страницам, как в UISqueezy. Аккаунт не нужен.",
+      "tokensEmpty": "В этом файле пока нет переменных. Создайте их на панели Variables в Figma, и они появятся здесь.",
+      "styles": "Стили",
+      "stylesDescription": "Текстовые стили и стили эффектов этого файла: шрифт, размер и тени.",
+      "textStyleCount_one": "{{count}} текстовый стиль",
+      "textStyleCount_few": "{{count}} текстовых стиля",
+      "textStyleCount_many": "{{count}} текстовых стилей",
+      "textStyleCount_other": "{{count}} текстовых стиля",
+      "effectStyleCount_one": "{{count}} стиль эффекта",
+      "effectStyleCount_few": "{{count}} стиля эффектов",
+      "effectStyleCount_many": "{{count}} стилей эффектов",
+      "effectStyleCount_other": "{{count}} стиля эффектов",
+      "openStyles": "Открыть стили",
+      "health": "Состояние токенов",
+      "healthDescription": "Сломанные алиасы, пропущенные значения режимов и имена, конфликтующие в коде, проверяются прямо в файле.",
+      "healthNothing": "Пока нечего проверять",
+      "healthOk": "Проблем не найдено",
+      "problemCount_one": "{{count}} проблема для проверки",
+      "problemCount_few": "{{count}} проблемы для проверки",
+      "problemCount_many": "{{count}} проблем для проверки",
+      "problemCount_other": "{{count}} проблемы для проверки",
+      "openHealth": "Проверить",
+      "connectTitle": "Синхронизируйте и делитесь через UISqueezy",
+      "connectDescription": "Всё, что выше, работает без аккаунта. Войдите, чтобы синхронизировать токены между UISqueezy и Figma, работать над ними командой, хранить историю и использовать их в коде через CLI и MCP.",
+      "linkTitle": "Свяжите этот файл с проектом",
+      "linkDescription": "Вы вошли. Выберите проект UISqueezy для синхронизации токенов этого файла.",
+      "locked": "Нужен проект UISqueezy. Нажмите, чтобы подключить."
     }
   },
   "settings": {
@@ -103,7 +135,8 @@
     "account": {
       "label": "Аккаунт",
       "signedIn": "Вход в UISqueezy выполнен",
-      "signOut": "Выйти"
+      "signOut": "Выйти",
+      "signedOut": "Вход не выполнен"
     },
     "language": {
       "label": "Язык",
@@ -141,7 +174,8 @@
     "actions": {
       "save": "Сохранить",
       "saveAndSync": "Сохранить и синхронизировать"
-    }
+    },
+    "descriptionSignedOut": "Язык и ваш аккаунт UISqueezy. Плагин работает с этим файлом и без входа."
   },
   "review": {
     "title": "Проверьте перед синхронизацией",
@@ -492,7 +526,11 @@
     },
     "allTokens": "Все токены",
     "collections": "Коллекции",
-    "refreshFile": "Перечитать файл Figma"
+    "refreshFile": "Перечитать файл Figma",
+    "sourceFile": "Файл Figma",
+    "sourceFileInfo": "Прочитано из этого файла Figma. Войдите, чтобы увидеть токены проекта UISqueezy.",
+    "emptyTokensFile": "Дизайн-токены — это именованные значения вашей дизайн-системы: цвета, размеры, шрифты. Создайте переменные на панели Variables в Figma, и они появятся здесь.",
+    "emptyStylesFile": "Стили объединяют несколько значений, например шрифт, размер и высоту строки текстового стиля. Создайте текстовые стили или стили эффектов в Figma, и они появятся здесь."
   },
   "sync": {
     "today": "Сегодня в {{time}}",

@@ -84,6 +84,32 @@
       "syncFailed": "Synchronisierung fehlgeschlagen. Prüfen Sie Ihre Verbindung in den Einstellungen.",
       "signInHint": "Melden Sie sich bei UISqueezy an, um Projekte, Plan und Credits zu sehen.",
       "signInLink": "Anmelden →"
+    },
+    "local": {
+      "untitled": "Diese Figma-Datei",
+      "notLinked": "Figma-Datei · nicht mit UISqueezy verbunden",
+      "thisFile": "Diese Datei",
+      "tokensReady": "Die Variablen dieser Datei, in Seiten sortiert wie in UISqueezy. Kein Konto nötig.",
+      "tokensEmpty": "Diese Datei hat noch keine Variablen. Lege sie im Variables-Panel von Figma an, dann erscheinen sie hier.",
+      "styles": "Styles",
+      "stylesDescription": "Text- und Effekt-Styles dieser Datei mit Schrift, Größe und Schatten.",
+      "textStyleCount_one": "1 Text-Style",
+      "textStyleCount_other": "{{count}} Text-Styles",
+      "effectStyleCount_one": "1 Effekt-Style",
+      "effectStyleCount_other": "{{count}} Effekt-Styles",
+      "openStyles": "Styles öffnen",
+      "health": "Token-Zustand",
+      "healthDescription": "Defekte Aliase, fehlende Moduswerte und Namen, die im Code kollidieren, direkt in der Datei geprüft.",
+      "healthNothing": "Noch nichts zu prüfen",
+      "healthOk": "Keine Probleme gefunden",
+      "problemCount_one": "1 Problem zu prüfen",
+      "problemCount_other": "{{count}} Probleme zu prüfen",
+      "openHealth": "Prüfen",
+      "connectTitle": "Mit UISqueezy synchronisieren und teilen",
+      "connectDescription": "Alles oben funktioniert ohne Konto. Melde dich an, um Tokens zwischen UISqueezy und Figma zu synchronisieren, im Team daran zu arbeiten, ihren Verlauf zu behalten und sie per CLI und MCP im Code zu nutzen.",
+      "linkTitle": "Diese Datei mit einem Projekt verbinden",
+      "linkDescription": "Du bist angemeldet. Wähle ein UISqueezy-Projekt, mit dem die Tokens dieser Datei synchronisiert werden.",
+      "locked": "Braucht ein UISqueezy-Projekt. Klicken zum Verbinden."
     }
   },
   "settings": {
@@ -95,7 +121,8 @@
     "account": {
       "label": "Konto",
       "signedIn": "Bei UISqueezy angemeldet",
-      "signOut": "Abmelden"
+      "signOut": "Abmelden",
+      "signedOut": "Nicht angemeldet"
     },
     "language": {
       "label": "Sprache",
@@ -133,7 +160,8 @@
     "actions": {
       "save": "Speichern",
       "saveAndSync": "Speichern & synchronisieren"
-    }
+    },
+    "descriptionSignedOut": "Sprache und dein UISqueezy-Konto. Das Plugin funktioniert in dieser Datei auch ohne Anmeldung."
   },
   "review": {
     "title": "Vor dem Synchronisieren prüfen",
@@ -440,7 +468,11 @@
     },
     "allTokens": "Alle Tokens",
     "collections": "Collections",
-    "refreshFile": "Figma-Datei neu lesen"
+    "refreshFile": "Figma-Datei neu lesen",
+    "sourceFile": "Figma-Datei",
+    "sourceFileInfo": "Aus dieser Figma-Datei gelesen. Melde dich an, um die Tokens eines UISqueezy-Projekts zu sehen.",
+    "emptyTokensFile": "Design Tokens sind die benannten Werte deines Designsystems, etwa Farben, Größen und Schriften. Lege Variablen im Variables-Panel von Figma an, dann erscheinen sie hier.",
+    "emptyStylesFile": "Styles fassen mehrere Werte zusammen, etwa Schrift, Größe und Zeilenhöhe eines Text-Styles. Lege Text- oder Effekt-Styles in Figma an, dann erscheinen sie hier."
   },
   "sync": {
     "today": "Heute um {{time}}",

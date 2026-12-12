@@ -80,6 +80,9 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
       return (
         <HomeScreen
           config={config}
+          source={designTokens.source}
+          fileView={designTokens.source === 'figma' ? designTokens.view : null}
+          health={designTokens.health}
           status={sync.status}
           errorMessage={sync.errorMessage}
           lastSynced={sync.lastSynced}

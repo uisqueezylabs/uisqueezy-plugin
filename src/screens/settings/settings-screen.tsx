@@ -64,7 +64,20 @@ export function SettingsScreen({
 
   if (!state.isSignedIn) {
     return (
-      <SettingsSignIn authMessage={authMessage} authError={authError} signInNotice={signInNotice} onSignIn={onSignIn} />
+      <PageFrame>
+        <PageHeader
+          leading={<Avatar name="UISqueezy" size={40} fontSize={16} round />}
+          title={t('settings.title')}
+          description={t('settings.descriptionSignedOut')}
+        />
+        <LanguageSection />
+        <SettingsSignIn
+          authMessage={authMessage}
+          authError={authError}
+          signInNotice={signInNotice}
+          onSignIn={onSignIn}
+        />
+      </PageFrame>
     )
   }
 

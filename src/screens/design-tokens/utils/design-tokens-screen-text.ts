@@ -6,6 +6,7 @@
  */
 
 import { CURRENT, type ITranslate } from '@/i18n'
+import type { DesignTokenSource } from '@/types'
 import type { DesignTokensSection, IDesignTokensNavItem } from '../types'
 
 /** Texts of the design tokens screen that depend on what is shown. */
@@ -16,14 +17,16 @@ export class DesignTokensScreenText {
     searching: boolean,
     section: DesignTokensSection | null,
     { t }: ITranslate = CURRENT,
+    source: DesignTokenSource = 'uisqueezy',
   ): { title: string; description: string } | null {
     if (searching || (active && active.count > 0)) return null
-    const tokensText = t('designTokens.emptyTokens')
+    const file = source === 'figma'
+    const tokensText = t(file ? 'designTokens.emptyTokensFile' : 'designTokens.emptyTokens')
     if (!active || !section) return { title: t('designTokens.noCollections'), description: tokensText }
     if (section.kind === 'styles')
       return {
         title: t('designTokens.emptyStylesIn', { name: t(`designTokens.styleNouns.${section.group}`) }),
-        description: t('designTokens.emptyStyles'),
+        description: t(file ? 'designTokens.emptyStylesFile' : 'designTokens.emptyStyles'),
       }
     return { title: t('designTokens.emptyIn', { name: active.label }), description: tokensText }
   }

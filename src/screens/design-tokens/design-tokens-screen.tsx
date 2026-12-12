@@ -133,7 +133,7 @@ export function DesignTokensScreen({
     )
   }
 
-  const empty = DesignTokensScreenText.empty(screen.active, screen.searching, screen.section, i18n)
+  const empty = DesignTokensScreenText.empty(screen.active, screen.searching, screen.section, i18n, source)
 
   return (
     <div
