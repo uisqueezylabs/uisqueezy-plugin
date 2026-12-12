@@ -9,10 +9,11 @@ import { Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useI18n } from '@/i18n'
 import type { ITranslate } from '@/i18n/i18n'
-import type { ILocalTokenEditor } from '@/screens/design-tokens/hooks'
-import { type ILocalAliasOption, LocalTokenDraft } from '@/shared/design-tokens/local-token.draft'
+import type { ITokenEditor } from '@/screens/design-tokens/hooks'
+import type { TokenEditAccess } from '@/screens/design-tokens/types'
+import { type ITokenAliasOption, TokenDraft } from '@/shared/design-tokens/token.draft'
 import { ColorFormat } from '@/shared/export/renderers/color.format'
-import type { DesignTokenVariableType, IDesignTokensView, LocalTokenValue } from '@/types'
+import type { DesignTokenVariableType, IDesignTokensView, TokenDraftValue } from '@/types'
 import {
   Button,
   Checkbox,
@@ -31,9 +32,11 @@ import {
 
 const TYPES: DesignTokenVariableType[] = ['COLOR', 'FLOAT', 'STRING', 'BOOLEAN']
 
-interface ILocalTokenEditorProps {
-  editor: ILocalTokenEditor
+interface ITokenEditorProps {
+  editor: ITokenEditor
   view: IDesignTokensView
+  /** Open Figma file or linked UISqueezy project: changes the subtitle and shows the credit cost. */
+  access: TokenEditAccess
 }
 
 /** Type name inside a sentence ("Edit color token"); German keeps nouns capitalised. */
@@ -42,27 +45,35 @@ function typeWord(type: DesignTokenVariableType, i18n: ITranslate & { locale: st
   return i18n.locale.startsWith('de') ? label : label.toLocaleLowerCase(i18n.locale)
 }
 
-/** Drawer that creates, edits and deletes a token of the open Figma file (signed out). */
-export function LocalTokenEditor({ editor, view }: ILocalTokenEditorProps) {
+/** Drawer that creates, edits and deletes a token of the open Figma file or of the linked UISqueezy project. */
+export function TokenEditor({ editor, view, access }: ITokenEditorProps) {
   const i18n = useI18n()
   const { t } = i18n
   const { draft } = editor
   const collection = draft ? view.collections.find((item) => item.id === draft.collectionId) : undefined
   const busy = editor.busy !== null
   const type = draft ? typeWord(draft.type, i18n) : ''
+  const cost = access.mode === 'project' && access.cost ? i18n.tn('designTokens.editor.cost', access.cost) : null
 
   const footer = !draft ? null : editor.confirmingDelete ? (
     <div className="flex w-full flex-col gap-2">
       <div>
         <p className="text-[12px] font-semibold">{t('designTokens.editor.deleteTitle')}</p>
-        <p className="text-[11px] text-muted-foreground">{t('designTokens.editor.deleteText')}</p>
+        <p className="text-[11px] text-muted-foreground">
+          {editor.referenced ? t('designTokens.editor.referencedText') : t('designTokens.editor.deleteText')}
+        </p>
       </div>
       <div className="flex justify-end gap-2">
+        {cost && <span className="mr-auto self-center text-[10px] text-muted-foreground">{cost}</span>}
         <Button variant="outline" size="sm" disabled={busy} onClick={() => editor.askDelete(false)}>
           {t('designTokens.editor.cancel')}
         </Button>
-        <Button variant="destructive" size="sm" disabled={busy} onClick={editor.remove}>
-          {editor.busy === 'deleting' ? t('designTokens.editor.deleting') : t('designTokens.editor.deleteConfirm')}
+        <Button variant="destructive" size="sm" disabled={busy} onClick={() => editor.remove(editor.referenced)}>
+          {editor.busy === 'deleting'
+            ? t('designTokens.editor.deleting')
+            : editor.referenced
+              ? t('designTokens.editor.deleteDetach')
+              : t('designTokens.editor.deleteConfirm')}
         </Button>
       </div>
     </div>
@@ -81,6 +92,7 @@ export function LocalTokenEditor({ editor, view }: ILocalTokenEditorProps) {
         </Button>
       )}
       <div className="flex-1" />
+      {cost && <span className="text-[10px] text-muted-foreground">{cost}</span>}
       <Button variant="outline" size="sm" disabled={busy} onClick={editor.close}>
         {t('designTokens.editor.cancel')}
       </Button>
@@ -101,7 +113,9 @@ export function LocalTokenEditor({ editor, view }: ILocalTokenEditorProps) {
           title={
             editor.isNew ? t('designTokens.editor.titleNew', { type }) : t('designTokens.editor.titleEdit', { type })
           }
-          description={t('designTokens.editor.subtitle')}
+          description={
+            access.mode === 'project' ? t('designTokens.editor.subtitleProject') : t('designTokens.editor.subtitle')
+          }
           closeLabel={t('designTokens.editor.close')}
           footer={footer}
           onEscapeKeyDown={(event) => busy && event.preventDefault()}
@@ -142,7 +156,7 @@ export function LocalTokenEditor({ editor, view }: ILocalTokenEditorProps) {
                     value={draft.collectionId}
                     onValueChange={(id) => {
                       const next = view.collections.find((item) => item.id === id)
-                      if (next) editor.update(LocalTokenDraft.withCollection(draft, next))
+                      if (next) editor.update(TokenDraft.withCollection(draft, next))
                     }}
                   >
                     <SelectTrigger id="local-token-collection" className="h-8 w-full">
@@ -164,9 +178,7 @@ export function LocalTokenEditor({ editor, view }: ILocalTokenEditorProps) {
                 >
                   <Select
                     value={draft.type}
-                    onValueChange={(next) =>
-                      editor.update(LocalTokenDraft.withType(draft, next as DesignTokenVariableType))
-                    }
+                    onValueChange={(next) => editor.update(TokenDraft.withType(draft, next as DesignTokenVariableType))}
                   >
                     <SelectTrigger id="local-token-type" className="h-8 w-full">
                       <SelectValue>{t(`designTokens.types.${draft.type}`)}</SelectValue>
@@ -186,7 +198,7 @@ export function LocalTokenEditor({ editor, view }: ILocalTokenEditorProps) {
             <section className="flex flex-col gap-2">
               <FieldLabel label={t('designTokens.editor.values')} info={t('designTokens.editor.valuesInfo')} />
               {collection.modes.map((mode) => {
-                const value = draft.values[mode.id] ?? LocalTokenDraft.defaultValue(draft.type)
+                const value = draft.values[mode.id] ?? TokenDraft.defaultValue(draft.type)
                 return (
                   <ModeValue
                     key={mode.id}
@@ -194,7 +206,7 @@ export function LocalTokenEditor({ editor, view }: ILocalTokenEditorProps) {
                     modeName={collection.modes.length > 1 ? mode.name : null}
                     type={draft.type}
                     value={value}
-                    options={LocalTokenDraft.aliasOptions(view, draft)}
+                    options={TokenDraft.aliasOptions(view, draft)}
                     error={editor.errors[`value:${mode.id}`]}
                     onChange={(next) => editor.update({ ...draft, values: { ...draft.values, [mode.id]: next } })}
                   />
@@ -265,10 +277,10 @@ interface IModeValueProps {
   id: string
   modeName: string | null
   type: DesignTokenVariableType
-  value: LocalTokenValue
-  options: ILocalAliasOption[]
+  value: TokenDraftValue
+  options: ITokenAliasOption[]
   error?: string
-  onChange: (value: LocalTokenValue) => void
+  onChange: (value: TokenDraftValue) => void
 }
 
 /** One mode's value: typed by hand or a reference to another token. */
@@ -292,7 +304,7 @@ function ModeValue({ id, modeName, type, value, options, error, onChange }: IMod
           ]}
           onChange={(next) => {
             if (next === 'reference' && !isAlias) onChange({ kind: 'alias', variableId: '' })
-            if (next === 'own' && isAlias) onChange(LocalTokenDraft.defaultValue(type))
+            if (next === 'own' && isAlias) onChange(TokenDraft.defaultValue(type))
           }}
         />
       </div>

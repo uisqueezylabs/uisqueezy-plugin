@@ -5,5 +5,6 @@
  * -----------------------------------------------------------------
  */
 
+export type { TokenEditAccess } from './edit-access'
 export type { DesignTokensSection, DesignTokensTab, IDesignTokensNavItem } from './nav-item'
 export type { DesignTokensTreeRow, IDesignTokensTreeGroupRow, IDesignTokensTreeLeafRow } from './tree-row'

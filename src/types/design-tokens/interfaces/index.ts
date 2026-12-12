@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-export type { ILocalTokenDraft, LocalTokenErrors, LocalTokenValue } from './edit'
+export type { ITokenDraft, TokenDraftErrors, TokenDraftValue } from './edit'
 export type { ITokenHealthIssue, ITokenHealthReport, TokenHealthCheck, TokenHealthSeverity } from './health'
 export type {
   DesignTokenSource,

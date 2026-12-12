@@ -13,41 +13,41 @@ import type {
   IDesignTokenCollectionView,
   IDesignTokensView,
   IDesignTokenVariableView,
-  ILocalTokenDraft,
-  LocalTokenErrors,
-  LocalTokenValue,
+  ITokenDraft,
+  TokenDraftErrors,
+  TokenDraftValue,
 } from '@/types'
 
 const NUMBER = /^-?(\d+\.?\d*|\.\d+)$/
 
 /** A token another token can point to. */
-export interface ILocalAliasOption {
+export interface ITokenAliasOption {
   variableId: string
   name: string
   collectionName: string
 }
 
 /** Builds, checks and compares the drafts the local token editor works on. */
-export class LocalTokenDraft {
+export class TokenDraft {
   /** Default value of a type, used for new tokens and for modes without a value. */
-  static defaultValue(type: DesignTokenVariableType): LocalTokenValue {
+  static defaultValue(type: DesignTokenVariableType): TokenDraftValue {
     if (type === 'COLOR') return { kind: 'color', text: '#000000' }
     if (type === 'FLOAT') return { kind: 'number', text: '0' }
     if (type === 'BOOLEAN') return { kind: 'boolean', value: false }
     return { kind: 'string', text: '' }
   }
 
-  static empty(collection: IDesignTokenCollectionView, type: DesignTokenVariableType = 'COLOR'): ILocalTokenDraft {
+  static empty(collection: IDesignTokenCollectionView, type: DesignTokenVariableType = 'COLOR'): ITokenDraft {
     return {
       collectionId: collection.id,
       name: '',
       type,
       description: '',
-      values: Object.fromEntries(collection.modes.map((mode) => [mode.id, LocalTokenDraft.defaultValue(type)])),
+      values: Object.fromEntries(collection.modes.map((mode) => [mode.id, TokenDraft.defaultValue(type)])),
     }
   }
 
-  static fromView(variable: IDesignTokenVariableView, collection: IDesignTokenCollectionView): ILocalTokenDraft {
+  static fromView(variable: IDesignTokenVariableView, collection: IDesignTokenCollectionView): ITokenDraft {
     return {
       variableId: variable.tokenId,
       collectionId: collection.id,
@@ -55,15 +55,15 @@ export class LocalTokenDraft {
       type: variable.type,
       description: variable.description,
       values: Object.fromEntries(
-        collection.modes.map((mode) => [mode.id, LocalTokenDraft.fromValue(variable.values[mode.id], variable.type)]),
+        collection.modes.map((mode) => [mode.id, TokenDraft.fromValue(variable.values[mode.id], variable.type)]),
       ),
     }
   }
 
-  static fromValue(value: DesignTokenValueView | undefined, type: DesignTokenVariableType): LocalTokenValue {
-    if (!value || value.kind === 'empty') return LocalTokenDraft.defaultValue(type)
+  static fromValue(value: DesignTokenValueView | undefined, type: DesignTokenVariableType): TokenDraftValue {
+    if (!value || value.kind === 'empty') return TokenDraft.defaultValue(type)
     if (value.kind === 'alias') {
-      return value.broken ? LocalTokenDraft.defaultValue(type) : { kind: 'alias', variableId: value.aliasTokenId }
+      return value.broken ? TokenDraft.defaultValue(type) : { kind: 'alias', variableId: value.aliasTokenId }
     }
     if (type === 'BOOLEAN') return { kind: 'boolean', value: value.text === 'true' }
     if (type === 'COLOR') return { kind: 'color', text: value.text }
@@ -72,19 +72,19 @@ export class LocalTokenDraft {
   }
 
   /** Same draft with another type: own values reset to the type default, references dropped. */
-  static withType(draft: ILocalTokenDraft, type: DesignTokenVariableType): ILocalTokenDraft {
+  static withType(draft: ITokenDraft, type: DesignTokenVariableType): ITokenDraft {
     if (draft.type === type) return draft
     return {
       ...draft,
       type,
-      values: Object.fromEntries(Object.keys(draft.values).map((id) => [id, LocalTokenDraft.defaultValue(type)])),
+      values: Object.fromEntries(Object.keys(draft.values).map((id) => [id, TokenDraft.defaultValue(type)])),
     }
   }
 
   /** Same draft in another collection: values keyed by that collection's modes. */
-  static withCollection(draft: ILocalTokenDraft, collection: IDesignTokenCollectionView): ILocalTokenDraft {
+  static withCollection(draft: ITokenDraft, collection: IDesignTokenCollectionView): ITokenDraft {
     const first = Object.values(draft.values)[0]
-    const value = first && first.kind !== 'alias' ? first : LocalTokenDraft.defaultValue(draft.type)
+    const value = first && first.kind !== 'alias' ? first : TokenDraft.defaultValue(draft.type)
     return {
       ...draft,
       collectionId: collection.id,
@@ -93,8 +93,8 @@ export class LocalTokenDraft {
   }
 
   /** Tokens of the same type the draft may point to (never itself). */
-  static aliasOptions(view: IDesignTokensView, draft: ILocalTokenDraft): ILocalAliasOption[] {
-    const out: ILocalAliasOption[] = []
+  static aliasOptions(view: IDesignTokensView, draft: ITokenDraft): ITokenAliasOption[] {
+    const out: ITokenAliasOption[] = []
     for (const collection of view.collections) {
       for (const variable of collection.variables) {
         if (variable.type !== draft.type || variable.tokenId === draft.variableId) continue
@@ -105,8 +105,8 @@ export class LocalTokenDraft {
   }
 
   /** Field errors, empty when the draft can be saved. Rules follow Figma: names with `/` groups, no `.`, `{` or `}`. */
-  static validate(draft: ILocalTokenDraft, view: IDesignTokensView, i18n: ITranslate): LocalTokenErrors {
-    const errors: LocalTokenErrors = {}
+  static validate(draft: ITokenDraft, view: IDesignTokensView, i18n: ITranslate): TokenDraftErrors {
+    const errors: TokenDraftErrors = {}
     const name = draft.name.trim()
     if (!name) errors.name = i18n.t('designTokens.editor.errors.nameEmpty')
     else if (/[.{}]/.test(name)) errors.name = i18n.t('designTokens.editor.errors.nameChars')
@@ -135,13 +135,13 @@ export class LocalTokenDraft {
   }
 
   /** Whether an edit changes anything (a new token always does). */
-  static changed(draft: ILocalTokenDraft, initial: ILocalTokenDraft): boolean {
+  static changed(draft: ITokenDraft, initial: ITokenDraft): boolean {
     if (!draft.variableId) return true
-    return JSON.stringify(LocalTokenDraft.normalize(draft)) !== JSON.stringify(LocalTokenDraft.normalize(initial))
+    return JSON.stringify(TokenDraft.normalize(draft)) !== JSON.stringify(TokenDraft.normalize(initial))
   }
 
   /** The draft with trimmed name and description, as the sandbox writes it. */
-  static normalize(draft: ILocalTokenDraft): ILocalTokenDraft {
+  static normalize(draft: ITokenDraft): ITokenDraft {
     return { ...draft, name: draft.name.trim(), description: draft.description.trim() }
   }
 }

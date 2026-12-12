@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-export type GatedAction = 'syncToFigma' | 'pullFromFigma'
+export type GatedAction = 'syncToFigma' | 'pullFromFigma' | 'tokenCreate' | 'tokenUpdate' | 'tokenDelete'
 export type GateReason = 'read_only' | 'permission_denied' | 'insufficient_credits' | 'plan_limit'
 
 export interface IActionGate {

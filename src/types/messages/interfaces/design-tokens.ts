@@ -5,7 +5,7 @@
  * -----------------------------------------------------------------
  */
 
-import type { IDesignTokensView, ILocalTokenDraft } from '../../design-tokens'
+import type { IDesignTokensView, ITokenDraft } from '../../design-tokens'
 
 /** `source: 'figma'` reads the open Figma file (no sign-in); the answer then carries `FIGMA_FILE_SOURCE_ID`. */
 export interface IFetchDesignTokensMessage {
@@ -32,29 +32,35 @@ export interface IDesignTokensErrorMessage {
   message: string
 }
 
-/** Creates or updates a token in the open Figma file (local mode). */
-export interface ISaveLocalTokenMessage {
-  type: 'save-local-token'
+/** Creates or updates a token: in the open Figma file, or in the linked UISqueezy project when `projectId` is set. */
+export interface ISaveTokenMessage {
+  type: 'save-token'
   requestId: string
-  draft: ILocalTokenDraft
+  draft: ITokenDraft
+  projectId?: string
 }
 
-/** Deletes a token from the open Figma file (local mode). */
-export interface IDeleteLocalTokenMessage {
-  type: 'delete-local-token'
+/** Deletes a token from the open Figma file, or from the linked UISqueezy project when `projectId` is set. */
+export interface IDeleteTokenMessage {
+  type: 'delete-token'
   requestId: string
   variableId: string
+  projectId?: string
+  /** UISqueezy: tokens that reference it keep its value instead of blocking the delete. */
+  detachReference?: boolean
 }
 
-export interface ILocalTokenDoneMessage {
-  type: 'local-token-done'
+export interface ITokenWriteDoneMessage {
+  type: 'token-write-done'
   requestId: string
   /** The saved token; missing after a delete. */
   variableId?: string
 }
 
-export interface ILocalTokenErrorMessage {
-  type: 'local-token-error'
+export interface ITokenWriteErrorMessage {
+  type: 'token-write-error'
   requestId: string
   message: string
+  /** UISqueezy error code, e.g. TOKEN_REFERENCED or INSUFFICIENT_CREDITS. */
+  code?: string
 }

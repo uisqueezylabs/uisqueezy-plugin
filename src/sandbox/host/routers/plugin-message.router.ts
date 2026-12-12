@@ -17,6 +17,7 @@ import type { AuthService } from '../services/auth.service'
 import type { ExportService } from '../services/export.service'
 import { LocalTokenWriter } from '../services/local-token.writer'
 import type { ProjectService } from '../services/project.service'
+import { ProjectTokenWriter } from '../services/project-token.writer'
 import type { PullCoordinator } from '../services/pull.coordinator'
 import type { PushCoordinator } from '../services/push.coordinator'
 import type { TokenService } from '../services/token.service'
@@ -35,7 +36,11 @@ export class PluginMessageRouter {
     private readonly pull: PullCoordinator,
     private readonly push: PushCoordinator,
     private readonly exports: ExportService,
-  ) {}
+  ) {
+    this.projectTokens = new ProjectTokenWriter(ctx, projects)
+  }
+
+  private readonly projectTokens: ProjectTokenWriter
 
   async handle(msg: PluginMessage): Promise<void> {
     if (msg.type === 'resize-ui') {
@@ -164,13 +169,16 @@ export class PluginMessageRouter {
       return
     }
 
-    if (msg.type === 'save-local-token') {
-      await LocalTokenWriter.save(msg.requestId, msg.draft)
+    if (msg.type === 'save-token') {
+      if (msg.projectId) await this.projectTokens.save(msg.requestId, msg.projectId, msg.draft)
+      else await LocalTokenWriter.save(msg.requestId, msg.draft)
       return
     }
 
-    if (msg.type === 'delete-local-token') {
-      await LocalTokenWriter.remove(msg.requestId, msg.variableId)
+    if (msg.type === 'delete-token') {
+      if (msg.projectId) {
+        await this.projectTokens.remove(msg.requestId, msg.projectId, msg.variableId, msg.detachReference)
+      } else await LocalTokenWriter.remove(msg.requestId, msg.variableId)
       return
     }
 

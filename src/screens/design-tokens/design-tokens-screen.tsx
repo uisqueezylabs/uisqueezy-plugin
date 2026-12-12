@@ -16,10 +16,10 @@ import {
   DesignTokensSidebar,
   DesignTokensStyleList,
   DesignTokensVariableTable,
-  LocalTokenEditor,
+  TokenEditor,
 } from '@/screens/design-tokens/components'
-import { useDesignTokensScreen, useLocalTokenEditor } from '@/screens/design-tokens/hooks'
-import type { DesignTokensTab } from '@/screens/design-tokens/types'
+import { useDesignTokensScreen, useTokenEditor } from '@/screens/design-tokens/hooks'
+import type { DesignTokensTab, TokenEditAccess } from '@/screens/design-tokens/types'
 import { DesignTokensScreenText } from '@/screens/design-tokens/utils'
 import type { DesignTokenSource, IDesignTokenFocus, IDesignTokensView } from '@/types'
 
@@ -54,6 +54,8 @@ interface IDesignTokensScreenProps {
   progress?: { done: number; total: number } | null
   /** Reads the open file again after the token editor changed it (no loader). */
   onReload?: () => void
+  /** Where the token editor writes; missing or null: read only. */
+  edit?: TokenEditAccess | null
 }
 
 /** Tokens (All tokens by type) and Collections of a project on the design tokens model, as trees like the client. */
@@ -73,12 +75,13 @@ export function DesignTokensScreen({
   focus = null,
   progress = null,
   onReload,
+  edit = null,
 }: IDesignTokensScreenProps) {
   const i18n = useI18n()
   const { t } = i18n
   const screen = useDesignTokensScreen(view, tab, focus)
-  const editable = source === 'figma' && Boolean(onReload)
-  const editor = useLocalTokenEditor(view, () => onReload?.())
+  const editable = Boolean(edit && onReload)
+  const editor = useTokenEditor(view, () => onReload?.(), edit?.mode === 'project' ? edit.projectId : null)
 
   useEffect(() => {
     if (status === 'idle') onLoad()
@@ -184,7 +187,13 @@ export function DesignTokensScreen({
                 }
               : undefined
           }
-          newTokenBlocked={view.collections.length ? null : t('designTokens.editor.noCollections')}
+          newTokenBlocked={
+            view.collections.length
+              ? edit?.mode === 'project'
+                ? edit.blocked
+                : null
+              : t('designTokens.editor.noCollections')
+          }
         />
         <DesignTokensNotice view={view} />
         <div
@@ -241,7 +250,7 @@ export function DesignTokensScreen({
           )}
         </div>
       </section>
-      {editable && <LocalTokenEditor editor={editor} view={view} />}
+      {editable && edit && <TokenEditor editor={editor} view={view} access={edit} />}
     </div>
   )
 }

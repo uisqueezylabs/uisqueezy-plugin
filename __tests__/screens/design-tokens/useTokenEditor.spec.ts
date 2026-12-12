@@ -10,8 +10,8 @@
 import { act, renderHook } from '@testing-library/react'
 import { sendToUI, stubPluginBridge } from '@tests/helpers/fake-plugin-ui'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useLocalTokenEditor } from '@/screens/design-tokens/hooks'
-import type { IDesignTokenCollectionView, IDesignTokensView, IDesignTokenVariableView, ILocalTokenDraft } from '@/types'
+import { useTokenEditor } from '@/screens/design-tokens/hooks'
+import type { IDesignTokenCollectionView, IDesignTokensView, IDesignTokenVariableView, ITokenDraft } from '@/types'
 
 const brand: IDesignTokenVariableView = {
   tokenId: 'v1',
@@ -37,11 +37,11 @@ const view = { collections: [collection] } as unknown as IDesignTokensView
 function setup() {
   const posted = stubPluginBridge()
   const onDone = vi.fn()
-  const hook = renderHook(() => useLocalTokenEditor(view, onDone))
+  const hook = renderHook(() => useTokenEditor(view, onDone))
   return { posted, onDone, ...hook }
 }
 
-describe('useLocalTokenEditor', () => {
+describe('useTokenEditor', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('shows field errors only after a save attempt and posts nothing for an invalid draft', () => {
@@ -57,20 +57,20 @@ describe('useLocalTokenEditor', () => {
   it('saves a new token, then closes and reloads when Figma answers', () => {
     const { result, posted, onDone } = setup()
     act(() => result.current.openNew(collection))
-    act(() => result.current.update({ ...(result.current.draft as ILocalTokenDraft), name: ' color/new ' }))
+    act(() => result.current.update({ ...(result.current.draft as ITokenDraft), name: ' color/new ' }))
     act(() => result.current.save())
     expect(posted).toEqual([
       {
-        type: 'save-local-token',
-        requestId: 'local-token-1',
+        type: 'save-token',
+        requestId: 'token-write-1',
         draft: expect.objectContaining({ name: 'color/new', collectionId: 'c1' }),
       },
     ])
     expect(result.current.busy).toBe('saving')
 
-    act(() => sendToUI({ type: 'local-token-done', requestId: 'other' }))
+    act(() => sendToUI({ type: 'token-write-done', requestId: 'other' }))
     expect(result.current.busy).toBe('saving')
-    act(() => sendToUI({ type: 'local-token-done', requestId: 'local-token-1', variableId: 'v9' }))
+    act(() => sendToUI({ type: 'token-write-done', requestId: 'token-write-1', variableId: 'v9' }))
     expect(result.current.draft).toBeNull()
     expect(onDone).toHaveBeenCalledTimes(1)
   })
@@ -79,10 +79,10 @@ describe('useLocalTokenEditor', () => {
     const { result, posted, onDone } = setup()
     act(() => result.current.openEdit(brand))
     expect(result.current.canSave).toBe(false)
-    act(() => result.current.update({ ...(result.current.draft as ILocalTokenDraft), description: 'Primary' }))
+    act(() => result.current.update({ ...(result.current.draft as ITokenDraft), description: 'Primary' }))
     expect(result.current.canSave).toBe(true)
     act(() => result.current.save())
-    act(() => sendToUI({ type: 'local-token-error', requestId: 'local-token-1', message: 'Nope' }))
+    act(() => sendToUI({ type: 'token-write-error', requestId: 'token-write-1', message: 'Nope' }))
     expect(result.current.failure).toBe('Nope')
     expect(result.current.draft).not.toBeNull()
 
@@ -90,12 +90,50 @@ describe('useLocalTokenEditor', () => {
     expect(result.current.confirmingDelete).toBe(true)
     act(() => result.current.remove())
     expect(posted[posted.length - 1]).toEqual({
-      type: 'delete-local-token',
-      requestId: 'local-token-2',
+      type: 'delete-token',
+      requestId: 'token-write-2',
       variableId: 'v1',
     })
-    act(() => sendToUI({ type: 'local-token-done', requestId: 'local-token-2' }))
+    act(() => sendToUI({ type: 'token-write-done', requestId: 'token-write-2' }))
     expect(result.current.draft).toBeNull()
     expect(onDone).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('useTokenEditor in a linked UISqueezy project', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('sends the project id and asks to delete anyway when other tokens reference the token', () => {
+    const posted = stubPluginBridge()
+    const onDone = vi.fn()
+    const { result } = renderHook(() => useTokenEditor(view, onDone, 'p1'))
+    act(() => result.current.openEdit(brand))
+    act(() => result.current.update({ ...(result.current.draft as ITokenDraft), name: 'color/primary' }))
+    act(() => result.current.save())
+    expect(posted[0]).toMatchObject({ type: 'save-token', projectId: 'p1' })
+    act(() => sendToUI({ type: 'token-write-done', requestId: 'token-write-1', variableId: 'v1' }))
+
+    act(() => result.current.openEdit(brand))
+    act(() => result.current.askDelete(true))
+    act(() => result.current.remove())
+    expect(posted[1]).toEqual({ type: 'delete-token', requestId: 'token-write-2', variableId: 'v1', projectId: 'p1' })
+    act(() =>
+      sendToUI({
+        type: 'token-write-error',
+        requestId: 'token-write-2',
+        message: 'Referenced',
+        code: 'TOKEN_REFERENCED',
+      }),
+    )
+    expect(result.current.referenced).toBe(true)
+    expect(result.current.failure).toBeNull()
+    act(() => result.current.remove(true))
+    expect(posted[2]).toEqual({
+      type: 'delete-token',
+      requestId: 'token-write-3',
+      variableId: 'v1',
+      projectId: 'p1',
+      detachReference: true,
+    })
   })
 })

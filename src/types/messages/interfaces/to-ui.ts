@@ -21,8 +21,8 @@ import type {
 import type {
   IDesignTokensErrorMessage,
   IDesignTokensSuccessMessage,
-  ILocalTokenDoneMessage,
-  ILocalTokenErrorMessage,
+  ITokenWriteDoneMessage,
+  ITokenWriteErrorMessage,
 } from './design-tokens'
 import type { IDevNamesSuccessMessage, IInspectSelectionMessage } from './dev-mode'
 import type {
@@ -49,8 +49,8 @@ export type UIMessage =
   | ICollectionsErrorMessage
   | IDesignTokensSuccessMessage
   | IDesignTokensErrorMessage
-  | ILocalTokenDoneMessage
-  | ILocalTokenErrorMessage
+  | ITokenWriteDoneMessage
+  | ITokenWriteErrorMessage
   | IInspectSelectionMessage
   | IDevNamesSuccessMessage
   | IExportModesSuccessMessage

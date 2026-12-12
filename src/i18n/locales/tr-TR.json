@@ -543,7 +543,12 @@
         "aliasMissing": "Referans verilecek token’ı seç.",
         "color": "Bir renk gir: hex, rgb() veya oklch().",
         "number": "Bir sayı gir."
-      }
+      },
+      "subtitleProject": "UISqueezy’ye kaydedilir. Bu dosyaya uygulamak için Figma’ya sync et.",
+      "cost_one": "{{count}} kredi kullanır",
+      "cost_other": "{{count}} kredi kullanır",
+      "referencedText": "Başka token’lar ona referans veriyor. Yine de silinsin mi? Onlar mevcut değerlerini korur.",
+      "deleteDetach": "Yine de sil"
     }
   },
   "sync": {
@@ -726,6 +731,16 @@
       "collectionMissing": "Bu collection artık dosyada yok. Yenileyip tekrar dene.",
       "aliasMissing": "Referans verilen token artık dosyada yok.",
       "color": "\"{{value}}\" bir renk değil."
+    },
+    "projectToken": {
+      "TOKEN_REFERENCED": "Başka token’lar bu token’a referans veriyor.",
+      "NAME_TAKEN": "Bu collection’da aynı adda bir token zaten var.",
+      "NAME_INVALID": "Bu ad kullanılamaz: nokta, süslü parantez veya boş grup olamaz.",
+      "TYPE_MISMATCH": "Değer ya da referans verilen token, token türüyle uyuşmuyor.",
+      "ALIAS_CYCLE": "Bu referans token’ların döngü halinde birbirine bağlanmasına yol açar.",
+      "VALUE_INVALID": "Değerlerden biri geçersiz.",
+      "LIMIT_EXCEEDED": "Collection token sınırına ulaştı.",
+      "NOT_FOUND": "Bu token ya da collection artık projede yok. Yenileyip tekrar dene."
     }
   },
   "devMode": {

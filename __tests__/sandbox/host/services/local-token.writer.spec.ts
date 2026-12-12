@@ -10,7 +10,7 @@
 import { FakeFigmaFile } from '@tests/helpers/fake-figma'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { LocalTokenWriter } from '@/sandbox/host/services/local-token.writer'
-import type { ILocalTokenDraft } from '@/types'
+import type { ITokenDraft } from '@/types'
 
 let file: FakeFigmaFile
 let messages: Array<Record<string, unknown>>
@@ -55,7 +55,7 @@ describe('LocalTokenWriter', () => {
   })
 
   it('creates a token with a value per mode and a reference, as one undo step', async () => {
-    const draft: ILocalTokenDraft = {
+    const draft: ITokenDraft = {
       collectionId: collection.id,
       name: ' color/accent ',
       type: 'COLOR',
@@ -70,12 +70,12 @@ describe('LocalTokenWriter', () => {
     expect(created.valuesByMode.m1).toEqual({ r: 0, g: 1, b: 0, a: 128 / 255 })
     expect(created.valuesByMode.m2).toEqual({ type: 'VARIABLE_ALIAS', id: brand.id })
     expect(undoSteps).toBe(1)
-    expect(messages).toEqual([{ type: 'local-token-done', requestId: 'r1', variableId: created.id }])
+    expect(messages).toEqual([{ type: 'token-write-done', requestId: 'r1', variableId: created.id }])
     expect(notes).toEqual(['Token created'])
   })
 
   it('renames and updates an existing token', async () => {
-    const draft: ILocalTokenDraft = {
+    const draft: ITokenDraft = {
       variableId: brand.id,
       collectionId: collection.id,
       name: 'color/primary',
@@ -104,19 +104,19 @@ describe('LocalTokenWriter', () => {
       values: { m1: { kind: 'color', text: '#000' } },
     })
     expect(undoSteps).toBe(0)
-    expect(messages[0]).toMatchObject({ type: 'local-token-error', requestId: 'r3' })
+    expect(messages[0]).toMatchObject({ type: 'token-write-error', requestId: 'r3' })
     expect(String(messages[0].message)).toContain('already exists')
   })
 
   it('deletes a token, and reports a token that is gone', async () => {
     await LocalTokenWriter.remove('r4', brand.id)
     expect(file.byName('color/brand')).toBeUndefined()
-    expect(messages).toEqual([{ type: 'local-token-done', requestId: 'r4' }])
+    expect(messages).toEqual([{ type: 'token-write-done', requestId: 'r4' }])
     expect(notes).toEqual(['Token deleted'])
 
     await LocalTokenWriter.remove('r5', 'VariableID:missing')
     expect(messages[1]).toEqual({
-      type: 'local-token-error',
+      type: 'token-write-error',
       requestId: 'r5',
       message: 'This token is no longer in the file. Refresh and try again.',
     })

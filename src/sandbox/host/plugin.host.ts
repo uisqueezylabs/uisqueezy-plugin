@@ -94,8 +94,7 @@ export class PluginHost {
     return (
       (msg.type === 'fetch-design-tokens' && msg.source === 'figma') ||
       msg.type === 'fetch-dev-names' ||
-      msg.type === 'save-local-token' ||
-      msg.type === 'delete-local-token' ||
+      ((msg.type === 'save-token' || msg.type === 'delete-token') && !msg.projectId) ||
       msg.type === 'resize-ui' ||
       msg.type === 'copy'
     )

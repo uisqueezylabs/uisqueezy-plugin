@@ -8,6 +8,7 @@
 import type { PluginController } from '@/hooks'
 import { CollectionsScreen } from '@/screens/collections/collections-screen'
 import { DesignTokensScreen } from '@/screens/design-tokens/design-tokens-screen'
+import { tokenEditAccess } from '@/screens/design-tokens/utils'
 import { ExportScreen } from '@/screens/export/export-screen'
 import { HomeScreen } from '@/screens/home/home-screen'
 import { SettingsScreen } from '@/screens/settings/settings-screen'
@@ -36,6 +37,7 @@ export function ActiveScreen({ app }: IActiveScreenProps) {
         onLoad={designTokens.load}
         onRefresh={designTokens.refresh}
         onReload={designTokens.reload}
+        edit={tokenEditAccess(designTokens.source, config)}
         onCopy={tokens.copy}
         copiedValue={tokens.copiedValue}
         focus={designTokens.focus}

@@ -7,7 +7,7 @@
 
 import { CURRENT } from '@/i18n/i18n'
 import { ColorFormat } from '@/shared/export/renderers/color.format'
-import type { ILocalTokenDraft, LocalTokenValue } from '@/types'
+import type { ITokenDraft, TokenDraftValue } from '@/types'
 import { HostErrorReporter } from '../errors/host-error.reporter'
 import { uiMessenger } from '../messengers'
 
@@ -16,16 +16,16 @@ import { uiMessenger } from '../messengers'
  * editor. Each save or delete is one undo step in Figma.
  */
 export class LocalTokenWriter {
-  static async save(requestId: string, draft: ILocalTokenDraft): Promise<void> {
+  static async save(requestId: string, draft: ITokenDraft): Promise<void> {
     try {
       const variable = await LocalTokenWriter.write(draft)
       figma.commitUndo()
       figma.notify(CURRENT.t(draft.variableId ? 'designTokens.editor.saved' : 'designTokens.editor.created'), {
         timeout: 2500,
       })
-      uiMessenger.send({ type: 'local-token-done', requestId, variableId: variable.id })
+      uiMessenger.send({ type: 'token-write-done', requestId, variableId: variable.id })
     } catch (err: unknown) {
-      uiMessenger.send({ type: 'local-token-error', requestId, message: HostErrorReporter.message(err) })
+      uiMessenger.send({ type: 'token-write-error', requestId, message: HostErrorReporter.message(err) })
     }
   }
 
@@ -36,13 +36,13 @@ export class LocalTokenWriter {
       variable.remove()
       figma.commitUndo()
       figma.notify(CURRENT.t('designTokens.editor.deleted'), { timeout: 2500 })
-      uiMessenger.send({ type: 'local-token-done', requestId })
+      uiMessenger.send({ type: 'token-write-done', requestId })
     } catch (err: unknown) {
-      uiMessenger.send({ type: 'local-token-error', requestId, message: HostErrorReporter.message(err) })
+      uiMessenger.send({ type: 'token-write-error', requestId, message: HostErrorReporter.message(err) })
     }
   }
 
-  static async write(draft: ILocalTokenDraft): Promise<Variable> {
+  static async write(draft: ITokenDraft): Promise<Variable> {
     const name = draft.name.trim()
     let variable: Variable | null
     if (draft.variableId) {
@@ -63,7 +63,7 @@ export class LocalTokenWriter {
   }
 
   /** The editor value as Figma stores it. */
-  static async figmaValue(value: LocalTokenValue): Promise<VariableValue> {
+  static async figmaValue(value: TokenDraftValue): Promise<VariableValue> {
     if (value.kind === 'alias') {
       const target = await figma.variables.getVariableByIdAsync(value.variableId)
       if (!target) throw new Error(CURRENT.t('messages.localToken.aliasMissing'))

@@ -543,7 +543,12 @@
         "aliasMissing": "Choose a token to reference.",
         "color": "Enter a color: hex, rgb() or oklch().",
         "number": "Enter a number."
-      }
+      },
+      "subtitleProject": "Saved to UISqueezy. Sync to Figma to apply it in this file.",
+      "cost_one": "Uses {{count}} credit",
+      "cost_other": "Uses {{count}} credits",
+      "referencedText": "Other tokens reference it. Delete it anyway and they keep their current value?",
+      "deleteDetach": "Delete anyway"
     }
   },
   "sync": {
@@ -726,6 +731,16 @@
       "collectionMissing": "This collection is no longer in the file. Refresh and try again.",
       "aliasMissing": "The referenced token is no longer in the file.",
       "color": "\"{{value}}\" is not a color."
+    },
+    "projectToken": {
+      "TOKEN_REFERENCED": "Other tokens reference this token.",
+      "NAME_TAKEN": "This collection already has a token with this name.",
+      "NAME_INVALID": "This name is not allowed: no dots, curly braces or empty groups.",
+      "TYPE_MISMATCH": "The value or referenced token does not match the token type.",
+      "ALIAS_CYCLE": "This reference would make tokens point to each other in a loop.",
+      "VALUE_INVALID": "One of the values is not valid.",
+      "LIMIT_EXCEEDED": "The collection reached its token limit.",
+      "NOT_FOUND": "This token or collection is no longer in the project. Refresh and try again."
     }
   },
   "devMode": {

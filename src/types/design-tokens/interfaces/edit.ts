@@ -8,15 +8,15 @@
 import type { DesignTokenVariableType } from './view'
 
 /** A token value as the editor writes it: an own value, or a reference to another token. */
-export type LocalTokenValue =
+export type TokenDraftValue =
   | { kind: 'color'; text: string }
   | { kind: 'number'; text: string }
   | { kind: 'string'; text: string }
   | { kind: 'boolean'; value: boolean }
   | { kind: 'alias'; variableId: string }
 
-/** A token being created or edited in the open Figma file. */
-export interface ILocalTokenDraft {
+/** A token being created or edited: in the open Figma file or in the linked UISqueezy project. */
+export interface ITokenDraft {
   /** Missing for a new token. */
   variableId?: string
   collectionId: string
@@ -24,8 +24,8 @@ export interface ILocalTokenDraft {
   type: DesignTokenVariableType
   description: string
   /** Figma mode id → value. */
-  values: Record<string, LocalTokenValue>
+  values: Record<string, TokenDraftValue>
 }
 
 /** Fields the editor shows an error under: `name`, `description` or `value:<modeId>`. */
-export type LocalTokenErrors = Partial<Record<string, string>>
+export type TokenDraftErrors = Partial<Record<string, string>>
