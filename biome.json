@@ -13,7 +13,8 @@
       "!**/node_modules",
       "!**/pnpm-lock.yaml",
       "!**/contract",
-      "!**/__tests__/**/__fixtures__"
+      "!**/__tests__/**/__fixtures__",
+      "!**/__tests__/fixtures"
     ]
   },
   "formatter": {

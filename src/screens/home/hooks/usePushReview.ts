@@ -5,8 +5,8 @@
  * -----------------------------------------------------------------
  */
 
-import { useI18n } from '@/i18n'
 import { useMemo, useState } from 'react'
+import { useI18n } from '@/i18n'
 import { reviewSummaryText, toggleId } from '@/screens/home/utils'
 import type { IPushDecisions, IPushReview } from '@/shared'
 

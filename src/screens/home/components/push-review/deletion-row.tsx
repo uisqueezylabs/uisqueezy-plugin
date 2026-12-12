@@ -1,5 +1,5 @@
-import { useI18n } from '@/i18n'
 import { useId } from 'react'
+import { useI18n } from '@/i18n'
 
 // -----------------------------------------------------------------
 

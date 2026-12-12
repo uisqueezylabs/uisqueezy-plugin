@@ -5,8 +5,8 @@
  * -----------------------------------------------------------------
  */
 
-import { useI18n } from '@/i18n'
 import { useState } from 'react'
+import { useI18n } from '@/i18n'
 import { pullItemModuleLabel } from '@/screens/home/utils'
 import { type IPullReportSection, PullReport } from '@/shared'
 
@@ -47,7 +47,9 @@ export function PullReportSection({ section, total }: IPullReportSectionProps) {
             {section.description}
           </span>
         </span>
-        <span style={{ fontSize: 10.5, color: 'var(--mid)', flexShrink: 0 }}>{open ? t('common.hide') : t('common.show')}</span>
+        <span style={{ fontSize: 10.5, color: 'var(--mid)', flexShrink: 0 }}>
+          {open ? t('common.hide') : t('common.show')}
+        </span>
       </button>
       {open && (
         <ul
@@ -81,7 +83,9 @@ export function PullReportSection({ section, total }: IPullReportSectionProps) {
             </li>
           ))}
           {total > PullReport.MAX_ITEMS && (
-            <li style={{ fontSize: 10.5, color: 'var(--soft)' }}>{t('common.andMore', { count: total - PullReport.MAX_ITEMS })}</li>
+            <li style={{ fontSize: 10.5, color: 'var(--soft)' }}>
+              {t('common.andMore', { count: total - PullReport.MAX_ITEMS })}
+            </li>
           )}
         </ul>
       )}

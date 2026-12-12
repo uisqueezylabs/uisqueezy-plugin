@@ -56,9 +56,7 @@ export function PushReviewPanel({ review, onApply, onCancel, onPullFirst, canPul
           <section style={sectionStyle}>
             <div style={{ ...headStyle, borderBottom: 'none', flexDirection: 'column', gap: 6 }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>{t('review.linkingTitle')}</div>
-              <div style={{ fontSize: 11, lineHeight: 1.5, color: 'var(--mid)' }}>
-                {t('review.linkingText')}
-              </div>
+              <div style={{ fontSize: 11, lineHeight: 1.5, color: 'var(--mid)' }}>{t('review.linkingText')}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 2 }}>
                 <Button size="lg" variant="outline" style={{ height: 28 }} onClick={onPullFirst} disabled={!canPull}>
                   {t('review.pullFirst')}
@@ -83,9 +81,7 @@ export function PushReviewPanel({ review, onApply, onCancel, onPullFirst, canPul
           <section style={sectionStyle}>
             <div style={headStyle}>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>
-                  {t('review.conflictsTitle')}
-                </div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>{t('review.conflictsTitle')}</div>
                 <div style={{ marginTop: 2, fontSize: 10.5, lineHeight: 1.5, color: 'var(--mid)' }}>
                   {t('review.conflictsText')}
                 </div>

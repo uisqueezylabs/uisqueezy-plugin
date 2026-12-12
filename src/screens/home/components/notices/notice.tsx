@@ -5,9 +5,9 @@
  * -----------------------------------------------------------------
  */
 
-import { useI18n } from '@/i18n'
 import type React from 'react'
 import { useState } from 'react'
+import { useI18n } from '@/i18n'
 import type { IPushNotice } from '@/screens/home/types'
 import type { NoticeTone } from '@/types'
 
