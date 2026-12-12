@@ -1,5 +1,11 @@
 # uisqueezy-figma-plugin
 
+## 1.1.1
+
+### Patch Changes
+
+- dafb34b: Swift and Kotlin exports are shorter: one line per token, without comments. Kotlin adds `TokenTheme` and `LocalTokenColors` so Compose screens read colors the way they read MaterialTheme.
+
 ## 1.1.0
 
 ### Minor Changes
