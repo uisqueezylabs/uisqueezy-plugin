@@ -8,47 +8,27 @@
 package com.acme.tokens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Design tokens of Test file. */
 object TestFileTokens {
     /** Colors of one color scheme. Use [colors] to follow the system theme. */
     @Stable
     interface TokenColors {
-        /** color.background */
         val background: Color
-
-        /** color.border */
         val border: Color
-
-        /** color.danger */
         val danger: Color
-
-        /** color.primary */
         val primary: Color
-
-        /** color.primary-hover */
         val primaryHover: Color
-
-        /** color.secondary */
         val secondary: Color
-
-        /** color.success */
         val success: Color
-
-        /** color.surface */
         val surface: Color
-
-        /** color.text */
         val text: Color
-
-        /** color.text-muted */
         val textMuted: Color
-
-        /** color.warning */
         val warning: Color
     }
 
@@ -70,57 +50,37 @@ object TestFileTokens {
     @Composable
     fun colors(): TokenColors = LightColors
 
+    /** Colors of the enclosing [TokenTheme]; [LightColors] outside one. */
+    val LocalTokenColors = staticCompositionLocalOf<TokenColors> { LightColors }
+
+    /** Provides the token colors to [LocalTokenColors] for [content]. */
+    @Composable
+    fun TokenTheme(content: @Composable () -> Unit) {
+        CompositionLocalProvider(LocalTokenColors provides LightColors, content = content)
+    }
+
     object Typography {
-        /** font-family.base */
         const val base = "Inter"
-
-        /** font-size.body */
         val body = 16.sp
-
-        /** font-size.h1 */
         val h1 = 40.sp
-
-        /** font-size.h2 */
         val h2 = 32.sp
-
-        /** font-size.h3 */
         val h3 = 24.sp
-
-        /** font-size.small */
         val small = 14.sp
     }
 
     object Spacing {
-        /** spacing.2xl */
         val spacing2xl = 48.dp
-
-        /** spacing.lg */
         val lg = 24.dp
-
-        /** spacing.md */
         val md = 16.dp
-
-        /** spacing.sm */
         val sm = 8.dp
-
-        /** spacing.xl */
         val xl = 32.dp
-
-        /** spacing.xs */
         val xs = 4.dp
     }
 
     object Radius {
-        /** radius.full */
         val full = 9999.dp
-
-        /** radius.lg */
         val lg = 16.dp
-
-        /** radius.md */
         val md = 8.dp
-
-        /** radius.sm */
         val sm = 4.dp
     }
 }

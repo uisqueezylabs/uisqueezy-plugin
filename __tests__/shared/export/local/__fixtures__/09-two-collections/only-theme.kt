@@ -8,120 +8,42 @@
 package design.tokens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** Design tokens of Test file. */
 object TestFileTokens {
     /** Colors of one color scheme. Use [colors] to follow the system theme. */
     @Stable
     interface TokenColors {
-        /** color.core.slate.100 */
         val slate100: Color
-
-        /** color.core.slate.200 */
         val slate200: Color
-
-        /** color.core.slate.300 */
         val slate300: Color
-
-        /** color.core.slate.400 */
         val slate400: Color
-
-        /** color.core.slate.50 */
         val slate50: Color
-
-        /** color.core.slate.500 */
         val slate500: Color
-
-        /** color.core.slate.600 */
         val slate600: Color
-
-        /** color.core.slate.700 */
         val slate700: Color
-
-        /** color.core.slate.800 */
         val slate800: Color
-
-        /** color.core.slate.900 */
         val slate900: Color
-
-        /** color.core.violet.100 */
         val violet100: Color
-
-        /** color.core.violet.200 */
         val violet200: Color
-
-        /** color.core.violet.300 */
         val violet300: Color
-
-        /** color.core.violet.400 */
         val violet400: Color
-
-        /** color.core.violet.50 */
         val violet50: Color
-
-        /** color.core.violet.500 */
         val violet500: Color
-
-        /** color.core.violet.600 */
         val violet600: Color
-
-        /** color.core.violet.700 */
         val violet700: Color
-
-        /** color.core.violet.800 */
         val violet800: Color
-
-        /** color.core.violet.900 */
         val violet900: Color
-
-        /**
-         * color.theme.accent.default
-         * Alias of color.core.violet.600
-         */
         val themeAccentDefault: Color
-
-        /**
-         * color.theme.accent.fg
-         * Alias of color.core.slate.50
-         */
         val themeAccentFg: Color
-
-        /**
-         * color.theme.bg.default
-         * Alias of color.core.slate.50
-         */
         val themeBgDefault: Color
-
-        /**
-         * color.theme.bg.elevated
-         * Alias of color.core.slate.100
-         */
         val themeBgElevated: Color
-
-        /**
-         * color.theme.border.default
-         * Alias of color.core.slate.200
-         */
         val themeBorderDefault: Color
-
-        /**
-         * color.theme.overlay
-         * alfa kanallı renk, modlara göre farklı opaklık
-         */
         val themeOverlay: Color
-
-        /**
-         * color.theme.text.default
-         * Alias of color.core.slate.900
-         */
         val themeTextDefault: Color
-
-        /**
-         * color.theme.text.muted
-         * Alias of color.core.slate.600
-         */
         val themeTextMuted: Color
     }
 
@@ -160,43 +82,34 @@ object TestFileTokens {
     @Composable
     fun colors(): TokenColors = LightColors
 
+    /** Colors of the enclosing [TokenTheme]; [LightColors] outside one. */
+    val LocalTokenColors = staticCompositionLocalOf<TokenColors> { LightColors }
+
+    /** Provides the token colors to [LocalTokenColors] for [content]. */
+    @Composable
+    fun TokenTheme(content: @Composable () -> Unit) {
+        CompositionLocalProvider(LocalTokenColors provides LightColors, content = content)
+    }
+
     object Sizes {
-        /** elevation.shadow-opacity */
         const val shadowOpacity = 0.08f
     }
 
     /** Values of non-default modes. Dark colors are in [DarkColors]. */
     object Modes {
-        /** "theme/dark" mode: only the values that differ from the default. */
         object ThemeDark {
             object Colors {
-                /** color.theme.accent.default */
                 val themeAccentDefault = Color(0xFF783BE3)
-
-                /** color.theme.accent.fg */
                 val themeAccentFg = Color(0xFF191B1F)
-
-                /** color.theme.bg.default */
                 val themeBgDefault = Color(0xFF191B1F)
-
-                /** color.theme.bg.elevated */
                 val themeBgElevated = Color(0xFF292C32)
-
-                /** color.theme.border.default */
                 val themeBorderDefault = Color(0xFF3C4049)
-
-                /** color.theme.overlay */
                 val themeOverlay = Color(0xCC000000)
-
-                /** color.theme.text.default */
                 val themeTextDefault = Color(0xFFF4F4F6)
-
-                /** color.theme.text.muted */
                 val themeTextMuted = Color(0xFFA5ABB6)
             }
 
             object Sizes {
-                /** elevation.shadow-opacity */
                 const val shadowOpacity = 0.4f
             }
         }

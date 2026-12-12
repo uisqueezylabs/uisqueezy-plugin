@@ -11,943 +11,327 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Design tokens of Test file.
 public enum TestFileTokens {
     public enum Colors {
-        /// base.100
-        /// Alias of color.core.neutral.80
         public static let color100 = tokenColor(0.1098, 0.1098, 0.1176)
-
-        /// base.200
-        /// Alias of color.core.neutral.00
         public static let color200 = tokenColor(1, 1, 1)
-
-        /// color.core.beige.10
         public static let beige10 = tokenColor(0.9804, 0.9765, 0.9686)
-
-        /// color.core.beige.20
         public static let beige20 = tokenColor(0.9608, 0.9529, 0.9373)
-
-        /// color.core.beige.30
         public static let beige30 = tokenColor(0.9451, 0.9333, 0.9059)
-
-        /// color.core.beige.40
         public static let beige40 = tokenColor(0.9255, 0.9098, 0.8745)
-
-        /// color.core.beige.50
         public static let beige50 = tokenColor(0.9059, 0.8863, 0.8431)
-
-        /// color.core.beige.60
         public static let beige60 = tokenColor(0.8157, 0.7961, 0.7569)
-
-        /// color.core.beige.70
         public static let beige70 = tokenColor(0.6784, 0.6627, 0.6314)
-
-        /// color.core.beige.80
         public static let beige80 = tokenColor(0.5451, 0.5333, 0.5059)
-
-        /// color.core.blue.05
         public static let blue05 = tokenColor(0.9137, 0.9569, 0.9882)
-
-        /// color.core.blue.10
         public static let blue10 = tokenColor(0.8275, 0.9137, 0.9804)
-
-        /// color.core.blue.20
         public static let blue20 = tokenColor(0.6627, 0.8392, 0.9608)
-
-        /// color.core.blue.30
         public static let blue30 = tokenColor(0.5176, 0.7725, 0.949)
-
-        /// color.core.blue.40
         public static let blue40 = tokenColor(0.4235, 0.7255, 0.9412)
-
-        /// color.core.blue.50
         public static let blue50 = tokenColor(0.3098, 0.6431, 0.898)
-
-        /// color.core.blue.60
         public static let blue60 = tokenColor(0.1686, 0.5255, 0.8196)
-
-        /// color.core.blue.70
         public static let blue70 = tokenColor(0.1059, 0.3725, 0.6314)
-
-        /// color.core.dusk.03
         public static let dusk03 = tokenColor(0.9843, 0.9843, 0.9882)
-
-        /// color.core.dusk.05
         public static let dusk05 = tokenColor(0.9647, 0.9686, 0.9765)
-
-        /// color.core.dusk.10
         public static let dusk10 = tokenColor(0.9294, 0.9373, 0.9529)
-
-        /// color.core.dusk.20
         public static let dusk20 = tokenColor(0.8275, 0.8392, 0.8745)
-
-        /// color.core.dusk.30
         public static let dusk30 = tokenColor(0.702, 0.7333, 0.7961)
-
-        /// color.core.dusk.40
         public static let dusk40 = tokenColor(0.451, 0.5098, 0.6275)
-
-        /// color.core.dusk.50
         public static let dusk50 = tokenColor(0.3059, 0.3608, 0.4706)
-
-        /// color.core.dusk.60
         public static let dusk60 = tokenColor(0.2314, 0.2784, 0.3686)
-
-        /// color.core.dusk.70
         public static let dusk70 = tokenColor(0.1451, 0.1804, 0.2549)
-
-        /// color.core.electric-aqua.05
         public static let electricAqua05 = tokenColor(0.898, 0.9922, 1)
-
-        /// color.core.electric-aqua.10
         public static let electricAqua10 = tokenColor(0.8, 0.9843, 1)
-
-        /// color.core.electric-aqua.20
         public static let electricAqua20 = tokenColor(0.6, 0.9686, 1)
-
-        /// color.core.electric-aqua.30
         public static let electricAqua30 = tokenColor(0.4392, 0.9569, 1)
-
-        /// color.core.electric-aqua.40
         public static let electricAqua40 = tokenColor(0.3373, 0.9686, 1)
-
-        /// color.core.electric-aqua.50
         public static let electricAqua50 = tokenColor(0.2, 0.902, 0.9608)
-
-        /// color.core.electric-aqua.60
         public static let electricAqua60 = tokenColor(0.0745, 0.8118, 0.898)
-
-        /// color.core.electric-aqua.70
         public static let electricAqua70 = tokenColor(0, 0.6235, 0.7098)
-
-        /// color.core.error.05
         public static let error05 = tokenColor(1, 0.9373, 0.9373)
-
-        /// color.core.error.10
         public static let error10 = tokenColor(1, 0.8431, 0.8431)
-
-        /// color.core.error.20
         public static let error20 = tokenColor(1, 0.6902, 0.6902)
-
-        /// color.core.error.30
         public static let error30 = tokenColor(1, 0.5333, 0.5333)
-
-        /// color.core.error.40
         public static let error40 = tokenColor(1, 0.3804, 0.3804)
-
-        /// color.core.error.50
         public static let error50 = tokenColor(1, 0.2235, 0.2235)
-
-        /// color.core.error.60
         public static let error60 = tokenColor(0.8196, 0.2, 0.2)
-
-        /// color.core.error.70
         public static let error70 = tokenColor(0.4588, 0.149, 0.149)
-
-        /// color.core.lime.05
         public static let lime05 = tokenColor(0.9922, 1, 0.9137)
-
-        /// color.core.lime.10
         public static let lime10 = tokenColor(0.9804, 1, 0.8667)
-
-        /// color.core.lime.20
         public static let lime20 = tokenColor(0.9608, 1, 0.7333)
-
-        /// color.core.lime.30
         public static let lime30 = tokenColor(0.9373, 1, 0.6)
-
-        /// color.core.lime.40
         public static let lime40 = tokenColor(0.9176, 1, 0.4667)
-
-        /// color.core.lime.50
         public static let lime50 = tokenColor(0.898, 1, 0.3333)
-
-        /// color.core.lime.60
         public static let lime60 = tokenColor(0.8078, 0.902, 0.302)
-
-        /// color.core.lime.70
         public static let lime70 = tokenColor(0.6745, 0.749, 0.251)
-
-        /// color.core.magenta.05
         public static let magenta05 = tokenColor(1, 0.9373, 0.9922)
-
-        /// color.core.magenta.10
         public static let magenta10 = tokenColor(1, 0.851, 0.9843)
-
-        /// color.core.magenta.20
         public static let magenta20 = tokenColor(1, 0.7059, 0.9725)
-
-        /// color.core.magenta.30
         public static let magenta30 = tokenColor(1, 0.5569, 0.9569)
-
-        /// color.core.magenta.40
         public static let magenta40 = tokenColor(1, 0.4118, 0.9451)
-
-        /// color.core.magenta.50
         public static let magenta50 = tokenColor(1, 0.2667, 0.9333)
-
-        /// color.core.magenta.60
         public static let magenta60 = tokenColor(0.8, 0.2118, 0.7451)
-
-        /// color.core.magenta.70
         public static let magenta70 = tokenColor(0.6, 0.1569, 0.5569)
-
-        /// color.core.magenta.80
         public static let magenta80 = tokenColor(0.4, 0.1059, 0.3725)
-
-        /// color.core.neutral.00
         public static let neutral00 = tokenColor(1, 1, 1)
-
-        /// color.core.neutral.10
         public static let neutral10 = tokenColor(0.9608, 0.9608, 0.9608)
-
-        /// color.core.neutral.20
         public static let neutral20 = tokenColor(0.9255, 0.9255, 0.9255)
-
-        /// color.core.neutral.30
         public static let neutral30 = tokenColor(0.851, 0.851, 0.851)
-
-        /// color.core.neutral.40
         public static let neutral40 = tokenColor(0.7804, 0.7804, 0.7804)
-
-        /// color.core.neutral.50
         public static let neutral50 = tokenColor(0.7059, 0.7059, 0.7059)
-
-        /// color.core.neutral.60
         public static let neutral60 = tokenColor(0.4196, 0.4196, 0.4196)
-
-        /// color.core.neutral.70
         public static let neutral70 = tokenColor(0.3098, 0.3098, 0.3098)
-
-        /// color.core.neutral.80
         public static let neutral80 = tokenColor(0.1098, 0.1098, 0.1176)
-
-        /// color.core.neutral.80-a60
         public static let neutral80A60 = tokenColor(0.1098, 0.1098, 0.1176, 0.6)
-
-        /// color.core.purple.10
         public static let purple10 = tokenColor(0.9451, 0.8275, 0.9882)
-
-        /// color.core.purple.20
         public static let purple20 = tokenColor(0.8941, 0.6549, 0.9725)
-
-        /// color.core.purple.30
         public static let purple30 = tokenColor(0.8392, 0.4784, 0.9608)
-
-        /// color.core.purple.40
         public static let purple40 = tokenColor(0.7882, 0.3059, 0.9451)
-
-        /// color.core.purple.50
         public static let purple50 = tokenColor(0.7333, 0.1333, 0.9333)
-
-        /// color.core.purple.60
         public static let purple60 = tokenColor(0.6588, 0.1216, 0.8392)
-
-        /// color.core.purple.70
         public static let purple70 = tokenColor(0.549, 0.102, 0.702)
-
-        /// color.core.purple.80
         public static let purple80 = tokenColor(0.4392, 0.0784, 0.5608)
-
-        /// color.core.success.05
         public static let success05 = tokenColor(0.9294, 0.9765, 0.9255)
-
-        /// color.core.success.10
         public static let success10 = tokenColor(0.8471, 0.949, 0.8275)
-
-        /// color.core.success.20
         public static let success20 = tokenColor(0.7098, 0.9059, 0.6706)
-
-        /// color.core.success.30
         public static let success30 = tokenColor(0.5922, 0.8627, 0.5569)
-
-        /// color.core.success.40
         public static let success40 = tokenColor(0.4824, 0.8157, 0.4392)
-
-        /// color.core.success.50
         public static let success50 = tokenColor(0.3686, 0.7294, 0.3412)
-
-        /// color.core.success.60
         public static let success60 = tokenColor(0.2353, 0.6157, 0.2353)
-
-        /// color.core.success.70
         public static let success70 = tokenColor(0.1294, 0.4784, 0.1412)
-
-        /// color.core.yellow.05
         public static let yellow05 = tokenColor(1, 0.9843, 0.9255)
-
-        /// color.core.yellow.10
         public static let yellow10 = tokenColor(1, 0.9647, 0.8118)
-
-        /// color.core.yellow.20
         public static let yellow20 = tokenColor(1, 0.9294, 0.6196)
-
-        /// color.core.yellow.30
         public static let yellow30 = tokenColor(1, 0.8902, 0.4314)
-
-        /// color.core.yellow.40
         public static let yellow40 = tokenColor(1, 0.8549, 0.2392)
-
-        /// color.core.yellow.50
         public static let yellow50 = tokenColor(1, 0.8196, 0.051)
-
-        /// color.core.yellow.60
         public static let yellow60 = tokenColor(0.6392, 0.5294, 0.0706)
-
-        /// color.core.yellow.70
         public static let yellow70 = tokenColor(0.2784, 0.2431, 0.0902)
-
-        /// mantis
         public static let color = tokenColor(0.0471, 0.2667, 0)
-
-        /// mexican-red
         public static let color2 = tokenColor(0.3294, 0, 0.0196)
     }
 
     public enum Typography {
-        /// font.core.family.open-sans
         public static let familyOpenSans = "Open Sans"
-
-        /// font.core.family.roboto-mono
         public static let familyRobotoMono = "Roboto Mono"
-
-        /// font.core.letter-spacing.050
         public static let letterSpacing050: CGFloat = -0.05
-
-        /// font.core.letter-spacing.100
         public static let letterSpacing100: CGFloat = -0.1
-
-        /// font.core.letter-spacing.200
         public static let letterSpacing200: CGFloat = -0.2
-
-        /// font.core.letter-spacing.300
         public static let letterSpacing300: CGFloat = -0.4
-
-        /// font.core.letter-spacing.400
         public static let letterSpacing400: CGFloat = -0.6
-
-        /// font.core.letter-spacing.500
         public static let letterSpacing500: CGFloat = -0.8
-
-        /// font.core.letter-spacing.none
         public static let letterSpacingNone: CGFloat = 0
-
-        /// font.core.line-height.100
         public static let lineHeight100: CGFloat = 12
-
-        /// font.core.line-height.1000
         public static let lineHeight1000: CGFloat = 64
-
-        /// font.core.line-height.150
         public static let lineHeight150: CGFloat = 14
-
-        /// font.core.line-height.200
         public static let lineHeight200: CGFloat = 16
-
-        /// font.core.line-height.250
         public static let lineHeight250: CGFloat = 18
-
-        /// font.core.line-height.300
         public static let lineHeight300: CGFloat = 20
-
-        /// font.core.line-height.350
         public static let lineHeight350: CGFloat = 22
-
-        /// font.core.line-height.400
         public static let lineHeight400: CGFloat = 24
-
-        /// font.core.line-height.450
         public static let lineHeight450: CGFloat = 26
-
-        /// font.core.line-height.500
         public static let lineHeight500: CGFloat = 28
-
-        /// font.core.line-height.550
         public static let lineHeight550: CGFloat = 32
-
-        /// font.core.line-height.700
         public static let lineHeight700: CGFloat = 40
-
-        /// font.core.line-height.800
         public static let lineHeight800: CGFloat = 46
-
-        /// font.core.line-height.850
         public static let lineHeight850: CGFloat = 50
-
-        /// font.core.line-height.900
         public static let lineHeight900: CGFloat = 56
-
-        /// font.core.paragraph-spacing.none
         public static let paragraphSpacingNone: CGFloat = 0
-
-        /// font.core.size.2x-large
         public static let size2xLarge: CGFloat = 24
-
-        /// font.core.size.2x-small
         public static let size2xSmall: CGFloat = 12
-
-        /// font.core.size.3x-large
         public static let size3xLarge: CGFloat = 28
-
-        /// font.core.size.3x-small
         public static let size3xSmall: CGFloat = 11
-
-        /// font.core.size.4x-large
         public static let size4xLarge: CGFloat = 32
-
-        /// font.core.size.4x-small
         public static let size4xSmall: CGFloat = 10
-
-        /// font.core.size.5x-large
         public static let size5xLarge: CGFloat = 36
-
-        /// font.core.size.5x-small
         public static let size5xSmall: CGFloat = 9
-
-        /// font.core.size.6x-large
         public static let size6xLarge: CGFloat = 44
-
-        /// font.core.size.large
         public static let sizeLarge: CGFloat = 18
-
-        /// font.core.size.medium
         public static let sizeMedium: CGFloat = 16
-
-        /// font.core.size.small
         public static let sizeSmall: CGFloat = 14
-
-        /// font.core.size.x-large
         public static let sizeXLarge: CGFloat = 20
-
-        /// font.core.size.x-small
         public static let sizeXSmall: CGFloat = 13
     }
 
     public enum Spacing {
-        /// spacing.core.0
-        /// spacing değerini sıfırlar
-        /// Alias of dimension.core.0
         public static let spacing0: CGFloat = 0
-
-        /// spacing.core.100
-        /// spacing değeri "8" birim olarak set edilir.
-        /// Alias of dimension.core.100
         public static let spacing100: CGFloat = 8
-
-        /// spacing.core.150
-        /// spacing değeri "12" birim olarak set edilir.
-        /// Alias of dimension.core.150
         public static let spacing150: CGFloat = 12
-
-        /// spacing.core.200
-        /// spacing değeri "16" birim olarak set edilir.
-        /// Alias of dimension.core.200
         public static let spacing200: CGFloat = 16
-
-        /// spacing.core.25
-        /// spacing değeri "2" birim olarak set edilir.
-        /// Alias of dimension.core.25
         public static let spacing25: CGFloat = 2
-
-        /// spacing.core.250
-        /// spacing değeri "20" birim olarak set edilir.
-        /// Alias of dimension.core.250
         public static let spacing250: CGFloat = 20
-
-        /// spacing.core.300
-        /// spacing değeri "24" birim olarak set edilir.
-        /// Alias of dimension.core.300
         public static let spacing300: CGFloat = 24
-
-        /// spacing.core.400
-        /// spacing değeri "32" birim olarak set edilir.
-        /// Alias of dimension.core.400
         public static let spacing400: CGFloat = 32
-
-        /// spacing.core.50
-        /// spacing değeri "4" birim olarak set edilir.
-        /// Alias of dimension.core.50
         public static let spacing50: CGFloat = 4
-
-        /// spacing.core.600
-        /// spacing değeri "48" birim olarak set edilir.
-        /// Alias of dimension.core.600
         public static let spacing600: CGFloat = 48
-
-        /// spacing.core.75
-        /// spacing değeri "6" birim olarak set edilir.
-        /// Alias of dimension.core.75
         public static let spacing75: CGFloat = 6
     }
 
     public enum Sizes {
-        /// dimension.core.0
         public static let size0: CGFloat = 0
-
-        /// dimension.core.0-5
         public static let size0_5: CGFloat = 0.5
-
-        /// dimension.core.10
         public static let size10: CGFloat = 1
-
-        /// dimension.core.100
         public static let size100: CGFloat = 8
-
-        /// dimension.core.1000
         public static let size1000: CGFloat = 80
-
-        /// dimension.core.10000
         public static let size10000: CGFloat = 1280
-
-        /// dimension.core.125
         public static let size125: CGFloat = 10
-
-        /// dimension.core.1250
         public static let size1250: CGFloat = 100
-
-        /// dimension.core.150
         public static let size150: CGFloat = 12
-
-        /// dimension.core.1500
         public static let size1500: CGFloat = 120
-
-        /// dimension.core.200
         public static let size200: CGFloat = 16
-
-        /// dimension.core.225
         public static let size225: CGFloat = 18
-
-        /// dimension.core.2250
         public static let size2250: CGFloat = 180
-
-        /// dimension.core.25
         public static let size25: CGFloat = 2
-
-        /// dimension.core.250
         public static let size250: CGFloat = 20
-
-        /// dimension.core.300
         public static let size300: CGFloat = 24
-
-        /// dimension.core.35
         public static let size35: CGFloat = 3
-
-        /// dimension.core.350
         public static let size350: CGFloat = 28
-
-        /// dimension.core.400
         public static let size400: CGFloat = 32
-
-        /// dimension.core.450
         public static let size450: CGFloat = 36
-
-        /// dimension.core.50
         public static let size50: CGFloat = 4
-
-        /// dimension.core.500
         public static let size500: CGFloat = 40
-
-        /// dimension.core.5000
         public static let size5000: CGFloat = 460
-
-        /// dimension.core.550
         public static let size550: CGFloat = 44
-
-        /// dimension.core.600
         public static let size600: CGFloat = 48
-
-        /// dimension.core.6250
         public static let size6250: CGFloat = 600
-
-        /// dimension.core.700
         public static let size700: CGFloat = 56
-
-        /// dimension.core.75
         public static let size75: CGFloat = 6
-
-        /// dimension.core.750
         public static let size750: CGFloat = 60
-
-        /// dimension.core.7500
         public static let size7500: CGFloat = 900
-
-        /// dimension.core.800
         public static let size800: CGFloat = 64
-
-        /// dimension.core.900
         public static let size900: CGFloat = 72
-
-        /// dimension.core.999
-        /// "Depoyu fulleyen" exceptional değişken birimidir. Örneğin bir radius değerinde kullanılabilir.
         public static let size999: CGFloat = 999
-
-        /// summer-popover
         public static let size: Double = 1600
-
-        /// summer-tooltip
         public static let size2: Double = 1700
     }
 
     public enum Radius {
-        /// radii.core.2xl
         public static let radius2xl: CGFloat = 24
-
-        /// radii.core.full
         public static let full: CGFloat = 9999
-
-        /// radii.core.lg
         public static let lg: CGFloat = 12
-
-        /// radii.core.md
         public static let md: CGFloat = 8
-
-        /// radii.core.none
         public static let none: CGFloat = 0
-
-        /// radii.core.sm
         public static let sm: CGFloat = 4
-
-        /// radii.core.xl
         public static let xl: CGFloat = 16
     }
 
     public enum ZIndex {
-        /// z-index.core.base
         public static let base: Double = 0
-
-        /// z-index.core.dropdown
         public static let dropdown: Double = 100
-
-        /// z-index.core.hide
         public static let hide: Double = -1
-
-        /// z-index.core.modal
         public static let modal: Double = 400
-
-        /// z-index.core.overlay
         public static let overlay: Double = 300
-
-        /// z-index.core.raised
         public static let raised: Double = 10
-
-        /// z-index.core.sticky
         public static let sticky: Double = 200
-
-        /// z-index.core.toast
         public static let toast: Double = 500
-
-        /// z-index.core.tooltip
         public static let tooltip: Double = 600
     }
 
     public enum Breakpoints {
-        /// breakpoint.core.2xl
         public static let breakpoint2xl: CGFloat = 1536
-
-        /// breakpoint.core.lg
         public static let lg: CGFloat = 1024
-
-        /// breakpoint.core.md
         public static let md: CGFloat = 768
-
-        /// breakpoint.core.sm
         public static let sm: CGFloat = 640
-
-        /// breakpoint.core.xl
         public static let xl: CGFloat = 1280
     }
 
     #if canImport(UIKit)
     public enum UIColors {
-        /// base.100
-        /// Alias of color.core.neutral.80
         public static let color100 = tokenUIColor(0.1098, 0.1098, 0.1176)
-
-        /// base.200
-        /// Alias of color.core.neutral.00
         public static let color200 = tokenUIColor(1, 1, 1)
-
-        /// color.core.beige.10
         public static let beige10 = tokenUIColor(0.9804, 0.9765, 0.9686)
-
-        /// color.core.beige.20
         public static let beige20 = tokenUIColor(0.9608, 0.9529, 0.9373)
-
-        /// color.core.beige.30
         public static let beige30 = tokenUIColor(0.9451, 0.9333, 0.9059)
-
-        /// color.core.beige.40
         public static let beige40 = tokenUIColor(0.9255, 0.9098, 0.8745)
-
-        /// color.core.beige.50
         public static let beige50 = tokenUIColor(0.9059, 0.8863, 0.8431)
-
-        /// color.core.beige.60
         public static let beige60 = tokenUIColor(0.8157, 0.7961, 0.7569)
-
-        /// color.core.beige.70
         public static let beige70 = tokenUIColor(0.6784, 0.6627, 0.6314)
-
-        /// color.core.beige.80
         public static let beige80 = tokenUIColor(0.5451, 0.5333, 0.5059)
-
-        /// color.core.blue.05
         public static let blue05 = tokenUIColor(0.9137, 0.9569, 0.9882)
-
-        /// color.core.blue.10
         public static let blue10 = tokenUIColor(0.8275, 0.9137, 0.9804)
-
-        /// color.core.blue.20
         public static let blue20 = tokenUIColor(0.6627, 0.8392, 0.9608)
-
-        /// color.core.blue.30
         public static let blue30 = tokenUIColor(0.5176, 0.7725, 0.949)
-
-        /// color.core.blue.40
         public static let blue40 = tokenUIColor(0.4235, 0.7255, 0.9412)
-
-        /// color.core.blue.50
         public static let blue50 = tokenUIColor(0.3098, 0.6431, 0.898)
-
-        /// color.core.blue.60
         public static let blue60 = tokenUIColor(0.1686, 0.5255, 0.8196)
-
-        /// color.core.blue.70
         public static let blue70 = tokenUIColor(0.1059, 0.3725, 0.6314)
-
-        /// color.core.dusk.03
         public static let dusk03 = tokenUIColor(0.9843, 0.9843, 0.9882)
-
-        /// color.core.dusk.05
         public static let dusk05 = tokenUIColor(0.9647, 0.9686, 0.9765)
-
-        /// color.core.dusk.10
         public static let dusk10 = tokenUIColor(0.9294, 0.9373, 0.9529)
-
-        /// color.core.dusk.20
         public static let dusk20 = tokenUIColor(0.8275, 0.8392, 0.8745)
-
-        /// color.core.dusk.30
         public static let dusk30 = tokenUIColor(0.702, 0.7333, 0.7961)
-
-        /// color.core.dusk.40
         public static let dusk40 = tokenUIColor(0.451, 0.5098, 0.6275)
-
-        /// color.core.dusk.50
         public static let dusk50 = tokenUIColor(0.3059, 0.3608, 0.4706)
-
-        /// color.core.dusk.60
         public static let dusk60 = tokenUIColor(0.2314, 0.2784, 0.3686)
-
-        /// color.core.dusk.70
         public static let dusk70 = tokenUIColor(0.1451, 0.1804, 0.2549)
-
-        /// color.core.electric-aqua.05
         public static let electricAqua05 = tokenUIColor(0.898, 0.9922, 1)
-
-        /// color.core.electric-aqua.10
         public static let electricAqua10 = tokenUIColor(0.8, 0.9843, 1)
-
-        /// color.core.electric-aqua.20
         public static let electricAqua20 = tokenUIColor(0.6, 0.9686, 1)
-
-        /// color.core.electric-aqua.30
         public static let electricAqua30 = tokenUIColor(0.4392, 0.9569, 1)
-
-        /// color.core.electric-aqua.40
         public static let electricAqua40 = tokenUIColor(0.3373, 0.9686, 1)
-
-        /// color.core.electric-aqua.50
         public static let electricAqua50 = tokenUIColor(0.2, 0.902, 0.9608)
-
-        /// color.core.electric-aqua.60
         public static let electricAqua60 = tokenUIColor(0.0745, 0.8118, 0.898)
-
-        /// color.core.electric-aqua.70
         public static let electricAqua70 = tokenUIColor(0, 0.6235, 0.7098)
-
-        /// color.core.error.05
         public static let error05 = tokenUIColor(1, 0.9373, 0.9373)
-
-        /// color.core.error.10
         public static let error10 = tokenUIColor(1, 0.8431, 0.8431)
-
-        /// color.core.error.20
         public static let error20 = tokenUIColor(1, 0.6902, 0.6902)
-
-        /// color.core.error.30
         public static let error30 = tokenUIColor(1, 0.5333, 0.5333)
-
-        /// color.core.error.40
         public static let error40 = tokenUIColor(1, 0.3804, 0.3804)
-
-        /// color.core.error.50
         public static let error50 = tokenUIColor(1, 0.2235, 0.2235)
-
-        /// color.core.error.60
         public static let error60 = tokenUIColor(0.8196, 0.2, 0.2)
-
-        /// color.core.error.70
         public static let error70 = tokenUIColor(0.4588, 0.149, 0.149)
-
-        /// color.core.lime.05
         public static let lime05 = tokenUIColor(0.9922, 1, 0.9137)
-
-        /// color.core.lime.10
         public static let lime10 = tokenUIColor(0.9804, 1, 0.8667)
-
-        /// color.core.lime.20
         public static let lime20 = tokenUIColor(0.9608, 1, 0.7333)
-
-        /// color.core.lime.30
         public static let lime30 = tokenUIColor(0.9373, 1, 0.6)
-
-        /// color.core.lime.40
         public static let lime40 = tokenUIColor(0.9176, 1, 0.4667)
-
-        /// color.core.lime.50
         public static let lime50 = tokenUIColor(0.898, 1, 0.3333)
-
-        /// color.core.lime.60
         public static let lime60 = tokenUIColor(0.8078, 0.902, 0.302)
-
-        /// color.core.lime.70
         public static let lime70 = tokenUIColor(0.6745, 0.749, 0.251)
-
-        /// color.core.magenta.05
         public static let magenta05 = tokenUIColor(1, 0.9373, 0.9922)
-
-        /// color.core.magenta.10
         public static let magenta10 = tokenUIColor(1, 0.851, 0.9843)
-
-        /// color.core.magenta.20
         public static let magenta20 = tokenUIColor(1, 0.7059, 0.9725)
-
-        /// color.core.magenta.30
         public static let magenta30 = tokenUIColor(1, 0.5569, 0.9569)
-
-        /// color.core.magenta.40
         public static let magenta40 = tokenUIColor(1, 0.4118, 0.9451)
-
-        /// color.core.magenta.50
         public static let magenta50 = tokenUIColor(1, 0.2667, 0.9333)
-
-        /// color.core.magenta.60
         public static let magenta60 = tokenUIColor(0.8, 0.2118, 0.7451)
-
-        /// color.core.magenta.70
         public static let magenta70 = tokenUIColor(0.6, 0.1569, 0.5569)
-
-        /// color.core.magenta.80
         public static let magenta80 = tokenUIColor(0.4, 0.1059, 0.3725)
-
-        /// color.core.neutral.00
         public static let neutral00 = tokenUIColor(1, 1, 1)
-
-        /// color.core.neutral.10
         public static let neutral10 = tokenUIColor(0.9608, 0.9608, 0.9608)
-
-        /// color.core.neutral.20
         public static let neutral20 = tokenUIColor(0.9255, 0.9255, 0.9255)
-
-        /// color.core.neutral.30
         public static let neutral30 = tokenUIColor(0.851, 0.851, 0.851)
-
-        /// color.core.neutral.40
         public static let neutral40 = tokenUIColor(0.7804, 0.7804, 0.7804)
-
-        /// color.core.neutral.50
         public static let neutral50 = tokenUIColor(0.7059, 0.7059, 0.7059)
-
-        /// color.core.neutral.60
         public static let neutral60 = tokenUIColor(0.4196, 0.4196, 0.4196)
-
-        /// color.core.neutral.70
         public static let neutral70 = tokenUIColor(0.3098, 0.3098, 0.3098)
-
-        /// color.core.neutral.80
         public static let neutral80 = tokenUIColor(0.1098, 0.1098, 0.1176)
-
-        /// color.core.neutral.80-a60
         public static let neutral80A60 = tokenUIColor(0.1098, 0.1098, 0.1176, 0.6)
-
-        /// color.core.purple.10
         public static let purple10 = tokenUIColor(0.9451, 0.8275, 0.9882)
-
-        /// color.core.purple.20
         public static let purple20 = tokenUIColor(0.8941, 0.6549, 0.9725)
-
-        /// color.core.purple.30
         public static let purple30 = tokenUIColor(0.8392, 0.4784, 0.9608)
-
-        /// color.core.purple.40
         public static let purple40 = tokenUIColor(0.7882, 0.3059, 0.9451)
-
-        /// color.core.purple.50
         public static let purple50 = tokenUIColor(0.7333, 0.1333, 0.9333)
-
-        /// color.core.purple.60
         public static let purple60 = tokenUIColor(0.6588, 0.1216, 0.8392)
-
-        /// color.core.purple.70
         public static let purple70 = tokenUIColor(0.549, 0.102, 0.702)
-
-        /// color.core.purple.80
         public static let purple80 = tokenUIColor(0.4392, 0.0784, 0.5608)
-
-        /// color.core.success.05
         public static let success05 = tokenUIColor(0.9294, 0.9765, 0.9255)
-
-        /// color.core.success.10
         public static let success10 = tokenUIColor(0.8471, 0.949, 0.8275)
-
-        /// color.core.success.20
         public static let success20 = tokenUIColor(0.7098, 0.9059, 0.6706)
-
-        /// color.core.success.30
         public static let success30 = tokenUIColor(0.5922, 0.8627, 0.5569)
-
-        /// color.core.success.40
         public static let success40 = tokenUIColor(0.4824, 0.8157, 0.4392)
-
-        /// color.core.success.50
         public static let success50 = tokenUIColor(0.3686, 0.7294, 0.3412)
-
-        /// color.core.success.60
         public static let success60 = tokenUIColor(0.2353, 0.6157, 0.2353)
-
-        /// color.core.success.70
         public static let success70 = tokenUIColor(0.1294, 0.4784, 0.1412)
-
-        /// color.core.yellow.05
         public static let yellow05 = tokenUIColor(1, 0.9843, 0.9255)
-
-        /// color.core.yellow.10
         public static let yellow10 = tokenUIColor(1, 0.9647, 0.8118)
-
-        /// color.core.yellow.20
         public static let yellow20 = tokenUIColor(1, 0.9294, 0.6196)
-
-        /// color.core.yellow.30
         public static let yellow30 = tokenUIColor(1, 0.8902, 0.4314)
-
-        /// color.core.yellow.40
         public static let yellow40 = tokenUIColor(1, 0.8549, 0.2392)
-
-        /// color.core.yellow.50
         public static let yellow50 = tokenUIColor(1, 0.8196, 0.051)
-
-        /// color.core.yellow.60
         public static let yellow60 = tokenUIColor(0.6392, 0.5294, 0.0706)
-
-        /// color.core.yellow.70
         public static let yellow70 = tokenUIColor(0.2784, 0.2431, 0.0902)
-
-        /// mantis
         public static let color = tokenUIColor(0.0471, 0.2667, 0)
-
-        /// mexican-red
         public static let color2 = tokenUIColor(0.3294, 0, 0.0196)
     }
     #endif

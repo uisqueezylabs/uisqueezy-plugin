@@ -18,13 +18,13 @@ interface IDeclaration {
   /** `const val` (strings and numbers only) or `val`. */
   constant: boolean
   expression: string
-  doc?: string[]
 }
 
 /**
  * Kotlin token file (Jetpack Compose):
- *  - Colors: a `TokenColors` interface, a `LightColors` object and `colors()`. An interface has no
- *    limit on the number of colors.
+ *  - Colors: a `TokenColors` interface, a `LightColors` object, `colors()` and a `TokenTheme` that
+ *    provides them through `LocalTokenColors`. An interface has no limit on the number of colors.
+ *  - One line per token, without comments: the file stays small and the preview short.
  *  - Sizes as `Dp` (1 px = 1 dp, 1 rem = 16 dp); font size and letter spacing as `sp`; line height
  *    as `em`; font weight as `FontWeight`; font family as the first family name.
  *  - `Shadows`: lists of `Shadow`. `ZIndex`: `Float` (Modifier.zIndex).
@@ -56,12 +56,13 @@ export class KotlinRenderer {
         imports.add('androidx.compose.ui.graphics.Color')
         imports.add('androidx.compose.runtime.Composable')
         imports.add('androidx.compose.runtime.Stable')
+        imports.add('androidx.compose.runtime.CompositionLocalProvider')
+        imports.add('androidx.compose.runtime.staticCompositionLocalOf')
         const members: string[] = []
         const light: string[] = []
-        for (const { token, name, decl } of named) {
+        for (const { name, decl } of named) {
           const id = NativeNames.identifier(name, 'kotlin')
-          if (members.length) members.push('')
-          members.push(...KotlinRenderer.kdoc(NativeModel.docLines(token), INNER), `${INNER}val ${id}: Color`)
+          members.push(`${INNER}val ${id}: Color`)
           light.push(`${INNER}override val ${id} = ${decl.expression}`)
         }
         body.push(
@@ -79,6 +80,15 @@ export class KotlinRenderer {
           `${INDENT}@Composable`,
           `${INDENT}fun colors(): TokenColors = LightColors`,
           '',
+          ...KotlinRenderer.kdoc(['Colors of the enclosing [TokenTheme]; [LightColors] outside one.'], INDENT),
+          `${INDENT}val LocalTokenColors = staticCompositionLocalOf<TokenColors> { LightColors }`,
+          '',
+          ...KotlinRenderer.kdoc(['Provides the token colors to [LocalTokenColors] for [content].'], INDENT),
+          `${INDENT}@Composable`,
+          `${INDENT}fun TokenTheme(content: @Composable () -> Unit) {`,
+          `${INNER}CompositionLocalProvider(LocalTokenColors provides LightColors, content = content)`,
+          `${INDENT}}`,
+          '',
         )
         continue
       }
@@ -88,8 +98,7 @@ export class KotlinRenderer {
         const decl = KotlinRenderer.declaration(token, token.value)
         if (!decl) continue
         KotlinRenderer.trackImports(decl.expression, imports)
-        if (lines.length) lines.push('')
-        lines.push(...KotlinRenderer.property(name, decl, NativeModel.docLines(token), INNER))
+        lines.push(KotlinRenderer.property(name, decl, INNER))
       }
       if (lines.length) body.push(...KotlinRenderer.objectBlock(group.name, lines, INDENT), '')
     }
@@ -104,8 +113,7 @@ export class KotlinRenderer {
         if (!group || !named || !decl) continue
         KotlinRenderer.trackImports(decl.expression, imports)
         const lines = byGroup.get(group.name) ?? []
-        if (lines.length) lines.push('')
-        lines.push(...KotlinRenderer.property(named.name, decl, [token.path.join('.')], INDENT.repeat(4)))
+        lines.push(KotlinRenderer.property(named.name, decl, INDENT.repeat(4)))
         byGroup.set(group.name, lines)
       }
       const modeBody: string[] = []
@@ -115,10 +123,7 @@ export class KotlinRenderer {
       }
       if (!modeBody.length) continue
       if (modeBlocks.length) modeBlocks.push('')
-      modeBlocks.push(
-        ...KotlinRenderer.kdoc([`"${axisKey}/${modeKey}" mode: only the values that differ from the default.`], INNER),
-        ...KotlinRenderer.objectBlock(NativeNames.modeType(axisKey, modeKey), modeBody, INNER),
-      )
+      modeBlocks.push(...KotlinRenderer.objectBlock(NativeNames.modeType(axisKey, modeKey), modeBody, INNER))
     }
     if (modeBlocks.length)
       body.push(
@@ -161,14 +166,7 @@ export class KotlinRenderer {
           .map((i) => `import ${i}`)
           .join('\n'),
       )
-    sections.push(
-      [
-        ...KotlinRenderer.kdoc([`Design tokens of ${model.name.replace(/[\r\n]+/g, ' ')}.`], ''),
-        `object ${NativeNames.namespace(model.name)} {`,
-        ...body,
-        '}',
-      ].join('\n'),
-    )
+    sections.push([`object ${NativeNames.namespace(model.name)} {`, ...body, '}'].join('\n'))
     return `${sections.join('\n\n')}\n`
   }
 
@@ -187,24 +185,15 @@ export class KotlinRenderer {
       case 'number':
         if (typeof value !== 'number') return null
         return token.module === 'typography'
-          ? {
-              constant: false,
-              expression: KotlinRenderer.unit(value, 'em'),
-              doc: ['Line height, multiple of the font size'],
-            }
+          ? { constant: false, expression: KotlinRenderer.unit(value, 'em') }
           : { constant: true, expression: `${num(value)}f` }
       case 'fontWeight': {
         const weight = NativeModel.fontWeight(value)
         return weight === null ? null : { constant: false, expression: `FontWeight(${Math.round(weight)})` }
       }
       case 'fontFamily': {
-        const [first, ...rest] = NativeModel.fontFamilies(value)
-        if (!first) return null
-        return {
-          constant: true,
-          expression: JSON.stringify(first).replace(/\$/g, '\\$'),
-          doc: rest.length ? [`Fallbacks: ${rest.join(', ')}`] : [],
-        }
+        const [first] = NativeModel.fontFamilies(value)
+        return first ? { constant: true, expression: JSON.stringify(first).replace(/\$/g, '\\$') } : null
       }
       case 'shadow': {
         const layers = NativeModel.shadowLayers(value)
@@ -243,11 +232,8 @@ export class KotlinRenderer {
     return [`${indent}/**`, ...safe.map((line) => `${indent} * ${line}`), `${indent} */`]
   }
 
-  private static property(name: string, decl: IDeclaration, docs: string[], indent: string): string[] {
-    return [
-      ...KotlinRenderer.kdoc(docs.concat(decl.doc ?? []), indent),
-      `${indent}${decl.constant ? 'const val' : 'val'} ${NativeNames.identifier(name, 'kotlin')} = ${decl.expression}`,
-    ]
+  private static property(name: string, decl: IDeclaration, indent: string): string {
+    return `${indent}${decl.constant ? 'const val' : 'val'} ${NativeNames.identifier(name, 'kotlin')} = ${decl.expression}`
   }
 
   private static objectBlock(name: string, body: string[], indent: string): string[] {
