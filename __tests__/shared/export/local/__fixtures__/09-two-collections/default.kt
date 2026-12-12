@@ -8,386 +8,117 @@
 package design.tokens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-/** Design tokens of Test file. */
 object TestFileTokens {
     /** Colors of one color scheme. Use [colors] to follow the system theme. */
     @Stable
     interface TokenColors {
-        /**
-         * color.component.button.bg
-         * alias zinciri: component → semantic → core
-         * Alias of color.semantic.brand.primary
-         */
         val componentButtonBg: Color
-
-        /**
-         * color.component.button.bg-hover
-         * Alias of color.semantic.brand.primary-hover
-         */
         val componentButtonBgHover: Color
-
-        /**
-         * color.component.input.border
-         * Alias of color.semantic.border.default
-         */
         val componentInputBorder: Color
-
-        /** color.core.amber.100 */
         val amber100: Color
-
-        /** color.core.amber.200 */
         val amber200: Color
-
-        /** color.core.amber.300 */
         val amber300: Color
-
-        /** color.core.amber.400 */
         val amber400: Color
-
-        /** color.core.amber.50 */
         val amber50: Color
-
-        /** color.core.amber.500 */
         val amber500: Color
-
-        /** color.core.amber.600 */
         val amber600: Color
-
-        /** color.core.amber.700 */
         val amber700: Color
-
-        /** color.core.amber.800 */
         val amber800: Color
-
-        /** color.core.amber.900 */
         val amber900: Color
-
-        /** color.core.blue.100 */
         val blue100: Color
-
-        /** color.core.blue.200 */
         val blue200: Color
-
-        /** color.core.blue.300 */
         val blue300: Color
-
-        /** color.core.blue.400 */
         val blue400: Color
-
-        /** color.core.blue.50 */
         val blue50: Color
-
-        /** color.core.blue.500 */
         val blue500: Color
-
-        /** color.core.blue.600 */
         val blue600: Color
-
-        /** color.core.blue.700 */
         val blue700: Color
-
-        /** color.core.blue.800 */
         val blue800: Color
-
-        /** color.core.blue.900 */
         val blue900: Color
-
-        /** color.core.gray.100 */
         val gray100: Color
-
-        /** color.core.gray.200 */
         val gray200: Color
-
-        /** color.core.gray.300 */
         val gray300: Color
-
-        /** color.core.gray.400 */
         val gray400: Color
-
-        /** color.core.gray.50 */
         val gray50: Color
-
-        /** color.core.gray.500 */
         val gray500: Color
-
-        /** color.core.gray.600 */
         val gray600: Color
-
-        /** color.core.gray.700 */
         val gray700: Color
-
-        /** color.core.gray.800 */
         val gray800: Color
-
-        /** color.core.gray.900 */
         val gray900: Color
-
-        /** color.core.green.100 */
         val green100: Color
-
-        /** color.core.green.200 */
         val green200: Color
-
-        /** color.core.green.300 */
         val green300: Color
-
-        /** color.core.green.400 */
         val green400: Color
-
-        /** color.core.green.50 */
         val green50: Color
-
-        /** color.core.green.500 */
         val green500: Color
-
-        /** color.core.green.600 */
         val green600: Color
-
-        /** color.core.green.700 */
         val green700: Color
-
-        /** color.core.green.800 */
         val green800: Color
-
-        /** color.core.green.900 */
         val green900: Color
-
-        /** color.core.orange.100 */
         val orange100: Color
-
-        /** color.core.orange.200 */
         val orange200: Color
-
-        /** color.core.orange.300 */
         val orange300: Color
-
-        /** color.core.orange.400 */
         val orange400: Color
-
-        /** color.core.orange.50 */
         val orange50: Color
-
-        /** color.core.orange.500 */
         val orange500: Color
-
-        /** color.core.orange.600 */
         val orange600: Color
-
-        /** color.core.orange.700 */
         val orange700: Color
-
-        /** color.core.orange.800 */
         val orange800: Color
-
-        /** color.core.orange.900 */
         val orange900: Color
-
-        /** color.core.red.100 */
         val red100: Color
-
-        /** color.core.red.200 */
         val red200: Color
-
-        /** color.core.red.300 */
         val red300: Color
-
-        /** color.core.red.400 */
         val red400: Color
-
-        /** color.core.red.50 */
         val red50: Color
-
-        /** color.core.red.500 */
         val red500: Color
-
-        /** color.core.red.600 */
         val red600: Color
-
-        /** color.core.red.700 */
         val red700: Color
-
-        /** color.core.red.800 */
         val red800: Color
-
-        /** color.core.red.900 */
         val red900: Color
-
-        /** color.core.slate.100 */
         val slate100: Color
-
-        /** color.core.slate.200 */
         val slate200: Color
-
-        /** color.core.slate.300 */
         val slate300: Color
-
-        /** color.core.slate.400 */
         val slate400: Color
-
-        /** color.core.slate.50 */
         val slate50: Color
-
-        /** color.core.slate.500 */
         val slate500: Color
-
-        /** color.core.slate.600 */
         val slate600: Color
-
-        /** color.core.slate.700 */
         val slate700: Color
-
-        /** color.core.slate.800 */
         val slate800: Color
-
-        /** color.core.slate.900 */
         val slate900: Color
-
-        /** color.core.violet.100 */
         val violet100: Color
-
-        /** color.core.violet.200 */
         val violet200: Color
-
-        /** color.core.violet.300 */
         val violet300: Color
-
-        /** color.core.violet.400 */
         val violet400: Color
-
-        /** color.core.violet.50 */
         val violet50: Color
-
-        /** color.core.violet.500 */
         val violet500: Color
-
-        /** color.core.violet.600 */
         val violet600: Color
-
-        /** color.core.violet.700 */
         val violet700: Color
-
-        /** color.core.violet.800 */
         val violet800: Color
-
-        /** color.core.violet.900 */
         val violet900: Color
-
-        /**
-         * color.semantic.bg.default
-         * Alias of color.core.gray.50
-         */
         val semanticBgDefault: Color
-
-        /**
-         * color.semantic.bg.subtle
-         * Alias of color.core.gray.100
-         */
         val semanticBgSubtle: Color
-
-        /**
-         * color.semantic.border.default
-         * Alias of color.core.gray.200
-         */
         val semanticBorderDefault: Color
-
-        /**
-         * color.semantic.brand.primary
-         * Alias of color.core.blue.600
-         */
         val semanticBrandPrimary: Color
-
-        /**
-         * color.semantic.brand.primary-hover
-         * Alias of color.core.blue.700
-         */
         val semanticBrandPrimaryHover: Color
-
-        /**
-         * color.semantic.brand.secondary
-         * Alias of color.core.orange.500
-         */
         val semanticBrandSecondary: Color
-
-        /**
-         * color.semantic.feedback.danger
-         * Alias of color.core.red.600
-         */
         val semanticFeedbackDanger: Color
-
-        /**
-         * color.semantic.feedback.success
-         * Alias of color.core.green.600
-         */
         val semanticFeedbackSuccess: Color
-
-        /**
-         * color.semantic.feedback.warning
-         * Alias of color.core.amber.500
-         */
         val semanticFeedbackWarning: Color
-
-        /**
-         * color.semantic.text.default
-         * Alias of color.core.gray.900
-         */
         val semanticTextDefault: Color
-
-        /**
-         * color.semantic.text.muted
-         * Alias of color.core.gray.600
-         */
         val semanticTextMuted: Color
-
-        /**
-         * color.theme.accent.default
-         * Alias of color.core.violet.600
-         */
         val themeAccentDefault: Color
-
-        /**
-         * color.theme.accent.fg
-         * Alias of color.core.slate.50
-         */
         val themeAccentFg: Color
-
-        /**
-         * color.theme.bg.default
-         * Alias of color.core.slate.50
-         */
         val themeBgDefault: Color
-
-        /**
-         * color.theme.bg.elevated
-         * Alias of color.core.slate.100
-         */
         val themeBgElevated: Color
-
-        /**
-         * color.theme.border.default
-         * Alias of color.core.slate.200
-         */
         val themeBorderDefault: Color
-
-        /**
-         * color.theme.overlay
-         * alfa kanallı renk, modlara göre farklı opaklık
-         */
         val themeOverlay: Color
-
-        /**
-         * color.theme.text.default
-         * Alias of color.core.slate.900
-         */
         val themeTextDefault: Color
-
-        /**
-         * color.theme.text.muted
-         * Alias of color.core.slate.600
-         */
         val themeTextMuted: Color
     }
 
@@ -500,155 +231,65 @@ object TestFileTokens {
     @Composable
     fun colors(): TokenColors = LightColors
 
+    /** Colors of the enclosing [TokenTheme]; [LightColors] outside one. */
+    val LocalTokenColors = staticCompositionLocalOf<TokenColors> { LightColors }
+
+    /** Provides the token colors to [LocalTokenColors] for [content]. */
+    @Composable
+    fun TokenTheme(content: @Composable () -> Unit) {
+        CompositionLocalProvider(LocalTokenColors provides LightColors, content = content)
+    }
+
     object Spacing {
-        /**
-         * spacing.2xl
-         * Alias of dimension.core.48
-         */
         val spacing2xl = 48.dp
-
-        /**
-         * spacing.lg
-         * Alias of dimension.core.24
-         */
         val lg = 24.dp
-
-        /**
-         * spacing.md
-         * Alias of dimension.core.16
-         */
         val md = 16.dp
-
-        /**
-         * spacing.none
-         * Alias of dimension.core.0
-         */
         val none = 0.dp
-
-        /**
-         * spacing.sm
-         * Alias of dimension.core.8
-         */
         val sm = 8.dp
-
-        /**
-         * spacing.xl
-         * Alias of dimension.core.32
-         */
         val xl = 32.dp
-
-        /**
-         * spacing.xs
-         * Alias of dimension.core.4
-         */
         val xs = 4.dp
     }
 
     object Sizes {
-        /** dimension.core.0 */
         val size0 = 0.dp
-
-        /** dimension.core.12 */
         val size12 = 12.dp
-
-        /** dimension.core.16 */
         val size16 = 16.dp
-
-        /** dimension.core.2 */
         val size2 = 2.dp
-
-        /** dimension.core.20 */
         val size20 = 20.dp
-
-        /** dimension.core.24 */
         val size24 = 24.dp
-
-        /** dimension.core.32 */
         val size32 = 32.dp
-
-        /** dimension.core.4 */
         val size4 = 4.dp
-
-        /** dimension.core.40 */
         val size40 = 40.dp
-
-        /** dimension.core.48 */
         val size48 = 48.dp
-
-        /** dimension.core.64 */
         val size64 = 64.dp
-
-        /** dimension.core.8 */
         val size8 = 8.dp
-
-        /** dimension.core.80 */
         val size80 = 80.dp
-
-        /** dimension.core.96 */
         val size96 = 96.dp
-
-        /** elevation.shadow-opacity */
         const val shadowOpacity = 0.08f
     }
 
     object Radius {
-        /**
-         * radius.lg
-         * Alias of dimension.core.12
-         */
         val lg = 12.dp
-
-        /**
-         * radius.md
-         * Alias of dimension.core.8
-         */
         val md = 8.dp
-
-        /**
-         * radius.sm
-         * Alias of dimension.core.4
-         */
         val sm = 4.dp
-
-        /**
-         * radius.xl
-         * Alias of dimension.core.16
-         */
         val xl = 16.dp
     }
 
     /** Values of non-default modes. Dark colors are in [DarkColors]. */
     object Modes {
-        /** "theme/dark" mode: only the values that differ from the default. */
         object ThemeDark {
             object Colors {
-                /** color.theme.accent.default */
                 val themeAccentDefault = Color(0xFF783BE3)
-
-                /** color.theme.accent.fg */
                 val themeAccentFg = Color(0xFF191B1F)
-
-                /** color.theme.bg.default */
                 val themeBgDefault = Color(0xFF191B1F)
-
-                /** color.theme.bg.elevated */
                 val themeBgElevated = Color(0xFF292C32)
-
-                /** color.theme.border.default */
                 val themeBorderDefault = Color(0xFF3C4049)
-
-                /** color.theme.overlay */
                 val themeOverlay = Color(0xCC000000)
-
-                /** color.theme.text.default */
                 val themeTextDefault = Color(0xFFF4F4F6)
-
-                /** color.theme.text.muted */
                 val themeTextMuted = Color(0xFFA5ABB6)
             }
 
             object Sizes {
-                /** elevation.shadow-opacity */
                 const val shadowOpacity = 0.4f
             }
         }

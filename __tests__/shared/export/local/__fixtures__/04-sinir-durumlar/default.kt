@@ -8,82 +8,27 @@
 package design.tokens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** Design tokens of Test file. */
 object TestFileTokens {
     /** Colors of one color scheme. Use [colors] to follow the system theme. */
     @Stable
     interface TokenColors {
-        /**
-         * alias.zincir-1
-         * Alias of renk.kırmızı-çiçek
-         */
         val zincir1: Color
-
-        /**
-         * alias.zincir-2
-         * alias'ın alias'ı
-         * Alias of alias.zincir-1
-         */
         val zincir2: Color
-
-        /**
-         * kök-seviye-token
-         * grupsuz, kök seviyede
-         */
         val color: Color
-
-        /** renk.Büyük Harf ve Boşluk */
         val bYKHarfVeBoLuk: Color
-
-        /**
-         * renk.cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-son
-         * çok uzun ad (>100 karakter)
-         */
         val cokUzunBirTokenAdiCokUzunBirTokenAdiCokUzunBirTokenAdiCokUzunBirTokenAdiCokUzunBirTokenAdiSon: Color
-
-        /**
-         * renk.kapsamsiz
-         * scope boş: hiçbir seçicide görünmez
-         */
         val kapsamsiz: Color
-
-        /**
-         * renk.kırmızı-çiçek
-         * Türkçe karakterli grup ve ad
-         */
         val kRmZIEk: Color
-
-        /**
-         * renk.şeffaf.tam
-         * alpha 0, tamamen şeffaf
-         */
         val effafTam: Color
-
-        /**
-         * renk.şeffaf.yarım
-         * alpha 0.5
-         */
         val effafYarM: Color
-
-        /**
-         * renk.ton.05
-         * başında sıfır olan ton adı
-         */
         val ton05: Color
-
-        /**
-         * renk.ton.5
-         * '05' ile çakışabilecek ad
-         */
         val ton5: Color
-
-        /** renk.ton.80-a60 */
         val ton80A60: Color
-
-        /** renk.yayinlanmayan */
         val yayinlanmayan: Color
     }
 
@@ -107,26 +52,20 @@ object TestFileTokens {
     @Composable
     fun colors(): TokenColors = LightColors
 
+    /** Colors of the enclosing [TokenTheme]; [LightColors] outside one. */
+    val LocalTokenColors = staticCompositionLocalOf<TokenColors> { LightColors }
+
+    /** Provides the token colors to [LocalTokenColors] for [content]. */
+    @Composable
+    fun TokenTheme(content: @Composable () -> Unit) {
+        CompositionLocalProvider(LocalTokenColors provides LightColors, content = content)
+    }
+
     object Sizes {
-        /** sayi.cok-buyuk */
         const val cokBuyuk = 999999f
-
-        /**
-         * sayi.kapsamsiz
-         * scopes alanı hiç yok
-         */
         const val kapsamsiz = 42f
-
-        /**
-         * sayi.negatif
-         * z-index gibi negatif değer
-         */
         const val negatif = -1f
-
-        /** sayi.ondalik */
         const val ondalik = 0.125f
-
-        /** sayi.sifir */
         const val sifir = 0f
     }
 }

@@ -11,125 +11,45 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Design tokens of Test file.
 public enum TestFileTokens {
     public enum Colors {
-        /// alias.zincir-1
         public static let zincir1 = tokenColor(0.7843, 0.0627, 0.1804)
-
-        /// alias.zincir-2
-        /// alias'ın alias'ı
         public static let zincir2 = tokenColor(0.7843, 0.0627, 0.1804)
-
-        /// kök-seviye-token
-        /// grupsuz, kök seviyede
         public static let color = tokenColor(0.0549, 0.6471, 0.9137)
-
-        /// renk.Büyük Harf ve Boşluk
         public static let bYKHarfVeBoLuk = tokenColor(0.1176, 0.1608, 0.2314)
-
-        /// renk.cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-son
-        /// çok uzun ad (>100 karakter)
         public static let cokUzunBirTokenAdiCokUzunBirTokenAdiCokUzunBirTokenAdiCokUzunBirTokenAdiCokUzunBirTokenAdiSon = tokenColor(0.2, 0.2549, 0.3333)
-
-        /// renk.kapsamsiz
-        /// scope boş: hiçbir seçicide görünmez
         public static let kapsamsiz = tokenColor(0.3882, 0.4, 0.9451)
-
-        /// renk.kırmızı-çiçek
-        /// Türkçe karakterli grup ve ad
         public static let kRmZIEk = tokenColor(0.7843, 0.0627, 0.1804)
-
-        /// renk.şeffaf.tam
-        /// alpha 0, tamamen şeffaf
         public static let effafTam = tokenColor(1, 1, 1, 0)
-
-        /// renk.şeffaf.yarım
-        /// alpha 0.5
         public static let effafYarM = tokenColor(0, 0, 0, 0.502)
-
-        /// renk.ton.05
-        /// başında sıfır olan ton adı
         public static let ton05 = tokenColor(0.9804, 0.9804, 0.9804)
-
-        /// renk.ton.5
-        /// '05' ile çakışabilecek ad
         public static let ton5 = tokenColor(0.9608, 0.9608, 0.9608)
-
-        /// renk.ton.80-a60
         public static let ton80A60 = tokenColor(0.1098, 0.1098, 0.1176, 0.6)
-
-        /// renk.yayinlanmayan
         public static let yayinlanmayan = tokenColor(0.6588, 0.3333, 0.9686)
     }
 
     public enum Sizes {
-        /// sayi.cok-buyuk
         public static let cokBuyuk: Double = 999999
-
-        /// sayi.kapsamsiz
-        /// scopes alanı hiç yok
         public static let kapsamsiz: Double = 42
-
-        /// sayi.negatif
-        /// z-index gibi negatif değer
         public static let negatif: Double = -1
-
-        /// sayi.ondalik
         public static let ondalik: Double = 0.125
-
-        /// sayi.sifir
         public static let sifir: Double = 0
     }
 
     #if canImport(UIKit)
     public enum UIColors {
-        /// alias.zincir-1
         public static let zincir1 = tokenUIColor(0.7843, 0.0627, 0.1804)
-
-        /// alias.zincir-2
-        /// alias'ın alias'ı
         public static let zincir2 = tokenUIColor(0.7843, 0.0627, 0.1804)
-
-        /// kök-seviye-token
-        /// grupsuz, kök seviyede
         public static let color = tokenUIColor(0.0549, 0.6471, 0.9137)
-
-        /// renk.Büyük Harf ve Boşluk
         public static let bYKHarfVeBoLuk = tokenUIColor(0.1176, 0.1608, 0.2314)
-
-        /// renk.cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-cok-uzun-bir-token-adi-son
-        /// çok uzun ad (>100 karakter)
         public static let cokUzunBirTokenAdiCokUzunBirTokenAdiCokUzunBirTokenAdiCokUzunBirTokenAdiCokUzunBirTokenAdiSon = tokenUIColor(0.2, 0.2549, 0.3333)
-
-        /// renk.kapsamsiz
-        /// scope boş: hiçbir seçicide görünmez
         public static let kapsamsiz = tokenUIColor(0.3882, 0.4, 0.9451)
-
-        /// renk.kırmızı-çiçek
-        /// Türkçe karakterli grup ve ad
         public static let kRmZIEk = tokenUIColor(0.7843, 0.0627, 0.1804)
-
-        /// renk.şeffaf.tam
-        /// alpha 0, tamamen şeffaf
         public static let effafTam = tokenUIColor(1, 1, 1, 0)
-
-        /// renk.şeffaf.yarım
-        /// alpha 0.5
         public static let effafYarM = tokenUIColor(0, 0, 0, 0.502)
-
-        /// renk.ton.05
-        /// başında sıfır olan ton adı
         public static let ton05 = tokenUIColor(0.9804, 0.9804, 0.9804)
-
-        /// renk.ton.5
-        /// '05' ile çakışabilecek ad
         public static let ton5 = tokenUIColor(0.9608, 0.9608, 0.9608)
-
-        /// renk.ton.80-a60
         public static let ton80A60 = tokenUIColor(0.1098, 0.1098, 0.1176, 0.6)
-
-        /// renk.yayinlanmayan
         public static let yayinlanmayan = tokenUIColor(0.6588, 0.3333, 0.9686)
     }
     #endif

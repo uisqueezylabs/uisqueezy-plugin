@@ -7,6 +7,5 @@
 
 package design.tokens
 
-/** Design tokens of Test file. */
 object TestFileTokens {
 }

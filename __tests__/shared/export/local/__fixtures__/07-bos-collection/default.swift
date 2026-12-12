@@ -11,7 +11,6 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Design tokens of Test file.
 public enum TestFileTokens {
 }
 

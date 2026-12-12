@@ -8,308 +8,112 @@
 package design.tokens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Design tokens of Test file. */
 object TestFileTokens {
     /** Colors of one color scheme. Use [colors] to follow the system theme. */
     @Stable
     interface TokenColors {
-        /**
-         * base.100
-         * Alias of color.core.neutral.80
-         */
         val color100: Color
-
-        /**
-         * base.200
-         * Alias of color.core.neutral.00
-         */
         val color200: Color
-
-        /** color.core.beige.10 */
         val beige10: Color
-
-        /** color.core.beige.20 */
         val beige20: Color
-
-        /** color.core.beige.30 */
         val beige30: Color
-
-        /** color.core.beige.40 */
         val beige40: Color
-
-        /** color.core.beige.50 */
         val beige50: Color
-
-        /** color.core.beige.60 */
         val beige60: Color
-
-        /** color.core.beige.70 */
         val beige70: Color
-
-        /** color.core.beige.80 */
         val beige80: Color
-
-        /** color.core.blue.05 */
         val blue05: Color
-
-        /** color.core.blue.10 */
         val blue10: Color
-
-        /** color.core.blue.20 */
         val blue20: Color
-
-        /** color.core.blue.30 */
         val blue30: Color
-
-        /** color.core.blue.40 */
         val blue40: Color
-
-        /** color.core.blue.50 */
         val blue50: Color
-
-        /** color.core.blue.60 */
         val blue60: Color
-
-        /** color.core.blue.70 */
         val blue70: Color
-
-        /** color.core.dusk.03 */
         val dusk03: Color
-
-        /** color.core.dusk.05 */
         val dusk05: Color
-
-        /** color.core.dusk.10 */
         val dusk10: Color
-
-        /** color.core.dusk.20 */
         val dusk20: Color
-
-        /** color.core.dusk.30 */
         val dusk30: Color
-
-        /** color.core.dusk.40 */
         val dusk40: Color
-
-        /** color.core.dusk.50 */
         val dusk50: Color
-
-        /** color.core.dusk.60 */
         val dusk60: Color
-
-        /** color.core.dusk.70 */
         val dusk70: Color
-
-        /** color.core.electric-aqua.05 */
         val electricAqua05: Color
-
-        /** color.core.electric-aqua.10 */
         val electricAqua10: Color
-
-        /** color.core.electric-aqua.20 */
         val electricAqua20: Color
-
-        /** color.core.electric-aqua.30 */
         val electricAqua30: Color
-
-        /** color.core.electric-aqua.40 */
         val electricAqua40: Color
-
-        /** color.core.electric-aqua.50 */
         val electricAqua50: Color
-
-        /** color.core.electric-aqua.60 */
         val electricAqua60: Color
-
-        /** color.core.electric-aqua.70 */
         val electricAqua70: Color
-
-        /** color.core.error.05 */
         val error05: Color
-
-        /** color.core.error.10 */
         val error10: Color
-
-        /** color.core.error.20 */
         val error20: Color
-
-        /** color.core.error.30 */
         val error30: Color
-
-        /** color.core.error.40 */
         val error40: Color
-
-        /** color.core.error.50 */
         val error50: Color
-
-        /** color.core.error.60 */
         val error60: Color
-
-        /** color.core.error.70 */
         val error70: Color
-
-        /** color.core.lime.05 */
         val lime05: Color
-
-        /** color.core.lime.10 */
         val lime10: Color
-
-        /** color.core.lime.20 */
         val lime20: Color
-
-        /** color.core.lime.30 */
         val lime30: Color
-
-        /** color.core.lime.40 */
         val lime40: Color
-
-        /** color.core.lime.50 */
         val lime50: Color
-
-        /** color.core.lime.60 */
         val lime60: Color
-
-        /** color.core.lime.70 */
         val lime70: Color
-
-        /** color.core.magenta.05 */
         val magenta05: Color
-
-        /** color.core.magenta.10 */
         val magenta10: Color
-
-        /** color.core.magenta.20 */
         val magenta20: Color
-
-        /** color.core.magenta.30 */
         val magenta30: Color
-
-        /** color.core.magenta.40 */
         val magenta40: Color
-
-        /** color.core.magenta.50 */
         val magenta50: Color
-
-        /** color.core.magenta.60 */
         val magenta60: Color
-
-        /** color.core.magenta.70 */
         val magenta70: Color
-
-        /** color.core.magenta.80 */
         val magenta80: Color
-
-        /** color.core.neutral.00 */
         val neutral00: Color
-
-        /** color.core.neutral.10 */
         val neutral10: Color
-
-        /** color.core.neutral.20 */
         val neutral20: Color
-
-        /** color.core.neutral.30 */
         val neutral30: Color
-
-        /** color.core.neutral.40 */
         val neutral40: Color
-
-        /** color.core.neutral.50 */
         val neutral50: Color
-
-        /** color.core.neutral.60 */
         val neutral60: Color
-
-        /** color.core.neutral.70 */
         val neutral70: Color
-
-        /** color.core.neutral.80 */
         val neutral80: Color
-
-        /** color.core.neutral.80-a60 */
         val neutral80A60: Color
-
-        /** color.core.purple.10 */
         val purple10: Color
-
-        /** color.core.purple.20 */
         val purple20: Color
-
-        /** color.core.purple.30 */
         val purple30: Color
-
-        /** color.core.purple.40 */
         val purple40: Color
-
-        /** color.core.purple.50 */
         val purple50: Color
-
-        /** color.core.purple.60 */
         val purple60: Color
-
-        /** color.core.purple.70 */
         val purple70: Color
-
-        /** color.core.purple.80 */
         val purple80: Color
-
-        /** color.core.success.05 */
         val success05: Color
-
-        /** color.core.success.10 */
         val success10: Color
-
-        /** color.core.success.20 */
         val success20: Color
-
-        /** color.core.success.30 */
         val success30: Color
-
-        /** color.core.success.40 */
         val success40: Color
-
-        /** color.core.success.50 */
         val success50: Color
-
-        /** color.core.success.60 */
         val success60: Color
-
-        /** color.core.success.70 */
         val success70: Color
-
-        /** color.core.yellow.05 */
         val yellow05: Color
-
-        /** color.core.yellow.10 */
         val yellow10: Color
-
-        /** color.core.yellow.20 */
         val yellow20: Color
-
-        /** color.core.yellow.30 */
         val yellow30: Color
-
-        /** color.core.yellow.40 */
         val yellow40: Color
-
-        /** color.core.yellow.50 */
         val yellow50: Color
-
-        /** color.core.yellow.60 */
         val yellow60: Color
-
-        /** color.core.yellow.70 */
         val yellow70: Color
-
-        /** mantis */
         val color: Color
-
-        /** mexican-red */
         val color2: Color
     }
 
@@ -416,380 +220,136 @@ object TestFileTokens {
     @Composable
     fun colors(): TokenColors = LightColors
 
+    /** Colors of the enclosing [TokenTheme]; [LightColors] outside one. */
+    val LocalTokenColors = staticCompositionLocalOf<TokenColors> { LightColors }
+
+    /** Provides the token colors to [LocalTokenColors] for [content]. */
+    @Composable
+    fun TokenTheme(content: @Composable () -> Unit) {
+        CompositionLocalProvider(LocalTokenColors provides LightColors, content = content)
+    }
+
     object Typography {
-        /** font.core.family.open-sans */
         const val familyOpenSans = "Open Sans"
-
-        /** font.core.family.roboto-mono */
         const val familyRobotoMono = "Roboto Mono"
-
-        /** font.core.letter-spacing.050 */
         val letterSpacing050 = -0.05.sp
-
-        /** font.core.letter-spacing.100 */
         val letterSpacing100 = -0.1.sp
-
-        /** font.core.letter-spacing.200 */
         val letterSpacing200 = -0.2.sp
-
-        /** font.core.letter-spacing.300 */
         val letterSpacing300 = -0.4.sp
-
-        /** font.core.letter-spacing.400 */
         val letterSpacing400 = -0.6.sp
-
-        /** font.core.letter-spacing.500 */
         val letterSpacing500 = -0.8.sp
-
-        /** font.core.letter-spacing.none */
         val letterSpacingNone = 0.sp
-
-        /** font.core.line-height.100 */
         val lineHeight100 = 12.sp
-
-        /** font.core.line-height.1000 */
         val lineHeight1000 = 64.sp
-
-        /** font.core.line-height.150 */
         val lineHeight150 = 14.sp
-
-        /** font.core.line-height.200 */
         val lineHeight200 = 16.sp
-
-        /** font.core.line-height.250 */
         val lineHeight250 = 18.sp
-
-        /** font.core.line-height.300 */
         val lineHeight300 = 20.sp
-
-        /** font.core.line-height.350 */
         val lineHeight350 = 22.sp
-
-        /** font.core.line-height.400 */
         val lineHeight400 = 24.sp
-
-        /** font.core.line-height.450 */
         val lineHeight450 = 26.sp
-
-        /** font.core.line-height.500 */
         val lineHeight500 = 28.sp
-
-        /** font.core.line-height.550 */
         val lineHeight550 = 32.sp
-
-        /** font.core.line-height.700 */
         val lineHeight700 = 40.sp
-
-        /** font.core.line-height.800 */
         val lineHeight800 = 46.sp
-
-        /** font.core.line-height.850 */
         val lineHeight850 = 50.sp
-
-        /** font.core.line-height.900 */
         val lineHeight900 = 56.sp
-
-        /** font.core.paragraph-spacing.none */
         val paragraphSpacingNone = 0.sp
-
-        /** font.core.size.2x-large */
         val size2xLarge = 24.sp
-
-        /** font.core.size.2x-small */
         val size2xSmall = 12.sp
-
-        /** font.core.size.3x-large */
         val size3xLarge = 28.sp
-
-        /** font.core.size.3x-small */
         val size3xSmall = 11.sp
-
-        /** font.core.size.4x-large */
         val size4xLarge = 32.sp
-
-        /** font.core.size.4x-small */
         val size4xSmall = 10.sp
-
-        /** font.core.size.5x-large */
         val size5xLarge = 36.sp
-
-        /** font.core.size.5x-small */
         val size5xSmall = 9.sp
-
-        /** font.core.size.6x-large */
         val size6xLarge = 44.sp
-
-        /** font.core.size.large */
         val sizeLarge = 18.sp
-
-        /** font.core.size.medium */
         val sizeMedium = 16.sp
-
-        /** font.core.size.small */
         val sizeSmall = 14.sp
-
-        /** font.core.size.x-large */
         val sizeXLarge = 20.sp
-
-        /** font.core.size.x-small */
         val sizeXSmall = 13.sp
     }
 
     object Spacing {
-        /**
-         * spacing.core.0
-         * spacing değerini sıfırlar
-         * Alias of dimension.core.0
-         */
         val spacing0 = 0.dp
-
-        /**
-         * spacing.core.100
-         * spacing değeri "8" birim olarak set edilir.
-         * Alias of dimension.core.100
-         */
         val spacing100 = 8.dp
-
-        /**
-         * spacing.core.150
-         * spacing değeri "12" birim olarak set edilir.
-         * Alias of dimension.core.150
-         */
         val spacing150 = 12.dp
-
-        /**
-         * spacing.core.200
-         * spacing değeri "16" birim olarak set edilir.
-         * Alias of dimension.core.200
-         */
         val spacing200 = 16.dp
-
-        /**
-         * spacing.core.25
-         * spacing değeri "2" birim olarak set edilir.
-         * Alias of dimension.core.25
-         */
         val spacing25 = 2.dp
-
-        /**
-         * spacing.core.250
-         * spacing değeri "20" birim olarak set edilir.
-         * Alias of dimension.core.250
-         */
         val spacing250 = 20.dp
-
-        /**
-         * spacing.core.300
-         * spacing değeri "24" birim olarak set edilir.
-         * Alias of dimension.core.300
-         */
         val spacing300 = 24.dp
-
-        /**
-         * spacing.core.400
-         * spacing değeri "32" birim olarak set edilir.
-         * Alias of dimension.core.400
-         */
         val spacing400 = 32.dp
-
-        /**
-         * spacing.core.50
-         * spacing değeri "4" birim olarak set edilir.
-         * Alias of dimension.core.50
-         */
         val spacing50 = 4.dp
-
-        /**
-         * spacing.core.600
-         * spacing değeri "48" birim olarak set edilir.
-         * Alias of dimension.core.600
-         */
         val spacing600 = 48.dp
-
-        /**
-         * spacing.core.75
-         * spacing değeri "6" birim olarak set edilir.
-         * Alias of dimension.core.75
-         */
         val spacing75 = 6.dp
     }
 
     object Sizes {
-        /** dimension.core.0 */
         val size0 = 0.dp
-
-        /** dimension.core.0-5 */
         val size0_5 = 0.5.dp
-
-        /** dimension.core.10 */
         val size10 = 1.dp
-
-        /** dimension.core.100 */
         val size100 = 8.dp
-
-        /** dimension.core.1000 */
         val size1000 = 80.dp
-
-        /** dimension.core.10000 */
         val size10000 = 1280.dp
-
-        /** dimension.core.125 */
         val size125 = 10.dp
-
-        /** dimension.core.1250 */
         val size1250 = 100.dp
-
-        /** dimension.core.150 */
         val size150 = 12.dp
-
-        /** dimension.core.1500 */
         val size1500 = 120.dp
-
-        /** dimension.core.200 */
         val size200 = 16.dp
-
-        /** dimension.core.225 */
         val size225 = 18.dp
-
-        /** dimension.core.2250 */
         val size2250 = 180.dp
-
-        /** dimension.core.25 */
         val size25 = 2.dp
-
-        /** dimension.core.250 */
         val size250 = 20.dp
-
-        /** dimension.core.300 */
         val size300 = 24.dp
-
-        /** dimension.core.35 */
         val size35 = 3.dp
-
-        /** dimension.core.350 */
         val size350 = 28.dp
-
-        /** dimension.core.400 */
         val size400 = 32.dp
-
-        /** dimension.core.450 */
         val size450 = 36.dp
-
-        /** dimension.core.50 */
         val size50 = 4.dp
-
-        /** dimension.core.500 */
         val size500 = 40.dp
-
-        /** dimension.core.5000 */
         val size5000 = 460.dp
-
-        /** dimension.core.550 */
         val size550 = 44.dp
-
-        /** dimension.core.600 */
         val size600 = 48.dp
-
-        /** dimension.core.6250 */
         val size6250 = 600.dp
-
-        /** dimension.core.700 */
         val size700 = 56.dp
-
-        /** dimension.core.75 */
         val size75 = 6.dp
-
-        /** dimension.core.750 */
         val size750 = 60.dp
-
-        /** dimension.core.7500 */
         val size7500 = 900.dp
-
-        /** dimension.core.800 */
         val size800 = 64.dp
-
-        /** dimension.core.900 */
         val size900 = 72.dp
-
-        /**
-         * dimension.core.999
-         * "Depoyu fulleyen" exceptional değişken birimidir. Örneğin bir radius değerinde kullanılabilir.
-         */
         val size999 = 999.dp
-
-        /** summer-popover */
         const val size = 1600f
-
-        /** summer-tooltip */
         const val size2 = 1700f
     }
 
     object Radius {
-        /** radii.core.2xl */
         val radius2xl = 24.dp
-
-        /** radii.core.full */
         val full = 9999.dp
-
-        /** radii.core.lg */
         val lg = 12.dp
-
-        /** radii.core.md */
         val md = 8.dp
-
-        /** radii.core.none */
         val none = 0.dp
-
-        /** radii.core.sm */
         val sm = 4.dp
-
-        /** radii.core.xl */
         val xl = 16.dp
     }
 
     object ZIndex {
-        /** z-index.core.base */
         const val base = 0f
-
-        /** z-index.core.dropdown */
         const val dropdown = 100f
-
-        /** z-index.core.hide */
         const val hide = -1f
-
-        /** z-index.core.modal */
         const val modal = 400f
-
-        /** z-index.core.overlay */
         const val overlay = 300f
-
-        /** z-index.core.raised */
         const val raised = 10f
-
-        /** z-index.core.sticky */
         const val sticky = 200f
-
-        /** z-index.core.toast */
         const val toast = 500f
-
-        /** z-index.core.tooltip */
         const val tooltip = 600f
     }
 
     object Breakpoints {
-        /** breakpoint.core.2xl */
         val breakpoint2xl = 1536.dp
-
-        /** breakpoint.core.lg */
         val lg = 1024.dp
-
-        /** breakpoint.core.md */
         val md = 768.dp
-
-        /** breakpoint.core.sm */
         val sm = 640.dp
-
-        /** breakpoint.core.xl */
         val xl = 1280.dp
     }
 }

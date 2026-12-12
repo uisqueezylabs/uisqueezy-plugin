@@ -128,20 +128,6 @@ export class NativeModel {
     return overrides
   }
 
-  /** The comment of a token: its path, its description and the token it points at. */
-  static docLines(token: INativeToken): string[] {
-    const safe = (text: string) =>
-      text
-        .replace(/\*\//g, '* /')
-        .replace(/[\r\n]+/g, ' ')
-        .trim()
-    return [
-      token.path.join('.'),
-      ...(token.description ? [safe(token.description)] : []),
-      ...(token.aliasOf ? [`Alias of ${token.aliasOf}`] : []),
-    ]
-  }
-
   static isColor(value: unknown): value is INativeColor {
     return isObject(value) && 'components' in value
   }

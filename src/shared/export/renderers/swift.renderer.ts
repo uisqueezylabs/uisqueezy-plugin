@@ -30,7 +30,6 @@ interface IDeclaration {
   /** Type annotation (`CGFloat`), when the literal needs one. */
   type?: string
   expression: string
-  doc?: string[]
 }
 
 const SHADOW_STRUCT = [
@@ -81,6 +80,7 @@ private func tokenUIColor(_ r: Double, _ g: Double, _ b: Double, _ a: Double = 1
  *    weight as `Font.Weight` (`UIFontWeights` for UIKit); font family as the first family name.
  *  - `Shadows`: arrays of `Shadow`, one per layer.
  *  - `Modes`: the values of the other modes that differ from the default.
+ *  - One line per token, without comments: the file stays small and the preview short.
  * Values with no Swift form are left out.
  */
 export class SwiftRenderer {
@@ -102,24 +102,15 @@ export class SwiftRenderer {
         const decl = SwiftRenderer.declaration(token, token.value)
         if (!decl) continue
         const id = NativeNames.identifier(name, 'swift')
-        if (lines.length) lines.push('')
-        lines.push(...SwiftRenderer.property(id, decl, NativeModel.docLines(token), INNER))
+        lines.push(SwiftRenderer.property(id, decl, INNER))
 
         // UIKit counterparts: colors and font weights
         if (token.type === 'color' && NativeModel.isColor(token.value)) {
-          if (uiLines.length) uiLines.push('')
-          uiLines.push(
-            ...SwiftRenderer.doc(NativeModel.docLines(token), INNER),
-            `${INNER}public static let ${id} = ${SwiftRenderer.color(token.value, 'tokenUIColor')}`,
-          )
+          uiLines.push(`${INNER}public static let ${id} = ${SwiftRenderer.color(token.value, 'tokenUIColor')}`)
         }
         const weight = token.type === 'fontWeight' ? NativeModel.fontWeight(token.value) : null
         if (weight !== null) {
-          if (uiLines.length) uiLines.push('')
-          uiLines.push(
-            ...SwiftRenderer.doc([token.path.join('.')], INNER),
-            `${INNER}public static let ${id}: UIFont.Weight = .${SwiftRenderer.weightName(weight)}`,
-          )
+          uiLines.push(`${INNER}public static let ${id}: UIFont.Weight = .${SwiftRenderer.weightName(weight)}`)
         }
       }
       if (!lines.length) continue
@@ -148,15 +139,7 @@ export class SwiftRenderer {
         const decl = SwiftRenderer.declaration(token, value)
         if (!group || !named || !decl) continue
         const lines = byGroup.get(group.name) ?? []
-        if (lines.length) lines.push('')
-        lines.push(
-          ...SwiftRenderer.property(
-            NativeNames.identifier(named.name, 'swift'),
-            decl,
-            [token.path.join('.')],
-            INDENT.repeat(4),
-          ),
-        )
+        lines.push(SwiftRenderer.property(NativeNames.identifier(named.name, 'swift'), decl, INDENT.repeat(4)))
         byGroup.set(group.name, lines)
       }
       const modeBody: string[] = []
@@ -166,10 +149,7 @@ export class SwiftRenderer {
       }
       if (!modeBody.length) continue
       if (modeBlocks.length) modeBlocks.push('')
-      modeBlocks.push(
-        ...SwiftRenderer.doc([`"${axisKey}/${modeKey}" mode: only the values that differ from the default`], INNER),
-        ...SwiftRenderer.enumBlock(NativeNames.modeType(axisKey, modeKey), modeBody, INNER),
-      )
+      modeBlocks.push(...SwiftRenderer.enumBlock(NativeNames.modeType(axisKey, modeKey), modeBody, INNER))
     }
     if (modeBlocks.length)
       body.push(
@@ -195,12 +175,7 @@ export class SwiftRenderer {
     const sections = [
       header,
       ['import SwiftUI', '#if canImport(UIKit)', 'import UIKit', '#endif'].join('\n'),
-      [
-        `/// Design tokens of ${model.name.replace(/[\r\n]+/g, ' ')}.`,
-        `public enum ${NativeNames.namespace(model.name)} {`,
-        ...body,
-        '}',
-      ].join('\n'),
+      [`public enum ${NativeNames.namespace(model.name)} {`, ...body, '}'].join('\n'),
       HELPERS,
     ]
     return `${sections.join('\n\n')}\n`
@@ -210,23 +185,22 @@ export class SwiftRenderer {
   private static declaration(token: INativeToken, value: unknown): IDeclaration | null {
     switch (token.type) {
       case 'color':
-        return NativeModel.isColor(value) ? { expression: SwiftRenderer.color(value, 'tokenColor'), doc: [] } : null
+        return NativeModel.isColor(value) ? { expression: SwiftRenderer.color(value, 'tokenColor') } : null
       case 'dimension':
         return NativeModel.isDimension(value) ? { type: 'CGFloat', expression: num(NativeNames.points(value)) } : null
       case 'number':
         if (typeof value !== 'number') return null
         return token.module === 'typography'
-          ? { type: 'CGFloat', expression: num(value), doc: ['Line height multiplier'] }
+          ? { type: 'CGFloat', expression: num(value) }
           : { type: 'Double', expression: num(value) }
       case 'fontWeight': {
         const weight = NativeModel.fontWeight(value)
         if (weight === null) return null
-        return { type: 'Font.Weight', expression: `.${SwiftRenderer.weightName(weight)}`, doc: [`Weight ${weight}`] }
+        return { type: 'Font.Weight', expression: `.${SwiftRenderer.weightName(weight)}` }
       }
       case 'fontFamily': {
-        const [first, ...rest] = NativeModel.fontFamilies(value)
-        if (!first) return null
-        return { expression: JSON.stringify(first), doc: rest.length ? [`Fallbacks: ${rest.join(', ')}`] : [] }
+        const [first] = NativeModel.fontFamilies(value)
+        return first ? { expression: JSON.stringify(first) } : null
       }
       case 'shadow': {
         const layers = NativeModel.shadowLayers(value)
@@ -256,11 +230,8 @@ export class SwiftRenderer {
     return lines.map((line) => `${indent}/// ${line}`)
   }
 
-  private static property(id: string, decl: IDeclaration, docs: string[], indent: string): string[] {
-    return [
-      ...SwiftRenderer.doc(docs.concat(decl.doc ?? []), indent),
-      `${indent}public static let ${id}${decl.type ? `: ${decl.type}` : ''} = ${decl.expression}`,
-    ]
+  private static property(id: string, decl: IDeclaration, indent: string): string {
+    return `${indent}public static let ${id}${decl.type ? `: ${decl.type}` : ''} = ${decl.expression}`
   }
 
   private static enumBlock(name: string, body: string[], indent: string): string[] {

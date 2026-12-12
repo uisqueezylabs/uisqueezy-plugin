@@ -8,2894 +8,896 @@
 package design.tokens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Design tokens of Test file. */
 object TestFileTokens {
     /** Colors of one color scheme. Use [colors] to follow the system theme. */
     @Stable
     interface TokenColors {
-        /** color.alpha.amber.100 */
         val alphaAmber100: Color
-
-        /** color.alpha.amber.200 */
         val alphaAmber200: Color
-
-        /** color.alpha.amber.300 */
         val alphaAmber300: Color
-
-        /** color.alpha.amber.400 */
         val alphaAmber400: Color
-
-        /** color.alpha.amber.50 */
         val alphaAmber50: Color
-
-        /** color.alpha.amber.500 */
         val alphaAmber500: Color
-
-        /** color.alpha.amber.600 */
         val alphaAmber600: Color
-
-        /** color.alpha.amber.700 */
         val alphaAmber700: Color
-
-        /** color.alpha.amber.800 */
         val alphaAmber800: Color
-
-        /** color.alpha.amber.900 */
         val alphaAmber900: Color
-
-        /** color.alpha.blue.100 */
         val alphaBlue100: Color
-
-        /** color.alpha.blue.200 */
         val alphaBlue200: Color
-
-        /** color.alpha.blue.300 */
         val alphaBlue300: Color
-
-        /** color.alpha.blue.400 */
         val alphaBlue400: Color
-
-        /** color.alpha.blue.50 */
         val alphaBlue50: Color
-
-        /** color.alpha.blue.500 */
         val alphaBlue500: Color
-
-        /** color.alpha.blue.600 */
         val alphaBlue600: Color
-
-        /** color.alpha.blue.700 */
         val alphaBlue700: Color
-
-        /** color.alpha.blue.800 */
         val alphaBlue800: Color
-
-        /** color.alpha.blue.900 */
         val alphaBlue900: Color
-
-        /** color.alpha.cyan.100 */
         val alphaCyan100: Color
-
-        /** color.alpha.cyan.200 */
         val alphaCyan200: Color
-
-        /** color.alpha.cyan.300 */
         val alphaCyan300: Color
-
-        /** color.alpha.cyan.400 */
         val alphaCyan400: Color
-
-        /** color.alpha.cyan.50 */
         val alphaCyan50: Color
-
-        /** color.alpha.cyan.500 */
         val alphaCyan500: Color
-
-        /** color.alpha.cyan.600 */
         val alphaCyan600: Color
-
-        /** color.alpha.cyan.700 */
         val alphaCyan700: Color
-
-        /** color.alpha.cyan.800 */
         val alphaCyan800: Color
-
-        /** color.alpha.cyan.900 */
         val alphaCyan900: Color
-
-        /** color.alpha.emerald.100 */
         val alphaEmerald100: Color
-
-        /** color.alpha.emerald.200 */
         val alphaEmerald200: Color
-
-        /** color.alpha.emerald.300 */
         val alphaEmerald300: Color
-
-        /** color.alpha.emerald.400 */
         val alphaEmerald400: Color
-
-        /** color.alpha.emerald.50 */
         val alphaEmerald50: Color
-
-        /** color.alpha.emerald.500 */
         val alphaEmerald500: Color
-
-        /** color.alpha.emerald.600 */
         val alphaEmerald600: Color
-
-        /** color.alpha.emerald.700 */
         val alphaEmerald700: Color
-
-        /** color.alpha.emerald.800 */
         val alphaEmerald800: Color
-
-        /** color.alpha.emerald.900 */
         val alphaEmerald900: Color
-
-        /** color.alpha.fuchsia.100 */
         val alphaFuchsia100: Color
-
-        /** color.alpha.fuchsia.200 */
         val alphaFuchsia200: Color
-
-        /** color.alpha.fuchsia.300 */
         val alphaFuchsia300: Color
-
-        /** color.alpha.fuchsia.400 */
         val alphaFuchsia400: Color
-
-        /** color.alpha.fuchsia.50 */
         val alphaFuchsia50: Color
-
-        /** color.alpha.fuchsia.500 */
         val alphaFuchsia500: Color
-
-        /** color.alpha.fuchsia.600 */
         val alphaFuchsia600: Color
-
-        /** color.alpha.fuchsia.700 */
         val alphaFuchsia700: Color
-
-        /** color.alpha.fuchsia.800 */
         val alphaFuchsia800: Color
-
-        /** color.alpha.fuchsia.900 */
         val alphaFuchsia900: Color
-
-        /** color.alpha.gray.100 */
         val alphaGray100: Color
-
-        /** color.alpha.gray.200 */
         val alphaGray200: Color
-
-        /** color.alpha.gray.300 */
         val alphaGray300: Color
-
-        /** color.alpha.gray.400 */
         val alphaGray400: Color
-
-        /** color.alpha.gray.50 */
         val alphaGray50: Color
-
-        /** color.alpha.gray.500 */
         val alphaGray500: Color
-
-        /** color.alpha.gray.600 */
         val alphaGray600: Color
-
-        /** color.alpha.gray.700 */
         val alphaGray700: Color
-
-        /** color.alpha.gray.800 */
         val alphaGray800: Color
-
-        /** color.alpha.gray.900 */
         val alphaGray900: Color
-
-        /** color.alpha.green.100 */
         val alphaGreen100: Color
-
-        /** color.alpha.green.200 */
         val alphaGreen200: Color
-
-        /** color.alpha.green.300 */
         val alphaGreen300: Color
-
-        /** color.alpha.green.400 */
         val alphaGreen400: Color
-
-        /** color.alpha.green.50 */
         val alphaGreen50: Color
-
-        /** color.alpha.green.500 */
         val alphaGreen500: Color
-
-        /** color.alpha.green.600 */
         val alphaGreen600: Color
-
-        /** color.alpha.green.700 */
         val alphaGreen700: Color
-
-        /** color.alpha.green.800 */
         val alphaGreen800: Color
-
-        /** color.alpha.green.900 */
         val alphaGreen900: Color
-
-        /** color.alpha.indigo.100 */
         val alphaIndigo100: Color
-
-        /** color.alpha.indigo.200 */
         val alphaIndigo200: Color
-
-        /** color.alpha.indigo.300 */
         val alphaIndigo300: Color
-
-        /** color.alpha.indigo.400 */
         val alphaIndigo400: Color
-
-        /** color.alpha.indigo.50 */
         val alphaIndigo50: Color
-
-        /** color.alpha.indigo.500 */
         val alphaIndigo500: Color
-
-        /** color.alpha.indigo.600 */
         val alphaIndigo600: Color
-
-        /** color.alpha.indigo.700 */
         val alphaIndigo700: Color
-
-        /** color.alpha.indigo.800 */
         val alphaIndigo800: Color
-
-        /** color.alpha.indigo.900 */
         val alphaIndigo900: Color
-
-        /** color.alpha.lime.100 */
         val alphaLime100: Color
-
-        /** color.alpha.lime.200 */
         val alphaLime200: Color
-
-        /** color.alpha.lime.300 */
         val alphaLime300: Color
-
-        /** color.alpha.lime.400 */
         val alphaLime400: Color
-
-        /** color.alpha.lime.50 */
         val alphaLime50: Color
-
-        /** color.alpha.lime.500 */
         val alphaLime500: Color
-
-        /** color.alpha.lime.600 */
         val alphaLime600: Color
-
-        /** color.alpha.lime.700 */
         val alphaLime700: Color
-
-        /** color.alpha.lime.800 */
         val alphaLime800: Color
-
-        /** color.alpha.lime.900 */
         val alphaLime900: Color
-
-        /** color.alpha.orange.100 */
         val alphaOrange100: Color
-
-        /** color.alpha.orange.200 */
         val alphaOrange200: Color
-
-        /** color.alpha.orange.300 */
         val alphaOrange300: Color
-
-        /** color.alpha.orange.400 */
         val alphaOrange400: Color
-
-        /** color.alpha.orange.50 */
         val alphaOrange50: Color
-
-        /** color.alpha.orange.500 */
         val alphaOrange500: Color
-
-        /** color.alpha.orange.600 */
         val alphaOrange600: Color
-
-        /** color.alpha.orange.700 */
         val alphaOrange700: Color
-
-        /** color.alpha.orange.800 */
         val alphaOrange800: Color
-
-        /** color.alpha.orange.900 */
         val alphaOrange900: Color
-
-        /** color.alpha.pink.100 */
         val alphaPink100: Color
-
-        /** color.alpha.pink.200 */
         val alphaPink200: Color
-
-        /** color.alpha.pink.300 */
         val alphaPink300: Color
-
-        /** color.alpha.pink.400 */
         val alphaPink400: Color
-
-        /** color.alpha.pink.50 */
         val alphaPink50: Color
-
-        /** color.alpha.pink.500 */
         val alphaPink500: Color
-
-        /** color.alpha.pink.600 */
         val alphaPink600: Color
-
-        /** color.alpha.pink.700 */
         val alphaPink700: Color
-
-        /** color.alpha.pink.800 */
         val alphaPink800: Color
-
-        /** color.alpha.pink.900 */
         val alphaPink900: Color
-
-        /** color.alpha.purple.100 */
         val alphaPurple100: Color
-
-        /** color.alpha.purple.200 */
         val alphaPurple200: Color
-
-        /** color.alpha.purple.300 */
         val alphaPurple300: Color
-
-        /** color.alpha.purple.400 */
         val alphaPurple400: Color
-
-        /** color.alpha.purple.50 */
         val alphaPurple50: Color
-
-        /** color.alpha.purple.500 */
         val alphaPurple500: Color
-
-        /** color.alpha.purple.600 */
         val alphaPurple600: Color
-
-        /** color.alpha.purple.700 */
         val alphaPurple700: Color
-
-        /** color.alpha.purple.800 */
         val alphaPurple800: Color
-
-        /** color.alpha.purple.900 */
         val alphaPurple900: Color
-
-        /** color.alpha.red.100 */
         val alphaRed100: Color
-
-        /** color.alpha.red.200 */
         val alphaRed200: Color
-
-        /** color.alpha.red.300 */
         val alphaRed300: Color
-
-        /** color.alpha.red.400 */
         val alphaRed400: Color
-
-        /** color.alpha.red.50 */
         val alphaRed50: Color
-
-        /** color.alpha.red.500 */
         val alphaRed500: Color
-
-        /** color.alpha.red.600 */
         val alphaRed600: Color
-
-        /** color.alpha.red.700 */
         val alphaRed700: Color
-
-        /** color.alpha.red.800 */
         val alphaRed800: Color
-
-        /** color.alpha.red.900 */
         val alphaRed900: Color
-
-        /** color.alpha.rose.100 */
         val alphaRose100: Color
-
-        /** color.alpha.rose.200 */
         val alphaRose200: Color
-
-        /** color.alpha.rose.300 */
         val alphaRose300: Color
-
-        /** color.alpha.rose.400 */
         val alphaRose400: Color
-
-        /** color.alpha.rose.50 */
         val alphaRose50: Color
-
-        /** color.alpha.rose.500 */
         val alphaRose500: Color
-
-        /** color.alpha.rose.600 */
         val alphaRose600: Color
-
-        /** color.alpha.rose.700 */
         val alphaRose700: Color
-
-        /** color.alpha.rose.800 */
         val alphaRose800: Color
-
-        /** color.alpha.rose.900 */
         val alphaRose900: Color
-
-        /**
-         * color.alpha.semantic.amber-soft
-         * Alias of color.alpha.amber.100
-         */
         val alphaSemanticAmberSoft: Color
-
-        /**
-         * color.alpha.semantic.amber-strong
-         * Alias of color.alpha.amber.700
-         */
         val alphaSemanticAmberStrong: Color
-
-        /**
-         * color.alpha.semantic.cyan-soft
-         * Alias of color.alpha.cyan.100
-         */
         val alphaSemanticCyanSoft: Color
-
-        /**
-         * color.alpha.semantic.cyan-strong
-         * Alias of color.alpha.cyan.700
-         */
         val alphaSemanticCyanStrong: Color
-
-        /**
-         * color.alpha.semantic.emerald-soft
-         * Alias of color.alpha.emerald.100
-         */
         val alphaSemanticEmeraldSoft: Color
-
-        /**
-         * color.alpha.semantic.emerald-strong
-         * Alias of color.alpha.emerald.700
-         */
         val alphaSemanticEmeraldStrong: Color
-
-        /**
-         * color.alpha.semantic.green-soft
-         * Alias of color.alpha.green.100
-         */
         val alphaSemanticGreenSoft: Color
-
-        /**
-         * color.alpha.semantic.green-strong
-         * Alias of color.alpha.green.700
-         */
         val alphaSemanticGreenStrong: Color
-
-        /**
-         * color.alpha.semantic.lime-soft
-         * Alias of color.alpha.lime.100
-         */
         val alphaSemanticLimeSoft: Color
-
-        /**
-         * color.alpha.semantic.lime-strong
-         * Alias of color.alpha.lime.700
-         */
         val alphaSemanticLimeStrong: Color
-
-        /**
-         * color.alpha.semantic.orange-soft
-         * Alias of color.alpha.orange.100
-         */
         val alphaSemanticOrangeSoft: Color
-
-        /**
-         * color.alpha.semantic.orange-strong
-         * Alias of color.alpha.orange.700
-         */
         val alphaSemanticOrangeStrong: Color
-
-        /**
-         * color.alpha.semantic.red-soft
-         * Alias of color.alpha.red.100
-         */
         val alphaSemanticRedSoft: Color
-
-        /**
-         * color.alpha.semantic.red-strong
-         * Alias of color.alpha.red.700
-         */
         val alphaSemanticRedStrong: Color
-
-        /**
-         * color.alpha.semantic.sky-soft
-         * Alias of color.alpha.sky.100
-         */
         val alphaSemanticSkySoft: Color
-
-        /**
-         * color.alpha.semantic.sky-strong
-         * Alias of color.alpha.sky.700
-         */
         val alphaSemanticSkyStrong: Color
-
-        /**
-         * color.alpha.semantic.teal-soft
-         * Alias of color.alpha.teal.100
-         */
         val alphaSemanticTealSoft: Color
-
-        /**
-         * color.alpha.semantic.teal-strong
-         * Alias of color.alpha.teal.700
-         */
         val alphaSemanticTealStrong: Color
-
-        /**
-         * color.alpha.semantic.yellow-soft
-         * Alias of color.alpha.yellow.100
-         */
         val alphaSemanticYellowSoft: Color
-
-        /**
-         * color.alpha.semantic.yellow-strong
-         * Alias of color.alpha.yellow.700
-         */
         val alphaSemanticYellowStrong: Color
-
-        /** color.alpha.sky.100 */
         val alphaSky100: Color
-
-        /** color.alpha.sky.200 */
         val alphaSky200: Color
-
-        /** color.alpha.sky.300 */
         val alphaSky300: Color
-
-        /** color.alpha.sky.400 */
         val alphaSky400: Color
-
-        /** color.alpha.sky.50 */
         val alphaSky50: Color
-
-        /** color.alpha.sky.500 */
         val alphaSky500: Color
-
-        /** color.alpha.sky.600 */
         val alphaSky600: Color
-
-        /** color.alpha.sky.700 */
         val alphaSky700: Color
-
-        /** color.alpha.sky.800 */
         val alphaSky800: Color
-
-        /** color.alpha.sky.900 */
         val alphaSky900: Color
-
-        /** color.alpha.slate.100 */
         val alphaSlate100: Color
-
-        /** color.alpha.slate.200 */
         val alphaSlate200: Color
-
-        /** color.alpha.slate.300 */
         val alphaSlate300: Color
-
-        /** color.alpha.slate.400 */
         val alphaSlate400: Color
-
-        /** color.alpha.slate.50 */
         val alphaSlate50: Color
-
-        /** color.alpha.slate.500 */
         val alphaSlate500: Color
-
-        /** color.alpha.slate.600 */
         val alphaSlate600: Color
-
-        /** color.alpha.slate.700 */
         val alphaSlate700: Color
-
-        /** color.alpha.slate.800 */
         val alphaSlate800: Color
-
-        /** color.alpha.slate.900 */
         val alphaSlate900: Color
-
-        /** color.alpha.teal.100 */
         val alphaTeal100: Color
-
-        /** color.alpha.teal.200 */
         val alphaTeal200: Color
-
-        /** color.alpha.teal.300 */
         val alphaTeal300: Color
-
-        /** color.alpha.teal.400 */
         val alphaTeal400: Color
-
-        /** color.alpha.teal.50 */
         val alphaTeal50: Color
-
-        /** color.alpha.teal.500 */
         val alphaTeal500: Color
-
-        /** color.alpha.teal.600 */
         val alphaTeal600: Color
-
-        /** color.alpha.teal.700 */
         val alphaTeal700: Color
-
-        /** color.alpha.teal.800 */
         val alphaTeal800: Color
-
-        /** color.alpha.teal.900 */
         val alphaTeal900: Color
-
-        /** color.alpha.violet.100 */
         val alphaViolet100: Color
-
-        /** color.alpha.violet.200 */
         val alphaViolet200: Color
-
-        /** color.alpha.violet.300 */
         val alphaViolet300: Color
-
-        /** color.alpha.violet.400 */
         val alphaViolet400: Color
-
-        /** color.alpha.violet.50 */
         val alphaViolet50: Color
-
-        /** color.alpha.violet.500 */
         val alphaViolet500: Color
-
-        /** color.alpha.violet.600 */
         val alphaViolet600: Color
-
-        /** color.alpha.violet.700 */
         val alphaViolet700: Color
-
-        /** color.alpha.violet.800 */
         val alphaViolet800: Color
-
-        /** color.alpha.violet.900 */
         val alphaViolet900: Color
-
-        /** color.alpha.yellow.100 */
         val alphaYellow100: Color
-
-        /** color.alpha.yellow.200 */
         val alphaYellow200: Color
-
-        /** color.alpha.yellow.300 */
         val alphaYellow300: Color
-
-        /** color.alpha.yellow.400 */
         val alphaYellow400: Color
-
-        /** color.alpha.yellow.50 */
         val alphaYellow50: Color
-
-        /** color.alpha.yellow.500 */
         val alphaYellow500: Color
-
-        /** color.alpha.yellow.600 */
         val alphaYellow600: Color
-
-        /** color.alpha.yellow.700 */
         val alphaYellow700: Color
-
-        /** color.alpha.yellow.800 */
         val alphaYellow800: Color
-
-        /** color.alpha.yellow.900 */
         val alphaYellow900: Color
-
-        /** color.alpha.zinc.100 */
         val alphaZinc100: Color
-
-        /** color.alpha.zinc.200 */
         val alphaZinc200: Color
-
-        /** color.alpha.zinc.300 */
         val alphaZinc300: Color
-
-        /** color.alpha.zinc.400 */
         val alphaZinc400: Color
-
-        /** color.alpha.zinc.50 */
         val alphaZinc50: Color
-
-        /** color.alpha.zinc.500 */
         val alphaZinc500: Color
-
-        /** color.alpha.zinc.600 */
         val alphaZinc600: Color
-
-        /** color.alpha.zinc.700 */
         val alphaZinc700: Color
-
-        /** color.alpha.zinc.800 */
         val alphaZinc800: Color
-
-        /** color.alpha.zinc.900 */
         val alphaZinc900: Color
-
-        /** color.beta.amber.100 */
         val betaAmber100: Color
-
-        /** color.beta.amber.200 */
         val betaAmber200: Color
-
-        /** color.beta.amber.300 */
         val betaAmber300: Color
-
-        /** color.beta.amber.400 */
         val betaAmber400: Color
-
-        /** color.beta.amber.50 */
         val betaAmber50: Color
-
-        /** color.beta.amber.500 */
         val betaAmber500: Color
-
-        /** color.beta.amber.600 */
         val betaAmber600: Color
-
-        /** color.beta.amber.700 */
         val betaAmber700: Color
-
-        /** color.beta.amber.800 */
         val betaAmber800: Color
-
-        /** color.beta.amber.900 */
         val betaAmber900: Color
-
-        /** color.beta.blue.100 */
         val betaBlue100: Color
-
-        /** color.beta.blue.200 */
         val betaBlue200: Color
-
-        /** color.beta.blue.300 */
         val betaBlue300: Color
-
-        /** color.beta.blue.400 */
         val betaBlue400: Color
-
-        /** color.beta.blue.50 */
         val betaBlue50: Color
-
-        /** color.beta.blue.500 */
         val betaBlue500: Color
-
-        /** color.beta.blue.600 */
         val betaBlue600: Color
-
-        /** color.beta.blue.700 */
         val betaBlue700: Color
-
-        /** color.beta.blue.800 */
         val betaBlue800: Color
-
-        /** color.beta.blue.900 */
         val betaBlue900: Color
-
-        /** color.beta.cyan.100 */
         val betaCyan100: Color
-
-        /** color.beta.cyan.200 */
         val betaCyan200: Color
-
-        /** color.beta.cyan.300 */
         val betaCyan300: Color
-
-        /** color.beta.cyan.400 */
         val betaCyan400: Color
-
-        /** color.beta.cyan.50 */
         val betaCyan50: Color
-
-        /** color.beta.cyan.500 */
         val betaCyan500: Color
-
-        /** color.beta.cyan.600 */
         val betaCyan600: Color
-
-        /** color.beta.cyan.700 */
         val betaCyan700: Color
-
-        /** color.beta.cyan.800 */
         val betaCyan800: Color
-
-        /** color.beta.cyan.900 */
         val betaCyan900: Color
-
-        /** color.beta.emerald.100 */
         val betaEmerald100: Color
-
-        /** color.beta.emerald.200 */
         val betaEmerald200: Color
-
-        /** color.beta.emerald.300 */
         val betaEmerald300: Color
-
-        /** color.beta.emerald.400 */
         val betaEmerald400: Color
-
-        /** color.beta.emerald.50 */
         val betaEmerald50: Color
-
-        /** color.beta.emerald.500 */
         val betaEmerald500: Color
-
-        /** color.beta.emerald.600 */
         val betaEmerald600: Color
-
-        /** color.beta.emerald.700 */
         val betaEmerald700: Color
-
-        /** color.beta.emerald.800 */
         val betaEmerald800: Color
-
-        /** color.beta.emerald.900 */
         val betaEmerald900: Color
-
-        /** color.beta.fuchsia.100 */
         val betaFuchsia100: Color
-
-        /** color.beta.fuchsia.200 */
         val betaFuchsia200: Color
-
-        /** color.beta.fuchsia.300 */
         val betaFuchsia300: Color
-
-        /** color.beta.fuchsia.400 */
         val betaFuchsia400: Color
-
-        /** color.beta.fuchsia.50 */
         val betaFuchsia50: Color
-
-        /** color.beta.fuchsia.500 */
         val betaFuchsia500: Color
-
-        /** color.beta.fuchsia.600 */
         val betaFuchsia600: Color
-
-        /** color.beta.fuchsia.700 */
         val betaFuchsia700: Color
-
-        /** color.beta.fuchsia.800 */
         val betaFuchsia800: Color
-
-        /** color.beta.fuchsia.900 */
         val betaFuchsia900: Color
-
-        /** color.beta.gray.100 */
         val betaGray100: Color
-
-        /** color.beta.gray.200 */
         val betaGray200: Color
-
-        /** color.beta.gray.300 */
         val betaGray300: Color
-
-        /** color.beta.gray.400 */
         val betaGray400: Color
-
-        /** color.beta.gray.50 */
         val betaGray50: Color
-
-        /** color.beta.gray.500 */
         val betaGray500: Color
-
-        /** color.beta.gray.600 */
         val betaGray600: Color
-
-        /** color.beta.gray.700 */
         val betaGray700: Color
-
-        /** color.beta.gray.800 */
         val betaGray800: Color
-
-        /** color.beta.gray.900 */
         val betaGray900: Color
-
-        /** color.beta.green.100 */
         val betaGreen100: Color
-
-        /** color.beta.green.200 */
         val betaGreen200: Color
-
-        /** color.beta.green.300 */
         val betaGreen300: Color
-
-        /** color.beta.green.400 */
         val betaGreen400: Color
-
-        /** color.beta.green.50 */
         val betaGreen50: Color
-
-        /** color.beta.green.500 */
         val betaGreen500: Color
-
-        /** color.beta.green.600 */
         val betaGreen600: Color
-
-        /** color.beta.green.700 */
         val betaGreen700: Color
-
-        /** color.beta.green.800 */
         val betaGreen800: Color
-
-        /** color.beta.green.900 */
         val betaGreen900: Color
-
-        /** color.beta.indigo.100 */
         val betaIndigo100: Color
-
-        /** color.beta.indigo.200 */
         val betaIndigo200: Color
-
-        /** color.beta.indigo.300 */
         val betaIndigo300: Color
-
-        /** color.beta.indigo.400 */
         val betaIndigo400: Color
-
-        /** color.beta.indigo.50 */
         val betaIndigo50: Color
-
-        /** color.beta.indigo.500 */
         val betaIndigo500: Color
-
-        /** color.beta.indigo.600 */
         val betaIndigo600: Color
-
-        /** color.beta.indigo.700 */
         val betaIndigo700: Color
-
-        /** color.beta.indigo.800 */
         val betaIndigo800: Color
-
-        /** color.beta.indigo.900 */
         val betaIndigo900: Color
-
-        /** color.beta.lime.100 */
         val betaLime100: Color
-
-        /** color.beta.lime.200 */
         val betaLime200: Color
-
-        /** color.beta.lime.300 */
         val betaLime300: Color
-
-        /** color.beta.lime.400 */
         val betaLime400: Color
-
-        /** color.beta.lime.50 */
         val betaLime50: Color
-
-        /** color.beta.lime.500 */
         val betaLime500: Color
-
-        /** color.beta.lime.600 */
         val betaLime600: Color
-
-        /** color.beta.lime.700 */
         val betaLime700: Color
-
-        /** color.beta.lime.800 */
         val betaLime800: Color
-
-        /** color.beta.lime.900 */
         val betaLime900: Color
-
-        /** color.beta.orange.100 */
         val betaOrange100: Color
-
-        /** color.beta.orange.200 */
         val betaOrange200: Color
-
-        /** color.beta.orange.300 */
         val betaOrange300: Color
-
-        /** color.beta.orange.400 */
         val betaOrange400: Color
-
-        /** color.beta.orange.50 */
         val betaOrange50: Color
-
-        /** color.beta.orange.500 */
         val betaOrange500: Color
-
-        /** color.beta.orange.600 */
         val betaOrange600: Color
-
-        /** color.beta.orange.700 */
         val betaOrange700: Color
-
-        /** color.beta.orange.800 */
         val betaOrange800: Color
-
-        /** color.beta.orange.900 */
         val betaOrange900: Color
-
-        /** color.beta.pink.100 */
         val betaPink100: Color
-
-        /** color.beta.pink.200 */
         val betaPink200: Color
-
-        /** color.beta.pink.300 */
         val betaPink300: Color
-
-        /** color.beta.pink.400 */
         val betaPink400: Color
-
-        /** color.beta.pink.50 */
         val betaPink50: Color
-
-        /** color.beta.pink.500 */
         val betaPink500: Color
-
-        /** color.beta.pink.600 */
         val betaPink600: Color
-
-        /** color.beta.pink.700 */
         val betaPink700: Color
-
-        /** color.beta.pink.800 */
         val betaPink800: Color
-
-        /** color.beta.pink.900 */
         val betaPink900: Color
-
-        /** color.beta.purple.100 */
         val betaPurple100: Color
-
-        /** color.beta.purple.200 */
         val betaPurple200: Color
-
-        /** color.beta.purple.300 */
         val betaPurple300: Color
-
-        /** color.beta.purple.400 */
         val betaPurple400: Color
-
-        /** color.beta.purple.50 */
         val betaPurple50: Color
-
-        /** color.beta.purple.500 */
         val betaPurple500: Color
-
-        /** color.beta.purple.600 */
         val betaPurple600: Color
-
-        /** color.beta.purple.700 */
         val betaPurple700: Color
-
-        /** color.beta.purple.800 */
         val betaPurple800: Color
-
-        /** color.beta.purple.900 */
         val betaPurple900: Color
-
-        /** color.beta.red.100 */
         val betaRed100: Color
-
-        /** color.beta.red.200 */
         val betaRed200: Color
-
-        /** color.beta.red.300 */
         val betaRed300: Color
-
-        /** color.beta.red.400 */
         val betaRed400: Color
-
-        /** color.beta.red.50 */
         val betaRed50: Color
-
-        /** color.beta.red.500 */
         val betaRed500: Color
-
-        /** color.beta.red.600 */
         val betaRed600: Color
-
-        /** color.beta.red.700 */
         val betaRed700: Color
-
-        /** color.beta.red.800 */
         val betaRed800: Color
-
-        /** color.beta.red.900 */
         val betaRed900: Color
-
-        /** color.beta.rose.100 */
         val betaRose100: Color
-
-        /** color.beta.rose.200 */
         val betaRose200: Color
-
-        /** color.beta.rose.300 */
         val betaRose300: Color
-
-        /** color.beta.rose.400 */
         val betaRose400: Color
-
-        /** color.beta.rose.50 */
         val betaRose50: Color
-
-        /** color.beta.rose.500 */
         val betaRose500: Color
-
-        /** color.beta.rose.600 */
         val betaRose600: Color
-
-        /** color.beta.rose.700 */
         val betaRose700: Color
-
-        /** color.beta.rose.800 */
         val betaRose800: Color
-
-        /** color.beta.rose.900 */
         val betaRose900: Color
-
-        /**
-         * color.beta.semantic.amber-soft
-         * Alias of color.beta.amber.100
-         */
         val betaSemanticAmberSoft: Color
-
-        /**
-         * color.beta.semantic.amber-strong
-         * Alias of color.beta.amber.700
-         */
         val betaSemanticAmberStrong: Color
-
-        /**
-         * color.beta.semantic.cyan-soft
-         * Alias of color.beta.cyan.100
-         */
         val betaSemanticCyanSoft: Color
-
-        /**
-         * color.beta.semantic.cyan-strong
-         * Alias of color.beta.cyan.700
-         */
         val betaSemanticCyanStrong: Color
-
-        /**
-         * color.beta.semantic.emerald-soft
-         * Alias of color.beta.emerald.100
-         */
         val betaSemanticEmeraldSoft: Color
-
-        /**
-         * color.beta.semantic.emerald-strong
-         * Alias of color.beta.emerald.700
-         */
         val betaSemanticEmeraldStrong: Color
-
-        /**
-         * color.beta.semantic.green-soft
-         * Alias of color.beta.green.100
-         */
         val betaSemanticGreenSoft: Color
-
-        /**
-         * color.beta.semantic.green-strong
-         * Alias of color.beta.green.700
-         */
         val betaSemanticGreenStrong: Color
-
-        /**
-         * color.beta.semantic.lime-soft
-         * Alias of color.beta.lime.100
-         */
         val betaSemanticLimeSoft: Color
-
-        /**
-         * color.beta.semantic.lime-strong
-         * Alias of color.beta.lime.700
-         */
         val betaSemanticLimeStrong: Color
-
-        /**
-         * color.beta.semantic.orange-soft
-         * Alias of color.beta.orange.100
-         */
         val betaSemanticOrangeSoft: Color
-
-        /**
-         * color.beta.semantic.orange-strong
-         * Alias of color.beta.orange.700
-         */
         val betaSemanticOrangeStrong: Color
-
-        /**
-         * color.beta.semantic.red-soft
-         * Alias of color.beta.red.100
-         */
         val betaSemanticRedSoft: Color
-
-        /**
-         * color.beta.semantic.red-strong
-         * Alias of color.beta.red.700
-         */
         val betaSemanticRedStrong: Color
-
-        /**
-         * color.beta.semantic.sky-soft
-         * Alias of color.beta.sky.100
-         */
         val betaSemanticSkySoft: Color
-
-        /**
-         * color.beta.semantic.sky-strong
-         * Alias of color.beta.sky.700
-         */
         val betaSemanticSkyStrong: Color
-
-        /**
-         * color.beta.semantic.teal-soft
-         * Alias of color.beta.teal.100
-         */
         val betaSemanticTealSoft: Color
-
-        /**
-         * color.beta.semantic.teal-strong
-         * Alias of color.beta.teal.700
-         */
         val betaSemanticTealStrong: Color
-
-        /**
-         * color.beta.semantic.yellow-soft
-         * Alias of color.beta.yellow.100
-         */
         val betaSemanticYellowSoft: Color
-
-        /**
-         * color.beta.semantic.yellow-strong
-         * Alias of color.beta.yellow.700
-         */
         val betaSemanticYellowStrong: Color
-
-        /** color.beta.sky.100 */
         val betaSky100: Color
-
-        /** color.beta.sky.200 */
         val betaSky200: Color
-
-        /** color.beta.sky.300 */
         val betaSky300: Color
-
-        /** color.beta.sky.400 */
         val betaSky400: Color
-
-        /** color.beta.sky.50 */
         val betaSky50: Color
-
-        /** color.beta.sky.500 */
         val betaSky500: Color
-
-        /** color.beta.sky.600 */
         val betaSky600: Color
-
-        /** color.beta.sky.700 */
         val betaSky700: Color
-
-        /** color.beta.sky.800 */
         val betaSky800: Color
-
-        /** color.beta.sky.900 */
         val betaSky900: Color
-
-        /** color.beta.slate.100 */
         val betaSlate100: Color
-
-        /** color.beta.slate.200 */
         val betaSlate200: Color
-
-        /** color.beta.slate.300 */
         val betaSlate300: Color
-
-        /** color.beta.slate.400 */
         val betaSlate400: Color
-
-        /** color.beta.slate.50 */
         val betaSlate50: Color
-
-        /** color.beta.slate.500 */
         val betaSlate500: Color
-
-        /** color.beta.slate.600 */
         val betaSlate600: Color
-
-        /** color.beta.slate.700 */
         val betaSlate700: Color
-
-        /** color.beta.slate.800 */
         val betaSlate800: Color
-
-        /** color.beta.slate.900 */
         val betaSlate900: Color
-
-        /** color.beta.teal.100 */
         val betaTeal100: Color
-
-        /** color.beta.teal.200 */
         val betaTeal200: Color
-
-        /** color.beta.teal.300 */
         val betaTeal300: Color
-
-        /** color.beta.teal.400 */
         val betaTeal400: Color
-
-        /** color.beta.teal.50 */
         val betaTeal50: Color
-
-        /** color.beta.teal.500 */
         val betaTeal500: Color
-
-        /** color.beta.teal.600 */
         val betaTeal600: Color
-
-        /** color.beta.teal.700 */
         val betaTeal700: Color
-
-        /** color.beta.teal.800 */
         val betaTeal800: Color
-
-        /** color.beta.teal.900 */
         val betaTeal900: Color
-
-        /** color.beta.violet.100 */
         val betaViolet100: Color
-
-        /** color.beta.violet.200 */
         val betaViolet200: Color
-
-        /** color.beta.violet.300 */
         val betaViolet300: Color
-
-        /** color.beta.violet.400 */
         val betaViolet400: Color
-
-        /** color.beta.violet.50 */
         val betaViolet50: Color
-
-        /** color.beta.violet.500 */
         val betaViolet500: Color
-
-        /** color.beta.violet.600 */
         val betaViolet600: Color
-
-        /** color.beta.violet.700 */
         val betaViolet700: Color
-
-        /** color.beta.violet.800 */
         val betaViolet800: Color
-
-        /** color.beta.violet.900 */
         val betaViolet900: Color
-
-        /** color.beta.yellow.100 */
         val betaYellow100: Color
-
-        /** color.beta.yellow.200 */
         val betaYellow200: Color
-
-        /** color.beta.yellow.300 */
         val betaYellow300: Color
-
-        /** color.beta.yellow.400 */
         val betaYellow400: Color
-
-        /** color.beta.yellow.50 */
         val betaYellow50: Color
-
-        /** color.beta.yellow.500 */
         val betaYellow500: Color
-
-        /** color.beta.yellow.600 */
         val betaYellow600: Color
-
-        /** color.beta.yellow.700 */
         val betaYellow700: Color
-
-        /** color.beta.yellow.800 */
         val betaYellow800: Color
-
-        /** color.beta.yellow.900 */
         val betaYellow900: Color
-
-        /** color.beta.zinc.100 */
         val betaZinc100: Color
-
-        /** color.beta.zinc.200 */
         val betaZinc200: Color
-
-        /** color.beta.zinc.300 */
         val betaZinc300: Color
-
-        /** color.beta.zinc.400 */
         val betaZinc400: Color
-
-        /** color.beta.zinc.50 */
         val betaZinc50: Color
-
-        /** color.beta.zinc.500 */
         val betaZinc500: Color
-
-        /** color.beta.zinc.600 */
         val betaZinc600: Color
-
-        /** color.beta.zinc.700 */
         val betaZinc700: Color
-
-        /** color.beta.zinc.800 */
         val betaZinc800: Color
-
-        /** color.beta.zinc.900 */
         val betaZinc900: Color
-
-        /** color.delta.amber.100 */
         val deltaAmber100: Color
-
-        /** color.delta.amber.200 */
         val deltaAmber200: Color
-
-        /** color.delta.amber.300 */
         val deltaAmber300: Color
-
-        /** color.delta.amber.400 */
         val deltaAmber400: Color
-
-        /** color.delta.amber.50 */
         val deltaAmber50: Color
-
-        /** color.delta.amber.500 */
         val deltaAmber500: Color
-
-        /** color.delta.amber.600 */
         val deltaAmber600: Color
-
-        /** color.delta.amber.700 */
         val deltaAmber700: Color
-
-        /** color.delta.amber.800 */
         val deltaAmber800: Color
-
-        /** color.delta.amber.900 */
         val deltaAmber900: Color
-
-        /** color.delta.blue.100 */
         val deltaBlue100: Color
-
-        /** color.delta.blue.200 */
         val deltaBlue200: Color
-
-        /** color.delta.blue.300 */
         val deltaBlue300: Color
-
-        /** color.delta.blue.400 */
         val deltaBlue400: Color
-
-        /** color.delta.blue.50 */
         val deltaBlue50: Color
-
-        /** color.delta.blue.500 */
         val deltaBlue500: Color
-
-        /** color.delta.blue.600 */
         val deltaBlue600: Color
-
-        /** color.delta.blue.700 */
         val deltaBlue700: Color
-
-        /** color.delta.blue.800 */
         val deltaBlue800: Color
-
-        /** color.delta.blue.900 */
         val deltaBlue900: Color
-
-        /** color.delta.cyan.100 */
         val deltaCyan100: Color
-
-        /** color.delta.cyan.200 */
         val deltaCyan200: Color
-
-        /** color.delta.cyan.300 */
         val deltaCyan300: Color
-
-        /** color.delta.cyan.400 */
         val deltaCyan400: Color
-
-        /** color.delta.cyan.50 */
         val deltaCyan50: Color
-
-        /** color.delta.cyan.500 */
         val deltaCyan500: Color
-
-        /** color.delta.cyan.600 */
         val deltaCyan600: Color
-
-        /** color.delta.cyan.700 */
         val deltaCyan700: Color
-
-        /** color.delta.cyan.800 */
         val deltaCyan800: Color
-
-        /** color.delta.cyan.900 */
         val deltaCyan900: Color
-
-        /** color.delta.emerald.100 */
         val deltaEmerald100: Color
-
-        /** color.delta.emerald.200 */
         val deltaEmerald200: Color
-
-        /** color.delta.emerald.300 */
         val deltaEmerald300: Color
-
-        /** color.delta.emerald.400 */
         val deltaEmerald400: Color
-
-        /** color.delta.emerald.50 */
         val deltaEmerald50: Color
-
-        /** color.delta.emerald.500 */
         val deltaEmerald500: Color
-
-        /** color.delta.emerald.600 */
         val deltaEmerald600: Color
-
-        /** color.delta.emerald.700 */
         val deltaEmerald700: Color
-
-        /** color.delta.emerald.800 */
         val deltaEmerald800: Color
-
-        /** color.delta.emerald.900 */
         val deltaEmerald900: Color
-
-        /** color.delta.fuchsia.100 */
         val deltaFuchsia100: Color
-
-        /** color.delta.fuchsia.200 */
         val deltaFuchsia200: Color
-
-        /** color.delta.fuchsia.300 */
         val deltaFuchsia300: Color
-
-        /** color.delta.fuchsia.400 */
         val deltaFuchsia400: Color
-
-        /** color.delta.fuchsia.50 */
         val deltaFuchsia50: Color
-
-        /** color.delta.fuchsia.500 */
         val deltaFuchsia500: Color
-
-        /** color.delta.fuchsia.600 */
         val deltaFuchsia600: Color
-
-        /** color.delta.fuchsia.700 */
         val deltaFuchsia700: Color
-
-        /** color.delta.fuchsia.800 */
         val deltaFuchsia800: Color
-
-        /** color.delta.fuchsia.900 */
         val deltaFuchsia900: Color
-
-        /** color.delta.gray.100 */
         val deltaGray100: Color
-
-        /** color.delta.gray.200 */
         val deltaGray200: Color
-
-        /** color.delta.gray.300 */
         val deltaGray300: Color
-
-        /** color.delta.gray.400 */
         val deltaGray400: Color
-
-        /** color.delta.gray.50 */
         val deltaGray50: Color
-
-        /** color.delta.gray.500 */
         val deltaGray500: Color
-
-        /** color.delta.gray.600 */
         val deltaGray600: Color
-
-        /** color.delta.gray.700 */
         val deltaGray700: Color
-
-        /** color.delta.gray.800 */
         val deltaGray800: Color
-
-        /** color.delta.gray.900 */
         val deltaGray900: Color
-
-        /** color.delta.green.100 */
         val deltaGreen100: Color
-
-        /** color.delta.green.200 */
         val deltaGreen200: Color
-
-        /** color.delta.green.300 */
         val deltaGreen300: Color
-
-        /** color.delta.green.400 */
         val deltaGreen400: Color
-
-        /** color.delta.green.50 */
         val deltaGreen50: Color
-
-        /** color.delta.green.500 */
         val deltaGreen500: Color
-
-        /** color.delta.green.600 */
         val deltaGreen600: Color
-
-        /** color.delta.green.700 */
         val deltaGreen700: Color
-
-        /** color.delta.green.800 */
         val deltaGreen800: Color
-
-        /** color.delta.green.900 */
         val deltaGreen900: Color
-
-        /** color.delta.indigo.100 */
         val deltaIndigo100: Color
-
-        /** color.delta.indigo.200 */
         val deltaIndigo200: Color
-
-        /** color.delta.indigo.300 */
         val deltaIndigo300: Color
-
-        /** color.delta.indigo.400 */
         val deltaIndigo400: Color
-
-        /** color.delta.indigo.50 */
         val deltaIndigo50: Color
-
-        /** color.delta.indigo.500 */
         val deltaIndigo500: Color
-
-        /** color.delta.indigo.600 */
         val deltaIndigo600: Color
-
-        /** color.delta.indigo.700 */
         val deltaIndigo700: Color
-
-        /** color.delta.indigo.800 */
         val deltaIndigo800: Color
-
-        /** color.delta.indigo.900 */
         val deltaIndigo900: Color
-
-        /** color.delta.lime.100 */
         val deltaLime100: Color
-
-        /** color.delta.lime.200 */
         val deltaLime200: Color
-
-        /** color.delta.lime.300 */
         val deltaLime300: Color
-
-        /** color.delta.lime.400 */
         val deltaLime400: Color
-
-        /** color.delta.lime.50 */
         val deltaLime50: Color
-
-        /** color.delta.lime.500 */
         val deltaLime500: Color
-
-        /** color.delta.lime.600 */
         val deltaLime600: Color
-
-        /** color.delta.lime.700 */
         val deltaLime700: Color
-
-        /** color.delta.lime.800 */
         val deltaLime800: Color
-
-        /** color.delta.lime.900 */
         val deltaLime900: Color
-
-        /** color.delta.orange.100 */
         val deltaOrange100: Color
-
-        /** color.delta.orange.200 */
         val deltaOrange200: Color
-
-        /** color.delta.orange.300 */
         val deltaOrange300: Color
-
-        /** color.delta.orange.400 */
         val deltaOrange400: Color
-
-        /** color.delta.orange.50 */
         val deltaOrange50: Color
-
-        /** color.delta.orange.500 */
         val deltaOrange500: Color
-
-        /** color.delta.orange.600 */
         val deltaOrange600: Color
-
-        /** color.delta.orange.700 */
         val deltaOrange700: Color
-
-        /** color.delta.orange.800 */
         val deltaOrange800: Color
-
-        /** color.delta.orange.900 */
         val deltaOrange900: Color
-
-        /** color.delta.pink.100 */
         val deltaPink100: Color
-
-        /** color.delta.pink.200 */
         val deltaPink200: Color
-
-        /** color.delta.pink.300 */
         val deltaPink300: Color
-
-        /** color.delta.pink.400 */
         val deltaPink400: Color
-
-        /** color.delta.pink.50 */
         val deltaPink50: Color
-
-        /** color.delta.pink.500 */
         val deltaPink500: Color
-
-        /** color.delta.pink.600 */
         val deltaPink600: Color
-
-        /** color.delta.pink.700 */
         val deltaPink700: Color
-
-        /** color.delta.pink.800 */
         val deltaPink800: Color
-
-        /** color.delta.pink.900 */
         val deltaPink900: Color
-
-        /** color.delta.purple.100 */
         val deltaPurple100: Color
-
-        /** color.delta.purple.200 */
         val deltaPurple200: Color
-
-        /** color.delta.purple.300 */
         val deltaPurple300: Color
-
-        /** color.delta.purple.400 */
         val deltaPurple400: Color
-
-        /** color.delta.purple.50 */
         val deltaPurple50: Color
-
-        /** color.delta.purple.500 */
         val deltaPurple500: Color
-
-        /** color.delta.purple.600 */
         val deltaPurple600: Color
-
-        /** color.delta.purple.700 */
         val deltaPurple700: Color
-
-        /** color.delta.purple.800 */
         val deltaPurple800: Color
-
-        /** color.delta.purple.900 */
         val deltaPurple900: Color
-
-        /** color.delta.red.100 */
         val deltaRed100: Color
-
-        /** color.delta.red.200 */
         val deltaRed200: Color
-
-        /** color.delta.red.300 */
         val deltaRed300: Color
-
-        /** color.delta.red.400 */
         val deltaRed400: Color
-
-        /** color.delta.red.50 */
         val deltaRed50: Color
-
-        /** color.delta.red.500 */
         val deltaRed500: Color
-
-        /** color.delta.red.600 */
         val deltaRed600: Color
-
-        /** color.delta.red.700 */
         val deltaRed700: Color
-
-        /** color.delta.red.800 */
         val deltaRed800: Color
-
-        /** color.delta.red.900 */
         val deltaRed900: Color
-
-        /** color.delta.rose.100 */
         val deltaRose100: Color
-
-        /** color.delta.rose.200 */
         val deltaRose200: Color
-
-        /** color.delta.rose.300 */
         val deltaRose300: Color
-
-        /** color.delta.rose.400 */
         val deltaRose400: Color
-
-        /** color.delta.rose.50 */
         val deltaRose50: Color
-
-        /** color.delta.rose.500 */
         val deltaRose500: Color
-
-        /** color.delta.rose.600 */
         val deltaRose600: Color
-
-        /** color.delta.rose.700 */
         val deltaRose700: Color
-
-        /** color.delta.rose.800 */
         val deltaRose800: Color
-
-        /** color.delta.rose.900 */
         val deltaRose900: Color
-
-        /**
-         * color.delta.semantic.amber-soft
-         * Alias of color.delta.amber.100
-         */
         val deltaSemanticAmberSoft: Color
-
-        /**
-         * color.delta.semantic.amber-strong
-         * Alias of color.delta.amber.700
-         */
         val deltaSemanticAmberStrong: Color
-
-        /**
-         * color.delta.semantic.cyan-soft
-         * Alias of color.delta.cyan.100
-         */
         val deltaSemanticCyanSoft: Color
-
-        /**
-         * color.delta.semantic.cyan-strong
-         * Alias of color.delta.cyan.700
-         */
         val deltaSemanticCyanStrong: Color
-
-        /**
-         * color.delta.semantic.emerald-soft
-         * Alias of color.delta.emerald.100
-         */
         val deltaSemanticEmeraldSoft: Color
-
-        /**
-         * color.delta.semantic.emerald-strong
-         * Alias of color.delta.emerald.700
-         */
         val deltaSemanticEmeraldStrong: Color
-
-        /**
-         * color.delta.semantic.green-soft
-         * Alias of color.delta.green.100
-         */
         val deltaSemanticGreenSoft: Color
-
-        /**
-         * color.delta.semantic.green-strong
-         * Alias of color.delta.green.700
-         */
         val deltaSemanticGreenStrong: Color
-
-        /**
-         * color.delta.semantic.lime-soft
-         * Alias of color.delta.lime.100
-         */
         val deltaSemanticLimeSoft: Color
-
-        /**
-         * color.delta.semantic.lime-strong
-         * Alias of color.delta.lime.700
-         */
         val deltaSemanticLimeStrong: Color
-
-        /**
-         * color.delta.semantic.orange-soft
-         * Alias of color.delta.orange.100
-         */
         val deltaSemanticOrangeSoft: Color
-
-        /**
-         * color.delta.semantic.orange-strong
-         * Alias of color.delta.orange.700
-         */
         val deltaSemanticOrangeStrong: Color
-
-        /**
-         * color.delta.semantic.red-soft
-         * Alias of color.delta.red.100
-         */
         val deltaSemanticRedSoft: Color
-
-        /**
-         * color.delta.semantic.red-strong
-         * Alias of color.delta.red.700
-         */
         val deltaSemanticRedStrong: Color
-
-        /**
-         * color.delta.semantic.sky-soft
-         * Alias of color.delta.sky.100
-         */
         val deltaSemanticSkySoft: Color
-
-        /**
-         * color.delta.semantic.sky-strong
-         * Alias of color.delta.sky.700
-         */
         val deltaSemanticSkyStrong: Color
-
-        /**
-         * color.delta.semantic.teal-soft
-         * Alias of color.delta.teal.100
-         */
         val deltaSemanticTealSoft: Color
-
-        /**
-         * color.delta.semantic.teal-strong
-         * Alias of color.delta.teal.700
-         */
         val deltaSemanticTealStrong: Color
-
-        /**
-         * color.delta.semantic.yellow-soft
-         * Alias of color.delta.yellow.100
-         */
         val deltaSemanticYellowSoft: Color
-
-        /**
-         * color.delta.semantic.yellow-strong
-         * Alias of color.delta.yellow.700
-         */
         val deltaSemanticYellowStrong: Color
-
-        /** color.delta.sky.100 */
         val deltaSky100: Color
-
-        /** color.delta.sky.200 */
         val deltaSky200: Color
-
-        /** color.delta.sky.300 */
         val deltaSky300: Color
-
-        /** color.delta.sky.400 */
         val deltaSky400: Color
-
-        /** color.delta.sky.50 */
         val deltaSky50: Color
-
-        /** color.delta.sky.500 */
         val deltaSky500: Color
-
-        /** color.delta.sky.600 */
         val deltaSky600: Color
-
-        /** color.delta.sky.700 */
         val deltaSky700: Color
-
-        /** color.delta.sky.800 */
         val deltaSky800: Color
-
-        /** color.delta.sky.900 */
         val deltaSky900: Color
-
-        /** color.delta.slate.100 */
         val deltaSlate100: Color
-
-        /** color.delta.slate.200 */
         val deltaSlate200: Color
-
-        /** color.delta.slate.300 */
         val deltaSlate300: Color
-
-        /** color.delta.slate.400 */
         val deltaSlate400: Color
-
-        /** color.delta.slate.50 */
         val deltaSlate50: Color
-
-        /** color.delta.slate.500 */
         val deltaSlate500: Color
-
-        /** color.delta.slate.600 */
         val deltaSlate600: Color
-
-        /** color.delta.slate.700 */
         val deltaSlate700: Color
-
-        /** color.delta.slate.800 */
         val deltaSlate800: Color
-
-        /** color.delta.slate.900 */
         val deltaSlate900: Color
-
-        /** color.delta.teal.100 */
         val deltaTeal100: Color
-
-        /** color.delta.teal.200 */
         val deltaTeal200: Color
-
-        /** color.delta.teal.300 */
         val deltaTeal300: Color
-
-        /** color.delta.teal.400 */
         val deltaTeal400: Color
-
-        /** color.delta.teal.50 */
         val deltaTeal50: Color
-
-        /** color.delta.teal.500 */
         val deltaTeal500: Color
-
-        /** color.delta.teal.600 */
         val deltaTeal600: Color
-
-        /** color.delta.teal.700 */
         val deltaTeal700: Color
-
-        /** color.delta.teal.800 */
         val deltaTeal800: Color
-
-        /** color.delta.teal.900 */
         val deltaTeal900: Color
-
-        /** color.delta.violet.100 */
         val deltaViolet100: Color
-
-        /** color.delta.violet.200 */
         val deltaViolet200: Color
-
-        /** color.delta.violet.300 */
         val deltaViolet300: Color
-
-        /** color.delta.violet.400 */
         val deltaViolet400: Color
-
-        /** color.delta.violet.50 */
         val deltaViolet50: Color
-
-        /** color.delta.violet.500 */
         val deltaViolet500: Color
-
-        /** color.delta.violet.600 */
         val deltaViolet600: Color
-
-        /** color.delta.violet.700 */
         val deltaViolet700: Color
-
-        /** color.delta.violet.800 */
         val deltaViolet800: Color
-
-        /** color.delta.violet.900 */
         val deltaViolet900: Color
-
-        /** color.delta.yellow.100 */
         val deltaYellow100: Color
-
-        /** color.delta.yellow.200 */
         val deltaYellow200: Color
-
-        /** color.delta.yellow.300 */
         val deltaYellow300: Color
-
-        /** color.delta.yellow.400 */
         val deltaYellow400: Color
-
-        /** color.delta.yellow.50 */
         val deltaYellow50: Color
-
-        /** color.delta.yellow.500 */
         val deltaYellow500: Color
-
-        /** color.delta.yellow.600 */
         val deltaYellow600: Color
-
-        /** color.delta.yellow.700 */
         val deltaYellow700: Color
-
-        /** color.delta.yellow.800 */
         val deltaYellow800: Color
-
-        /** color.delta.yellow.900 */
         val deltaYellow900: Color
-
-        /** color.delta.zinc.100 */
         val deltaZinc100: Color
-
-        /** color.delta.zinc.200 */
         val deltaZinc200: Color
-
-        /** color.delta.zinc.300 */
         val deltaZinc300: Color
-
-        /** color.delta.zinc.400 */
         val deltaZinc400: Color
-
-        /** color.delta.zinc.50 */
         val deltaZinc50: Color
-
-        /** color.delta.zinc.500 */
         val deltaZinc500: Color
-
-        /** color.delta.zinc.600 */
         val deltaZinc600: Color
-
-        /** color.delta.zinc.700 */
         val deltaZinc700: Color
-
-        /** color.delta.zinc.800 */
         val deltaZinc800: Color
-
-        /** color.delta.zinc.900 */
         val deltaZinc900: Color
-
-        /** color.gamma.amber.100 */
         val gammaAmber100: Color
-
-        /** color.gamma.amber.200 */
         val gammaAmber200: Color
-
-        /** color.gamma.amber.300 */
         val gammaAmber300: Color
-
-        /** color.gamma.amber.400 */
         val gammaAmber400: Color
-
-        /** color.gamma.amber.50 */
         val gammaAmber50: Color
-
-        /** color.gamma.amber.500 */
         val gammaAmber500: Color
-
-        /** color.gamma.amber.600 */
         val gammaAmber600: Color
-
-        /** color.gamma.amber.700 */
         val gammaAmber700: Color
-
-        /** color.gamma.amber.800 */
         val gammaAmber800: Color
-
-        /** color.gamma.amber.900 */
         val gammaAmber900: Color
-
-        /** color.gamma.blue.100 */
         val gammaBlue100: Color
-
-        /** color.gamma.blue.200 */
         val gammaBlue200: Color
-
-        /** color.gamma.blue.300 */
         val gammaBlue300: Color
-
-        /** color.gamma.blue.400 */
         val gammaBlue400: Color
-
-        /** color.gamma.blue.50 */
         val gammaBlue50: Color
-
-        /** color.gamma.blue.500 */
         val gammaBlue500: Color
-
-        /** color.gamma.blue.600 */
         val gammaBlue600: Color
-
-        /** color.gamma.blue.700 */
         val gammaBlue700: Color
-
-        /** color.gamma.blue.800 */
         val gammaBlue800: Color
-
-        /** color.gamma.blue.900 */
         val gammaBlue900: Color
-
-        /** color.gamma.cyan.100 */
         val gammaCyan100: Color
-
-        /** color.gamma.cyan.200 */
         val gammaCyan200: Color
-
-        /** color.gamma.cyan.300 */
         val gammaCyan300: Color
-
-        /** color.gamma.cyan.400 */
         val gammaCyan400: Color
-
-        /** color.gamma.cyan.50 */
         val gammaCyan50: Color
-
-        /** color.gamma.cyan.500 */
         val gammaCyan500: Color
-
-        /** color.gamma.cyan.600 */
         val gammaCyan600: Color
-
-        /** color.gamma.cyan.700 */
         val gammaCyan700: Color
-
-        /** color.gamma.cyan.800 */
         val gammaCyan800: Color
-
-        /** color.gamma.cyan.900 */
         val gammaCyan900: Color
-
-        /** color.gamma.emerald.100 */
         val gammaEmerald100: Color
-
-        /** color.gamma.emerald.200 */
         val gammaEmerald200: Color
-
-        /** color.gamma.emerald.300 */
         val gammaEmerald300: Color
-
-        /** color.gamma.emerald.400 */
         val gammaEmerald400: Color
-
-        /** color.gamma.emerald.50 */
         val gammaEmerald50: Color
-
-        /** color.gamma.emerald.500 */
         val gammaEmerald500: Color
-
-        /** color.gamma.emerald.600 */
         val gammaEmerald600: Color
-
-        /** color.gamma.emerald.700 */
         val gammaEmerald700: Color
-
-        /** color.gamma.emerald.800 */
         val gammaEmerald800: Color
-
-        /** color.gamma.emerald.900 */
         val gammaEmerald900: Color
-
-        /** color.gamma.fuchsia.100 */
         val gammaFuchsia100: Color
-
-        /** color.gamma.fuchsia.200 */
         val gammaFuchsia200: Color
-
-        /** color.gamma.fuchsia.300 */
         val gammaFuchsia300: Color
-
-        /** color.gamma.fuchsia.400 */
         val gammaFuchsia400: Color
-
-        /** color.gamma.fuchsia.50 */
         val gammaFuchsia50: Color
-
-        /** color.gamma.fuchsia.500 */
         val gammaFuchsia500: Color
-
-        /** color.gamma.fuchsia.600 */
         val gammaFuchsia600: Color
-
-        /** color.gamma.fuchsia.700 */
         val gammaFuchsia700: Color
-
-        /** color.gamma.fuchsia.800 */
         val gammaFuchsia800: Color
-
-        /** color.gamma.fuchsia.900 */
         val gammaFuchsia900: Color
-
-        /** color.gamma.gray.100 */
         val gammaGray100: Color
-
-        /** color.gamma.gray.200 */
         val gammaGray200: Color
-
-        /** color.gamma.gray.300 */
         val gammaGray300: Color
-
-        /** color.gamma.gray.400 */
         val gammaGray400: Color
-
-        /** color.gamma.gray.50 */
         val gammaGray50: Color
-
-        /** color.gamma.gray.500 */
         val gammaGray500: Color
-
-        /** color.gamma.gray.600 */
         val gammaGray600: Color
-
-        /** color.gamma.gray.700 */
         val gammaGray700: Color
-
-        /** color.gamma.gray.800 */
         val gammaGray800: Color
-
-        /** color.gamma.gray.900 */
         val gammaGray900: Color
-
-        /** color.gamma.green.100 */
         val gammaGreen100: Color
-
-        /** color.gamma.green.200 */
         val gammaGreen200: Color
-
-        /** color.gamma.green.300 */
         val gammaGreen300: Color
-
-        /** color.gamma.green.400 */
         val gammaGreen400: Color
-
-        /** color.gamma.green.50 */
         val gammaGreen50: Color
-
-        /** color.gamma.green.500 */
         val gammaGreen500: Color
-
-        /** color.gamma.green.600 */
         val gammaGreen600: Color
-
-        /** color.gamma.green.700 */
         val gammaGreen700: Color
-
-        /** color.gamma.green.800 */
         val gammaGreen800: Color
-
-        /** color.gamma.green.900 */
         val gammaGreen900: Color
-
-        /** color.gamma.indigo.100 */
         val gammaIndigo100: Color
-
-        /** color.gamma.indigo.200 */
         val gammaIndigo200: Color
-
-        /** color.gamma.indigo.300 */
         val gammaIndigo300: Color
-
-        /** color.gamma.indigo.400 */
         val gammaIndigo400: Color
-
-        /** color.gamma.indigo.50 */
         val gammaIndigo50: Color
-
-        /** color.gamma.indigo.500 */
         val gammaIndigo500: Color
-
-        /** color.gamma.indigo.600 */
         val gammaIndigo600: Color
-
-        /** color.gamma.indigo.700 */
         val gammaIndigo700: Color
-
-        /** color.gamma.indigo.800 */
         val gammaIndigo800: Color
-
-        /** color.gamma.indigo.900 */
         val gammaIndigo900: Color
-
-        /** color.gamma.lime.100 */
         val gammaLime100: Color
-
-        /** color.gamma.lime.200 */
         val gammaLime200: Color
-
-        /** color.gamma.lime.300 */
         val gammaLime300: Color
-
-        /** color.gamma.lime.400 */
         val gammaLime400: Color
-
-        /** color.gamma.lime.50 */
         val gammaLime50: Color
-
-        /** color.gamma.lime.500 */
         val gammaLime500: Color
-
-        /** color.gamma.lime.600 */
         val gammaLime600: Color
-
-        /** color.gamma.lime.700 */
         val gammaLime700: Color
-
-        /** color.gamma.lime.800 */
         val gammaLime800: Color
-
-        /** color.gamma.lime.900 */
         val gammaLime900: Color
-
-        /** color.gamma.orange.100 */
         val gammaOrange100: Color
-
-        /** color.gamma.orange.200 */
         val gammaOrange200: Color
-
-        /** color.gamma.orange.300 */
         val gammaOrange300: Color
-
-        /** color.gamma.orange.400 */
         val gammaOrange400: Color
-
-        /** color.gamma.orange.50 */
         val gammaOrange50: Color
-
-        /** color.gamma.orange.500 */
         val gammaOrange500: Color
-
-        /** color.gamma.orange.600 */
         val gammaOrange600: Color
-
-        /** color.gamma.orange.700 */
         val gammaOrange700: Color
-
-        /** color.gamma.orange.800 */
         val gammaOrange800: Color
-
-        /** color.gamma.orange.900 */
         val gammaOrange900: Color
-
-        /** color.gamma.pink.100 */
         val gammaPink100: Color
-
-        /** color.gamma.pink.200 */
         val gammaPink200: Color
-
-        /** color.gamma.pink.300 */
         val gammaPink300: Color
-
-        /** color.gamma.pink.400 */
         val gammaPink400: Color
-
-        /** color.gamma.pink.50 */
         val gammaPink50: Color
-
-        /** color.gamma.pink.500 */
         val gammaPink500: Color
-
-        /** color.gamma.pink.600 */
         val gammaPink600: Color
-
-        /** color.gamma.pink.700 */
         val gammaPink700: Color
-
-        /** color.gamma.pink.800 */
         val gammaPink800: Color
-
-        /** color.gamma.pink.900 */
         val gammaPink900: Color
-
-        /** color.gamma.purple.100 */
         val gammaPurple100: Color
-
-        /** color.gamma.purple.200 */
         val gammaPurple200: Color
-
-        /** color.gamma.purple.300 */
         val gammaPurple300: Color
-
-        /** color.gamma.purple.400 */
         val gammaPurple400: Color
-
-        /** color.gamma.purple.50 */
         val gammaPurple50: Color
-
-        /** color.gamma.purple.500 */
         val gammaPurple500: Color
-
-        /** color.gamma.purple.600 */
         val gammaPurple600: Color
-
-        /** color.gamma.purple.700 */
         val gammaPurple700: Color
-
-        /** color.gamma.purple.800 */
         val gammaPurple800: Color
-
-        /** color.gamma.purple.900 */
         val gammaPurple900: Color
-
-        /** color.gamma.red.100 */
         val gammaRed100: Color
-
-        /** color.gamma.red.200 */
         val gammaRed200: Color
-
-        /** color.gamma.red.300 */
         val gammaRed300: Color
-
-        /** color.gamma.red.400 */
         val gammaRed400: Color
-
-        /** color.gamma.red.50 */
         val gammaRed50: Color
-
-        /** color.gamma.red.500 */
         val gammaRed500: Color
-
-        /** color.gamma.red.600 */
         val gammaRed600: Color
-
-        /** color.gamma.red.700 */
         val gammaRed700: Color
-
-        /** color.gamma.red.800 */
         val gammaRed800: Color
-
-        /** color.gamma.red.900 */
         val gammaRed900: Color
-
-        /** color.gamma.rose.100 */
         val gammaRose100: Color
-
-        /** color.gamma.rose.200 */
         val gammaRose200: Color
-
-        /** color.gamma.rose.300 */
         val gammaRose300: Color
-
-        /** color.gamma.rose.400 */
         val gammaRose400: Color
-
-        /** color.gamma.rose.50 */
         val gammaRose50: Color
-
-        /** color.gamma.rose.500 */
         val gammaRose500: Color
-
-        /** color.gamma.rose.600 */
         val gammaRose600: Color
-
-        /** color.gamma.rose.700 */
         val gammaRose700: Color
-
-        /** color.gamma.rose.800 */
         val gammaRose800: Color
-
-        /** color.gamma.rose.900 */
         val gammaRose900: Color
-
-        /**
-         * color.gamma.semantic.amber-soft
-         * Alias of color.gamma.amber.100
-         */
         val gammaSemanticAmberSoft: Color
-
-        /**
-         * color.gamma.semantic.amber-strong
-         * Alias of color.gamma.amber.700
-         */
         val gammaSemanticAmberStrong: Color
-
-        /**
-         * color.gamma.semantic.cyan-soft
-         * Alias of color.gamma.cyan.100
-         */
         val gammaSemanticCyanSoft: Color
-
-        /**
-         * color.gamma.semantic.cyan-strong
-         * Alias of color.gamma.cyan.700
-         */
         val gammaSemanticCyanStrong: Color
-
-        /**
-         * color.gamma.semantic.emerald-soft
-         * Alias of color.gamma.emerald.100
-         */
         val gammaSemanticEmeraldSoft: Color
-
-        /**
-         * color.gamma.semantic.emerald-strong
-         * Alias of color.gamma.emerald.700
-         */
         val gammaSemanticEmeraldStrong: Color
-
-        /**
-         * color.gamma.semantic.green-soft
-         * Alias of color.gamma.green.100
-         */
         val gammaSemanticGreenSoft: Color
-
-        /**
-         * color.gamma.semantic.green-strong
-         * Alias of color.gamma.green.700
-         */
         val gammaSemanticGreenStrong: Color
-
-        /**
-         * color.gamma.semantic.lime-soft
-         * Alias of color.gamma.lime.100
-         */
         val gammaSemanticLimeSoft: Color
-
-        /**
-         * color.gamma.semantic.lime-strong
-         * Alias of color.gamma.lime.700
-         */
         val gammaSemanticLimeStrong: Color
-
-        /**
-         * color.gamma.semantic.orange-soft
-         * Alias of color.gamma.orange.100
-         */
         val gammaSemanticOrangeSoft: Color
-
-        /**
-         * color.gamma.semantic.orange-strong
-         * Alias of color.gamma.orange.700
-         */
         val gammaSemanticOrangeStrong: Color
-
-        /**
-         * color.gamma.semantic.red-soft
-         * Alias of color.gamma.red.100
-         */
         val gammaSemanticRedSoft: Color
-
-        /**
-         * color.gamma.semantic.red-strong
-         * Alias of color.gamma.red.700
-         */
         val gammaSemanticRedStrong: Color
-
-        /**
-         * color.gamma.semantic.sky-soft
-         * Alias of color.gamma.sky.100
-         */
         val gammaSemanticSkySoft: Color
-
-        /**
-         * color.gamma.semantic.sky-strong
-         * Alias of color.gamma.sky.700
-         */
         val gammaSemanticSkyStrong: Color
-
-        /**
-         * color.gamma.semantic.teal-soft
-         * Alias of color.gamma.teal.100
-         */
         val gammaSemanticTealSoft: Color
-
-        /**
-         * color.gamma.semantic.teal-strong
-         * Alias of color.gamma.teal.700
-         */
         val gammaSemanticTealStrong: Color
-
-        /**
-         * color.gamma.semantic.yellow-soft
-         * Alias of color.gamma.yellow.100
-         */
         val gammaSemanticYellowSoft: Color
-
-        /**
-         * color.gamma.semantic.yellow-strong
-         * Alias of color.gamma.yellow.700
-         */
         val gammaSemanticYellowStrong: Color
-
-        /** color.gamma.sky.100 */
         val gammaSky100: Color
-
-        /** color.gamma.sky.200 */
         val gammaSky200: Color
-
-        /** color.gamma.sky.300 */
         val gammaSky300: Color
-
-        /** color.gamma.sky.400 */
         val gammaSky400: Color
-
-        /** color.gamma.sky.50 */
         val gammaSky50: Color
-
-        /** color.gamma.sky.500 */
         val gammaSky500: Color
-
-        /** color.gamma.sky.600 */
         val gammaSky600: Color
-
-        /** color.gamma.sky.700 */
         val gammaSky700: Color
-
-        /** color.gamma.sky.800 */
         val gammaSky800: Color
-
-        /** color.gamma.sky.900 */
         val gammaSky900: Color
-
-        /** color.gamma.slate.100 */
         val gammaSlate100: Color
-
-        /** color.gamma.slate.200 */
         val gammaSlate200: Color
-
-        /** color.gamma.slate.300 */
         val gammaSlate300: Color
-
-        /** color.gamma.slate.400 */
         val gammaSlate400: Color
-
-        /** color.gamma.slate.50 */
         val gammaSlate50: Color
-
-        /** color.gamma.slate.500 */
         val gammaSlate500: Color
-
-        /** color.gamma.slate.600 */
         val gammaSlate600: Color
-
-        /** color.gamma.slate.700 */
         val gammaSlate700: Color
-
-        /** color.gamma.slate.800 */
         val gammaSlate800: Color
-
-        /** color.gamma.slate.900 */
         val gammaSlate900: Color
-
-        /** color.gamma.teal.100 */
         val gammaTeal100: Color
-
-        /** color.gamma.teal.200 */
         val gammaTeal200: Color
-
-        /** color.gamma.teal.300 */
         val gammaTeal300: Color
-
-        /** color.gamma.teal.400 */
         val gammaTeal400: Color
-
-        /** color.gamma.teal.50 */
         val gammaTeal50: Color
-
-        /** color.gamma.teal.500 */
         val gammaTeal500: Color
-
-        /** color.gamma.teal.600 */
         val gammaTeal600: Color
-
-        /** color.gamma.teal.700 */
         val gammaTeal700: Color
-
-        /** color.gamma.teal.800 */
         val gammaTeal800: Color
-
-        /** color.gamma.teal.900 */
         val gammaTeal900: Color
-
-        /** color.gamma.violet.100 */
         val gammaViolet100: Color
-
-        /** color.gamma.violet.200 */
         val gammaViolet200: Color
-
-        /** color.gamma.violet.300 */
         val gammaViolet300: Color
-
-        /** color.gamma.violet.400 */
         val gammaViolet400: Color
-
-        /** color.gamma.violet.50 */
         val gammaViolet50: Color
-
-        /** color.gamma.violet.500 */
         val gammaViolet500: Color
-
-        /** color.gamma.violet.600 */
         val gammaViolet600: Color
-
-        /** color.gamma.violet.700 */
         val gammaViolet700: Color
-
-        /** color.gamma.violet.800 */
         val gammaViolet800: Color
-
-        /** color.gamma.violet.900 */
         val gammaViolet900: Color
-
-        /** color.gamma.yellow.100 */
         val gammaYellow100: Color
-
-        /** color.gamma.yellow.200 */
         val gammaYellow200: Color
-
-        /** color.gamma.yellow.300 */
         val gammaYellow300: Color
-
-        /** color.gamma.yellow.400 */
         val gammaYellow400: Color
-
-        /** color.gamma.yellow.50 */
         val gammaYellow50: Color
-
-        /** color.gamma.yellow.500 */
         val gammaYellow500: Color
-
-        /** color.gamma.yellow.600 */
         val gammaYellow600: Color
-
-        /** color.gamma.yellow.700 */
         val gammaYellow700: Color
-
-        /** color.gamma.yellow.800 */
         val gammaYellow800: Color
-
-        /** color.gamma.yellow.900 */
         val gammaYellow900: Color
-
-        /** color.gamma.zinc.100 */
         val gammaZinc100: Color
-
-        /** color.gamma.zinc.200 */
         val gammaZinc200: Color
-
-        /** color.gamma.zinc.300 */
         val gammaZinc300: Color
-
-        /** color.gamma.zinc.400 */
         val gammaZinc400: Color
-
-        /** color.gamma.zinc.50 */
         val gammaZinc50: Color
-
-        /** color.gamma.zinc.500 */
         val gammaZinc500: Color
-
-        /** color.gamma.zinc.600 */
         val gammaZinc600: Color
-
-        /** color.gamma.zinc.700 */
         val gammaZinc700: Color
-
-        /** color.gamma.zinc.800 */
         val gammaZinc800: Color
-
-        /** color.gamma.zinc.900 */
         val gammaZinc900: Color
     }
 
@@ -3786,790 +1788,279 @@ object TestFileTokens {
     @Composable
     fun colors(): TokenColors = LightColors
 
+    /** Colors of the enclosing [TokenTheme]; [LightColors] outside one. */
+    val LocalTokenColors = staticCompositionLocalOf<TokenColors> { LightColors }
+
+    /** Provides the token colors to [LocalTokenColors] for [content]. */
+    @Composable
+    fun TokenTheme(content: @Composable () -> Unit) {
+        CompositionLocalProvider(LocalTokenColors provides LightColors, content = content)
+    }
+
     object Typography {
-        /** typography.size.0 */
         val size0 = 10.sp
-
-        /** typography.size.1 */
         val size1 = 11.sp
-
-        /** typography.size.10 */
         val size10 = 20.sp
-
-        /** typography.size.11 */
         val size11 = 21.sp
-
-        /** typography.size.12 */
         val size12 = 22.sp
-
-        /** typography.size.13 */
         val size13 = 23.sp
-
-        /** typography.size.14 */
         val size14 = 24.sp
-
-        /** typography.size.15 */
         val size15 = 25.sp
-
-        /** typography.size.16 */
         val size16 = 26.sp
-
-        /** typography.size.17 */
         val size17 = 27.sp
-
-        /** typography.size.18 */
         val size18 = 28.sp
-
-        /** typography.size.19 */
         val size19 = 29.sp
-
-        /** typography.size.2 */
         val size2 = 12.sp
-
-        /** typography.size.20 */
         val size20 = 30.sp
-
-        /** typography.size.21 */
         val size21 = 31.sp
-
-        /** typography.size.22 */
         val size22 = 32.sp
-
-        /** typography.size.23 */
         val size23 = 33.sp
-
-        /** typography.size.24 */
         val size24 = 34.sp
-
-        /** typography.size.25 */
         val size25 = 35.sp
-
-        /** typography.size.26 */
         val size26 = 36.sp
-
-        /** typography.size.27 */
         val size27 = 37.sp
-
-        /** typography.size.28 */
         val size28 = 38.sp
-
-        /** typography.size.29 */
         val size29 = 39.sp
-
-        /** typography.size.3 */
         val size3 = 13.sp
-
-        /** typography.size.30 */
         val size30 = 40.sp
-
-        /** typography.size.31 */
         val size31 = 41.sp
-
-        /** typography.size.32 */
         val size32 = 42.sp
-
-        /** typography.size.33 */
         val size33 = 43.sp
-
-        /** typography.size.34 */
         val size34 = 44.sp
-
-        /** typography.size.35 */
         val size35 = 45.sp
-
-        /** typography.size.36 */
         val size36 = 46.sp
-
-        /** typography.size.37 */
         val size37 = 47.sp
-
-        /** typography.size.38 */
         val size38 = 48.sp
-
-        /** typography.size.39 */
         val size39 = 49.sp
-
-        /** typography.size.4 */
         val size4 = 14.sp
-
-        /** typography.size.40 */
         val size40 = 50.sp
-
-        /** typography.size.41 */
         val size41 = 51.sp
-
-        /** typography.size.42 */
         val size42 = 52.sp
-
-        /** typography.size.43 */
         val size43 = 53.sp
-
-        /** typography.size.44 */
         val size44 = 54.sp
-
-        /** typography.size.45 */
         val size45 = 55.sp
-
-        /** typography.size.46 */
         val size46 = 56.sp
-
-        /** typography.size.47 */
         val size47 = 57.sp
-
-        /** typography.size.48 */
         val size48 = 58.sp
-
-        /** typography.size.49 */
         val size49 = 59.sp
-
-        /** typography.size.5 */
         val size5 = 15.sp
-
-        /** typography.size.50 */
         val size50 = 60.sp
-
-        /** typography.size.51 */
         val size51 = 61.sp
-
-        /** typography.size.52 */
         val size52 = 62.sp
-
-        /** typography.size.53 */
         val size53 = 63.sp
-
-        /** typography.size.54 */
         val size54 = 64.sp
-
-        /** typography.size.55 */
         val size55 = 65.sp
-
-        /** typography.size.56 */
         val size56 = 66.sp
-
-        /** typography.size.57 */
         val size57 = 67.sp
-
-        /** typography.size.58 */
         val size58 = 68.sp
-
-        /** typography.size.59 */
         val size59 = 69.sp
-
-        /** typography.size.6 */
         val size6 = 16.sp
-
-        /** typography.size.7 */
         val size7 = 17.sp
-
-        /** typography.size.8 */
         val size8 = 18.sp
-
-        /** typography.size.9 */
         val size9 = 19.sp
     }
 
     object Spacing {
-        /** dimension.0 */
         val spacing0 = 0.dp
-
-        /** dimension.10 */
         val spacing10 = 10.dp
-
-        /** dimension.100 */
         val spacing100 = 100.dp
-
-        /** dimension.102 */
         val spacing102 = 102.dp
-
-        /** dimension.104 */
         val spacing104 = 104.dp
-
-        /** dimension.106 */
         val spacing106 = 106.dp
-
-        /** dimension.108 */
         val spacing108 = 108.dp
-
-        /** dimension.110 */
         val spacing110 = 110.dp
-
-        /** dimension.112 */
         val spacing112 = 112.dp
-
-        /** dimension.114 */
         val spacing114 = 114.dp
-
-        /** dimension.116 */
         val spacing116 = 116.dp
-
-        /** dimension.118 */
         val spacing118 = 118.dp
-
-        /** dimension.12 */
         val spacing12 = 12.dp
-
-        /** dimension.120 */
         val spacing120 = 120.dp
-
-        /** dimension.122 */
         val spacing122 = 122.dp
-
-        /** dimension.124 */
         val spacing124 = 124.dp
-
-        /** dimension.126 */
         val spacing126 = 126.dp
-
-        /** dimension.128 */
         val spacing128 = 128.dp
-
-        /** dimension.130 */
         val spacing130 = 130.dp
-
-        /** dimension.132 */
         val spacing132 = 132.dp
-
-        /** dimension.134 */
         val spacing134 = 134.dp
-
-        /** dimension.136 */
         val spacing136 = 136.dp
-
-        /** dimension.138 */
         val spacing138 = 138.dp
-
-        /** dimension.14 */
         val spacing14 = 14.dp
-
-        /** dimension.140 */
         val spacing140 = 140.dp
-
-        /** dimension.142 */
         val spacing142 = 142.dp
-
-        /** dimension.144 */
         val spacing144 = 144.dp
-
-        /** dimension.146 */
         val spacing146 = 146.dp
-
-        /** dimension.148 */
         val spacing148 = 148.dp
-
-        /** dimension.150 */
         val spacing150 = 150.dp
-
-        /** dimension.152 */
         val spacing152 = 152.dp
-
-        /** dimension.154 */
         val spacing154 = 154.dp
-
-        /** dimension.156 */
         val spacing156 = 156.dp
-
-        /** dimension.158 */
         val spacing158 = 158.dp
-
-        /** dimension.16 */
         val spacing16 = 16.dp
-
-        /** dimension.160 */
         val spacing160 = 160.dp
-
-        /** dimension.162 */
         val spacing162 = 162.dp
-
-        /** dimension.164 */
         val spacing164 = 164.dp
-
-        /** dimension.166 */
         val spacing166 = 166.dp
-
-        /** dimension.168 */
         val spacing168 = 168.dp
-
-        /** dimension.170 */
         val spacing170 = 170.dp
-
-        /** dimension.172 */
         val spacing172 = 172.dp
-
-        /** dimension.174 */
         val spacing174 = 174.dp
-
-        /** dimension.176 */
         val spacing176 = 176.dp
-
-        /** dimension.178 */
         val spacing178 = 178.dp
-
-        /** dimension.18 */
         val spacing18 = 18.dp
-
-        /** dimension.180 */
         val spacing180 = 180.dp
-
-        /** dimension.182 */
         val spacing182 = 182.dp
-
-        /** dimension.184 */
         val spacing184 = 184.dp
-
-        /** dimension.186 */
         val spacing186 = 186.dp
-
-        /** dimension.188 */
         val spacing188 = 188.dp
-
-        /** dimension.190 */
         val spacing190 = 190.dp
-
-        /** dimension.192 */
         val spacing192 = 192.dp
-
-        /** dimension.194 */
         val spacing194 = 194.dp
-
-        /** dimension.196 */
         val spacing196 = 196.dp
-
-        /** dimension.198 */
         val spacing198 = 198.dp
-
-        /** dimension.2 */
         val spacing2 = 2.dp
-
-        /** dimension.20 */
         val spacing20 = 20.dp
-
-        /** dimension.200 */
         val spacing200 = 200.dp
-
-        /** dimension.202 */
         val spacing202 = 202.dp
-
-        /** dimension.204 */
         val spacing204 = 204.dp
-
-        /** dimension.206 */
         val spacing206 = 206.dp
-
-        /** dimension.208 */
         val spacing208 = 208.dp
-
-        /** dimension.210 */
         val spacing210 = 210.dp
-
-        /** dimension.212 */
         val spacing212 = 212.dp
-
-        /** dimension.214 */
         val spacing214 = 214.dp
-
-        /** dimension.216 */
         val spacing216 = 216.dp
-
-        /** dimension.218 */
         val spacing218 = 218.dp
-
-        /** dimension.22 */
         val spacing22 = 22.dp
-
-        /** dimension.220 */
         val spacing220 = 220.dp
-
-        /** dimension.222 */
         val spacing222 = 222.dp
-
-        /** dimension.224 */
         val spacing224 = 224.dp
-
-        /** dimension.226 */
         val spacing226 = 226.dp
-
-        /** dimension.228 */
         val spacing228 = 228.dp
-
-        /** dimension.230 */
         val spacing230 = 230.dp
-
-        /** dimension.232 */
         val spacing232 = 232.dp
-
-        /** dimension.234 */
         val spacing234 = 234.dp
-
-        /** dimension.236 */
         val spacing236 = 236.dp
-
-        /** dimension.238 */
         val spacing238 = 238.dp
-
-        /** dimension.24 */
         val spacing24 = 24.dp
-
-        /** dimension.240 */
         val spacing240 = 240.dp
-
-        /** dimension.242 */
         val spacing242 = 242.dp
-
-        /** dimension.244 */
         val spacing244 = 244.dp
-
-        /** dimension.246 */
         val spacing246 = 246.dp
-
-        /** dimension.248 */
         val spacing248 = 248.dp
-
-        /** dimension.250 */
         val spacing250 = 250.dp
-
-        /** dimension.252 */
         val spacing252 = 252.dp
-
-        /** dimension.254 */
         val spacing254 = 254.dp
-
-        /** dimension.256 */
         val spacing256 = 256.dp
-
-        /** dimension.258 */
         val spacing258 = 258.dp
-
-        /** dimension.26 */
         val spacing26 = 26.dp
-
-        /** dimension.260 */
         val spacing260 = 260.dp
-
-        /** dimension.262 */
         val spacing262 = 262.dp
-
-        /** dimension.264 */
         val spacing264 = 264.dp
-
-        /** dimension.266 */
         val spacing266 = 266.dp
-
-        /** dimension.268 */
         val spacing268 = 268.dp
-
-        /** dimension.270 */
         val spacing270 = 270.dp
-
-        /** dimension.272 */
         val spacing272 = 272.dp
-
-        /** dimension.274 */
         val spacing274 = 274.dp
-
-        /** dimension.276 */
         val spacing276 = 276.dp
-
-        /** dimension.278 */
         val spacing278 = 278.dp
-
-        /** dimension.28 */
         val spacing28 = 28.dp
-
-        /** dimension.280 */
         val spacing280 = 280.dp
-
-        /** dimension.282 */
         val spacing282 = 282.dp
-
-        /** dimension.284 */
         val spacing284 = 284.dp
-
-        /** dimension.286 */
         val spacing286 = 286.dp
-
-        /** dimension.288 */
         val spacing288 = 288.dp
-
-        /** dimension.290 */
         val spacing290 = 290.dp
-
-        /** dimension.292 */
         val spacing292 = 292.dp
-
-        /** dimension.294 */
         val spacing294 = 294.dp
-
-        /** dimension.296 */
         val spacing296 = 296.dp
-
-        /** dimension.298 */
         val spacing298 = 298.dp
-
-        /** dimension.30 */
         val spacing30 = 30.dp
-
-        /** dimension.300 */
         val spacing300 = 300.dp
-
-        /** dimension.302 */
         val spacing302 = 302.dp
-
-        /** dimension.304 */
         val spacing304 = 304.dp
-
-        /** dimension.306 */
         val spacing306 = 306.dp
-
-        /** dimension.308 */
         val spacing308 = 308.dp
-
-        /** dimension.310 */
         val spacing310 = 310.dp
-
-        /** dimension.312 */
         val spacing312 = 312.dp
-
-        /** dimension.314 */
         val spacing314 = 314.dp
-
-        /** dimension.316 */
         val spacing316 = 316.dp
-
-        /** dimension.318 */
         val spacing318 = 318.dp
-
-        /** dimension.32 */
         val spacing32 = 32.dp
-
-        /** dimension.320 */
         val spacing320 = 320.dp
-
-        /** dimension.322 */
         val spacing322 = 322.dp
-
-        /** dimension.324 */
         val spacing324 = 324.dp
-
-        /** dimension.326 */
         val spacing326 = 326.dp
-
-        /** dimension.328 */
         val spacing328 = 328.dp
-
-        /** dimension.330 */
         val spacing330 = 330.dp
-
-        /** dimension.332 */
         val spacing332 = 332.dp
-
-        /** dimension.334 */
         val spacing334 = 334.dp
-
-        /** dimension.336 */
         val spacing336 = 336.dp
-
-        /** dimension.338 */
         val spacing338 = 338.dp
-
-        /** dimension.34 */
         val spacing34 = 34.dp
-
-        /** dimension.340 */
         val spacing340 = 340.dp
-
-        /** dimension.342 */
         val spacing342 = 342.dp
-
-        /** dimension.344 */
         val spacing344 = 344.dp
-
-        /** dimension.346 */
         val spacing346 = 346.dp
-
-        /** dimension.348 */
         val spacing348 = 348.dp
-
-        /** dimension.350 */
         val spacing350 = 350.dp
-
-        /** dimension.352 */
         val spacing352 = 352.dp
-
-        /** dimension.354 */
         val spacing354 = 354.dp
-
-        /** dimension.356 */
         val spacing356 = 356.dp
-
-        /** dimension.358 */
         val spacing358 = 358.dp
-
-        /** dimension.36 */
         val spacing36 = 36.dp
-
-        /** dimension.360 */
         val spacing360 = 360.dp
-
-        /** dimension.362 */
         val spacing362 = 362.dp
-
-        /** dimension.364 */
         val spacing364 = 364.dp
-
-        /** dimension.366 */
         val spacing366 = 366.dp
-
-        /** dimension.368 */
         val spacing368 = 368.dp
-
-        /** dimension.370 */
         val spacing370 = 370.dp
-
-        /** dimension.372 */
         val spacing372 = 372.dp
-
-        /** dimension.374 */
         val spacing374 = 374.dp
-
-        /** dimension.376 */
         val spacing376 = 376.dp
-
-        /** dimension.378 */
         val spacing378 = 378.dp
-
-        /** dimension.38 */
         val spacing38 = 38.dp
-
-        /** dimension.380 */
         val spacing380 = 380.dp
-
-        /** dimension.382 */
         val spacing382 = 382.dp
-
-        /** dimension.384 */
         val spacing384 = 384.dp
-
-        /** dimension.386 */
         val spacing386 = 386.dp
-
-        /** dimension.388 */
         val spacing388 = 388.dp
-
-        /** dimension.390 */
         val spacing390 = 390.dp
-
-        /** dimension.392 */
         val spacing392 = 392.dp
-
-        /** dimension.394 */
         val spacing394 = 394.dp
-
-        /** dimension.396 */
         val spacing396 = 396.dp
-
-        /** dimension.398 */
         val spacing398 = 398.dp
-
-        /** dimension.4 */
         val spacing4 = 4.dp
-
-        /** dimension.40 */
         val spacing40 = 40.dp
-
-        /** dimension.400 */
         val spacing400 = 400.dp
-
-        /** dimension.42 */
         val spacing42 = 42.dp
-
-        /** dimension.44 */
         val spacing44 = 44.dp
-
-        /** dimension.46 */
         val spacing46 = 46.dp
-
-        /** dimension.48 */
         val spacing48 = 48.dp
-
-        /** dimension.50 */
         val spacing50 = 50.dp
-
-        /** dimension.52 */
         val spacing52 = 52.dp
-
-        /** dimension.54 */
         val spacing54 = 54.dp
-
-        /** dimension.56 */
         val spacing56 = 56.dp
-
-        /** dimension.58 */
         val spacing58 = 58.dp
-
-        /** dimension.6 */
         val spacing6 = 6.dp
-
-        /** dimension.60 */
         val spacing60 = 60.dp
-
-        /** dimension.62 */
         val spacing62 = 62.dp
-
-        /** dimension.64 */
         val spacing64 = 64.dp
-
-        /** dimension.66 */
         val spacing66 = 66.dp
-
-        /** dimension.68 */
         val spacing68 = 68.dp
-
-        /** dimension.70 */
         val spacing70 = 70.dp
-
-        /** dimension.72 */
         val spacing72 = 72.dp
-
-        /** dimension.74 */
         val spacing74 = 74.dp
-
-        /** dimension.76 */
         val spacing76 = 76.dp
-
-        /** dimension.78 */
         val spacing78 = 78.dp
-
-        /** dimension.8 */
         val spacing8 = 8.dp
-
-        /** dimension.80 */
         val spacing80 = 80.dp
-
-        /** dimension.82 */
         val spacing82 = 82.dp
-
-        /** dimension.84 */
         val spacing84 = 84.dp
-
-        /** dimension.86 */
         val spacing86 = 86.dp
-
-        /** dimension.88 */
         val spacing88 = 88.dp
-
-        /** dimension.90 */
         val spacing90 = 90.dp
-
-        /** dimension.92 */
         val spacing92 = 92.dp
-
-        /** dimension.94 */
         val spacing94 = 94.dp
-
-        /** dimension.96 */
         val spacing96 = 96.dp
-
-        /** dimension.98 */
         val spacing98 = 98.dp
     }
 }
